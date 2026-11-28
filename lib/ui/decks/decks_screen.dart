@@ -1004,30 +1004,35 @@ class _DeckCollection extends StatelessWidget {
             ],
           );
         }
-        return Wrap(
-          alignment: WrapAlignment.start,
-          crossAxisAlignment: WrapCrossAlignment.start,
-          spacing: gap,
-          runSpacing: gap,
-          children: <Widget>[
-            for (final DeckSummary summary in summaries)
-              SizedBox(
-                width: width,
-                child: Dismissible(
-                  key: ValueKey<String>('deck-card-${summary.deck.id}'),
-                  direction: DismissDirection.endToStart,
-                  background: const _ArchiveSwipeBackground(),
-                  onDismissed: (DismissDirection direction) =>
-                      onArchive(summary),
-                  child: AppDeckCardTile(
-                    summary: summary,
-                    onOpen: () => onOpen(summary),
-                    onStudy: () => onStudy(summary),
-                    onMenu: () => onMenu(summary),
+        // Явная ширина, как и в архиве: одиночная плитка не должна
+        // «уезжать» в центр из-за сжатия `Wrap` внутри `AppContentWidth`.
+        return SizedBox(
+          width: constraints.maxWidth,
+          child: Wrap(
+            alignment: WrapAlignment.start,
+            crossAxisAlignment: WrapCrossAlignment.start,
+            spacing: gap,
+            runSpacing: gap,
+            children: <Widget>[
+              for (final DeckSummary summary in summaries)
+                SizedBox(
+                  width: width,
+                  child: Dismissible(
+                    key: ValueKey<String>('deck-card-${summary.deck.id}'),
+                    direction: DismissDirection.endToStart,
+                    background: const _ArchiveSwipeBackground(),
+                    onDismissed: (DismissDirection direction) =>
+                        onArchive(summary),
+                    child: AppDeckCardTile(
+                      summary: summary,
+                      onOpen: () => onOpen(summary),
+                      onStudy: () => onStudy(summary),
+                      onMenu: () => onMenu(summary),
+                    ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         );
       },
     );

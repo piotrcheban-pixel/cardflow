@@ -220,23 +220,29 @@ class _ArchiveGrid extends StatelessWidget {
         final double gap = AppSpacing.md;
         final double width =
             (constraints.maxWidth - gap * (columns - 1)) / columns;
-        return Wrap(
-          alignment: WrapAlignment.start,
-          crossAxisAlignment: WrapCrossAlignment.start,
-          spacing: gap,
-          runSpacing: gap,
-          children: <Widget>[
-            for (final DeckSummary summary in decks)
-              SizedBox(
-                width: width,
-                child: AppDeckCardTile(
-                  summary: summary,
-                  onOpen: () => onOpen(summary.deck),
-                  onRestore: () => onRestore(summary.deck),
-                  onMenu: () => onMenu(summary.deck),
+        // Явная ширина: иначе `Wrap` сжимается до числа карточек, а
+        // `AppContentWidth` центрирует его — единственная архивная колода
+        // «уезжала» в центр, тогда как заголовок выровнен по левому краю.
+        return SizedBox(
+          width: constraints.maxWidth,
+          child: Wrap(
+            alignment: WrapAlignment.start,
+            crossAxisAlignment: WrapCrossAlignment.start,
+            spacing: gap,
+            runSpacing: gap,
+            children: <Widget>[
+              for (final DeckSummary summary in decks)
+                SizedBox(
+                  width: width,
+                  child: AppDeckCardTile(
+                    summary: summary,
+                    onOpen: () => onOpen(summary.deck),
+                    onRestore: () => onRestore(summary.deck),
+                    onMenu: () => onMenu(summary.deck),
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         );
       },
     );

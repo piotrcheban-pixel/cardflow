@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart' hide Card;
 
 import 'package:cardflow/domain/decks/deck_summary.dart';
 import 'package:cardflow/l10n/app_localizations.dart';
+import 'package:cardflow/ui/components/app_surfaces.dart';
 import 'package:cardflow/ui/decks/archive_screen.dart';
 import 'package:cardflow/ui/decks/deck_card_tile.dart';
 import 'package:cardflow/ui/decks/decks_screen.dart';
@@ -122,6 +123,135 @@ void main() {
     expect(find.byType(ArchiveScreen), findsNothing);
   });
 
+  testWidgets('loading: скелетон карточек, архив не пуст и не ошибочен', (
+    WidgetTester tester,
+  ) async {
+    final FakeDeckRepository repository = FakeDeckRepository(
+      summaries: mixedDecks(),
+    )..stallSummaries = true;
+
+    await tester.pumpWidget(
+      appWithAppRouter(
+        overrides: decksOverrides(deckRepository: repository),
+        initialLocation: AppRoutes.archivePath,
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final AppLocalizations l10n = l10nOf(tester);
+    expect(find.byType(AppCardSkeleton), findsWidgets);
+    expect(find.text(l10n.archiveEmptyTitle), findsNothing);
+    expect(find.text(l10n.archiveErrorTitle), findsNothing);
+  });
+
+  testWidgets('ошибка: сообщение из ARB, «Повторить» загружает архив', (
+    WidgetTester tester,
+  ) async {
+    final FakeDeckRepository repository = FakeDeckRepository(
+      summaries: mixedDecks(),
+    )..failSummaries = true;
+
+    await pumpArchive(tester, repository: repository);
+    final AppLocalizations l10n = l10nOf(tester);
+
+    expect(find.text(l10n.archiveErrorTitle), findsOneWidget);
+    expect(find.textContaining('boom'), findsNothing);
+
+    repository.failSummaries = false;
+    await tester.tap(find.widgetWithText(FilledButton, l10n.retry));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.archiveErrorTitle), findsNothing);
+    expect(find.text('История'), findsOneWidget);
+  });
+
+  testWidgets('тап по карточке открывает то же меню действий', (
+    WidgetTester tester,
+  ) async {
+    final FakeDeckRepository repository = FakeDeckRepository(
+      summaries: mixedDecks(),
+    );
+
+    await pumpArchive(tester, repository: repository);
+    await tester.tap(find.text('История'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey<String>('archive-deck-restore')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('archive-deck-delete-forever')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets(
+    'узкий экран 390×844 при 150 %: архив читается без переполнений',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      final FakeDeckRepository repository = FakeDeckRepository(
+        summaries: <DeckSummary>[
+          makeSummary(
+            id: 'deck-archived',
+            name: 'Длинное название архивной колоды для проверки переноса',
+            totalCards: 120,
+            archivedAt: DateTime(2026, 11, 20, 10),
+          ),
+        ],
+      );
+
+      await pumpArchive(tester, repository: repository);
+
+      expect(tester.takeException(), isNull);
+      expect(
+        find.text('Длинное название архивной колоды для проверки переноса'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('единственная архивная колода выровнена по левому краю', (
+    WidgetTester tester,
+  ) async {
+    // 800×600: одна колонка не обязательна — важно, что `Wrap` не сжимается
+    // до карточки и не центрируется под лево-выровненным заголовком.
+    final FakeDeckRepository repository = FakeDeckRepository(
+      summaries: <DeckSummary>[
+        makeSummary(
+          id: 'deck-archived',
+          name: 'История',
+          archivedAt: DateTime(2026, 11, 20, 10),
+        ),
+      ],
+    );
+
+    await pumpArchive(tester, repository: repository);
+
+    final double cardLeft = tester.getTopLeft(find.byType(AppDeckCardTile)).dx;
+    final double titleLeft = tester
+        .getTopLeft(find.text(l10nOf(tester).archiveTitle))
+        .dx;
+    expect(
+      cardLeft,
+      lessThan(100),
+      reason: 'карточка «уехала» в центр вместо левого края (left=$cardLeft)',
+    );
+    expect(
+      (cardLeft - titleLeft).abs(),
+      lessThanOrEqualTo(8),
+      reason:
+          'карточка и заголовок выровнены по-разному: '
+          'card=$cardLeft title=$titleLeft',
+    );
+  });
+
   testWidgets('меню «Восстановить»: колода исчезает из архива', (
     WidgetTester tester,
   ) async {
@@ -136,7 +266,16 @@ void main() {
       find.byKey(const ValueKey<String>('deck-menu-deck-archived')),
     );
     await tester.pumpAndSettle();
-    expect(find.text(l10n.archiveRestoreAction), findsOneWidget);
+    // «Восстановить» есть и на карточке, и в меню; проверяем именно пункты
+    // меню по ключам, чтобы лист не подменялся кнопкой карточки.
+    expect(
+      find.byKey(const ValueKey<String>('archive-deck-restore')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('archive-deck-delete-forever')),
+      findsOneWidget,
+    );
     expect(find.text(l10n.archiveDeleteForeverAction), findsOneWidget);
 
     await tester.tap(
@@ -192,17 +331,13 @@ void main() {
 
     await openDelete();
     expect(find.text(l10n.deckDeleteDialogTitle), findsOneWidget);
-    await tester.tap(
-      find.byKey(const ValueKey<String>('delete-deck-cancel')),
-    );
+    await tester.tap(find.byKey(const ValueKey<String>('delete-deck-cancel')));
     await tester.pumpAndSettle();
     expect(repository.deletedIds, isEmpty);
     expect(find.text('История'), findsOneWidget);
 
     await openDelete();
-    await tester.tap(
-      find.byKey(const ValueKey<String>('delete-deck-confirm')),
-    );
+    await tester.tap(find.byKey(const ValueKey<String>('delete-deck-confirm')));
     await tester.pumpAndSettle();
 
     expect(repository.deletedIds, <String>['deck-archived']);
@@ -214,6 +349,11 @@ void main() {
   testWidgets('свежеархивированная колода выше старой', (
     WidgetTester tester,
   ) async {
+    // Одна колонка: порядок строк виден по вертикали.
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
     final FakeDeckRepository repository = FakeDeckRepository(
       summaries: <DeckSummary>[
         makeSummary(
