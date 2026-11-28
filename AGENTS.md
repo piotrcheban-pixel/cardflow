@@ -233,6 +233,19 @@ CardFlow — кроссплатформенное нативное Flutter-пр�
   анимации (`_showBack` в listener контроллера), `AnimatedBuilder` двигает только `Transform` над
   `RepaintBoundary(child: face)`; `BoxShadow` рисуется **только в покое** (`_animating` на статусах
   контроллеров); `_FeedFace` планирует проверку переполнения не чаще раза на кадр.
+- **Архив колод и нижние листы** (итерация «Фикс BottomSheet и Экран Архива», ADR-058):
+  архивная колода — `archived_at != null` (`Deck.isArchived`); экран `/archive`
+  (`lib/ui/decks/archive_screen.dart`) показывает только такие колоды **общей** карточкой
+  `AppDeckCardTile` (`lib/ui/decks/deck_card_tile.dart`; она же на экране «Колоды» вместе с
+  `AppDeckMonogram`/`deckGridColumns`), действия — «Восстановить» (`unarchiveDeck`) и «Удалить
+  навсегда» (общий диалог подтверждения), тап по карточке открывает то же меню — сессии для
+  архивной колоды нет. Пункт «Архив» — в боковой панели, мобильном `Drawer` и рейке 640–1024 px;
+  маршрут верхнего уровня (как `/generate`). Данные — существующий
+  `watchSummaries(query: DeckQuery(includeArchived: true))` + `archivedDeckSummariesProvider`,
+  схема БД не менялась. Все нижние листы (`showAppSheet`, `showAppDetentSheet`) рисуют **одну**
+  компактную ручку `AppSheetHandle` (24×3 px, 20 % непрозрачности, 6 px сверху); стандартная
+  `showDragHandle` Material отключена в `BottomSheetThemeData` — прежняя полоска давала 48 px серую
+  полосу над заголовком и дублировалась собственной ручкой. Новые листы — только через эти обёртки.
 - **Мобильные правила TASK 04** (ADR-046; не заменяют ADR-045, а уточняют композицию `< 600 px`):
   панель оценок — сетка 2×2, высота 48, кегль 16, `FittedBox` (никакого `ellipsis` на названиях
   действий, цель ≥44); второстепенные объяснения — `AppInfoButton`/`AppSectionHeader` (по нажатию
