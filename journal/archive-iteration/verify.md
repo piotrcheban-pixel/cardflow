@@ -151,6 +151,11 @@
   [`46185423178`](https://github.com/piotrcheban-pixel/cardflow/actions/runs/46185423178)
   (`d0b4e9a`) — **9/9 job success**: `format + analyze`, `test` на
   ubuntu/windows/macos, `build` linux/macos/windows/android/ios (23:15–23:38).
+- Док-коммит `9399222` («CI 9/9 и ссылка на прогон 1.0.4+5») → run 115:
+  **8/9**, упала только сборка Android (шаг «Сборка Android (release,
+  debug-подпись)», ~2 мин; код Android в этом коммите не менялся — тот же
+  `d0b4e9a`, где сборка прошла). Признак инфраструктурного сбоя раннера; лог
+  недоступен без токена GitHub. Повторный прогон — следующим push (run 116).
 - Артефакт CI Android — `cardflow-android-release-apk`; Windows-пакет для
   владельца собран локально (CI Windows-артефакт — exe-сборка, не installer).
 
