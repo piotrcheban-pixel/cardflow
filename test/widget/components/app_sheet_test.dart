@@ -8,13 +8,18 @@ import 'package:cardflow/ui/decks/deck_modes_sheet.dart';
 
 import '../../helpers/pump_app.dart';
 
-/// TASK 04 / ADR-046, M-03: нижние листы.
+/// TASK 04 / ADR-046, M-03 + итерация «Фикс BottomSheet и Экран Архива»:
+/// нижние листы.
 ///
 /// Контракт:
 /// * высокий лист открывается на 72 % высоты (а не на 98 %);
 /// * свайп вниз по содержимому закрывает его, а не только drag handle;
 /// * фон листа не перекрывает экран прозрачным слоем;
-/// * «Начать сессию» (лист режимов) использует тот же фрейм.
+/// * «Начать сессию» (лист режимов) использует тот же фрейм;
+/// * видимая «ручка» листа **одна** и компактная: стандартная полоска Flutter
+///   (`BottomSheetThemeData.showDragHandle` + 48 px полоса) отключена, вместо
+///   неё — 24×3 px на 20 % непрозрачности у самого верха, заголовок не
+///   перекрыт и начинается рядом с ручкой.
 void main() {
   Widget host({
     required Size size,
@@ -94,6 +99,127 @@ void main() {
     expect(sheet, findsNothing, reason: 'лист не закрылся свайпом вниз');
     expect(find.text('Строка 0'), findsNothing);
   }, timeout: const Timeout(Duration(seconds: 180)));
+
+  testWidgets(
+    'лист режимов: одна компактная ручка у самого верха, заголовок не перекрыт',
+    (WidgetTester tester) async {
+      const Size size = Size(390, 844);
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        host(
+          size: size,
+          onOpen: (BuildContext context) {
+            showDeckModesSheet(
+              context,
+              availability: const DeckModeAvailability(
+                testCount: 1,
+                typingCount: 1,
+                matchableCount: 6,
+                trueFalseCount: 1,
+              ),
+            );
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey<String>('open-sheet')));
+      await tester.pumpAndSettle();
+
+      final AppLocalizations l10n = l10nOf(tester);
+      final Finder sheet = find.byKey(
+        const ValueKey<String>('app-detent-sheet'),
+      );
+      final Finder handle = find.byKey(
+        const ValueKey<String>('app-sheet-handle'),
+      );
+      expect(sheet, findsOneWidget);
+      expect(
+        handle,
+        findsOneWidget,
+        reason: 'у листа должна быть ровно одна своя компактная ручка',
+      );
+      final Rect sheetRect = tester.getRect(sheet);
+      final Rect handleRect = tester.getRect(handle);
+      expect(
+        handleRect.top - sheetRect.top,
+        lessThanOrEqualTo(8),
+        reason:
+            'ручка не прижата к верху листа: ${handleRect.top - sheetRect.top}',
+      );
+      expect(handleRect.width, lessThanOrEqualTo(28));
+      expect(handleRect.height, lessThanOrEqualTo(4));
+      final Rect titleRect = tester.getRect(
+        find.text(l10n.reviewSessionModeTitle),
+      );
+      expect(
+        titleRect.top - sheetRect.top,
+        lessThanOrEqualTo(36),
+        reason:
+            'над заголовком осталась стандартная 48 px полоса drag handle '
+            '(отступ ${titleRect.top - sheetRect.top})',
+      );
+      expect(
+        titleRect.top,
+        greaterThanOrEqualTo(handleRect.bottom),
+        reason: 'заголовок перекрывает ручку',
+      );
+    },
+    timeout: const Timeout(Duration(seconds: 180)),
+  );
+
+  testWidgets(
+    'showAppSheet: та же компактная ручка вместо стандартной полоски',
+    (WidgetTester tester) async {
+      const Size size = Size(390, 844);
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        host(
+          size: size,
+          onOpen: (BuildContext context) {
+            showAppSheet<void>(
+              context: context,
+              builder: (BuildContext sheetContext) => Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  AppSheetHeader(title: 'Заголовок листа'),
+                  const ListTile(title: Text('Действие')),
+                ],
+              ),
+            );
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey<String>('open-sheet')));
+      await tester.pumpAndSettle();
+
+      final Finder handle = find.byKey(
+        const ValueKey<String>('app-sheet-handle'),
+      );
+      expect(handle, findsOneWidget);
+      final Finder sheet = find.byType(BottomSheet);
+      expect(sheet, findsOneWidget);
+      final Rect sheetRect = tester.getRect(sheet);
+      final Rect handleRect = tester.getRect(handle);
+      expect(handleRect.top - sheetRect.top, lessThanOrEqualTo(8));
+      final Rect titleRect = tester.getRect(find.text('Заголовок листа'));
+      expect(
+        titleRect.top - sheetRect.top,
+        lessThanOrEqualTo(40),
+        reason:
+            'стандартная полоса drag handle (48 px) не убрана: '
+            '${titleRect.top - sheetRect.top}',
+      );
+    },
+    timeout: const Timeout(Duration(seconds: 180)),
+  );
 
   testWidgets('лист режимов — тот же фрейм и закрывается свайпом', (
     WidgetTester tester,
