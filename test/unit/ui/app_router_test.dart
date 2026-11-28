@@ -27,6 +27,7 @@ void main() {
       expect(AppRoutes.generationSettingsPath, '/settings/generation');
       expect(AppRoutes.statisticsPath, '/statistics');
       expect(AppRoutes.settingsPath, '/settings');
+      expect(AppRoutes.archivePath, '/archive');
       expect(AppRoutes.constructorPath, '/constructor');
       expect(
         AppRoutes.constructorDeckPath('deck-1'),
@@ -59,12 +60,12 @@ void main() {
   });
 
   group('createAppRouter', () {
-    test('содержит оболочку A6.1 и 17 верхнеуровневых маршрутов с уникальными именами', () {
+    test('содержит оболочку A6.1 и 18 верхнеуровневых маршрутов с уникальными именами', () {
       final router = createAppRouter();
       addTearDown(router.dispose);
 
       final routes = router.configuration.routes;
-      expect(routes, hasLength(17));
+      expect(routes, hasLength(18));
       final shell = routes.first;
       expect(shell, isA<StatefulShellRoute>());
       final branchRoutes = <GoRoute>[
@@ -84,6 +85,7 @@ void main() {
       expect(paths, contains('/statistics'));
       expect(paths, contains('/settings'));
       expect(paths, contains('/decks/:deckId'));
+      expect(paths, contains('/archive'));
       expect(paths, contains('/decks/:deckId/study'));
       expect(paths, contains('/decks/:deckId/feed'));
       expect(paths, contains('/decks/:deckId/practice'));
@@ -113,6 +115,7 @@ void main() {
           AppRoutes.typing,
           AppRoutes.match,
           AppRoutes.trueFalse,
+          AppRoutes.archive,
           AppRoutes.deckGeneration,
           AppRoutes.generation,
           AppRoutes.cardNew,
