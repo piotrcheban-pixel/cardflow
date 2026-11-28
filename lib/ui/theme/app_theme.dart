@@ -346,7 +346,11 @@ abstract final class AppTheme {
             top: Radius.circular(AppRadii.panel),
           ),
         ),
-        showDragHandle: true,
+        // Итерация «Фикс BottomSheet и Экран Архива»: стандартная полоска
+        // Material отключена для всех листов. В листе режимов она оставалась
+        // над заголовком серой 48 px полосой и дублировалась собственной
+        // ручкой. Единая компактная ручка — `AppSheetHandle` (app_dialogs).
+        showDragHandle: false,
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,

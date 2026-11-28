@@ -177,6 +177,46 @@ Future<T?> showAppDialog<T>({
   );
 }
 
+/// Компактная «ручка» нижнего листа: 24×3 px, полупрозрачная, прижата к
+/// верхней кромке.
+///
+/// Итерация «Фикс BottomSheet и Экран Архива»: стандартная полоска Flutter
+/// (`showDragHandle`) рисовала над контентом 48 px полосу и в высоком листе
+/// режимов дублировалась собственной ручкой — сверху висела серая полоска,
+/// похожая на артефакт. Теперь стандартная ручка отключена во всех листах
+/// ([showAppSheet], [showAppDetentSheet]), а видимая ручка одна и та же:
+/// маленькая, прозрачная и без лишнего верхнего отступа.
+class AppSheetHandle extends StatelessWidget {
+  /// Создаёт компактную ручку листа.
+  const AppSheetHandle({super.key});
+
+  /// Ключ ручки: widget-тесты проверяют, что на листе она ровно одна.
+  static const ValueKey<String> handleKey = ValueKey<String>(
+    'app-sheet-handle',
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    return Padding(
+      // 6 px до ручки + 2 px после: заголовок листа начинается сразу под ней,
+      // а не через 48 px пустой полосы стандартного drag handle.
+      padding: const EdgeInsets.only(top: AppSpacing.xxs + 2, bottom: 2),
+      child: Center(
+        child: Container(
+          key: handleKey,
+          width: 24,
+          height: 3,
+          decoration: BoxDecoration(
+            color: scheme.onSurfaceVariant.withValues(alpha: 0.20),
+            borderRadius: BorderRadius.circular(AppRadii.pill),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Заголовок нижнего листа: заголовок, пояснение и (опционально) иконка.
 class AppSheetHeader extends StatelessWidget {
   /// Создаёт заголовок листа.
@@ -246,11 +286,15 @@ class AppSheetHeader extends StatelessWidget {
 }
 
 /// Открывает нижний лист в стиле системы: максимальная ширина 560 px на
-/// широком экране, прокрутка при нехватке высоты, drag handle.
+/// широком экране, прокрутка при нехватке высоты, компактная ручка листа.
 ///
 /// TASK 04 (M-03): лист учитывает клавиатуру (`viewInsets`) и системные
 /// области; содержимое прокручивается внутри листа, а не растягивает его за
 /// пределы экрана.
+///
+/// Итерация «Фикс BottomSheet и Экран Архива»: `showDragHandle: false` —
+/// стандартная полоска Material (48 px с серым овалом) убрана, вместо неё
+/// [AppSheetHandle] над содержимым.
 Future<T?> showAppSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -259,7 +303,7 @@ Future<T?> showAppSheet<T>({
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: isScrollControlled,
-    showDragHandle: true,
+    showDragHandle: false,
     useSafeArea: true,
     builder: (BuildContext sheetContext) {
       final double keyboard = MediaQuery.viewInsetsOf(sheetContext).bottom;
@@ -271,7 +315,15 @@ Future<T?> showAppSheet<T>({
           constraints: const BoxConstraints(maxWidth: 560),
           child: SafeArea(
             top: false,
-            child: SingleChildScrollView(child: builder(sheetContext)),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                const AppSheetHandle(),
+                Flexible(
+                  child: SingleChildScrollView(child: builder(sheetContext)),
+                ),
+              ],
+            ),
           ),
         ),
       );
@@ -288,6 +340,10 @@ Future<T?> showAppSheet<T>({
 /// содержимого сначала уменьшает лист, а достигнув минимума — закрывает его
 /// (`shouldCloseOnMinExtent`). Так лист больше не открывается «на весь экран»
 /// и не требует искать крошечный drag handle.
+///
+/// Ручка листа — одна [AppSheetHandle] у самой верхней кромки; стандартная
+/// ручка Material отключена (`showDragHandle: false`), иначе над заголовком
+/// оставалась серая 48 px полоса.
 Future<T?> showAppDetentSheet<T>({
   required BuildContext context,
   required Widget Function(
@@ -306,6 +362,7 @@ Future<T?> showAppDetentSheet<T>({
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
+    showDragHandle: false,
     // Лист рисует свою поверхность: прозрачный модальный контейнер не
     // перекрывает фон за пределами листа.
     backgroundColor: Colors.transparent,
@@ -342,17 +399,7 @@ Future<T?> showAppDetentSheet<T>({
                   ),
                   child: Column(
                     children: <Widget>[
-                      const SizedBox(height: AppSpacing.xs),
-                      Container(
-                        key: const ValueKey<String>('app-detent-sheet-handle'),
-                        width: 32,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: scheme.onSurfaceVariant.withValues(alpha: 0.4),
-                          borderRadius: BorderRadius.circular(AppRadii.pill),
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xxs),
+                      const AppSheetHandle(),
                       Expanded(child: builder(dragContext, controller)),
                     ],
                   ),

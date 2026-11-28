@@ -129,66 +129,55 @@ class _GenerationSettingsScreenState
   }
 
   /// Меню «+ Добавить провайдера»: каталог или пользовательская модель.
+  ///
+  /// Итерация «Фикс BottomSheet и Экран Архива»: меню использует общий
+  /// `showAppSheet` — одна компактная ручка листа вместо стандартной полоски
+  /// Material (аудит 2.0, P2-16: нижний пункт не обрезается — лист
+  /// прокручивается).
   Future<void> _openAddMenu() async {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final _AddProviderChoice? choice =
-        await showModalBottomSheet<_AddProviderChoice>(
-          context: context,
-          // Аудит 2.0 (P2-16): нижний пункт обрезался кромкой на 720 px.
-          isScrollControlled: true,
-          showDragHandle: true,
-          builder: (BuildContext context) => SafeArea(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.sizeOf(context).height * 0.85,
-              ),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.lg,
-                        0,
-                        AppSpacing.lg,
-                        AppSpacing.xs,
-                      ),
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Text(
-                          l10n.providersSheetSubtitle,
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant,
-                              ),
-                        ),
-                      ),
-                    ),
-                    ListTile(
-                      key: const ValueKey<String>('providers-add-preset'),
-                      leading: const Icon(Icons.storefront_outlined),
-                      title: Text(l10n.providersAddPreset),
-                      subtitle: Text(l10n.providersAddPresetSubtitle),
-                      onTap: () =>
-                          Navigator.of(context).pop(_AddProviderChoice.preset),
-                    ),
-                    ListTile(
-                      key: const ValueKey<String>('providers-add-custom'),
-                      leading: const Icon(Icons.tune_outlined),
-                      title: Text(l10n.providersAddCustom),
-                      subtitle: Text(l10n.providersAddCustomSubtitle),
-                      onTap: () =>
-                          Navigator.of(context).pop(_AddProviderChoice.custom),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                  ],
+    final _AddProviderChoice? choice = await showAppSheet<_AddProviderChoice>(
+      context: context,
+      builder: (BuildContext sheetContext) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              0,
+              AppSpacing.lg,
+              AppSpacing.xs,
+            ),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                l10n.providersSheetSubtitle,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
           ),
-        );
+          ListTile(
+            key: const ValueKey<String>('providers-add-preset'),
+            leading: const Icon(Icons.storefront_outlined),
+            title: Text(l10n.providersAddPreset),
+            subtitle: Text(l10n.providersAddPresetSubtitle),
+            onTap: () =>
+                Navigator.of(sheetContext).pop(_AddProviderChoice.preset),
+          ),
+          ListTile(
+            key: const ValueKey<String>('providers-add-custom'),
+            leading: const Icon(Icons.tune_outlined),
+            title: Text(l10n.providersAddCustom),
+            subtitle: Text(l10n.providersAddCustomSubtitle),
+            onTap: () =>
+                Navigator.of(sheetContext).pop(_AddProviderChoice.custom),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
+      ),
+    );
     if (!mounted || choice == null) return;
     switch (choice) {
       case _AddProviderChoice.preset:
