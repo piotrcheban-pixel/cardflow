@@ -143,3 +143,15 @@ Owner-note: при попытке сгенерировать карточки п
 - `test/widget/app_storage_readonly_test.dart`,
   `test/widget/generation/{generation_screen,generation_preview_screen}_test.dart` —
   уведомления и сообщения UI.
+
+**Живая проверка Windows (`journal/storage-fix/verify.md` §5).**
+`integration_test/storage_fix_live_windows_test.dart` на реальном процессе и
+настоящем провайдере:
+- owner-сценарий (Low-процесс из каталога проекта): `storageReadOnly = true`,
+  в debug-логе — `attempt to write a readonly database`, генерация **не
+  заблокирована** (5 карточек, предпросмотр), импорт → `storageUnavailable`,
+  `generation_jobs` не вырос; снимок старта — `screens/10_readonly_notice_low.png`;
+- записываемое хранилище (копия БД владельца во временном каталоге): журнал
+  `done / cards_count=5`, в БД 397 карточек (+5). Данные владельца восстановлены
+  байт-в-байт. Артефакт `1.0.5+6`: ZIP `cardflow-1.0.5-windows.zip`
+  (22 806 514 Б, SHA-256 `BBB651C7…E04`), распакованный exe без Low-метки.

@@ -66,10 +66,32 @@ best-effort медиа (2) и обновлённый контракт «карт
 иллюстраций (2). Красная фаза — `journal/storage-fix/red-phase.txt`
 (assertion-level: `Expected: <карточки> Actual: GenerationException(storageUnavailable)`).
 
-**Следующий шаг:** push → CI; Windows-релиз `1.0.5+6`, живая проверка генерации
-(в т. ч. запуск из каталога проекта как у владельца) — результаты в
-`journal/storage-fix/verify.md`. Владельцу: ZIP распаковывать и запускать **вне
-каталога проекта** (иначе процесс Low и запись в `%APPDATA%` запрещена — L244).
+**Живая проверка Windows-релиза `1.0.5+6`** (`journal/storage-fix/verify.md` §5):
+- **owner-сценарий** (`integration_test/storage_fix_live_windows_test.dart`,
+  процесс Low из каталога проекта): `integrity=Low storageReadOnly=true`, в
+  debug-логе реальная причина `attempt to write a readonly database`, генерация
+  **не заблокирована** — 5 карточек, предпросмотр открылся; импорт →
+  `storageErrorUnavailable`, журнал не вырос. Снимок старта —
+  `screens/10_readonly_notice_low.png`: рабочий экран колод + уведомление
+  `storageReadOnlyNotice`.
+- **записываемое хранилище** (копия БД владельца во временном каталоге, Medium):
+  генерация 5 карточек, `generation_jobs = done / cards_count=5`, в БД 397
+  карточек (+5) — журнал и карточки сохранены.
+- Артефакт: `cardflow.exe` `FileVersion 1.0.5+6`; ZIP
+  `build/release-1.0.5/cardflow-1.0.5-windows.zip` (22 806 514 Б, SHA-256
+  `BBB651C7…E04`), копия — `Downloads\cardflow-1.0.5-windows.zip`; распакованный
+  exe без Low-метки (Medium) — запись доступна.
+- Данные владельца восстановлены байт-в-байт (`3005876E…9C0CE`,
+  `integrity_check = ok`, 14/392/448/163/28).
+
+**CI:** run
+[`46197929249`](https://github.com/piotrcheban-pixel/cardflow/actions/runs/46197929249)
+(`29ad569`, код итерации) — **9/9 job success**.
+
+**Следующий шаг:** push док-коммита с живой проверкой → CI (9/9). Владельцу: ZIP распаковывать и запускать
+**вне каталога проекта** (иначе процесс Low и запись в `%APPDATA%` запрещена —
+L244). Если запускать из проекта — приложение больше не «ломается» на
+генерации, но карточки сохранить не даст (L204/L249).
 
 ## Фикс BottomSheet и экран «Архив» (2026-11-28)
 

@@ -1,0 +1,166 @@
+00:00 +0: loading C:/Users/piotr/OneDrive/Desktop/CardFlow/integration_test/storage_fix_live_windows_test.dart
+Building Windows application...                                    34,9s
+√ Built build\windows\x64\runner\Debug\cardflow.exe
+00:00 +0: owner-сценарий: read-only папка данных не блокирует генерацию
+LIVE: integrity=Low storageReadOnly=true
+Генерация: сбой локального хранилища (save generation_jobs): save generation_jobs: DriftRemoteException: SqliteException(8): while executing statement, attempt to write a readonly database, attempt to write a readonly database (code 8) Causing statement: INSERT INTO "generation_jobs" ("id", "status", "created_at", "provider", "model", "tokens_used", "prompt_version", "error_code", "cards_count", "chunk_count", "files_json", "result_deck_id") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT("id") DO UPDATE SET "id" = ?, "status" = ?, "created_at" = ?, "provider" = ?, "model" = ?, "tokens_used" = ?, "prompt_version" = ?, "error_code" = ?, "cards_count" = ?, "chunk_count" = ?, "files_json" = ?, "result_deck_id" = ?, parameters: 3df8249e-06fa-4dcf-a1c0-dbe7c7822f98, running, 1795906259955, openai_compatible, deepseek-flash, null, gen-ru-v9, null, 0, 0, null, null, 3df8249e-06fa-4dcf-a1c0-dbe7c7822f98, running, 1795906259955, openai_compatible, deepseek-flash, null, gen-ru-v9, null, 0, 0, null, null
+Генерация: count_tokens: источник=estimate, ошибка=unsupported
+Генерация: план: стратегия=promptOnly, частей=1, партий=1, заказ=5, достижимо=5, калибровка=применена
+HTTP POST https://api.deepseek.com/chat/completions headers: {Content-Type: application/json, Authorization: ***}
+HTTP 400 badResponse POST https://api.deepseek.com/chat/completions (972 ms)
+Генерация: ошибка провайдера (HTTP 400), ответ: {"error":{"message":"This response_format type is unavailable now (request_id: 10a891f7-dda7-4873-bc07-382f485adea7)","type":"invalid_request_error","param":null,"code":"invalid_request_error"}}
+HTTP POST https://api.deepseek.com/chat/completions headers: {Content-Type: application/json, Authorization: ***}
+HTTP 200 POST https://api.deepseek.com/chat/completions (7773 ms)
+Генерация: ответ модели: {"cards":[{"front":"На каком физическом явлении основана работа трансформатора?","back":"На электромагнитной индукции: переменный магнитный поток первичной обмотки индуцирует ЭДС во вторичной обмотке.","card_type":"basic","tags":["трансформаторы","электромагнитная индукция"],"hint":"Речь идёт о возникновении ЭДС в проводнике при изменении пронизывающего его магнитного потока.","source_excerpt":null,"source_file":null,"section_id":null,"question_image_ids":[],"answer_image_ids":[],"image":null},{"front":"Как связаны напряжения на обмотках идеального трансформатора в режиме холостого хода с числами их витков?","back":"$\\frac{U_1}{U_2} = \\frac{N_1}{N_2}$","card_type":"basic","tags":["трансформаторы","коэффициент трансформации"],"hint":"Отношение напряжений равно отношению чисел витков.","source_excerpt":null,"source_file":null,"section_id":null,"question_image_ids":[],"answer_image_ids":[],"image":null},{"front":"По какому признаку судят, что трансформатор является повышающим?","back":"По числу витков: если $N_2 > N_1$, то $U_2 > U_1$ и трансформатор повышающий.","card_type":"basic","tags":["трансформаторы","повышающий трансформатор"],"hint":"Сравните числа витков вторичной и первичной обмоток.","source_excerpt":null,"source_file":null,"section_id":null,"question_image_ids":[],"answer_image_ids":[],"image":null},{"front":"Почему сердечник трансформатора набирают из тонких изолированных друг от друга листов электротехнической стали?","back":"Чтобы уменьшить потери энергии на вихревые токи (токи Фуко).","card_type":"basic","tags":["трансформаторы","вихревые токи"],"hint":"Изоляция между листами ограничивает пути для индукционных токов в массе стали.","source_excerpt":null,"source_file":null,"section_id":null,"question_image_ids":[],"answer_image_ids":[],"image":null},{"front":"Почему трансформатор не может работать при питании от источника постоянного тока?","back":"Постоянный ток создаёт неизменный магнитный поток, поэтому ЭДС индукции во вторичной обмотке не возникае…
+Генерация: калибровка токенов: TokenCalibrationReport(samples: 1, facts: 1/1, withoutUsage: 0, failed: 0, inputRatio: 0.73)
+  фрагмент 1, попытка 1: план 8936, запрос 8943, факт 6511 (x0.73)
+Генерация: итог: запрошено=5, создано=5, партий=1, упало=0, оборвано=0, спасено=0, сбоев картинок=0, исчерпанных разделов=0
+Генерация: метрики: requested=5; accepted=5; generated=5; invalid=0; duplicates=0; input_tokens=6511; output_tokens=1530; requests=1; yield_per_1k_input_tokens=0.7679311933650745; acceptance_rate=1.0; duplicate_rate=0.0; requests_per_10_cards=2.0; batch_p50_ms=8870; batch_p95_ms=8870;
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: empty
+  Actual: [
+            GenerationJobRow:GenerationJobRow(id: 4b7c394e-0f98-4c98-99ff-97b471c192b3, status:
+done, createdAt: 1794681277390, provider: openai_compatible, model: deepseek-flash, tokensUsed:
+1609, promptVersion: gen-ru-v2, errorCode: null, cardsCount: 0, chunkCount: 1, filesJson:
+["1_Характеристика_минералов.pdf","2_Приложение_8_Форма_описания_горных_пород.pdf","3_Приложение_9_Метаморфические_горные_породы.pdf"],
+resultDeckId: null),
+            GenerationJobRow:GenerationJobRow(id: 1586ee3b-e04d-4b6b-80b1-1b96196e43fb, status:
+done, createdAt: 1794681287270, provider: openai_compatible, model: deepseek-flash, tokensUsed:
+1426, promptVersion: gen-ru-v2, errorCode: null, cardsCount: 0, chunkCount: 1, filesJson:
+["1_Характеристика_минералов.pdf","2_Приложение_8_Форма_описания_горных_пород.pdf","3_Приложение_9_Метаморфические_горные_породы.pdf"],
+resultDeckId: null),
+            GenerationJobRow:GenerationJobRow(id: bf16ff58-9357-4db4-9be2-11f821c8055f, status:
+done, createdAt: 1794686781653, provider: openai_compatible, model: deepseek-flash, tokensUsed:
+1558, promptVersion: gen-ru-v2, errorCode: null, cardsCount: 0, chunkCount: 1, filesJson:
+["1_Характеристика_минералов.pdf","2_Приложение_8_Форма_описания_горных_пород.pdf","3_Приложение_9_Метаморфические_горные_породы.pdf"],
+resultDeckId: null),
+            GenerationJobRow:GenerationJobRow(id: 3c9ba101-21c3-474a-b2df-995fcbfe1098, status:
+done, createdAt: 1794686789924, provider: openai_compatible, model: deepseek-flash, tokensUsed:
+1336, promptVersion: gen-ru-v2, errorCode: null, cardsCount: 0, chunkCount: 1, filesJson:
+["1_Характеристика_минералов.pdf","2_Приложение_8_Форма_описания_горных_пород.pdf","3_Приложение_9_Метаморфические_горные_породы.pdf"],
+resultDeckId: null),
+            GenerationJobRow:GenerationJobRow(id: 66073ca8-5b6c-44a2-9e8a-12c58f15c248, status:
+done, createdAt: 1794686905346, provider: openai_compatible, model: deepseek-chat, tokensUsed: 1249,
+promptVersion: gen-ru-v2, errorCode: null, cardsCount: 0, chunkCount: 1, filesJson:
+["1_Характеристика_минералов.pdf","2_Приложение_8_Форма_описания_горных_пород.pdf","3_Приложение_9_Метаморфические_горные_породы.pdf"],
+resultDeckId: null),
+            GenerationJobRow:GenerationJobRow(id: af95be9b-7551-4d48-960f-76d215b1b52a, status:
+done, createdAt: 1794694105045, provider: openai_compatible, model: deepseek-flash, tokensUsed:
+1502, promptVersion: gen-ru-v2, errorCode: null, cardsCount: 0, chunkCount: 1, filesJson:
+["1_Характеристика_минералов.pdf","2_Приложение_8_Форма_описания_горных_пород.pdf","3_Приложение_9_Метаморфические_горные_породы.pdf"],
+resultDeckId: null),
+            GenerationJobRow:GenerationJobRow(id: be277252-cfde-4a3b-ad9b-ba3c0408b9a2, status:
+done, createdAt: 1794694113837, provider: openai_compatible, model: deepseek-flash, tokensUsed:
+1416, promptVersion: gen-ru-v2, errorCode: null, cardsCount: 0, chunkCount: 1, filesJson:
+["1_Характеристика_минералов.pdf","2_Приложение_8_Форма_описания_горных_пород.pdf","3_Приложение_9_Метаморфические_горные_породы.pdf"],
+resultDeckId: null),
+            GenerationJobRow:GenerationJobRow(id: 7a5f9223-9fd4-4d0e-a9c4-db7ed024626a, status:
+error, createdAt: 1794694173695, provider: openai_compatible, model: deepseek-flash, tokensUsed: 0,
+promptVersion: gen-ru-v2, errorCode: invalidResponse, cardsCount: 0, chunkCount: 1, filesJson:
+["1.docx"], resultDeckId: null),
+            GenerationJobRow:GenerationJobRow(id: 8a43ab26-1a96-41a6-987a-c1c44ffdc8dd, status:
+done, createdAt: 1794733698050, provider: openai_compatible, model: deepseek-reasoner, tokensUsed:
+1108, promptVersion: gen-ru-v2, errorCode: null, cardsCount: 0, chunkCount: 1, filesJson:
+["3_Приложение_9_Метаморфические_горные_породы.pdf"], resultDeckId: null),
+            GenerationJobRow:GenerationJobRow(id: 1ebc9382-1036-4b1a-9900-db5de5d57f61, status:
+done, createdAt: 1794733705493, provider: openai_compatible, model: deepseek-reasoner, tokensUsed:
+1089, promptVersion: gen-ru-v2, errorCode: null, cardsCount: 0, chunkCount: 1, filesJson:
+["3_Приложение_9_Метаморфические_горные_породы.pdf"], resultDeckId: null),
+            GenerationJobRow:GenerationJobRow(id: e5a0bcd6-c2fa-4e46-abc8-8bbb6dff1d8b, status:
+done, createdAt: 1794733730479, provider: openai_compatible, model: deepseek-reasoner, tokensUsed:
+11336, promptVersion: gen-ru-v2, errorCode: null, cardsCount: 20, chunkCount: 1, filesJson:
+["2.docx"], resultDeckId: 7d9e3edb-f1e0-4ca2-854f-8d8e5a75852e),
+            GenerationJobRow:GenerationJobRow(id: f174e507-7fab-4282-99b4-0bb5b10d0a44, status:
+error, createdAt: 1794751504925, provider: openai_compatible, model: deepseek-flash, tokensUsed: 0,
+promptVersion: gen-ru-v3, errorCode: truncated, cardsCount: 0, chunkCount: 2, filesJson:
+["ЛР3_Трехфазная_цепь_звездой_заполненный_журнал.pdf"], resultDeckId: null),
+            GenerationJobRow:GenerationJobRow(id: 84aa6d60-400a-47c8-9163-76bdbd19d87d, status:
+done, createdAt: 1794751777144, provider: openai_compatible, model: deepseek-flash, tokensUsed:
+9709, promptVersion: gen-ru-v3, errorCode: null, cardsCount: 20, chunkCount: 1, filesJson:
+["1.docx"], resultDeckId: f6222922-d961-444e-b61f-95b3ea699c1a),
+            GenerationJobRow:GenerationJobRow(id: 12eb9fea-c3f2-484d-9c57-ba9dace3ff90, status:
+done, createdAt: 1794758299096, provider: openai_compatible, model: deepseek-flash, tokensUsed:
+10623, promptVersion: gen-ru-v4, errorCode: null, cardsCount: 20, chunkCount: 1, filesJson:
+["3.docx"], resultDeckId: 823bfff0-100b-4cd7-bdeb-214959c224da),
+            GenerationJobRow:GenerationJobRow(id: fa15ed1a-1b73-41ee-8240-c48a7f6a755c, status:
+done, createdAt: 1794758861174, provider: openai_compatible, model: deepseek-flash, tokensUsed:
+1384, promptVersion: gen-ru-v4, errorCode: null, cardsCount: 0, chunkCount: 1, filesJson:
+["1_Характеристика_минералов.pdf"], resultDeckId: null),
+            GenerationJobRow:GenerationJobRow(id: 24605600-1f8b-4383-88a3-7ccc1d8abbbf, status:
+error, createdAt: 1794766085455, provider: openai_compatible, model: deepseek-flash, tokensUsed: 0,
+promptVersion: gen-ru-v4, errorCode: invalidResponse, cardsCount: 0, chunkCount: 1, filesJson: null,
+resultDeckId: null),
+            GenerationJobRow:GenerationJobRow(id: 2b2d5c61-f24c-4a4b-be92-049597bb6d12, status:
+done, createdAt: 1794766214876, provider: openai_compatible, model: deepseek-flash, tokensUsed:
+4598, promptVersion: gen-ru-v4, errorCode: null, cardsCount: 13, chunkCount: 1, filesJson:
+["1_Характеристика_минералов.pdf"], resultDeckId: 00baad74-35d8-4866-b328-c8ba43a8fc0c),
+            GenerationJobRow:GenerationJobRow(id: 300ab344-dacb-4a8f-9973-8832933827c6, status:
+error, createdAt: 1794771934581, provider: openai_compatible, model: deepseek-flash, tokensUsed: 0,
+promptVersion: gen-ru-v4, errorCode: invalidResponse, cardsCount: 0, chunkCount: 1, filesJson: null,
+resultDeckId: null),
+            GenerationJobRow:GenerationJobRow(id: 2c56db4e-9df6-4cdc-80ac-1e72cc505a2b, status:
+partial, createdAt: 1794772012861, provider: openai_compatible, model: deepseek-flash, tokensUsed:
+42552, promptVersion: gen-ru-v4, errorCode: truncated, cardsCount: 80, chunkCount: 11, filesJson:
+["РГР_Вариант_30_Подготовка_к_защите.pdf"], resultDeckId: null),
+            GenerationJobRow:GenerationJobRow(id: edfce8d4-0f5c-4200-8de6-f4aea0272a5b, status:
+done, createdAt: 1794806308302, provider: openai_compatible, model: deepseek-flash, tokensUsed:
+12021, promptVersion: gen-ru-v5, errorCode: null, cardsCount: 20, chunkCount: 2, filesJson: null,
+resultDeckId: null),
+            GenerationJobRow:GenerationJobRow(id: 8b4bb51f-f3ef-47dc-b527-4847e7e6b8b8, status:
+done, createdAt: 1794806401250, provider: openai_compatible, model: deepseek-flash, tokensUsed:
+9260, promptVersion: gen-ru-v5, errorCode: null, cardsCount: 20, chunkCount: 1, filesJson: null,
+resultDeckId: null),
+            GenerationJobRow:GenerationJobRow(id: e0715713-4b8d-40f5-9c66-1127c99f2ebe, status:
+done, createdAt: 1794806435788, provider: openai_compatible, model: deepseek-flash, tokensUsed:
+9080, promptVersion: gen-ru-v5, errorCode: null, cardsCount: 20, chunkCount: 1, filesJson: null,
+resultDeckId: null),
+            GenerationJobRow:GenerationJobRow(id: b47206e7-def2-432e-9f7f-d2e852d2b269, status:
+partial, createdAt: 1794806515094, provider: openai_compatible, model: deepseek-flash, tokensUsed:
+45327, promptVersion: gen-ru-v5, errorCode: truncated, cardsCount: 71, chunkCount: 6, filesJson:
+["ЛР3_Подробное_объяснение_работы.docx"], resultDeckId: 086b3f35-a231-4f8b-8f9f-5d5b7242020f),
+            GenerationJobRow:GenerationJobRow(id: 7816d80a-409b-4a4b-8922-6beaa7a11075, status:
+done, createdAt: 1794850704286, provider: openai_compatible, model: deepseek-flash, tokensUsed:
+10510, promptVersion: gen-ru-v6, errorCode: null, cardsCount: 15, chunkCount: 1, filesJson: null,
+resultDeckId: 6eea4501-c9be-44f7-b937-02a9af0d52d8),
+            ...
+          ]
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///C:/Users/piotr/OneDrive/Desktop/CardFlow/integration_test/storage_fix_live_windows_test.dart:162:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///C:/Users/piotr/OneDrive/Desktop/CardFlow/integration_test/storage_fix_live_windows_test.dart line 162
+The test description was:
+  owner-сценарий: read-only папка данных не блокирует генерацию
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:15 +0 -1: owner-сценарий: read-only папка данных не блокирует генерацию [E]
+  Test failed. See exception logs above.
+  The test description was: owner-сценарий: read-only папка данных не блокирует генерацию
+  
+00:15 +0 -1: записываемое хранилище: журнал и карточки сохраняются
+Генерация: count_tokens: источник=estimate, ошибка=unsupported
+Генерация: план: стратегия=promptOnly, частей=1, партий=1, заказ=5, достижимо=5, калибровка=применена
+HTTP POST https://api.deepseek.com/chat/completions headers: {Content-Type: application/json, Authorization: ***}
+HTTP 400 badResponse POST https://api.deepseek.com/chat/completions (863 ms)
+Генерация: ошибка провайдера (HTTP 400), ответ: {"error":{"message":"This response_format type is unavailable now (request_id: 5dc6780d-2ae5-4b21-a98e-b5ed052b83d5)","type":"invalid_request_error","param":null,"code":"invalid_request_error"}}
+HTTP POST https://api.deepseek.com/chat/completions headers: {Content-Type: application/json, Authorization: ***}
+HTTP 200 POST https://api.deepseek.com/chat/completions (8849 ms)
+Генерация: ответ модели: {"cards":[{"front":"На каком физическом явлении основана работа трансформатора?","back":"На явлении электромагнитной индукции: переменный магнитный поток в сердечнике наводит ЭДС в обмотках.","card_type":"basic","tags":["трансформаторы","электромагнитная индукция"],"hint":"Речь идёт о возникновении ЭДС при изменении магнитного потока.","source_excerpt":null,"source_file":null,"section_id":null,"question_image_ids":[],"answer_image_ids":[],"image":null},{"front":"Как связаны напряжения на первичной и вторичной обмотках идеального трансформатора с числами их витков?","back":"$\\frac{U_1}{U_2} = \\frac{N_1}{N_2}$","card_type":"basic","tags":["трансформаторы","коэффициент трансформации"],"hint":"Отношение напряжений равно отношению чисел витков.","source_excerpt":null,"source_file":null,"section_id":null,"question_image_ids":[],"answer_image_ids":[],"image":null},{"front":"Почему при подключении первичной обмотки трансформатора к источнику постоянного тока во вторичной обмотке не возникает ЭДС?","back":"Постоянный ток создаёт неизменный магнитный поток, а ЭДС индуцируется только при его изменении.","card_type":"basic","tags":["трансформаторы","постоянный ток"],"hint":"Свяжите ответ с условием возникновения ЭДС индукции.","source_excerpt":null,"source_file":null,"section_id":null,"question_image_ids":[],"answer_image_ids":[],"image":null},{"front":"Зачем магнитопровод трансформатора набирают из тонких изолированных листов электротехнической стали?","back":"Чтобы уменьшить вихревые токи (токи Фуко) и потери энергии на нагревание сердечника.","card_type":"basic","tags":["трансформаторы","потери энергии"],"hint":"Подумайте о токах, текущих внутри массивного металла в переменном поле.","source_excerpt":null,"source_file":null,"section_id":null,"question_image_ids":[],"answer_image_ids":[],"image":null},{"front":"Какое соотношение мощностей и токов выполняетс­я для идеального трансформатора?","back":"$U_1 I_1 = U_2 I_2$, то есть мощность первичной обмотки равна мощности втори…
+Генерация: калибровка токенов: TokenCalibrationReport(samples: 1, facts: 1/1, withoutUsage: 0, failed: 0, inputRatio: 0.73)
+  фрагмент 1, попытка 1: план 8936, запрос 8943, факт 6511 (x0.73)
+Генерация: итог: запрошено=5, создано=5, партий=1, упало=0, оборвано=0, спасено=0, сбоев картинок=0, исчерпанных разделов=0
+Генерация: метрики: requested=5; accepted=5; generated=5; invalid=0; duplicates=0; input_tokens=6511; output_tokens=1796; requests=1; yield_per_1k_input_tokens=0.7679311933650745; acceptance_rate=1.0; duplicate_rate=0.0; requests_per_10_cards=2.0; batch_p50_ms=9723; batch_p95_ms=9723;
+LIVE: job=618d076e-4e19-42d1-8e59-d31ae781983d status=done cards_count=5 db_cards=397
+00:28 +1 -1: (tearDownAll)
+00:28 +1 -1: Some tests failed.
+
+Failing tests:
+  C:/Users/piotr/OneDrive/Desktop/CardFlow/integration_test/storage_fix_live_windows_test.dart: owner-сценарий: read-only папка данных не блокирует генерацию
