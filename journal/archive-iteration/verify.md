@@ -101,11 +101,17 @@
 | Router | `green-router-unit.txt` | 18 верхнеуровневых маршрутов, имя `archive` |
 | `analyze --no-pub lib test tool` | `analyze-final.txt` | **No issues found!** |
 | `dart format --set-exit-if-changed lib test tool` | `format-final.txt` | **0 changed** (758 файлов) |
-| Полный прогон | `green-full.txt` | **3335 passed + 21 skipped, exit 0** (+13 к baseline) |
-| Покрытие | `coverage.txt` | **90,9 % (27767/30540)**, порог 80 % пройден |
+| Полный прогон | `green-full.txt` | **3336 passed + 21 skipped, exit 0** (+14 к baseline) |
+| Покрытие | `coverage-final.txt` | **90,9 % (27770/30544)**, порог 80 % пройден |
 | Версия | `green-version.txt` | `1.0.4+5`, `appVersion = '1.0.4'` |
 
-Покрытие новых файлов: `archive_screen.dart` 98,3 % (114/116),
+Первый полный прогон до правки контракта маршрутизатора упал ровно на
+`test/unit/ui/app_router_test.dart` (ожидалось 17 верхнеуровневых маршрутов,
+стало 18); тест обновлён (`4985192`), финальный прогон зелёный. После
+выравнивания сетки колод (`d6e7f58`) полный прогон и покрытие перемерены на
+финальном коде — числа выше.
+
+Покрытие новых файлов: `archive_screen.dart` 98,3 % (116/118),
 `deck_card_tile.dart` 100 % (134/134), `app_dialogs.dart` 99,1 % (106/107),
 `app_sidebar.dart` 93,8 % (195/208).
 
