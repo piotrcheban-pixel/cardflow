@@ -1,0 +1,5 @@
+00:00 +0: loading C:/Users/piotr/OneDrive/Desktop/CardFlow/test/integration/generation_storage_readonly_flow_test.dart
+00:00 +0: read-only БД: карточки возвращаются, журнал помечен недоступным
+00:00 +1: read-only БД: импорт честно сообщает storageUnavailable
+00:00 +2: read-only БД: реальная причина сбоя — в details исключения
+00:00 +3: All tests passed!

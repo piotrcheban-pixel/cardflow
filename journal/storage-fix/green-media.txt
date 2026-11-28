@@ -1,0 +1,4 @@
+00:00 +0: loading C:/Users/piotr/OneDrive/Desktop/CardFlow/test/unit/data/generation/drift_generation_card_store_media_degradation_test.dart
+00:00 +0: недоступный каталог медиа: карточка сохраняется без картинки
+00:00 +1: карточки без картинок не задеты сбоем медиа
+00:00 +2: All tests passed!

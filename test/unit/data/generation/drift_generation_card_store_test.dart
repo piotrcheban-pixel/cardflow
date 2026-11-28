@@ -17,6 +17,7 @@ import 'package:cardflow/domain/generation/card_image_kind.dart';
 import 'package:cardflow/domain/generation/generated_card_image.dart';
 import 'package:cardflow/domain/generation/generated_card_image_side.dart';
 import 'package:cardflow/domain/generation/generation_attachment.dart';
+import 'package:cardflow/domain/generation/generation_card_store.dart';
 import 'package:cardflow/domain/generation/generation_job.dart';
 
 import '../../data/db/test_support.dart';
@@ -392,20 +393,27 @@ void main() {
       expect(empty.isEmpty, isTrue);
     });
 
-    test('картинка без MediaStore — StateError и откат', () async {
-      await expectLater(
-        store.importGeneratedCards(
+    // ADR-059: отсутствие MediaStore — ошибка проводки, но карточка важнее
+    // иллюстрации: импорт завершается без картинки, потеря считается числом.
+    // До итерации «Фикс сохранения данных генерации» здесь ожидался StateError
+    // с откатом всей транзакции — это и блокировало сохранение карточек.
+    test(
+      'картинка без MediaStore — карточка сохраняется без картинки',
+      () async {
+        final GenerationImportResult result = await store.importGeneratedCards(
           deckId: null,
           deckName: 'Колода',
           cards: <GeneratedCard>[cardWithImage()],
           jobId: 'job-1',
           now: now,
-        ),
-        throwsStateError,
-      );
-      expect(await db.select(db.cards).get(), isEmpty);
-      expect(await db.select(db.media).get(), isEmpty);
-      expect(await db.select(db.decks).get(), isEmpty);
-    });
+        );
+
+        expect(result.importedCards, 1);
+        expect(result.failedImages, 1);
+        final CardRow cardRow = (await db.select(db.cards).get()).single;
+        expect(CardMediaSides.decode(cardRow.mediaJson).isEmpty, isTrue);
+        expect(await db.select(db.media).get(), isEmpty);
+      },
+    );
   });
 }

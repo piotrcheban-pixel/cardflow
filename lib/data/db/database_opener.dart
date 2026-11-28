@@ -45,7 +45,11 @@ const List<String> sqliteSidecarSuffixes = <String>['-journal', '-wal', '-shm'];
 /// Результат открытия БД приложения.
 class OpenedDatabase {
   /// Создаёт результат открытия.
-  const OpenedDatabase({required this.database, this.corruptedFile});
+  const OpenedDatabase({
+    required this.database,
+    this.corruptedFile,
+    this.storageReadOnly = false,
+  });
 
   /// Открытая (и уже мигрированная) база данных.
   final AppDatabase database;
@@ -53,6 +57,14 @@ class OpenedDatabase {
   /// Файл повреждённой БД после переименования (ADR-057); `null`, если
   /// аварийное восстановление не понадобилось.
   final File? corruptedFile;
+
+  /// Файл БД открыт только для чтения: запись невозможна (ADR-059).
+  ///
+  /// Так выглядит запуск из Low-integrity процесса (например, exe в каталоге
+  /// проекта с Low-меткой): чтение библиотеки работает, первая запись падает
+  /// `attempt to write a readonly database`. Приложение не переносит данные
+  /// (ADR-005) и не падает: показывает причину и продолжает работу.
+  final bool storageReadOnly;
 }
 
 /// Открывает файловую БД приложения и возвращает drift-класс.
@@ -85,7 +97,10 @@ Future<OpenedDatabase> openAppDatabaseWithRecovery({
   final File file = File(p.join(dataDirectory.path, appDatabaseFileName));
   await backupBeforeMigration(file);
   try {
-    return OpenedDatabase(database: await _openMigrated(file));
+    return OpenedDatabase(
+      database: await _openMigrated(file),
+      storageReadOnly: isDatabaseReadOnly(file),
+    );
   } on Object catch (error, stack) {
     // Диагноз ставится прямым чтением файла `sqlite3` (тот же изолят): drift
     // в фоновом изоляте оборачивает исключение SQLite в `DriftRemoteException`,
@@ -100,6 +115,7 @@ Future<OpenedDatabase> openAppDatabaseWithRecovery({
       return OpenedDatabase(
         database: await _openMigrated(file),
         corruptedFile: corrupted,
+        storageReadOnly: isDatabaseReadOnly(file),
       );
     }
     if (cause != null && isDatabaseAccessFailure(cause)) {
@@ -256,6 +272,54 @@ bool isDatabaseAccessFailure(Object error) {
     SqlError.SQLITE_AUTH,
   };
   return accessCodes.contains(error.resultCode);
+}
+
+/// Доступна ли запись в файл БД (проба без изменения данных, ADR-059).
+///
+/// SQLite при отсутствии прав открывает файл **read-only** и не сообщает об
+/// этом: приложение выглядит рабочим, пока не попробует записать. Поэтому
+/// проба делает настоящую запись — пишет обратно **то же** значение
+/// `PRAGMA user_version` (заголовок БД, логически ничего не меняется; так же
+/// устроена проба `_probeDatabaseFile`). `BEGIN IMMEDIATE` для этого не годится:
+/// на read-only соединении SQLite берёт блокировку и падает только на реальной
+/// записи (проверено на Windows: `INSERT` → `SQLITE_READONLY`, `BEGIN` → успех).
+///
+/// `false` — запись недоступна: `SQLITE_READONLY` (8), `SQLITE_PERM` (3),
+/// `SQLITE_CANTOPEN` (14), `SQLITE_AUTH` (23) — нет прав на файл или каталог.
+/// Занятая другим соединением БД (`SQLITE_BUSY`/`SQLITE_LOCKED`) и прочие
+/// сбои **не** объявляются read-only: пугать пользователя ложной причиной
+/// нельзя, а реальный сбой записи всплывёт на своём шаге.
+///
+/// Проба идёт отдельным соединением `sqlite3`, а не через drift: ошибки
+/// фонового изолята drift оборачивает так, что код SQLite не прочитать.
+bool isDatabaseReadOnly(File file) {
+  if (!file.existsSync()) return false;
+  Database? database;
+  try {
+    database = sqlite3.open(file.path);
+    final ResultSet rows = database.select('PRAGMA user_version');
+    final Object? version = rows.isEmpty ? null : rows.first.columnAt(0);
+    if (version is int) {
+      database.execute('PRAGMA user_version = $version');
+    }
+    return false;
+  } on SqliteException catch (error) {
+    const Set<int> deniedCodes = <int>{
+      SqlError.SQLITE_PERM,
+      SqlError.SQLITE_READONLY,
+      SqlError.SQLITE_CANTOPEN,
+      SqlError.SQLITE_AUTH,
+    };
+    return deniedCodes.contains(error.resultCode);
+  } on Object {
+    return false;
+  } finally {
+    try {
+      database?.close();
+    } on Object {
+      // Соединение пробы уже разорвано сбоем — важен результат проверки.
+    }
+  }
 }
 
 /// `yyyyMMdd_HHmmss` в локальном времени — суффикс отложенного файла.

@@ -1,0 +1,5 @@
+00:00 +0: loading C:/Users/piotr/OneDrive/Desktop/CardFlow/test/unit/data/db/database_writable_probe_test.dart
+00:00 +0: записываемая БД: проба не сообщает read-only
+00:00 +1: read-only файл: проба true, а открытие БД всё ещё удаётся
+00:00 +2: нет файла: проба не пугает пользователя read-only
+00:00 +3: All tests passed!

@@ -12,6 +12,7 @@ class GenerationImportResult {
     required this.deckId,
     required this.importedCards,
     required this.skippedDuplicates,
+    this.failedImages = 0,
   });
 
   /// Колода, куда импортированы карточки.
@@ -22,6 +23,14 @@ class GenerationImportResult {
 
   /// Сколько дублей отсеяно внутри транзакции.
   final int skippedDuplicates;
+
+  /// Сколько иллюстраций не удалось записать (нет прав на каталог медиа,
+  /// занятый файл, нет места).
+  ///
+  /// Карточки при этом сохранены (ADR-059): файл иллюстрации — не данные
+  /// пользователя, и его потеря не должна отменять импорт. Число показывается
+  /// в UI, чтобы недобор не был «тихим» (ретро TASK 04).
+  final int failedImages;
 }
 
 /// Хранилище-импортёр сгенерированных карточек.

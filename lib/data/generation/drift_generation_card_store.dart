@@ -20,6 +20,7 @@ import 'package:cardflow/domain/generation/generated_card_json.dart';
 import 'package:cardflow/domain/generation/generation_card_store.dart';
 import 'package:cardflow/domain/generation/generation_error.dart';
 import 'package:cardflow/domain/generation/generation_failure_reason.dart';
+import 'package:cardflow/domain/generation/storage_failure.dart';
 import 'package:cardflow/domain/generation/image_bytes.dart';
 
 /// Импорт карточек поверх drift-БД.
@@ -86,6 +87,7 @@ class DriftGenerationCardStore implements GenerationCardStore {
     final int epochNow = toEpochMs(utcNow);
 
     final List<String> writtenPaths = <String>[];
+    var failedImages = 0;
     try {
       return await database.transaction<GenerationImportResult>(() async {
         final String resolvedDeckId = await _resolveDeck(
@@ -115,6 +117,7 @@ class DriftGenerationCardStore implements GenerationCardStore {
             final _PreparedImage? prepared = await _writeImage(
               image,
               writtenPaths,
+              onStorageFailure: () => failedImages++,
             );
             if (prepared != null) questionImages.add(prepared);
           }
@@ -123,6 +126,7 @@ class DriftGenerationCardStore implements GenerationCardStore {
             final _PreparedImage? prepared = await _writeImage(
               image,
               writtenPaths,
+              onStorageFailure: () => failedImages++,
             );
             if (prepared != null) answerImages.add(prepared);
           }
@@ -145,21 +149,18 @@ class DriftGenerationCardStore implements GenerationCardStore {
           }
         }
 
-        await (database.update(
-          database.generationJobs,
-        )..where((table) => table.id.equals(jobId))).write(
-          GenerationJobsCompanion(resultDeckId: Value<String>(resolvedDeckId)),
-        );
+        await _markJobResultDeck(jobId, resolvedDeckId);
 
         return GenerationImportResult(
           deckId: resolvedDeckId,
           importedCards: accepted.length,
           skippedDuplicates: skippedDuplicates,
+          failedImages: failedImages,
         );
       });
-    } catch (_) {
+    } on Object catch (error) {
       await _deleteFiles(writtenPaths);
-      rethrow;
+      throw _importFailure(error);
     }
   }
 
@@ -189,6 +190,7 @@ class DriftGenerationCardStore implements GenerationCardStore {
     final int epochNow = toEpochMs(utcNow);
 
     final List<String> writtenPaths = <String>[];
+    var failedImages = 0;
     try {
       return await database.transaction<GenerationImportResult>(() async {
         final List<CardDraftRow> pendingRows =
@@ -235,6 +237,7 @@ class DriftGenerationCardStore implements GenerationCardStore {
             final _PreparedImage? prepared = await _writeImage(
               image,
               writtenPaths,
+              onStorageFailure: () => failedImages++,
             );
             if (prepared != null) questionImages.add(prepared);
           }
@@ -243,6 +246,7 @@ class DriftGenerationCardStore implements GenerationCardStore {
             final _PreparedImage? prepared = await _writeImage(
               image,
               writtenPaths,
+              onStorageFailure: () => failedImages++,
             );
             if (prepared != null) answerImages.add(prepared);
           }
@@ -281,21 +285,18 @@ class DriftGenerationCardStore implements GenerationCardStore {
             updatedAt: Value<int>(epochNow),
           ),
         );
-        await (database.update(
-          database.generationJobs,
-        )..where((table) => table.id.equals(runId))).write(
-          GenerationJobsCompanion(resultDeckId: Value<String>(resolvedDeckId)),
-        );
+        await _markJobResultDeck(runId, resolvedDeckId);
 
         return GenerationImportResult(
           deckId: resolvedDeckId,
           importedCards: accepted.length,
           skippedDuplicates: skippedDuplicates,
+          failedImages: failedImages,
         );
       });
-    } catch (_) {
+    } on Object catch (error) {
       await _deleteFiles(writtenPaths);
-      rethrow;
+      throw _importFailure(error);
     }
   }
 
@@ -340,13 +341,50 @@ class DriftGenerationCardStore implements GenerationCardStore {
     return deckId;
   }
 
+  /// Сбой импорта → доменный код хранилища, если причина в локальном
+  /// хранилище (ADR-059).
+  ///
+  /// Раньше сбой транзакции доходил до UI сырым исключением, и предпросмотр
+  /// показывал общую строку «Не удалось добавить карточки». Теперь
+  /// `storageUnavailable` говорит, что именно недоступно; собственные ошибки
+  /// (`StateError` про ненайденную колоду) остаются как есть.
+  Object _importFailure(Object error) {
+    if (error is GenerationException) return error;
+    if (!isStorageFailure(error)) return error;
+    return GenerationException(
+      GenerationErrorCode.storageUnavailable,
+      details: 'import cards: ${error.runtimeType}: $error',
+      failureReason: GenerationFailureReason.storage,
+    );
+  }
+
+  /// Пишет колоду результата в журнал задания; сбой не отменяет импорт.
+  ///
+  /// Карточки к этому моменту уже записаны, а указатель колоды — диагностика
+  /// (A8.5 шаг 12). Откатывать из-за него данные пользователя нельзя (ADR-059).
+  Future<void> _markJobResultDeck(String jobId, String deckId) async {
+    try {
+      await (database.update(database.generationJobs)
+            ..where((table) => table.id.equals(jobId)))
+          .write(GenerationJobsCompanion(resultDeckId: Value<String>(deckId)));
+    } on Object {
+      // Журнал недоступен — указатель не критичен для карточек.
+    }
+  }
+
   /// Пишет иллюстрацию в `MediaStore` и готовит строку `media`.
   /// С 7.14 рядом с файлом пишутся метаданные атрибуции и флаг заглушки
   /// (`<путь>.meta.json`): провайдер, ссылка, автор, лицензия, запрос модели.
+  ///
+  /// ADR-059: сбой записи файла (нет прав на каталог, занятый путь, нет места)
+  /// **не отменяет карточку** — иллюстрация пропускается, импорт продолжается,
+  /// [onStorageFailure] считает потерю для UI. Метаданные не критичны: их сбой
+  /// карточку и файл не трогает.
   Future<_PreparedImage?> _writeImage(
     GeneratedCardImage? image,
-    List<String> writtenPaths,
-  ) async {
+    List<String> writtenPaths, {
+    void Function()? onStorageFailure,
+  }) async {
     if (image == null) return null;
     // Пустые/повреждённые байты или MIME, не совпадающий с сигнатурой, — не
     // изображение: не пишем файл и не создаём строку `media` (7.19).
@@ -356,24 +394,36 @@ class DriftGenerationCardStore implements GenerationCardStore {
     }
     final MediaStore? store = mediaStore;
     if (store == null) {
-      throw StateError('MediaStore не настроен для иллюстрации карточки');
+      // Отсутствие MediaStore — ошибка проводки, но карточка важнее картинки:
+      // фиксируем потерю числом, а не отменой всей транзакции.
+      onStorageFailure?.call();
+      return null;
     }
     final String id = _uuid.v4();
     final String path = 'media/$id.${image.fileExtension}';
-    await store.writeMedia(relativePath: path, bytes: image.bytes);
+    try {
+      await store.writeMedia(relativePath: path, bytes: image.bytes);
+    } on Object {
+      onStorageFailure?.call();
+      return null;
+    }
     writtenPaths.add(path);
-    await store.writeMetadata(
-      relativePath: path,
-      metadata: MediaMetadata(
-        provider: image.provider,
-        sourceUrl: image.sourceUrl,
-        author: image.author,
-        license: image.license,
-        query: image.query.trim().isEmpty ? null : image.query.trim(),
-        fallbackQuery: image.fallbackQuery,
-        kind: image.kind,
-      ),
-    );
+    try {
+      await store.writeMetadata(
+        relativePath: path,
+        metadata: MediaMetadata(
+          provider: image.provider,
+          sourceUrl: image.sourceUrl,
+          author: image.author,
+          license: image.license,
+          query: image.query.trim().isEmpty ? null : image.query.trim(),
+          fallbackQuery: image.fallbackQuery,
+          kind: image.kind,
+        ),
+      );
+    } on Object {
+      // Метаданные атрибуции — побочный файл: без них иллюстрация остаётся.
+    }
     return _PreparedImage(
       id: id,
       path: path,
