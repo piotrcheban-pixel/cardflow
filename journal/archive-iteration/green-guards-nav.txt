@@ -1,0 +1,103 @@
+00:00 +0: loading C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/android_manifest_internet_test.dart
+00:00 +0: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/android_manifest_internet_test.dart: main AndroidManifest содержит android.permission.INTERNET
+00:00 +1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/architecture_test.dart: architecture: реальный репозиторий lib/ не содержит запрещённых импортов
+00:00 +2: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/architecture_test.dart: architecture: самопроверка детектора ловит framework Material в lib/
+00:00 +3: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/architecture_test.dart: architecture: самопроверка детектора ловит M3E-импорт вне lib/ui/m3e/
+00:00 +4: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/architecture_test.dart: architecture: самопроверка детектора ловит Flutter-импорт в domain
+00:00 +5: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/architecture_test.dart: architecture: самопроверка детектора ловит Dio и drift в domain (этапы — только порты)
+00:00 +6: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/architecture_test.dart: architecture: самопроверка детектора не ловит material_ui в ui
+00:00 +7: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/architecture_test.dart: architecture: самопроверка детектора извлекает импорты и игнорирует экспорт
+00:00 +8: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/ci_pdfium_test.dart: workflow: матрица test покрывает ubuntu, windows и macos
+00:00 +9: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/ci_pdfium_test.dart: workflow: PDFium-бутстрап Linux/macOS — pinned релиз и sha256
+00:00 +10: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/ci_pdfium_test.dart: workflow: PDFium-бутстрап Windows — pinned релиз и sha256
+00:00 +11: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/ci_pdfium_test.dart: workflow: PDFium-шаги до тестов и нет в других job
+00:00 +12: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/ci_pdfium_test.dart: workflow: тесты исключают golden и live, без фильтров pdf/--tags
+00:00 +13: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/ci_pdfium_test.dart: .gitattributes: checkout не даёт CRLF (B1 ревью)
+00:00 +14: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/ci_pdfium_test.dart: dart_test.yaml не отключает PDF-тесты
+00:00 +15: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/ci_pdfium_test.dart: PDF-тесты не пропускаются молча: setUpAll инициализирует PDFium
+00:00 +16: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onSurface/surface
+00:00 +17: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onSurface/surfaceContainerLowest
+00:00 +18: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onSurfaceVariant/surface
+00:00 +19: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onSurfaceVariant/surfaceContainerLowest
+00:00 +20: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onPrimary/primary
+00:00 +21: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onSecondary/secondary
+00:00 +22: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onTertiary/tertiary
+00:00 +23: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onError/error
+00:00 +24: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onErrorContainer/errorContainer
+00:00 +25: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onTertiaryContainer/tertiaryContainer
+00:00 +26: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +27: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +28: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +29: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +30: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +31: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +32: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +33: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +34: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +35: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +36: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +37: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +38: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +39: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +40: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +41: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +42: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +43: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +44: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +45: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +46: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +47: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +48: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +49: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +50: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +51: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +52: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +53: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +54: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +55: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +56: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +57: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +58: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:00 +59: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:01 +60: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:01 +61: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:01 +62: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:01 +63: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:01 +64: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:01 +65: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:01 +66: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:01 +67: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:01 +68: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:01 +69: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:01 +70: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:01 +71: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:01 +72: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:02 +73: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/navigation/exit_paths_test.dart: главное меню и пути назад колоды — главное меню, точка отсчёта
+00:02 +74: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/navigation/exit_paths_test.dart: главное меню и пути назад колоды — главное меню, точка отсчёта
+00:02 +75: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/navigation/exit_paths_test.dart: главное меню и пути назад колоды — главное меню, точка отсчёта
+00:02 +76: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/navigation/exit_paths_test.dart: главное меню и пути назад колоды — главное меню, точка отсчёта
+00:02 +77: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/navigation/exit_paths_test.dart: главное меню и пути назад колоды — главное меню, точка отсчёта
+00:02 +78: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/navigation/exit_paths_test.dart: главное меню и пути назад колоды — главное меню, точка отсчёта
+00:02 +79: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/navigation/exit_paths_test.dart: главное меню и пути назад колоды — главное меню, точка отсчёта
+00:02 +80: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/navigation/exit_paths_test.dart: главное меню и пути назад колоды — главное меню, точка отсчёта
+00:02 +81: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/navigation/exit_paths_test.dart: главное меню и пути назад колоды — главное меню, точка отсчёта
+00:02 +82: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/navigation/exit_paths_test.dart: главное меню и пути назад колоды — главное меню, точка отсчёта
+00:03 +83: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/navigation/exit_paths_test.dart: главное меню и пути назад колода → «Назад» → колоды (1 действие)
+00:03 +84: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/navigation/exit_paths_test.dart: главное меню и пути назад колода → Esc → колоды (N3)
+00:03 +85: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/navigation/exit_paths_test.dart: главное меню и пути назад статистика → «Колоды» в панели (1 действие)
+00:04 +86: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/navigation/exit_paths_test.dart: главное меню и пути назад настройки → «Колоды» в панели (1 действие)
+00:04 +87: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/navigation/exit_paths_test.dart: главное меню и пути назад провайдеры: «←» → настройки → колоды (2 действия)
+00:05 +88: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/navigation/exit_paths_test.dart: сессии: Esc, домой и завершение Esc в сессии открывает диалог выхода, «Продолжить» остаётся
+00:05 +89: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/navigation/exit_paths_test.dart: сессии: Esc, домой и завершение Esc в диалоге выхода закрывает диалог, сессия остаётся
+00:06 +90: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/navigation/exit_paths_test.dart: сессии: Esc, домой и завершение сессия → «Выйти» → колода (2 действия)
+00:06 +91: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/navigation/exit_paths_test.dart: сессии: Esc, домой и завершение сессия → «Выйти» → колода → «Назад» → колоды (2 действия)
+00:07 +92: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/navigation/exit_paths_test.dart: сессии: Esc, домой и завершение завершённая сессия: одно действие «Готово», без диалога (N7)
+00:07 +93: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/navigation/exit_paths_test.dart: сессии: Esc, домой и завершение тренировка: Esc и единственный выход «×» работают
+00:08 +94: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/navigation/exit_paths_test.dart: генерация: постоянный выход (N1) шапка с выходом видна и после прокрутки формы
+00:08 +95: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/navigation/exit_paths_test.dart: генерация: постоянный выход (N1) Esc выходит с экрана генерации в колоды
+00:08 +96: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/navigation/exit_paths_test.dart: генерация: постоянный выход (N1) баннер ошибки: контраст ссылки ≥ 4,5:1 (A1/D15)
+00:08 +97: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/navigation/exit_paths_test.dart: форма карточки и диалоги форма карточки → «←» без правок → колода
+00:08 +98: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/navigation/exit_paths_test.dart: форма карточки и диалоги диалог «Новая колода» закрывается Esc
+00:09 +99: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/navigation/exit_paths_test.dart: форма карточки и диалоги лист режимов закрывается Esc
+00:09 +100: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/navigation/exit_paths_test.dart: генерация: несохранённый ввод (аудит v2, N1) Esc с введённой темой спрашивает подтверждение
+00:09 +101: All tests passed!

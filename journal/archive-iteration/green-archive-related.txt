@@ -1,0 +1,38 @@
+00:00 +0: loading C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart
+00:00 +0: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart: телефон: выдвижная навигация, все разделы доступны
+00:01 +1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart: телефон: выдвижная навигация, все разделы доступны
+00:01 +2: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart: телефон: выдвижная навигация, все разделы доступны
+00:01 +3: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart: телефон: выдвижная навигация, все разделы доступны
+00:01 +4: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart: телефон: выдвижная навигация, все разделы доступны
+00:01 +5: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_screen_test.dart: Колоды: KPI и адаптивность KPI считаются по реальным сводкам
+00:01 +6: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart: планшет/ПК: постоянная боковая панель и крошки раздела
+00:02 +7: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart: планшет/ПК: постоянная боковая панель и крошки раздела
+00:02 +8: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart: планшет/ПК: постоянная боковая панель и крошки раздела
+00:02 +9: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_screen_test.dart: Колоды: поиск и фильтр поиск фильтрует колоды без учёта регистра и ё/е
+00:02 +10: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_screen_test.dart: Колоды: поиск и фильтр поиск фильтрует колоды без учёта регистра и ё/е
+00:02 +11: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart: «Архив»: пункт в боковой панели и в мобильном меню
+00:03 +12: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart: «Архив»: пункт в боковой панели и в мобильном меню
+00:03 +13: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_screen_test.dart: Колоды: поиск и фильтр иконка фильтра скрывает и показывает чипы (кнопка живая)
+00:03 +14: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart: глобальное действие «Новая карточка»: выбор колоды
+00:03 +15: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_screen_test.dart: Колоды: архив свайпом и undo свайп влево архивирует колоду, undo возвращает
+00:03 +16: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart: поиск в панели открывает поле поиска колод
+00:03 +17: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_screen_test.dart: Колоды: создание вручную: валидация пустого имени и успешное создание
+00:03 +18: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_screen_test.dart: Колоды: создание кнопка шапки «Новая колода» открывает тот же диалог
+00:03 +19: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_screen_test.dart: Колоды: контекстное меню меню ⋮: Переименовать / Экспорт / Архивировать / Удалить
+00:04 +20: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_screen_test.dart: Колоды: контекстное меню архивирование из контекстного меню: undo возвращает колоду
+00:04 +21: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_screen_test.dart: Колоды: контекстное меню переименование меняет имя колоды
+00:04 +22: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_screen_test.dart: Колоды: контекстное меню удаление с подтверждением удаляет колоду
+00:04 +23: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_screen_test.dart: Колоды: контекстное меню отмена удаления не трогает колоду
+00:04 +24: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_screen_test.dart: Колоды: навигация тап по карточке открывает экран колоды
+00:09 +25: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_audit_test.dart: D17: пустой результат поиска — запрос и «Сбросить поиск»
+00:10 +26: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_audit_test.dart: D18: пустая колода — одно нейтральное сообщение
+00:10 +27: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_audit_test.dart: A1 v2: 390×844 при 150 % (260×562) — без переполнения, сортировка и вид в меню
+00:11 +28: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_audit_test.dart: A1 v2: 390×844 (логические) — тулбар без переполнения
+00:13 +29: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_audit_test.dart: D8: cloze-карточка в списке без сырой разметки
+00:14 +30: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_audit_test.dart: F10/V44: счётчики самодостаточны, сноски нет
+00:14 +31: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_audit_test.dart: N8: предупреждение о дневном лимите видно до выбора режима
+00:14 +32: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_audit_test.dart: D23: диалог лимита компактный, без дублирующего текста
+00:14 +33: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_audit_test.dart: F5: поиск по карточкам внутри колоды
+00:15 +34: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_audit_test.dart: F5: фильтр по состоянию — «К повторению»
+00:15 +35: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_audit_test.dart: F5: меню строки удаляет карточку с подтверждением
+00:16 +36: All tests passed!

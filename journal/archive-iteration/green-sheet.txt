@@ -1,0 +1,22 @@
+00:00 +0: loading C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/components/app_sheet_test.dart
+00:00 +0: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/components/app_sheet_test.dart: высокий лист: 72 %, закрывается свайпом по содержимому
+00:00 +1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/settings/generation_settings_screen_test.dart: loading: индикатор загрузки, затем пустое состояние
+00:01 +2: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/settings/generation_settings_screen_test.dart: loading: индикатор загрузки, затем пустое состояние
+00:01 +3: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/settings/generation_settings_screen_test.dart: loading: индикатор загрузки, затем пустое состояние
+00:01 +4: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/components/app_sheet_test.dart: лист режимов — тот же фрейм и закрывается свайпом
+00:01 +5: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/settings/generation_settings_screen_test.dart: ошибка загрузки: сообщение из ARB и повтор
+00:01 +6: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/settings/generation_settings_screen_test.dart: добавление DeepSeek из каталога: ключ сохраняется без ввода адреса
+00:01 +7: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/settings/generation_settings_screen_test.dart: каталог: выбор другого поставщика и модели
+00:02 +8: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/settings/generation_settings_screen_test.dart: каталог: без ключа у облачного провайдера — ошибка, без записи
+00:02 +9: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/settings/generation_settings_screen_test.dart: каталог: локальному серверу ключ не нужен
+00:02 +10: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/settings/generation_settings_screen_test.dart: пользовательская модель API: поля и сохранение
+00:03 +11: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/settings/generation_settings_screen_test.dart: пользовательская модель: пустые поля — ошибки, без записи
+00:03 +12: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/settings/generation_settings_screen_test.dart: пользовательская модель: переключатель изображений сохраняется
+00:03 +13: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/settings/generation_settings_screen_test.dart: пользовательская модель: Vision выводится из имени flash
+00:03 +14: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/settings/generation_settings_screen_test.dart: изменение: новая модель, ключ не трогаем пустым полем
+00:03 +15: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/settings/generation_settings_screen_test.dart: проверка подключения: успех и ошибка ключа
+00:04 +16: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/settings/generation_settings_screen_test.dart: удаление: подтверждение удаляет аккаунт и ключ
+00:04 +17: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/settings/generation_settings_screen_test.dart: выбор основного провайдера сохраняется
+00:04 +18: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/settings/generation_settings_screen_test.dart: ключ не подтверждён хранилищем: ошибка, аккаунт не сохранён
+00:04 +19: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/settings/generation_settings_screen_test.dart: характеристики модели: ручной ввод сохраняется в аккаунт
+00:04 +20: All tests passed!

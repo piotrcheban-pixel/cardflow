@@ -1,0 +1,84 @@
+00:00 +0: loading C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/android_manifest_internet_test.dart
+00:00 +0: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/android_manifest_internet_test.dart: main AndroidManifest содержит android.permission.INTERNET
+00:00 +1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/architecture_test.dart: architecture: реальный репозиторий lib/ не содержит запрещённых импортов
+00:00 +2: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/architecture_test.dart: architecture: самопроверка детектора ловит framework Material в lib/
+00:00 +3: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/architecture_test.dart: architecture: самопроверка детектора ловит M3E-импорт вне lib/ui/m3e/
+00:00 +4: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/architecture_test.dart: architecture: самопроверка детектора ловит Flutter-импорт в domain
+00:00 +5: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/architecture_test.dart: architecture: самопроверка детектора ловит Dio и drift в domain (этапы — только порты)
+00:00 +6: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/architecture_test.dart: architecture: самопроверка детектора не ловит material_ui в ui
+00:00 +7: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/architecture_test.dart: architecture: самопроверка детектора извлекает импорты и игнорирует экспорт
+00:01 +8: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/ci_pdfium_test.dart: workflow: матрица test покрывает ubuntu, windows и macos
+00:01 +9: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/ci_pdfium_test.dart: workflow: PDFium-бутстрап Linux/macOS — pinned релиз и sha256
+00:01 +10: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/ci_pdfium_test.dart: workflow: PDFium-бутстрап Windows — pinned релиз и sha256
+00:01 +11: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/ci_pdfium_test.dart: workflow: PDFium-шаги до тестов и нет в других job
+00:01 +12: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/ci_pdfium_test.dart: workflow: тесты исключают golden и live, без фильтров pdf/--tags
+00:01 +13: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/ci_pdfium_test.dart: .gitattributes: checkout не даёт CRLF (B1 ревью)
+00:01 +14: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/ci_pdfium_test.dart: dart_test.yaml не отключает PDF-тесты
+00:01 +15: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/ci_pdfium_test.dart: PDF-тесты не пропускаются молча: setUpAll инициализирует PDFium
+00:03 +16: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onSurface/surface
+00:03 +17: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onSurface/surfaceContainerLowest
+00:03 +18: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onSurfaceVariant/surface
+00:03 +19: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onSurfaceVariant/surfaceContainerLowest
+00:03 +20: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onPrimary/primary
+00:03 +21: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onSecondary/secondary
+00:03 +22: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onTertiary/tertiary
+00:03 +23: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onError/error
+00:03 +24: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onErrorContainer/errorContainer
+00:03 +25: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onTertiaryContainer/tertiaryContainer
+00:03 +26: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onPrimaryContainer/primaryContainer
+00:03 +27: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onSecondaryContainer/secondaryContainer
+00:03 +28: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onSurface/surfaceContainerHigh
+00:03 +29: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light кнопки оценок: текст на фоне
+00:03 +30: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light нетекстовые границы: ≥ 3:1
+00:03 +31: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light баннер ошибки: ссылка ≥ 4,5:1
+00:03 +32: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light фокус кнопок: рамка ≥ 3:1 к поверхности
+00:03 +33: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark onSurface/surface
+00:03 +34: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark onSurface/surfaceContainerLowest
+00:03 +35: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark onSurfaceVariant/surface
+00:03 +36: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark onSurfaceVariant/surfaceContainerLowest
+00:03 +37: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark onPrimary/primary
+00:03 +38: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark onSecondary/secondary
+00:03 +39: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark onTertiary/tertiary
+00:03 +40: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark onError/error
+00:03 +41: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark onErrorContainer/errorContainer
+00:03 +42: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark onTertiaryContainer/tertiaryContainer
+00:03 +43: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark onPrimaryContainer/primaryContainer
+00:03 +44: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark onSecondaryContainer/secondaryContainer
+00:03 +45: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark onSurface/surfaceContainerHigh
+00:03 +46: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark кнопки оценок: текст на фоне
+00:03 +47: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark нетекстовые границы: ≥ 3:1
+00:03 +48: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark баннер ошибки: ссылка ≥ 4,5:1
+00:03 +49: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark фокус кнопок: рамка ≥ 3:1 к поверхности
+00:03 +50: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:04 +51: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:04 +52: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:04 +53: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:04 +54: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:04 +55: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:04 +56: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:04 +57: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:04 +58: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:04 +59: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:04 +60: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/pdfium_android_cache_test.dart: в lib/ нет pdfrxInitialize() вне pdfium_bootstrap.dart
+00:04 +61: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/pdfium_android_cache_test.dart: в lib/ нет pdfrxInitialize() вне pdfium_bootstrap.dart
+00:04 +62: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/pdfium_android_cache_test.dart: в lib/ нет pdfrxInitialize() вне pdfium_bootstrap.dart
+00:04 +63: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/pdfium_android_cache_test.dart: в lib/ нет pdfrxInitialize() вне pdfium_bootstrap.dart
+00:04 +64: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/pdfium_android_cache_test.dart: в lib/ нет pdfrxInitialize() вне pdfium_bootstrap.dart
+00:04 +65: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/pdfium_android_cache_test.dart: в lib/ нет pdfrxInitialize() вне pdfium_bootstrap.dart
+00:04 +66: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/pdfium_android_cache_test.dart: в lib/ нет pdfrxInitialize() вне pdfium_bootstrap.dart
+00:04 +67: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/pdfium_android_cache_test.dart: в lib/ нет pdfrxInitialize() вне pdfium_bootstrap.dart
+00:04 +68: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/pdfium_android_cache_test.dart: в lib/ нет pdfrxInitialize() вне pdfium_bootstrap.dart
+00:04 +69: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/pdfium_android_cache_test.dart: в lib/ нет pdfrxInitialize() вне pdfium_bootstrap.dart
+00:04 +70: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/pdfium_android_cache_test.dart: ensurePdfiumInitialized передаёт tmpPath и не читает HOME
+00:04 +71: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/ru_strings_test.dart: ru_strings: ARB-файл app_ru.arb валиден, содержит локаль ru и строки без латиницы вне allow-list
+00:04 +72: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/ru_strings_test.dart: ru_strings: ARB-файл все пользовательские строки ARB непустые
+00:04 +73: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/ru_strings_test.dart: ru_strings: литералы в lib/ui в lib/ui нет строковых литералов, переданных в Text(...)
+00:04 +74: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/ru_strings_test.dart: ru_strings: самопроверка детектора пропускает русский текст и allow-list
+00:04 +75: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/ru_strings_test.dart: ru_strings: самопроверка детектора ловит английский текст
+00:04 +76: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/ru_strings_test.dart: ru_strings: самопроверка детектора allow-list действует по границам слов: MDX не разрешён
+00:04 +77: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/ru_strings_test.dart: ru_strings: самопроверка детектора понимает ICU-плюрализацию и подстановки
+00:04 +78: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/ru_strings_test.dart: ru_strings: самопроверка детектора ловит английское слово внутри ветки плюрализации
+00:04 +79: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/ru_strings_test.dart: ru_strings: самопроверка детектора находит литерал в Text(...) и не находит локализованный вызов
+00:04 +80: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/ru_strings_test.dart: ru_strings: самопроверка детектора ловит литералы в SelectableText и Text.rich
+00:04 +81: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/ru_strings_test.dart: ru_strings: самопроверка детектора ARB существует по ожидаемому пути
+00:04 +82: All tests passed!

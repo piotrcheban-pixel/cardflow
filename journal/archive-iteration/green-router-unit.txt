@@ -1,0 +1,5 @@
+00:00 +0: loading C:/Users/piotr/OneDrive/Desktop/CardFlow/test/unit/ui/app_router_test.dart
+00:00 +0: AppRoutes пути списка, колоды, сессии, формы карточки, генерации, конструктора и настроек
+00:00 +1: AppRoutes план сессии читается только из extra типа SessionPlan
+00:00 +2: createAppRouter содержит оболочку A6.1 и 18 верхнеуровневых маршрутов с уникальными именами
+00:00 +3: All tests passed!

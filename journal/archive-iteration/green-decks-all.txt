@@ -1,0 +1,93 @@
+00:00 +0: loading C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/archive_screen_test.dart
+00:00 +0: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/archive_screen_test.dart: маршрут /archive: только архивные колоды, той же карточкой
+00:01 +1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/create_deck_dialog_test.dart: диалог создания открывается и закрывается, экран не исчезает
+00:01 +2: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/create_deck_dialog_test.dart: диалог создания открывается и закрывается, экран не исчезает
+00:02 +3: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/create_deck_dialog_test.dart: диалог создания открывается и закрывается, экран не исчезает
+00:02 +4: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/create_deck_dialog_test.dart: диалог создания открывается и закрывается, экран не исчезает
+00:02 +5: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/create_deck_dialog_test.dart: диалог создания открывается и закрывается, экран не исчезает
+00:02 +6: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/create_deck_dialog_test.dart: диалог создания открывается и закрывается, экран не исчезает
+00:02 +7: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/create_deck_dialog_test.dart: диалог создания открывается и закрывается, экран не исчезает
+00:02 +8: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/create_deck_dialog_test.dart: диалог создания открывается и закрывается, экран не исчезает
+00:03 +9: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_audit_test.dart: D17: пустой результат поиска — запрос и «Сбросить поиск»
+00:03 +10: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_audit_test.dart: D17: пустой результат поиска — запрос и «Сбросить поиск»
+00:03 +11: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_audit_test.dart: D17: пустой результат поиска — запрос и «Сбросить поиск»
+00:03 +12: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_audit_test.dart: D17: пустой результат поиска — запрос и «Сбросить поиск»
+00:03 +13: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_screen_test.dart: Колоды: состояния загрузки данных loading: скелетон загрузки и заголовок из ARB
+00:03 +14: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_screen_test.dart: Колоды: состояния загрузки данных loading: скелетон загрузки и заголовок из ARB
+00:03 +15: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_screen_test.dart: Колоды: состояния загрузки данных loading: скелетон загрузки и заголовок из ARB
+00:03 +16: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_screen_test.dart: Колоды: состояния загрузки данных loading: скелетон загрузки и заголовок из ARB
+00:04 +17: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_screen_test.dart: Колоды: состояния загрузки данных loading: скелетон загрузки и заголовок из ARB
+00:04 +18: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_audit_test.dart: D8: cloze-карточка в списке без сырой разметки
+00:04 +19: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_audit_test.dart: D8: cloze-карточка в списке без сырой разметки
+00:04 +20: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_audit_test.dart: A1 v2: 390×844 при 150 % (260×562) — без переполнения, сортировка и вид в меню
+00:04 +21: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_mobile_empty_state_test.dart: ИИ-блок пустого состояния: десктоп 1440×900: блок остаётся горизонтальным (Row)
+00:04 +22: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_mobile_empty_state_test.dart: ИИ-блок пустого состояния: десктоп 1440×900: блок остаётся горизонтальным (Row)
+00:04 +23: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_mobile_empty_state_test.dart: ИИ-блок пустого состояния: десктоп 1440×900: блок остаётся горизонтальным (Row)
+00:04 +24: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_audit_test.dart: A1 v2: 390×844 (логические) — тулбар без переполнения
+00:04 +25: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_screen_test.dart: Колоды: состояния загрузки данных error: сообщение из ARB, без сырого текста; retry грузит данные
+00:04 +26: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_screen_test.dart: Колоды: состояния загрузки данных error: сообщение из ARB, без сырого текста; retry грузит данные
+00:04 +27: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/decks_screen_test.dart: Колоды: состояния загрузки данных error: сообщение из ARB, без сырого текста; retry грузит данные
+00:04 +28: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_audit_test.dart: D23: диалог лимита компактный, без дублирующего текста
+00:04 +29: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_audit_test.dart: D23: диалог лимита компактный, без дублирующего текста
+00:04 +30: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_audit_test.dart: D23: диалог лимита компактный, без дублирующего текста
+00:05 +31: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_audit_test.dart: D23: диалог лимита компактный, без дублирующего текста
+00:05 +32: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_audit_test.dart: D23: диалог лимита компактный, без дублирующего текста
+00:05 +33: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_audit_test.dart: D23: диалог лимита компактный, без дублирующего текста
+00:05 +34: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_audit_test.dart: D23: диалог лимита компактный, без дублирующего текста
+00:05 +35: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_screen_test.dart: Колода: шапка и карточки заголовок, счётчики и список карточек
+00:05 +36: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_screen_test.dart: Колода: шапка и карточки заголовок, счётчики и список карточек
+00:06 +37: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_screen_test.dart: Колода: шапка и карточки заголовок, счётчики и список карточек
+00:06 +38: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_screen_test.dart: Колода: шапка и карточки заголовок, счётчики и список карточек
+00:06 +39: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_screen_test.dart: Колода: шапка и карточки заголовок, счётчики и список карточек
+00:06 +40: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_search_action_test.dart: десктоп: кнопка открывает поиск и отдаёт фокус полю
+00:06 +41: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_search_action_test.dart: десктоп: кнопка открывает поиск и отдаёт фокус полю
+00:06 +42: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_search_action_test.dart: десктоп: кнопка открывает поиск и отдаёт фокус полю
+00:06 +43: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_search_action_test.dart: десктоп: кнопка открывает поиск и отдаёт фокус полю
+00:06 +44: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_search_action_test.dart: десктоп: кнопка открывает поиск и отдаёт фокус полю
+00:06 +45: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_search_action_test.dart: десктоп: кнопка открывает поиск и отдаёт фокус полю
+00:07 +46: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_search_action_test.dart: десктоп: кнопка открывает поиск и отдаёт фокус полю
+00:07 +47: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_search_action_test.dart: десктоп: кнопка открывает поиск и отдаёт фокус полю
+00:07 +48: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_search_action_test.dart: десктоп: кнопка открывает поиск и отдаёт фокус полю
+00:07 +49: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_search_action_test.dart: десктоп: кнопка открывает поиск и отдаёт фокус полю
+00:07 +50: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_search_action_test.dart: десктоп: кнопка открывает поиск и отдаёт фокус полю
+00:08 +51: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_search_action_test.dart: десктоп: кнопка открывает поиск и отдаёт фокус полю
+00:08 +52: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_search_action_test.dart: десктоп: кнопка открывает поиск и отдаёт фокус полю
+00:08 +53: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart: телефон: выдвижная навигация, все разделы доступны
+00:08 +54: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart: телефон: выдвижная навигация, все разделы доступны
+00:08 +55: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart: телефон: выдвижная навигация, все разделы доступны
+00:08 +56: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart: телефон: выдвижная навигация, все разделы доступны
+00:08 +57: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart: телефон: выдвижная навигация, все разделы доступны
+00:08 +58: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart: телефон: выдвижная навигация, все разделы доступны
+00:09 +59: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart: телефон: выдвижная навигация, все разделы доступны
+00:09 +60: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart: телефон: выдвижная навигация, все разделы доступны
+00:09 +61: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart: телефон: выдвижная навигация, все разделы доступны
+00:09 +62: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart: телефон: выдвижная навигация, все разделы доступны
+00:09 +63: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart: телефон: выдвижная навигация, все разделы доступны
+00:09 +64: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/import_export_test.dart: Импорт ZIP ошибки архива: каждый код → своя строка ARB, без сырых текстов
+00:09 +65: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/import_export_test.dart: Импорт ZIP ошибки архива: каждый код → своя строка ARB, без сырых текстов
+00:09 +66: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/import_export_test.dart: Импорт ZIP ошибки архива: каждый код → своя строка ARB, без сырых текстов
+00:09 +67: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/import_export_test.dart: Импорт ZIP ошибки архива: каждый код → своя строка ARB, без сырых текстов
+00:10 +68: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/import_export_test.dart: Импорт ZIP ошибки архива: каждый код → своя строка ARB, без сырых текстов
+00:10 +69: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/import_export_test.dart: Импорт ZIP ошибки архива: каждый код → своя строка ARB, без сырых текстов
+00:10 +70: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/import_export_test.dart: Импорт ZIP ошибки архива: каждый код → своя строка ARB, без сырых текстов
+00:10 +71: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/import_export_test.dart: Импорт ZIP ошибки архива: каждый код → своя строка ARB, без сырых текстов
+00:10 +72: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/import_export_test.dart: Импорт ZIP ошибки архива: каждый код → своя строка ARB, без сырых текстов
+00:10 +73: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_screen_test.dart: Колода: сессия и карточки (итерация 2) тап по карточке открывает форму редактирования
+00:10 +74: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_screen_test.dart: Колода: сессия и карточки (итерация 2) тап по карточке открывает форму редактирования
+00:10 +75: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart: «Архив»: пункт в боковой панели и в мобильном меню
+00:10 +76: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart: «Архив»: пункт в боковой панели и в мобильном меню
+00:11 +77: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart: «Архив»: пункт в боковой панели и в мобильном меню
+00:11 +78: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_screen_test.dart: Колода: сессия и карточки (итерация 2) лист режимов содержит «Конструктор» и открывает экран A6.7
+00:11 +79: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart: глобальное действие «Новая карточка»: выбор колоды
+00:11 +80: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_screen_test.dart: Колода: сессия и карточки (итерация 2) лист режимов: «Тренировка» открывает экран тренировки
+00:11 +81: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart: поиск в панели открывает поле поиска колод
+00:11 +82: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_screen_test.dart: Колода: сессия и карточки (итерация 2) лист режимов: «Тест» и «Ввод ответа» с числом карточек
+00:11 +83: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_screen_test.dart: Колода: сессия и карточки (итерация 2) лист режимов: нет подходящих карточек — пункты неактивны
+00:11 +84: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_screen_test.dart: Колода: сессия и карточки (итерация 2) лист режимов: формулы доступны Тесту, но не Вводу ответа
+00:12 +85: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_screen_test.dart: Колода: сессия и карточки (итерация 2) лист режимов: «Ввод ответа» открывает экран ввода
+00:12 +86: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_screen_test.dart: Колода: сессия и карточки (итерация 2) лист режимов: «Подбор пар» открывает игру
+00:12 +87: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_screen_test.dart: Колода: сессия и карточки (итерация 2) лист режимов: «Верно/Неверно» открывает режим
+00:12 +88: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_screen_test.dart: Колода: сессия и карточки (итерация 2) дневной лимит исчерпан: предупреждение и «Продолжить без лимита»
+00:13 +89: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_screen_test.dart: Колода: сессия и карточки (итерация 2) дневной лимит исчерпан: предупреждение ведёт в тренировку
+00:13 +90: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/deck_screen_test.dart: Колода: сессия и карточки (итерация 2) только что созданные карточки доступны при исчерпанном лимите
+00:13 +91: All tests passed!

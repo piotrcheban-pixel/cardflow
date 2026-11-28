@@ -1,0 +1,76 @@
+00:00 +0: loading C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart
+test/widget/shell_test.dart:8:8: Error: Error when reading 'lib/ui/decks/archive_screen.dart': Не удается найти указанный файл
+import 'package:cardflow/ui/decks/archive_screen.dart';
+       ^
+test/widget/shell_test.dart:144:24: Error: Undefined name 'ArchiveScreen'.
+    expect(find.byType(ArchiveScreen), findsOneWidget);
+                       ^^^^^^^^^^^^^
+test/widget/shell_test.dart:159:24: Error: Undefined name 'ArchiveScreen'.
+    expect(find.byType(ArchiveScreen), findsOneWidget);
+                       ^^^^^^^^^^^^^
+test/widget/shell_test.dart:141:27: Error: The getter 'navArchive' isn't defined for the type 'AppLocalizations'.
+ - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'navArchive'.
+    expect(find.text(l10n.navArchive), findsOneWidget);
+                          ^^^^^^^^^^
+test/widget/shell_test.dart:142:37: Error: The getter 'navArchive' isn't defined for the type 'AppLocalizations'.
+ - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'navArchive'.
+    await tester.tap(find.text(l10n.navArchive));
+                                    ^^^^^^^^^^
+test/widget/shell_test.dart:145:27: Error: The getter 'archiveTitle' isn't defined for the type 'AppLocalizations'.
+ - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'archiveTitle'.
+    expect(find.text(l10n.archiveTitle), findsOneWidget);
+                          ^^^^^^^^^^^^
+test/widget/shell_test.dart:156:27: Error: The getter 'navArchive' isn't defined for the type 'AppLocalizations'.
+ - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'navArchive'.
+    expect(find.text(l10n.navArchive), findsOneWidget);
+                          ^^^^^^^^^^
+test/widget/shell_test.dart:157:37: Error: The getter 'navArchive' isn't defined for the type 'AppLocalizations'.
+ - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'navArchive'.
+    await tester.tap(find.text(l10n.navArchive));
+                                    ^^^^^^^^^^
+00:00 +0 -1: loading C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart [E]
+  Failed to load "C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart":
+  Compilation failed for testPath=C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart: test/widget/shell_test.dart:8:8: Error: Error when reading 'lib/ui/decks/archive_screen.dart': Не удается найти указанный файл
+  import 'package:cardflow/ui/decks/archive_screen.dart';
+         ^
+  test/widget/shell_test.dart:144:24: Error: Undefined name 'ArchiveScreen'.
+      expect(find.byType(ArchiveScreen), findsOneWidget);
+                         ^^^^^^^^^^^^^
+  test/widget/shell_test.dart:159:24: Error: Undefined name 'ArchiveScreen'.
+      expect(find.byType(ArchiveScreen), findsOneWidget);
+                         ^^^^^^^^^^^^^
+  test/widget/shell_test.dart:141:27: Error: The getter 'navArchive' isn't defined for the type 'AppLocalizations'.
+   - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'navArchive'.
+      expect(find.text(l10n.navArchive), findsOneWidget);
+                            ^^^^^^^^^^
+  test/widget/shell_test.dart:142:37: Error: The getter 'navArchive' isn't defined for the type 'AppLocalizations'.
+   - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'navArchive'.
+      await tester.tap(find.text(l10n.navArchive));
+                                      ^^^^^^^^^^
+  test/widget/shell_test.dart:145:27: Error: The getter 'archiveTitle' isn't defined for the type 'AppLocalizations'.
+   - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'archiveTitle'.
+      expect(find.text(l10n.archiveTitle), findsOneWidget);
+                            ^^^^^^^^^^^^
+  test/widget/shell_test.dart:156:27: Error: The getter 'navArchive' isn't defined for the type 'AppLocalizations'.
+   - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'navArchive'.
+      expect(find.text(l10n.navArchive), findsOneWidget);
+                            ^^^^^^^^^^
+  test/widget/shell_test.dart:157:37: Error: The getter 'navArchive' isn't defined for the type 'AppLocalizations'.
+   - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'navArchive'.
+      await tester.tap(find.text(l10n.navArchive));
+                                      ^^^^^^^^^^
+  .
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart: loading C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/shell_test.dart

@@ -1,0 +1,164 @@
+00:00 +0: loading C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/archive_screen_test.dart
+test/widget/decks/archive_screen_test.dart:6:8: Error: Error when reading 'lib/ui/decks/archive_screen.dart': Не удается найти указанный файл
+import 'package:cardflow/ui/decks/archive_screen.dart';
+       ^
+test/widget/decks/archive_screen_test.dart:7:8: Error: Error when reading 'lib/ui/decks/deck_card_tile.dart': Не удается найти указанный файл
+import 'package:cardflow/ui/decks/deck_card_tile.dart';
+       ^
+test/widget/decks/archive_screen_test.dart:34:36: Error: Member not found: 'archivePath'.
+        initialLocation: AppRoutes.archivePath,
+                                   ^^^^^^^^^^^
+test/widget/decks/archive_screen_test.dart:66:24: Error: Undefined name 'ArchiveScreen'.
+    expect(find.byType(ArchiveScreen), findsOneWidget);
+                       ^^^^^^^^^^^^^
+test/widget/decks/archive_screen_test.dart:75:24: Error: Undefined name 'AppDeckCardTile'.
+    expect(find.byType(AppDeckCardTile), findsOneWidget);
+                       ^^^^^^^^^^^^^^^
+test/widget/decks/archive_screen_test.dart:122:24: Error: Undefined name 'ArchiveScreen'.
+    expect(find.byType(ArchiveScreen), findsNothing);
+                       ^^^^^^^^^^^^^
+test/widget/decks/archive_screen_test.dart:67:27: Error: The getter 'archiveTitle' isn't defined for the type 'AppLocalizations'.
+ - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'archiveTitle'.
+    expect(find.text(l10n.archiveTitle), findsOneWidget);
+                          ^^^^^^^^^^^^
+test/widget/decks/archive_screen_test.dart:68:27: Error: The method 'archiveSubtitleDecks' isn't defined for the type 'AppLocalizations'.
+ - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'archiveSubtitleDecks'.
+    expect(find.text(l10n.archiveSubtitleDecks(1)), findsOneWidget);
+                          ^^^^^^^^^^^^^^^^^^^^
+test/widget/decks/archive_screen_test.dart:83:34: Error: The getter 'deckArchivedChip' isn't defined for the type 'AppLocalizations'.
+ - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'deckArchivedChip'.
+        matching: find.text(l10n.deckArchivedChip),
+                                 ^^^^^^^^^^^^^^^^
+test/widget/decks/archive_screen_test.dart:115:27: Error: The getter 'archiveEmptyTitle' isn't defined for the type 'AppLocalizations'.
+ - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'archiveEmptyTitle'.
+    expect(find.text(l10n.archiveEmptyTitle), findsOneWidget);
+                          ^^^^^^^^^^^^^^^^^
+test/widget/decks/archive_screen_test.dart:116:27: Error: The getter 'archiveEmptyMessage' isn't defined for the type 'AppLocalizations'.
+ - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'archiveEmptyMessage'.
+    expect(find.text(l10n.archiveEmptyMessage), findsOneWidget);
+                          ^^^^^^^^^^^^^^^^^^^
+test/widget/decks/archive_screen_test.dart:139:27: Error: The getter 'archiveRestoreAction' isn't defined for the type 'AppLocalizations'.
+ - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'archiveRestoreAction'.
+    expect(find.text(l10n.archiveRestoreAction), findsOneWidget);
+                          ^^^^^^^^^^^^^^^^^^^^
+test/widget/decks/archive_screen_test.dart:140:27: Error: The getter 'archiveDeleteForeverAction' isn't defined for the type 'AppLocalizations'.
+ - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'archiveDeleteForeverAction'.
+    expect(find.text(l10n.archiveDeleteForeverAction), findsOneWidget);
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+test/widget/decks/archive_screen_test.dart:149:27: Error: The getter 'archiveEmptyTitle' isn't defined for the type 'AppLocalizations'.
+ - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'archiveEmptyTitle'.
+    expect(find.text(l10n.archiveEmptyTitle), findsOneWidget);
+                          ^^^^^^^^^^^^^^^^^
+test/widget/decks/archive_screen_test.dart:150:27: Error: The getter 'archiveRestoredMessage' isn't defined for the type 'AppLocalizations'.
+ - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'archiveRestoredMessage'.
+    expect(find.text(l10n.archiveRestoredMessage), findsOneWidget);
+                          ^^^^^^^^^^^^^^^^^^^^^^
+test/widget/decks/archive_screen_test.dart:169:37: Error: The getter 'archiveEmptyTitle' isn't defined for the type 'AppLocalizations'.
+ - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'archiveEmptyTitle'.
+    expect(find.text(l10nOf(tester).archiveEmptyTitle), findsOneWidget);
+                                    ^^^^^^^^^^^^^^^^^
+test/widget/decks/archive_screen_test.dart:210:27: Error: The getter 'archiveEmptyTitle' isn't defined for the type 'AppLocalizations'.
+ - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'archiveEmptyTitle'.
+    expect(find.text(l10n.archiveEmptyTitle), findsOneWidget);
+                          ^^^^^^^^^^^^^^^^^
+test/widget/decks/archive_screen_test.dart:211:27: Error: The getter 'archiveDeletedMessage' isn't defined for the type 'AppLocalizations'.
+ - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'archiveDeletedMessage'.
+    expect(find.text(l10n.archiveDeletedMessage), findsOneWidget);
+                          ^^^^^^^^^^^^^^^^^^^^^
+00:00 +0 -1: loading C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/archive_screen_test.dart [E]
+  Failed to load "C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/archive_screen_test.dart":
+  Compilation failed for testPath=C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/archive_screen_test.dart: test/widget/decks/archive_screen_test.dart:6:8: Error: Error when reading 'lib/ui/decks/archive_screen.dart': Не удается найти указанный файл
+  import 'package:cardflow/ui/decks/archive_screen.dart';
+         ^
+  test/widget/decks/archive_screen_test.dart:7:8: Error: Error when reading 'lib/ui/decks/deck_card_tile.dart': Не удается найти указанный файл
+  import 'package:cardflow/ui/decks/deck_card_tile.dart';
+         ^
+  test/widget/decks/archive_screen_test.dart:34:36: Error: Member not found: 'archivePath'.
+          initialLocation: AppRoutes.archivePath,
+                                     ^^^^^^^^^^^
+  test/widget/decks/archive_screen_test.dart:66:24: Error: Undefined name 'ArchiveScreen'.
+      expect(find.byType(ArchiveScreen), findsOneWidget);
+                         ^^^^^^^^^^^^^
+  test/widget/decks/archive_screen_test.dart:75:24: Error: Undefined name 'AppDeckCardTile'.
+      expect(find.byType(AppDeckCardTile), findsOneWidget);
+                         ^^^^^^^^^^^^^^^
+  test/widget/decks/archive_screen_test.dart:122:24: Error: Undefined name 'ArchiveScreen'.
+      expect(find.byType(ArchiveScreen), findsNothing);
+                         ^^^^^^^^^^^^^
+  test/widget/decks/archive_screen_test.dart:67:27: Error: The getter 'archiveTitle' isn't defined for the type 'AppLocalizations'.
+   - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'archiveTitle'.
+      expect(find.text(l10n.archiveTitle), findsOneWidget);
+                            ^^^^^^^^^^^^
+  test/widget/decks/archive_screen_test.dart:68:27: Error: The method 'archiveSubtitleDecks' isn't defined for the type 'AppLocalizations'.
+   - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'archiveSubtitleDecks'.
+      expect(find.text(l10n.archiveSubtitleDecks(1)), findsOneWidget);
+                            ^^^^^^^^^^^^^^^^^^^^
+  test/widget/decks/archive_screen_test.dart:83:34: Error: The getter 'deckArchivedChip' isn't defined for the type 'AppLocalizations'.
+   - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'deckArchivedChip'.
+          matching: find.text(l10n.deckArchivedChip),
+                                   ^^^^^^^^^^^^^^^^
+  test/widget/decks/archive_screen_test.dart:115:27: Error: The getter 'archiveEmptyTitle' isn't defined for the type 'AppLocalizations'.
+   - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'archiveEmptyTitle'.
+      expect(find.text(l10n.archiveEmptyTitle), findsOneWidget);
+                            ^^^^^^^^^^^^^^^^^
+  test/widget/decks/archive_screen_test.dart:116:27: Error: The getter 'archiveEmptyMessage' isn't defined for the type 'AppLocalizations'.
+   - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'archiveEmptyMessage'.
+      expect(find.text(l10n.archiveEmptyMessage), findsOneWidget);
+                            ^^^^^^^^^^^^^^^^^^^
+  test/widget/decks/archive_screen_test.dart:139:27: Error: The getter 'archiveRestoreAction' isn't defined for the type 'AppLocalizations'.
+   - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'archiveRestoreAction'.
+      expect(find.text(l10n.archiveRestoreAction), findsOneWidget);
+                            ^^^^^^^^^^^^^^^^^^^^
+  test/widget/decks/archive_screen_test.dart:140:27: Error: The getter 'archiveDeleteForeverAction' isn't defined for the type 'AppLocalizations'.
+   - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'archiveDeleteForeverAction'.
+      expect(find.text(l10n.archiveDeleteForeverAction), findsOneWidget);
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  test/widget/decks/archive_screen_test.dart:149:27: Error: The getter 'archiveEmptyTitle' isn't defined for the type 'AppLocalizations'.
+   - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'archiveEmptyTitle'.
+      expect(find.text(l10n.archiveEmptyTitle), findsOneWidget);
+                            ^^^^^^^^^^^^^^^^^
+  test/widget/decks/archive_screen_test.dart:150:27: Error: The getter 'archiveRestoredMessage' isn't defined for the type 'AppLocalizations'.
+   - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'archiveRestoredMessage'.
+      expect(find.text(l10n.archiveRestoredMessage), findsOneWidget);
+                            ^^^^^^^^^^^^^^^^^^^^^^
+  test/widget/decks/archive_screen_test.dart:169:37: Error: The getter 'archiveEmptyTitle' isn't defined for the type 'AppLocalizations'.
+   - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'archiveEmptyTitle'.
+      expect(find.text(l10nOf(tester).archiveEmptyTitle), findsOneWidget);
+                                      ^^^^^^^^^^^^^^^^^
+  test/widget/decks/archive_screen_test.dart:210:27: Error: The getter 'archiveEmptyTitle' isn't defined for the type 'AppLocalizations'.
+   - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'archiveEmptyTitle'.
+      expect(find.text(l10n.archiveEmptyTitle), findsOneWidget);
+                            ^^^^^^^^^^^^^^^^^
+  test/widget/decks/archive_screen_test.dart:211:27: Error: The getter 'archiveDeletedMessage' isn't defined for the type 'AppLocalizations'.
+   - 'AppLocalizations' is from 'package:cardflow/l10n/app_localizations.dart' ('lib/l10n/app_localizations.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'archiveDeletedMessage'.
+      expect(find.text(l10n.archiveDeletedMessage), findsOneWidget);
+                            ^^^^^^^^^^^^^^^^^^^^^
+  .
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/archive_screen_test.dart: loading C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/decks/archive_screen_test.dart
