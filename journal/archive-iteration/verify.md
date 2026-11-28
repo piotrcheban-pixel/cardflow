@@ -145,6 +145,15 @@
   (`3005876E…9C0CE`), 14 колод, 1 архивная (`archived_at = 1795097591343`),
   392 карточки, 448 повторений, 163 медиа, `integrity_check = ok`.
 
+## 6. Push и CI
+
+- Push `af581c0..d0b4e9a` → run
+  [`46185423178`](https://github.com/piotrcheban-pixel/cardflow/actions/runs/46185423178)
+  (`d0b4e9a`) — **9/9 job success**: `format + analyze`, `test` на
+  ubuntu/windows/macos, `build` linux/macos/windows/android/ios (23:15–23:38).
+- Артефакт CI Android — `cardflow-android-release-apk`; Windows-пакет для
+  владельца собран локально (CI Windows-артефакт — exe-сборка, не installer).
+
 ## 6. Ограничения итерации
 
 - L246: архивная колода не открывается — карточка даёт сводку и меню, просмотра
