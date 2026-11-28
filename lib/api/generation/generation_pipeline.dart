@@ -237,6 +237,58 @@ class GenerationPipeline implements GenerationRunner {
   bool get _imageSearchBudgeted =>
       imageFinder != null && imageSearchBudget > Duration.zero;
 
+  /// Журнал задания недоступен в текущем запуске (ADR-059).
+  ///
+  /// Сбой `generation_jobs` — запись или чтение — не отменяет генерацию:
+  /// карточки доходят до предпросмотра, причина сбоя пишется в debug-логи.
+  /// Флаг поднимается один раз и гасит дальнейшие попытки записи, чтобы не
+  /// тратить время на заведомо недоступное хранилище.
+  bool _journalUnavailable = false;
+
+  /// Заголовок права доступа к журналу для [GenerationRunResult].
+  bool get _journalIsUnavailable => _journalUnavailable;
+
+  /// Сбой хранилища отличаем от прочих: только он деградирует журнал.
+  ///
+  /// Репозитории оборачивают сырые `SqliteException`/`FileSystemException` в
+  /// `GenerationException(storageUnavailable)` (ADR-048); для сторонних
+  /// реализаций остаётся классификация по маркерам (`storage_failure.dart`).
+  static bool _isJournalStorageFailure(Object error) {
+    if (error is GenerationException) {
+      return error.code == GenerationErrorCode.storageUnavailable;
+    }
+    return isStorageFailure(error);
+  }
+
+  /// Помечает журнал недоступным и один раз пишет причину в диагностику.
+  void _markJournalUnavailable(String action, Object error) {
+    _journalUnavailable = true;
+    diagnostics.storageFailure(action: action, error: error);
+  }
+
+  /// Записывает версию задания; сбой локального хранилища не фатален.
+  Future<void> _saveJob(GenerationJob job) async {
+    if (_journalUnavailable) return;
+    try {
+      await jobRepository.save(job);
+    } on Object catch (error) {
+      if (!_isJournalStorageFailure(error)) rethrow;
+      _markJournalUnavailable('save generation_jobs', error);
+    }
+  }
+
+  /// Читает задание; недоступный журнал — «задания нет», а не ошибка запуска.
+  Future<GenerationJob?> _jobById(String id) async {
+    if (_journalUnavailable) return null;
+    try {
+      return await jobRepository.jobById(id);
+    } on Object catch (error) {
+      if (!_isJournalStorageFailure(error)) rethrow;
+      _markJournalUnavailable('read generation_jobs', error);
+      return null;
+    }
+  }
+
   /// Часы (инжектируются в тестах).
   final DateTime Function() now;
 
@@ -252,6 +304,7 @@ class GenerationPipeline implements GenerationRunner {
     _imageCache.clear();
     _usedImageUrls.clear();
     _resetImageBudget();
+    _journalUnavailable = false;
     final String jobId = jobIdFactory();
     // Путь v3: фасад этапов вместо монолита, только при включённом флаге и
     // наличии production-проводки (п. 8 среза 11). Выключен — legacy ниже.
@@ -278,10 +331,11 @@ class GenerationPipeline implements GenerationRunner {
     );
 
     try {
-      // Запись задания — часть защищённого участка: сбой локального хранилища
-      // (права на каталог данных, диск, блокировка БД) должен дойти до UI
-      // конкретной причиной, а не общей строкой «Не удалось получить карточки».
-      await jobRepository.save(initialJob);
+      // Запись задания — диагностический журнал, а не условие выдачи карточек
+      // (ADR-059): сбой локального хранилища (права, место, блокировка БД) не
+      // отменяет генерацию, причина уходит в debug-диагностику, а результат
+      // помечается `journalUnavailable`.
+      await _saveJob(initialJob);
       onProgress?.call(
         const GenerationProgress(phase: GenerationProgressPhase.chunking),
       );
@@ -291,7 +345,7 @@ class GenerationPipeline implements GenerationRunner {
           request.documentImages.isNotEmpty;
       final String? topic = _topicOf(request.wishes);
       if (!hasMaterials && topic == null) {
-        await jobRepository.save(
+        await _saveJob(
           initialJob.copyWith(
             status: GenerationJobStatus.error,
             errorCode: GenerationErrorCode.noMaterials.name,
@@ -320,7 +374,7 @@ class GenerationPipeline implements GenerationRunner {
       // тратит токены и не маскируется частичным успехом.
       if (!plan.validity.isValid) {
         final GenerationException error = _planError(plan);
-        await jobRepository.save(
+        await _saveJob(
           initialJob.copyWith(
             status: GenerationJobStatus.error,
             errorCode: error.code.name,
@@ -329,7 +383,7 @@ class GenerationPipeline implements GenerationRunner {
         throw error;
       }
       if (plan.chunks.isEmpty) {
-        await jobRepository.save(
+        await _saveJob(
           initialJob.copyWith(
             status: GenerationJobStatus.error,
             errorCode: GenerationErrorCode.noMaterials.name,
@@ -661,11 +715,12 @@ class GenerationPipeline implements GenerationRunner {
     _imageCache.clear();
     _usedImageUrls.clear();
     _resetImageBudget();
+    _journalUnavailable = false;
 
     final GenerationJob job;
     try {
       job =
-          await jobRepository.jobById(previous.jobId) ??
+          await _jobById(previous.jobId) ??
           GenerationJob(
             id: previous.jobId,
             status: GenerationJobStatus.partial,
@@ -1362,7 +1417,7 @@ class GenerationPipeline implements GenerationRunner {
         : failures.isEmpty
         ? null
         : _failureCodesOf(failures);
-    await jobRepository.save(
+    await _saveJob(
       job.copyWith(
         status: status,
         // ADR-040 §8: chunk_count — число частей входа, tokens_used — факт.
@@ -1506,6 +1561,7 @@ class GenerationPipeline implements GenerationRunner {
       truncatedChunks: truncatedChunks,
       salvagedCards: salvagedCards,
       imageResolveFailures: imageResolveFailures,
+      journalUnavailable: _journalIsUnavailable,
       verdict: verdict,
       metrics: metrics,
       possibleDuplicates: possibleDuplicates,
@@ -2135,7 +2191,7 @@ class GenerationPipeline implements GenerationRunner {
     int cardsCount,
     int tokensUsed,
   ) {
-    return jobRepository.save(
+    return _saveJob(
       job.copyWith(
         status: GenerationJobStatus.running,
         chunkCount: processed,
@@ -2148,11 +2204,11 @@ class GenerationPipeline implements GenerationRunner {
   /// Помечает задание `error`, если оно осталось `running` после сбоя.
   Future<void> _markUnexpected(String jobId, GenerationJob initialJob) async {
     try {
-      final GenerationJob? current = await jobRepository.jobById(jobId);
+      final GenerationJob? current = await _jobById(jobId);
       if (current != null && current.status != GenerationJobStatus.running) {
         return;
       }
-      await jobRepository.save(
+      await _saveJob(
         initialJob.copyWith(
           status: GenerationJobStatus.error,
           errorCode: _unexpectedErrorCode,

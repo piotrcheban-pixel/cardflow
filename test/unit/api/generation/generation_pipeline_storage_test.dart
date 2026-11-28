@@ -1,115 +1,154 @@
+// Сбой локального хранилища в генерации: ADR-048 → ADR-059.
+//
+// Итерация «Фикс сохранения данных генерации»: журнал `generation_jobs` —
+// диагностическая запись, а не условие выдачи карточек. Сбой записи/чтения
+// журнала (например `attempt to write a readonly database`, когда приложение
+// запущено Low-integrity процессом из каталога проекта) больше не отменяет
+// генерацию: карточки доходят до предпросмотра, реальная причина попадает в
+// debug-диагностику, результат помечается `journalUnavailable`.
+//
+// Сбой записи **карточек** остаётся фатальным — это данные пользователя
+// (проверяется в `test/integration/generation_storage_readonly_flow_test.dart`).
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cardflow/api/generation/generation_diagnostics.dart';
 import 'package:cardflow/api/generation/generation_pipeline.dart';
+import 'package:cardflow/api/generation/system_prompt.dart';
 import 'package:cardflow/domain/generation/generated_card.dart';
+import 'package:cardflow/domain/generation/generation_chunker.dart';
 import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_failure_reason.dart';
 import 'package:cardflow/domain/generation/generation_job.dart';
+import 'package:cardflow/domain/generation/generation_provider.dart';
+import 'package:cardflow/domain/generation/generation_result.dart';
 import 'package:cardflow/domain/generation/generation_run.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/provider_protocol.dart';
+import 'package:cardflow/domain/text/document_format.dart';
+import 'package:cardflow/domain/text/parsed_document.dart';
 
 import '../../../helpers/generation_fakes.dart';
+import '../../../helpers/generation_plan_fakes.dart';
 
-/// Итерация «Диагностика и фикс пайплайна генерации»: сбой локального
-/// хранилища (`generation_jobs`) обязан доходить до UI доменным кодом
-/// `storageUnavailable`, а не произвольным исключением, которое экран
-/// показывает общей строкой «Не удалось получить карточки».
+/// Материал с одним разделом — минимум для плана из одного фрагмента.
+ParsedDocument docOf(String text) {
+  return ParsedDocument(
+    format: DocumentFormat.txt,
+    fileName: 'материал.txt',
+    text: text,
+    sections: <ParsedSection>[ParsedSection(start: 0, end: text.length)],
+  );
+}
+
+/// Ответ модели с одной карточкой — штатный успешный фрагмент.
+GenerationResult resultWithCard() {
+  return GenerationResult(
+    provider: GenerationProvider.openai,
+    model: 'gpt-4o',
+    promptVersion: systemPromptVersion,
+    cards: <GeneratedCard>[makeGeneratedCard()],
+    usage: const TokenUsage(
+      promptTokens: 10,
+      completionTokens: 20,
+      totalTokens: 30,
+    ),
+  );
+}
+
 void main() {
-  ProviderAccount account() => const ProviderAccount(
-    id: 'openai_compatible',
-    label: 'DeepSeek',
-    protocol: ProviderProtocol.openaiCompletions,
-    baseUrl: 'https://api.deepseek.com',
-    modelId: 'deepseek-flash',
-    requiresApiKey: true,
+  GenerationChunk chunk() => const GenerationChunk(
+    index: 1,
+    materialsText: 'материал лекции',
+    sourceFiles: <String>['материал.txt'],
+    limit: 10,
   );
 
   GenerationRunRequest request() => GenerationRunRequest(
-    documents: const <Never>[],
-    account: account(),
+    documents: <ParsedDocument>[docOf('материал лекции')],
+    account: testProviderAccount(presetId: 'openai', modelId: 'gpt-4o'),
     deckName: 'Диагностика',
-    wishes: 'трансформаторы',
-    requestedCards: 10,
+    wishes: 'Покороче',
   );
 
-  test(
-    'сбой записи generation_jobs → storageUnavailable и причина storage',
-    () async {
-      final FakeGenerationJobRepository jobs = FakeGenerationJobRepository(
-        saveError: Exception('attempt to write a readonly database'),
-      );
-      final GenerationPipeline pipeline = GenerationPipeline(
-        caller: FakeGenerationCaller(),
-        jobRepository: jobs,
-        cardStore: FakeGenerationCardStore(),
-        diagnostics: const GenerationDiagnostics(enabled: false),
-      );
+  GenerationPipeline pipelineWith({
+    required GenerationJobRepository jobs,
+    FakeGenerationCaller? caller,
+    GenerationDiagnostics diagnostics = const GenerationDiagnostics(
+      enabled: false,
+    ),
+  }) {
+    return GenerationPipeline(
+      caller:
+          caller ?? FakeGenerationCaller(responses: <Object>[resultWithCard()]),
+      jobRepository: jobs,
+      cardStore: FakeGenerationCardStore(),
+      planFactory: fixedPlanFactory(<GenerationChunk>[chunk()]),
+      diagnostics: diagnostics,
+      now: () => DateTime.utc(2026, 11, 29, 1),
+      jobIdFactory: () => 'job-1',
+    );
+  }
 
-      Object? error;
-      try {
-        await pipeline.run(request());
-      } on Object catch (caught) {
-        error = caught;
-      }
+  test('сбой записи журнала не отменяет карточки', () async {
+    final FakeGenerationJobRepository jobs = FakeGenerationJobRepository(
+      saveError: Exception('attempt to write a readonly database'),
+    );
 
-      expect(error, isA<GenerationException>());
-      final GenerationException failure = error! as GenerationException;
-      expect(failure.code, GenerationErrorCode.storageUnavailable);
-      expect(failure.reason, GenerationFailureReason.storage);
-      // Сырое исключение drift/SQLite не пробрасывается: только тип в details.
-      expect(failure.details, contains('Exception'));
-      expect(failure.details, isNot(contains('sk-')));
-      expect(jobs.saved, isEmpty, reason: 'запись не удалась — версии нет');
-    },
-  );
+    // Ожидалось (ADR-059): генерация завершается и отдаёт карточки, несмотря
+    // на сбой журнала; раньше здесь выбрасывался storageUnavailable.
+    final GenerationRunResult result = await pipelineWith(jobs: jobs)
+        .run(request());
 
-  test(
-    'сбой чтения generation_jobs при повторе → storageUnavailable',
-    () async {
-      final FakeGenerationJobRepository jobs = FakeGenerationJobRepository(
-        readError: Exception('database is locked'),
-      );
-      final GenerationPipeline pipeline = GenerationPipeline(
-        caller: FakeGenerationCaller(),
-        jobRepository: jobs,
-        cardStore: FakeGenerationCardStore(),
-        diagnostics: const GenerationDiagnostics(enabled: false),
-      );
-      final GenerationRunResult previous = GenerationRunResult(
-        jobId: 'job-1',
-        status: GenerationJobStatus.partial,
-        cards: const <GeneratedCard>[],
-        failures: <GenerationChunkFailure>[
-          const GenerationChunkFailure(
-            chunkIndex: 1,
-            code: GenerationErrorCode.network,
-            materialsText: 'Материал',
-            limit: 2,
-          ),
-        ],
-        tokensUsed: 0,
-        estimatedTokens: 0,
-        duplicatesRemoved: 0,
-        chunkCount: 1,
-        cancelled: false,
-      );
+    expect(result.cards, hasLength(1));
+    expect(result.cards.single.front, 'Что такое FSRS?');
+    expect(result.journalUnavailable, isTrue);
+    expect(jobs.saved, isEmpty, reason: 'журнал недоступен — записей нет');
+  });
 
-      Object? error;
-      try {
-        await pipeline.retryFailed(request(), previous);
-      } on Object catch (caught) {
-        error = caught;
-      }
+  test('реальная причина сбоя журнала попадает в debug-диагностику', () async {
+    final FakeGenerationJobRepository jobs = FakeGenerationJobRepository(
+      saveError: Exception('attempt to write a readonly database'),
+    );
+    final List<String> messages = <String>[];
 
-      expect(error, isA<GenerationException>());
-      expect(
-        (error! as GenerationException).code,
-        GenerationErrorCode.storageUnavailable,
-      );
-    },
-  );
+    await pipelineWith(
+      jobs: jobs,
+      diagnostics: GenerationDiagnostics(enabled: true, sink: messages.add),
+    ).run(request());
+
+    final String log = messages.join('\n');
+    // Пользователю сырой текст не показывается (ADR-024), но диагност обязан
+    // видеть настоящую системную ошибку, а не общую строку.
+    expect(log, contains('сбой локального хранилища'));
+    expect(log, contains('attempt to write a readonly database'));
+  });
+
+  test('сбой чтения журнала при повторе не блокирует добор', () async {
+    final FakeGenerationJobRepository jobs = FakeGenerationJobRepository(
+      readError: Exception('database is locked'),
+    );
+    final GenerationRunResult previous = GenerationRunResult(
+      jobId: 'job-1',
+      status: GenerationJobStatus.partial,
+      cards: const <GeneratedCard>[],
+      failures: <GenerationChunkFailure>[
+        const GenerationChunkFailure(
+          chunkIndex: 1,
+          code: GenerationErrorCode.network,
+          materialsText: 'материал лекции',
+          limit: 10,
+        ),
+      ],
+      tokensUsed: 0,
+      estimatedTokens: 0,
+      duplicatesRemoved: 0,
+      chunkCount: 1,
+      cancelled: false,
+    );
+
+    final GenerationRunResult result = await pipelineWith(jobs: jobs)
+        .retryFailed(request(), previous);
+
+    expect(result.cards, hasLength(1));
+    expect(result.journalUnavailable, isTrue);
+  });
 
   test('сеть и ответ модели не превращаются в storageUnavailable', () async {
     final FakeGenerationJobRepository jobs = FakeGenerationJobRepository();
@@ -121,17 +160,16 @@ void main() {
         ),
       ],
     );
-    final GenerationPipeline pipeline = GenerationPipeline(
+    final GenerationPipeline pipeline = pipelineWith(
+      jobs: jobs,
       caller: caller,
-      jobRepository: jobs,
-      cardStore: FakeGenerationCardStore(),
-      diagnostics: const GenerationDiagnostics(enabled: false),
     );
 
     final GenerationRunResult result = await pipeline.run(request());
     expect(result.cards, isEmpty);
     expect(result.failures, isNotEmpty);
     expect(result.failures.first.code, GenerationErrorCode.network);
+    expect(result.journalUnavailable, isFalse, reason: 'журнал доступен');
     expect(
       result.failures.map((GenerationChunkFailure f) => f.code),
       isNot(contains(GenerationErrorCode.storageUnavailable)),

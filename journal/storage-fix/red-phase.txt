@@ -1,0 +1,23 @@
+00:00 +0: loading C:/Users/piotr/OneDrive/Desktop/CardFlow/test/unit/api/generation/generation_pipeline_storage_test.dart
+00:00 +0: сбой записи журнала не отменяет карточки
+00:00 +0 -1: сбой записи журнала не отменяет карточки [E]
+  GenerationException(storageUnavailable: pipeline storage failure: _Exception)
+  package:cardflow/api/generation/generation_pipeline.dart 376:7  GenerationPipeline.run
+  
+00:00 +0 -1: реальная причина сбоя журнала попадает в debug-диагностику
+00:00 +0 -2: реальная причина сбоя журнала попадает в debug-диагностику [E]
+  GenerationException(storageUnavailable: pipeline storage failure: _Exception)
+  package:cardflow/api/generation/generation_pipeline.dart 376:7  GenerationPipeline.run
+  
+00:00 +0 -2: сбой чтения журнала при повторе не блокирует добор
+00:00 +0 -3: сбой чтения журнала при повторе не блокирует добор [E]
+  GenerationException(storageUnavailable: pipeline storage failure: _Exception)
+  package:cardflow/api/generation/generation_pipeline.dart 680:7  GenerationPipeline.retryFailed
+  
+00:00 +0 -3: сеть и ответ модели не превращаются в storageUnavailable
+00:00 +1 -3: Some tests failed.
+
+Failing tests:
+  C:/Users/piotr/OneDrive/Desktop/CardFlow/test/unit/api/generation/generation_pipeline_storage_test.dart: реальная причина сбоя журнала попадает в debug-диагностику
+  C:/Users/piotr/OneDrive/Desktop/CardFlow/test/unit/api/generation/generation_pipeline_storage_test.dart: сбой записи журнала не отменяет карточки
+  C:/Users/piotr/OneDrive/Desktop/CardFlow/test/unit/api/generation/generation_pipeline_storage_test.dart: сбой чтения журнала при повторе не блокирует добор

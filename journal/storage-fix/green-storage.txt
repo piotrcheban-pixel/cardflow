@@ -1,0 +1,6 @@
+00:00 +0: loading C:/Users/piotr/OneDrive/Desktop/CardFlow/test/unit/api/generation/generation_pipeline_storage_test.dart
+00:00 +0: сбой записи журнала не отменяет карточки
+00:00 +1: реальная причина сбоя журнала попадает в debug-диагностику
+00:00 +2: сбой чтения журнала при повторе не блокирует добор
+00:00 +3: сеть и ответ модели не превращаются в storageUnavailable
+00:00 +4: All tests passed!

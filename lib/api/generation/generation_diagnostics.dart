@@ -10,6 +10,7 @@ import 'dart:convert';
 import 'dart:developer' as developer;
 
 import 'package:cardflow/api/http/log_redaction.dart';
+import 'package:cardflow/domain/generation/generation_error.dart';
 import 'package:cardflow/domain/generation/token_accounting.dart';
 
 /// Включена ли диагностика по умолчанию (выключена в release).
@@ -252,6 +253,28 @@ class GenerationDiagnostics {
     _write(
       'Генерация: непредвиденная ошибка ($operation): '
       '${redactedDiagnosticText(errorType, maxLength: 120)}',
+    );
+  }
+
+  /// Сбой локального хранилища: действие и **настоящий** текст системной
+  /// ошибки (ADR-059).
+  ///
+  /// До итерации «Фикс сохранения данных генерации» причина сбоя оставалась
+  /// только в `GenerationException.details` и до лога не доходила: пользователь
+  /// видел общую строку «хранилище недоступно», а диагност — ничего. Здесь
+  /// пишется текст исключения (`attempt to write a readonly database`,
+  /// `Access is denied`, ...), потому что именно он отличает права от места и
+  /// блокировки БД. Только debug (ADR-024): в release метод — no-op, секреты
+  /// редактируются.
+  void storageFailure({required String action, required Object error}) {
+    if (!enabled) return;
+    final String details = error is GenerationException
+        ? error.details ?? error.toString()
+        : error.toString();
+    _write(
+      'Генерация: сбой локального хранилища ('
+      '${redactedDiagnosticText(action, maxLength: 120)}): '
+      '${redactedDiagnosticText(details)}',
     );
   }
 

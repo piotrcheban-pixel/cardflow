@@ -250,6 +250,7 @@ class GenerationRunResult {
     this.truncatedChunks = 0,
     this.salvagedCards = 0,
     this.imageResolveFailures = 0,
+    this.journalUnavailable = false,
     this.verdict,
     this.metrics = GenerationMetrics.empty,
     this.possibleDuplicates = 0,
@@ -305,6 +306,14 @@ class GenerationRunResult {
   ///
   /// Карточка при этом сохранена без картинки: поиск иллюстраций — best effort.
   final int imageResolveFailures;
+
+  /// Журнал задания (`generation_jobs`) недоступен на запись/чтение (ADR-059).
+  ///
+  /// true — генерация выполнена **без** журнала: карточки получены и показаны,
+  /// причина сбоя осталась в debug-диагностике. Сбой журнала больше не
+  /// отменяет выдачу карточек; сбой записи самих карточек по-прежнему
+  /// фатален (`storageUnavailable` при импорте).
+  final bool journalUnavailable;
 
   /// Вердикт завершения по журналу (срез 9, ARCH §3.2).
   ///
