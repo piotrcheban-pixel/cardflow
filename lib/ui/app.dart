@@ -89,13 +89,23 @@ class CardFlowApp extends ConsumerStatefulWidget {
   /// [router] — override для widget-тестов (по умолчанию [createAppRouter]).
   /// [recoveredDatabaseFileName] — путь отложенного повреждённого файла БД
   /// (ADR-057): после первого кадра показывается уведомление о восстановлении.
-  const CardFlowApp({super.key, this.router, this.recoveredDatabaseFileName});
+  /// [storageReadOnly] — файл БД открыт только для чтения (ADR-059): данные
+  /// читаются, но изменения не сохранятся; пользователь видит причину.
+  const CardFlowApp({
+    super.key,
+    this.router,
+    this.recoveredDatabaseFileName,
+    this.storageReadOnly = false,
+  });
 
   /// Маршрутизатор приложения (если не задан — создаётся стандартный).
   final GoRouter? router;
 
   /// Файл повреждённой БД, отложенный при аварийном восстановлении.
   final String? recoveredDatabaseFileName;
+
+  /// Файл БД доступен только для чтения (нет прав на запись).
+  final bool storageReadOnly;
 
   @override
   ConsumerState<CardFlowApp> createState() => _CardFlowAppState();
@@ -131,6 +141,27 @@ class _CardFlowAppState extends ConsumerState<CardFlowApp>
         (_) => _showRecoveryNotice(),
       );
     }
+    // Предупреждение о работе без записи (ADR-059): молчать нельзя — иначе
+    // пользователь узнает об этом только при сохранении карточек.
+    if (widget.storageReadOnly) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _showStorageReadOnlyNotice(),
+      );
+    }
+  }
+
+  /// Сообщает, что папка данных недоступна для записи, и что с этим делать.
+  void _showStorageReadOnlyNotice() {
+    if (!mounted || !widget.storageReadOnly) return;
+    final BuildContext? context = _navigatorKey.currentContext;
+    if (context == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(AppLocalizations.of(context).storageReadOnlyNotice),
+        // Текст длиннее обычного уведомления: даём время прочитать.
+        duration: const Duration(seconds: 12),
+      ),
+    );
   }
 
   /// Сообщает, что повреждённый файл БД сохранён, а работа продолжается с новой

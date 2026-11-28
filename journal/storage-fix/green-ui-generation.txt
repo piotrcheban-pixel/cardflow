@@ -1,0 +1,82 @@
+00:00 +0: loading C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_preview_screen_test.dart
+test/widget/generation/generation_preview_screen_test.dart:678:11: Error: The setter 'importResult' isn't defined for the type 'FakeGenerationCardStore'.
+ - 'FakeGenerationCardStore' is from 'test/helpers/generation_fakes.dart'.
+Try correcting the name to the name of an existing setter, or defining a setter or field named 'importResult'.
+    store.importResult = const GenerationImportResult(
+          ^^^^^^^^^^^^
+00:00 +0 -1: loading C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_preview_screen_test.dart [E]
+  Failed to load "C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_preview_screen_test.dart":
+  Compilation failed for testPath=C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_preview_screen_test.dart: test/widget/generation/generation_preview_screen_test.dart:678:11: Error: The setter 'importResult' isn't defined for the type 'FakeGenerationCardStore'.
+   - 'FakeGenerationCardStore' is from 'test/helpers/generation_fakes.dart'.
+  Try correcting the name to the name of an existing setter, or defining a setter or field named 'importResult'.
+      store.importResult = const GenerationImportResult(
+            ^^^^^^^^^^^^
+  .
+  Error: The Dart compiler exited unexpectedly.
+  package:flutter_tools/src/base/common.dart 34:3  throwToolExit
+  package:flutter_tools/src/compile.dart 1024:11   DefaultResidentCompiler._compile.<fn>
+  dart:async/zone_root.dart 48:47                  _rootRunUnary
+  dart:async/zone.dart 816:35                      _CustomZone.runUnary
+  dart:async/future_impl.dart 948:45               Future._propagateToListeners.handleValueCallback
+  dart:async/future_impl.dart 977:13               Future._propagateToListeners
+  dart:async/future_impl.dart 862:9                Future._propagateToListeners
+  dart:async/future_impl.dart 720:5                Future._completeWithValue
+  dart:async/future_impl.dart 804:7                Future._asyncCompleteWithValue.<fn>
+  dart:async/zone_root.dart 35:13                  _rootRun
+  dart:async/zone.dart 810:35                      _CustomZone.run
+  dart:async/zone.dart 702:7                       _CustomZone.runGuarded
+  dart:async/zone.dart 743:23                      _CustomZone.bindCallbackGuarded.<fn>
+  dart:async/schedule_microtask.dart 40:35         _microtaskLoop
+  dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop
+  dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback
+  dart:isolate-patch/isolate_patch.dart 193:5      _RawReceivePort._handleMessage
+  
+00:00 +0 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: основной провайдер из настроек предвыбирается, модель — его
+00:00 +1 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: рендер: заголовок, зона прикрепления, пожелания, кнопка
+00:01 +2 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: пикер: файл разобран, статус и оценка токенов
+00:01 +3 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: живые карточки и картинки во время генерации
+00:02 +4 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: живой счётчик: принято из цели и сколько осталось
+00:02 +5 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: живая карточка не показывает изображение ответа (7.19)
+00:02 +6 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: файл можно убрать
+00:02 +7 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: ошибка файла показывается строкой ARB и не блокирует экран
+00:03 +8 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: старт без файлов и без темы — кнопка неактивна, подсказка ARB
+00:03 +9 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: старт только с темой (без файлов) — prompt-only запрос
+00:03 +10 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: журнал недоступен — предупреждение, карточки доходят
+00:03 +11 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: старт: запрос с документами и именем колоды из файла
+00:04 +12 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: нет ключа: баннер и переход в настройки
+00:04 +13 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: провайдеры не настроены: баннер «Сервер не настроен»
+00:04 +14 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: прогресс и отмена: текст фрагмента и отмена токена
+00:04 +15 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: ошибка генерации — строка ARB без сырых деталей
+00:04 +16 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: сбой локального хранилища — причина вместо общей строки
+00:04 +17 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: сырое исключение хранилища в catch-all — та же причина
+Генерация: непредвиденная ошибка (generation): _Exception
+00:05 +18 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: прочее непредвиденное исключение — общая строка ARB
+Генерация: непредвиденная ошибка (generation): StateError
+00:05 +19 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: целевая колода: имя показывается, поле имени скрыто
+00:05 +20 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: все фрагменты упали: предпросмотр с ошибками и повтором
+00:05 +21 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: все карточки — дубли: сообщение о дублях, не пустой ответ
+00:05 +22 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: модель вернула валидный пустой массив: понятное сообщение о материалах
+00:05 +23 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: пока файл парсится, кнопка генерации недоступна
+00:06 +24 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: ошибка чтения ключей: сообщение ARB и повтор
+00:06 +25 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: системный Back во время генерации: подтверждение и отмена
+00:06 +26 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: картинка: статус «Изображение», подтверждённо без Vision — ошибка
+00:06 +27 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: неизвестный Vision: запуск не блокируется, есть предупреждение
+00:06 +28 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: картинка + модель Vision: уходит в GenerationRunRequest
+00:06 +29 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: PDF-скан: статус, без Vision — понятная ошибка
+00:07 +30 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: PDF-скан → PNG-страницы (итерация 7.9) Vision: страницы уходят одним запросом как PNG
+Генерация: непредвиденная ошибка (generation): _TypeError
+00:07 +31 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: PDF-скан → PNG-страницы (итерация 7.9) без Vision — понятная ошибка и запрос не отправлен
+00:07 +32 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: PDF-скан → PNG-страницы (итерация 7.9) рендер не удался — fallback на PDF и понятная ошибка
+00:07 +33 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: числовое поле карточек передаёт requestedCards в запрос
+00:07 +34 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: числовое поле: ноль — ошибка валидации, запуска нет
+00:08 +35 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: предпросмотр плана показывает заказ и ёмкость материала (7.20)
+00:08 +36 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: предпросмотр и «Подробнее» используют лимиты из кэша discovery
+00:08 +37 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: смена модели: «Подробнее» берёт лимиты выбранной модели
+00:08 +38 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: явно заданный пользователем Vision не перекрывается каталогом
+00:08 +39 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: честный недобор карточек обрыв по лимиту: диалог «Продолжить?» с числами
+00:09 +40 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: честный недобор карточек отмена: остаёмся на экране генерации, предпросмотра нет
+00:09 +41 -1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_screen_test.dart: честный недобор карточек полный заказ: диалога недобора нет
+00:09 +42 -1: Some tests failed.
+
+Failing tests:
+  C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_preview_screen_test.dart: loading C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/generation/generation_preview_screen_test.dart

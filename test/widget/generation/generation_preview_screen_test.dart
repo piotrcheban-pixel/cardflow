@@ -10,6 +10,7 @@ import 'package:cardflow/domain/cards/occlusion.dart';
 import 'package:cardflow/domain/generation/generated_card.dart';
 import 'package:cardflow/domain/generation/generated_card_image.dart';
 import 'package:cardflow/domain/generation/generation_attachment.dart';
+import 'package:cardflow/domain/generation/generation_card_store.dart';
 import 'package:cardflow/domain/generation/generation_chunker.dart';
 import 'package:cardflow/domain/generation/generation_error.dart';
 import 'package:cardflow/domain/generation/generation_failure_reason.dart';
@@ -647,6 +648,52 @@ void main() {
     expect(find.textContaining('только в каталоге — 1'), findsOneWidget);
     expect(
       find.textContaining('без поддержки изображений — 1'),
+      findsOneWidget,
+    );
+  });
+
+  // ADR-059: сбой локального хранилища при импорте показывает причину из
+  // доменного кода («хранилище недоступно…»), а не общую строку.
+  testWidgets('импорт: недоступное хранилище — сообщение storageUnavailable', (
+    tester,
+  ) async {
+    store.importError = const GenerationException(
+      GenerationErrorCode.storageUnavailable,
+      failureReason: GenerationFailureReason.storage,
+    );
+    await pumpPreview(tester, resultWith());
+    await tester.tap(
+      find.byKey(const ValueKey<String>('generation-preview-import-all')),
+    );
+    await tester.pumpAndSettle();
+
+    final l10n = l10nOf(tester);
+    expect(find.text(l10n.generationErrorStorageUnavailable), findsOneWidget);
+  });
+
+  // ADR-059: потеря иллюстраций не отменяет импорт, но показывается числом.
+  testWidgets('импорт: иллюстрации не сохранены — число в сообщении', (
+    tester,
+  ) async {
+    store = FakeGenerationCardStore(
+      importResult: const GenerationImportResult(
+        deckId: 'new-deck',
+        importedCards: 2,
+        skippedDuplicates: 0,
+        failedImages: 3,
+      ),
+    );
+    await pumpPreview(tester, resultWith());
+    await tester.tap(
+      find.byKey(const ValueKey<String>('generation-preview-import-all')),
+    );
+    await tester.pumpAndSettle();
+
+    final l10n = l10nOf(tester);
+    expect(
+      find.text(
+        '${l10n.generationImported(2)} ${l10n.generationImportImagesFailed(3)}',
+      ),
       findsOneWidget,
     );
   });

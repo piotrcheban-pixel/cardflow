@@ -114,7 +114,10 @@ void main() {
     ];
   }
 
-  GenerationRunResult resultWith(List<GeneratedCard> cards) {
+  GenerationRunResult resultWith(
+    List<GeneratedCard> cards, {
+    bool journalUnavailable = false,
+  }) {
     return GenerationRunResult(
       jobId: 'job-1',
       status: GenerationJobStatus.done,
@@ -125,6 +128,7 @@ void main() {
       duplicatesRemoved: 0,
       chunkCount: 1,
       cancelled: false,
+      journalUnavailable: journalUnavailable,
     );
   }
 
@@ -502,6 +506,38 @@ void main() {
     // fix-gen Д1: имя колоды по умолчанию берётся из темы пожелания.
     expect(runner.lastRequest!.deckName, 'Фотосинтез');
     expect(find.text(l10n.generationPreviewTitle), findsOneWidget);
+  });
+
+  // ADR-059: журнал не записан (нет прав на папку данных) — карточки есть,
+  // но пользователь обязан узнать, что сохранение в колоду упрётся в запись.
+  testWidgets('журнал недоступен — предупреждение, карточки доходят', (
+    tester,
+  ) async {
+    await pumpScreen(tester);
+    runner.result = resultWith(<GeneratedCard>[
+      const GeneratedCard(
+        front: 'Вопрос',
+        back: 'Ответ',
+        cardType: CardType.basic,
+      ),
+    ], journalUnavailable: true);
+    final Finder wishes = find.byKey(
+      const ValueKey<String>('generation-wishes'),
+    );
+    await tester.scrollUntilVisible(
+      wishes,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.enterText(wishes, 'Фотосинтез');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey<String>('generation-start')));
+    await tester.pumpAndSettle();
+
+    final l10n = l10nOf(tester);
+    expect(runner.runCalls, 1);
+    expect(find.text(l10n.generationPreviewTitle), findsOneWidget);
+    expect(find.text(l10n.generationJournalUnavailable), findsOneWidget);
   });
 
   testWidgets('старт: запрос с документами и именем колоды из файла', (

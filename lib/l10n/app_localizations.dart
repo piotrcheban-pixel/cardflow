@@ -484,6 +484,12 @@ abstract class AppLocalizations {
   /// **'Файл базы данных был повреждён. Его копия сохранена в папке данных, создана новая база.'**
   String get databaseRecoveredNotice;
 
+  /// Уведомление при старте, когда файл БД открыт read-only (ADR-059): приложение работает, но записи не сохранятся.
+  ///
+  /// In ru, this message translates to:
+  /// **'Папка данных приложения недоступна для записи: изменения не сохранятся. Если приложение запущено из папки проекта, скопируйте его в другую папку (например, «Загрузки») и запустите оттуда.'**
+  String get storageReadOnlyNotice;
+
   /// Заголовок экрана классической сессии (SPEC A7.2).
   ///
   /// In ru, this message translates to:
@@ -2676,6 +2682,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'{count, plural, =0{Карточки не импортированы} one{Импортирована {count} карточка} few{Импортировано {count} карточки} many{Импортировано {count} карточек} other{Импортировано {count} карточки}}'**
   String generationImported(int count);
+
+  /// Предупреждение после генерации: generation_jobs не записан (ADR-059), карточки получены в памяти.
+  ///
+  /// In ru, this message translates to:
+  /// **'Журнал генерации не сохранён: папка данных недоступна для записи. Карточки сформированы — их можно посмотреть и сохранить, когда запись станет доступна.'**
+  String get generationJournalUnavailable;
+
+  /// Итог импорта: файлы иллюстраций не записались, карточки сохранены (ADR-059).
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{Одна иллюстрация не сохранена} few{{count} иллюстрации не сохранены} many{{count} иллюстраций не сохранено} other{{count} иллюстрации не сохранены}} — карточки записаны без них.'**
+  String generationImportImagesFailed(int count);
 
   /// Ошибка ручной формы: у cloze нет корректного пропуска A7.9.
   ///

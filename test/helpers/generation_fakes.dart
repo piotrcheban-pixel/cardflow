@@ -559,6 +559,10 @@ class FakeGenerationCardStore implements GenerationCardStore {
   /// Если задано — `existingContentHashes` бросает эту ошибку.
   Object? existingError;
 
+  /// Если задано — `importGeneratedCards` бросает эту ошибку (сбой хранилища,
+  /// проверка ARB-сообщения импорта, ADR-059).
+  Object? importError;
+
   @override
   Future<Set<String>> existingContentHashes(String deckId) async {
     if (existingError != null) throw existingError!;
@@ -573,6 +577,7 @@ class FakeGenerationCardStore implements GenerationCardStore {
     required String jobId,
     required DateTime now,
   }) async {
+    if (importError != null) throw importError!;
     importedCards.add(List<GeneratedCard>.of(cards));
     lastDeckId = deckId;
     lastDeckName = deckName;

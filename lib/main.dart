@@ -31,6 +31,7 @@ Future<void> main() async {
   final AppDatabase database;
   final MediaStore mediaStore;
   final String? recoveredFileName;
+  final bool storageReadOnly;
   try {
     final Directory baseDirectory = await getApplicationSupportDirectory();
     final OpenedDatabase opened = await openAppDatabaseWithRecovery(
@@ -38,6 +39,7 @@ Future<void> main() async {
     );
     database = opened.database;
     recoveredFileName = opened.corruptedFile?.path;
+    storageReadOnly = opened.storageReadOnly;
     // Корень медиа-хранилища — каталог данных приложения: относительные пути
     // медиа имеют вид `media/<id>.<ext>` (ADR-006), без двойного вложения.
     mediaStore = MediaStore(
@@ -78,7 +80,10 @@ Future<void> main() async {
   runApp(
     UncontrolledProviderScope(
       container: container,
-      child: CardFlowApp(recoveredDatabaseFileName: recoveredFileName),
+      child: CardFlowApp(
+        recoveredDatabaseFileName: recoveredFileName,
+        storageReadOnly: storageReadOnly,
+      ),
     ),
   );
 }

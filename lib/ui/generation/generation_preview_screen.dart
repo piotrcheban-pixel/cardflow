@@ -360,19 +360,35 @@ class _GenerationPreviewScreenState
           );
       if (!mounted) return;
       setState(() => _importing = false);
+      // ADR-059: потеря иллюстраций не отменяет импорт, но не должна быть
+      // «тихой» — число показываем рядом с итогом.
+      final String message = skipped > 0
+          ? l10n.generationImportedWithSkipped(imported.importedCards, skipped)
+          : l10n.generationImported(imported.importedCards);
       showAppMessage(
         context,
-        skipped > 0
-            ? l10n.generationImportedWithSkipped(
-                imported.importedCards,
-                skipped,
-              )
-            : l10n.generationImported(imported.importedCards),
+        imported.failedImages > 0
+            ? '$message ${l10n.generationImportImagesFailed(imported.failedImages)}'
+            : message,
       );
       final NavigatorState navigator = Navigator.of(context);
       if (navigator.canPop()) {
         navigator.pop(imported);
       }
+    } on GenerationException catch (error) {
+      // Причина из доменного кода: при недоступном хранилище — «проверьте
+      // права/место» вместо общей строки «не удалось добавить карточки».
+      if (!mounted) return;
+      setState(() => _importing = false);
+      showAppMessage(
+        context,
+        generationErrorCodeMessage(
+          l10n,
+          error.code,
+          retryAfter: error.retryAfter,
+          providerReason: error.providerReason,
+        ),
+      );
     } on Object {
       if (!mounted) return;
       setState(() => _importing = false);

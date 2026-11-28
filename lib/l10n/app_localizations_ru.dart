@@ -273,6 +273,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Файл базы данных был повреждён. Его копия сохранена в папке данных, создана новая база.';
 
   @override
+  String get storageReadOnlyNotice =>
+      'Папка данных приложения недоступна для записи: изменения не сохранятся. Если приложение запущено из папки проекта, скопируйте его в другую папку (например, «Загрузки») и запустите оттуда.';
+
+  @override
   String get reviewTitle => 'Повторение';
 
   @override
@@ -1708,6 +1712,23 @@ class AppLocalizationsRu extends AppLocalizations {
       zero: 'Карточки не импортированы',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get generationJournalUnavailable =>
+      'Журнал генерации не сохранён: папка данных недоступна для записи. Карточки сформированы — их можно посмотреть и сохранить, когда запись станет доступна.';
+
+  @override
+  String generationImportImagesFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count иллюстрации не сохранены',
+      many: '$count иллюстраций не сохранено',
+      few: '$count иллюстрации не сохранены',
+      one: 'Одна иллюстрация не сохранена',
+    );
+    return '$_temp0 — карточки записаны без них.';
   }
 
   @override

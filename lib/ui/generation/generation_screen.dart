@@ -829,6 +829,12 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
       // предпросмотра и просим подтверждение — без молчаливого «32 из 50».
       final bool proceed = await _confirmShortfallIfNeeded(result);
       if (!mounted || !proceed) return;
+      // ADR-059: журнал не записан (нет прав на папку данных) — карточки
+      // получены, но пользователь обязан знать, что попытка сохранения в
+      // колоду тоже упрётся в запись.
+      if (result.journalUnavailable) {
+        showAppMessage(context, l10n.generationJournalUnavailable);
+      }
       await _openPreview(request, result);
     } on GenerationException catch (error) {
       if (!mounted) return;
