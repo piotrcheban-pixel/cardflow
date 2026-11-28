@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:cardflow/domain/decks/deck_summary.dart';
 import 'package:cardflow/l10n/app_localizations.dart';
 import 'package:cardflow/ui/app.dart';
+import 'package:cardflow/ui/decks/archive_screen.dart';
 import 'package:cardflow/ui/decks/decks_screen.dart';
 import 'package:cardflow/ui/settings/settings_screen.dart';
 import 'package:cardflow/ui/shell/app_sidebar.dart';
@@ -125,6 +126,37 @@ void main() {
       reason: 'Без AppBar оболочка обязана учитывать SafeArea статус-бара',
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('«Архив»: пункт в боковой панели и в мобильном меню', (
+    WidgetTester tester,
+  ) async {
+    await setSize(tester, const Size(1200, 800));
+    await tester.pumpWidget(appWidget());
+    await tester.pumpAndSettle();
+    final AppLocalizations l10n = l10nOf(tester);
+
+    // Широкий экран: постоянная боковая панель.
+    expect(find.byType(AppSidebar), findsOneWidget);
+    expect(find.text(l10n.navArchive), findsOneWidget);
+    await tester.tap(find.text(l10n.navArchive));
+    await tester.pumpAndSettle();
+    expect(find.byType(ArchiveScreen), findsOneWidget);
+    expect(find.text(l10n.archiveTitle), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey<String>('archive-back')));
+    await tester.pumpAndSettle();
+    expect(find.byType(DecksScreen), findsOneWidget);
+
+    // Узкий экран: тот же пункт в выдвижном меню.
+    await setSize(tester, const Size(400, 800));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(l10n.shellOpenNavTooltip));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.navArchive), findsOneWidget);
+    await tester.tap(find.text(l10n.navArchive));
+    await tester.pumpAndSettle();
+    expect(find.byType(ArchiveScreen), findsOneWidget);
   });
 
   testWidgets('глобальное действие «Новая карточка»: выбор колоды', (
