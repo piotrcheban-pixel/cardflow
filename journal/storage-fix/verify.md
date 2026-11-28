@@ -139,4 +139,7 @@ production-интеграция на **настоящей read-only БД** (3), 
 Push `5d14847..29ad569` (код итерации) → CI run
 [`46197929249`](https://github.com/piotrcheban-pixel/cardflow/actions/runs/46197929249)
 (`29ad569`) — **9/9 job success**: format + analyze, тесты на Windows/Linux/macOS,
-сборки Linux/macOS/Windows/Android/iOS.
+сборки Linux/macOS/Windows/Android/iOS. Коммит живой проверки и журнала
+(`ad534d7`) — run
+[`46200058888`](https://github.com/piotrcheban-pixel/cardflow/actions/runs/46200058888) —
+**9/9 job success**.
