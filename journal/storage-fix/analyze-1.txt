@@ -1,0 +1,7 @@
+Analyzing 3 items...                                            
+
+warning - Unused import: 'package:cardflow/domain/generation/generation_card_store.dart'. Try removing the import directive - test\integration\generation_storage_readonly_flow_test.dart:25:8 - unused_import
+warning - Unused import: 'package:cardflow/domain/generation/generation_request.dart'. Try removing the import directive - test\integration\generation_storage_readonly_flow_test.dart:30:8 - unused_import
+warning - Unused import: 'package:cardflow/domain/generation/generation_request.dart'. Try removing the import directive - test\unit\api\generation\generation_pipeline_storage_test.dart:22:8 - unused_import
+
+3 issues found. (ran in 110.4s)

@@ -1,5 +1,76 @@
 # STATE — текущее состояние CardFlow
 
+## Фикс сохранения данных генерации (2026-11-29)
+
+**Задача:** owner-note «КРИТИЧЕСКИЙ БАГ: при генерации карточек — „Не удалось
+сохранить данные генерации: хранилище недоступно…“, генерация блокируется».
+Решения — `docs/decisions/ADR-059-storage-degradation-journal-and-media.md`;
+диагностика — `journal/storage-fix/diagnose.md`; итоги —
+`journal/storage-fix/verify.md`; ограничения — L204 (обновлён), L207 (снят),
+L248, L249.
+
+**Факты старта:** ветка `main`, `HEAD = 5d14847`; baseline — 3336 passed +
+21 skipped, покрытие 90,9 %, `schemaVersion = 3`, версия `1.0.4+5`; БД владельца
+(`%APPDATA%\ru.example\cardflow\cardflow\cardflow.sqlite`) — 14 колод,
+392 карточки, 448 повторений, 163 медиа, `integrity_check = ok`; последняя
+запись `generation_jobs` — **22.11.2026** (падающая попытка не оставила даже
+строки `running`).
+
+**Причина (факты, не гипотезы):** каталог проекта несёт Low-метку целостности с
+наследованием (`S:AI(ML;OICI;NW;;;LW)`), поэтому
+`build\windows\x64\runner\Release\cardflow.exe` тоже Low, и Windows запускает
+процесс с токеном `S-1-16-4096` (проверено: `Start-Process` из Medium-шелла →
+дочерний процесс Low; у владельца PID 26100 — Low). Low-процессу разрешено
+**читать** `%APPDATA%`, но не писать: SQLite открывает БД read-only и падает на
+первой записи — `GenerationPipeline.run` → `jobRepository.save(initialJob)` →
+`attempt to write a readonly database` → `storageUnavailable` → строка ARB.
+Зонд на той же машине: чтение 392 карточек — ок; `BEGIN IMMEDIATE` + `INSERT` —
+`attempt to write a readonly database`; создание файла в `%APPDATA%` и `%TEMP%` —
+`Permission denied` (errno 13 / WinError 5). Путь и drift-транзакции ни при чём;
+fallback в `%TEMP%` для Low-процесса физически невозможен.
+
+**Сделано (TDD, коммиты red → green по слоям):**
+- **Журнал генерации — best-effort (ADR-059).** `GenerationPipeline` пишет
+  `generation_jobs` только через `_saveJob`/`_jobById`: сбой хранилища не
+  пробрасывается, флаг `_journalUnavailable` гасит дальнейшие попытки,
+  `GenerationRunResult.journalUnavailable` сообщает UI. Сбой записи **карточек**
+  остаётся фатальным. Реальная причина пишется в debug:
+  `GenerationDiagnostics.storageFailure(action, error)` — с текстом
+  `attempt to write a readonly database` (ADR-024: release — no-op).
+- **Медиа — best-effort.** `DriftGenerationCardStore._writeImage` ловит сбой
+  `MediaStore.writeMedia` (нет прав, занятый путь, отсутствующий store):
+  карточка сохраняется без картинки, `GenerationImportResult.failedImages` считает
+  потери, предпросмотр показывает число (ICU plural). Метаданные атрибуции и
+  указатель `generation_jobs.result_deck_id` — не критичны.
+- **Импорт говорит причину.** Сбой транзакции импорта → `GenerationException(
+  storageUnavailable)` с реальным текстом в `details`; предпросмотр показывает
+  `generationErrorStorageUnavailable` вместо общей строки.
+- **Старт диагностирует read-only.** `isDatabaseReadOnly(File)` — проба реальной
+  записи (`PRAGMA user_version` тем же значением; `BEGIN IMMEDIATE` не годится —
+  read-only соединение падает только на записи). `OpenedDatabase.storageReadOnly`
+  → `CardFlowApp(storageReadOnly:)` → снекбар `storageReadOnlyNotice` (12 с) с
+  действием «запускайте вне каталога проекта». Старт не блокируется, данные не
+  переносятся (ADR-005).
+- **Версия:** `1.0.5+6`, `appVersion = '1.0.5'`.
+
+**Чем проверено:** `analyze --no-pub lib test tool` → **No issues found!**;
+`dart format --set-exit-if-changed` — 763 файла, форматирование применено;
+полный прогон — `journal/storage-fix/green-full.txt` (**3350 passed + 21 skipped,
+exit 0**, +14 к baseline); покрытие — 90,9 % (27841/30617,
+`journal/storage-fix/coverage.txt`, порог 80 %). Новые/обновлённые тесты (17):
+журнал недоступен (4 в `generation_pipeline_storage_test`), проба записи БД (3),
+best-effort медиа (2) и обновлённый контракт «картинка без MediaStore»,
+интеграция на **настоящей read-only БД** (3 — production-путь открытия, генерация
+без журнала, импорт → `storageUnavailable`), уведомление старта (2),
+сообщение журнала в экране генерации (1), причина импорта и число потерянных
+иллюстраций (2). Красная фаза — `journal/storage-fix/red-phase.txt`
+(assertion-level: `Expected: <карточки> Actual: GenerationException(storageUnavailable)`).
+
+**Следующий шаг:** push → CI; Windows-релиз `1.0.5+6`, живая проверка генерации
+(в т. ч. запуск из каталога проекта как у владельца) — результаты в
+`journal/storage-fix/verify.md`. Владельцу: ZIP распаковывать и запускать **вне
+каталога проекта** (иначе процесс Low и запись в `%APPDATA%` запрещена — L244).
+
 ## Фикс BottomSheet и экран «Архив» (2026-11-28)
 
 **Задача:** owner-note — приложение стабильно, но (1) в меню выбора режима сверху
