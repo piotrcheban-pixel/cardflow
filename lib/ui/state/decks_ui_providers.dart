@@ -204,6 +204,36 @@ final totalDueCardsProvider = StreamProvider.autoDispose<int>((ref) {
       );
 });
 
+/// Колоды в архиве (`archived_at != null`) — экран «Архив».
+///
+/// Репозиторий умеет отдавать архивные колоды существующим флагом
+/// `DeckQuery.includeArchived` (ADR-007), отдельного запроса/схемы не нужно:
+/// провайдер отбирает архивные колоды и сортирует их по времени архивации
+/// (сначала свежие). Активные колоды в архив не попадают.
+final archivedDeckSummariesProvider =
+    StreamProvider.autoDispose<List<DeckSummary>>((ref) {
+      return ref
+          .watch(deckRepositoryProvider)
+          .watchSummaries(query: const DeckQuery(includeArchived: true))
+          .map((List<DeckSummary> summaries) {
+            final List<DeckSummary> archived = summaries
+                .where((DeckSummary summary) => summary.deck.isArchived)
+                .toList();
+            archived.sort((DeckSummary first, DeckSummary second) {
+              final DateTime firstAt =
+                  first.deck.archivedAt ?? first.deck.updatedAt;
+              final DateTime secondAt =
+                  second.deck.archivedAt ?? second.deck.updatedAt;
+              final int byArchivedAt = secondAt.compareTo(firstAt);
+              if (byArchivedAt != 0) return byArchivedAt;
+              return first.deck.name.toLowerCase().compareTo(
+                second.deck.name.toLowerCase(),
+              );
+            });
+            return archived;
+          });
+    });
+
 /// Конкретная колода; `null` — колода удалена/не найдена.
 ///
 /// `autoDispose`: при уходе с экрана подписка на поток снимается, ресурсы

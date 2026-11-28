@@ -3553,4 +3553,59 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get feedAnswerNavHint => 'Свайп ↑↓ · тап — вопрос';
+
+  @override
+  String get navArchive => 'Архив';
+
+  @override
+  String get archiveTitle => 'Архив колод';
+
+  @override
+  String archiveSubtitleDecks(int decks) {
+    String _temp0 = intl.Intl.pluralLogic(
+      decks,
+      locale: localeName,
+      other: '$decks колоды в архиве',
+      many: '$decks колод в архиве',
+      few: '$decks колоды в архиве',
+      one: '$decks колода в архиве',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get archiveBackTooltip => 'Назад';
+
+  @override
+  String get archiveErrorTitle => 'Не удалось загрузить архив';
+
+  @override
+  String get archiveEmptyTitle => 'В архиве пока пусто';
+
+  @override
+  String get archiveEmptyMessage =>
+      'Сюда попадают архивированные колоды. Колоду можно архивировать свайпом влево или через меню «Действия».';
+
+  @override
+  String get archiveEmptyAction => 'К колодам';
+
+  @override
+  String get archiveRestoreAction => 'Восстановить';
+
+  @override
+  String get archiveDeleteForeverAction => 'Удалить навсегда';
+
+  @override
+  String get archiveRestoredMessage => 'Колода восстановлена';
+
+  @override
+  String get archiveDeletedMessage => 'Колода удалена навсегда';
+
+  @override
+  String get deckArchivedChip => 'В архиве';
+
+  @override
+  String deckArchivedOn(String date) {
+    return 'Архивирована $date';
+  }
 }

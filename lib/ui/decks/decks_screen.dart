@@ -13,7 +13,7 @@ import 'package:cardflow/ui/components/app_filter_chip.dart';
 import 'package:cardflow/ui/components/app_layout.dart';
 import 'package:cardflow/ui/components/app_surfaces.dart';
 import 'package:cardflow/ui/decks/deck_actions.dart';
-import 'package:cardflow/ui/format/app_dates.dart';
+import 'package:cardflow/ui/decks/deck_card_tile.dart';
 import 'package:cardflow/ui/decks/deck_modes_sheet.dart';
 import 'package:cardflow/ui/router/app_router.dart';
 import 'package:cardflow/ui/settings/provider_banner.dart';
@@ -967,18 +967,7 @@ class _DeckCollection extends StatelessWidget {
       builder: (BuildContext context, BoxConstraints constraints) {
         final int columns = switch (viewMode) {
           DecksViewMode.list => 1,
-          // F34: на 4K сетка использует площадь (5 колонок ≈ 490 px), на
-          // 2K/FullHD — 3; имена колод больше не обрезаются в 400 px.
-          DecksViewMode.grid =>
-            constraints.maxWidth >= 2200
-                ? 5
-                : constraints.maxWidth >= 1700
-                ? 4
-                : constraints.maxWidth >= 900
-                ? 3
-                : constraints.maxWidth >= 600
-                ? 2
-                : 1,
+          DecksViewMode.grid => deckGridColumns(constraints.maxWidth),
         };
         final double gap = AppSpacing.md;
         final double width =
@@ -1030,7 +1019,7 @@ class _DeckCollection extends StatelessWidget {
                   background: const _ArchiveSwipeBackground(),
                   onDismissed: (DismissDirection direction) =>
                       onArchive(summary),
-                  child: _DeckTile(
+                  child: AppDeckCardTile(
                     summary: summary,
                     onOpen: () => onOpen(summary),
                     onStudy: () => onStudy(summary),
@@ -1112,7 +1101,7 @@ class _DeckRow extends StatelessWidget {
       radius: AppRadii.input,
       child: Row(
         children: <Widget>[
-          _DeckMonogram(name: summary.deck.name, size: veryNarrow ? 36 : 44),
+          AppDeckMonogram(name: summary.deck.name, size: veryNarrow ? 36 : 44),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Column(
@@ -1277,282 +1266,6 @@ class _DecksLoading extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-/// Карточка колоды.
-class _DeckTile extends StatelessWidget {
-  const _DeckTile({
-    required this.summary,
-    required this.onOpen,
-    required this.onStudy,
-    required this.onMenu,
-  });
-
-  final DeckSummary summary;
-  final VoidCallback onOpen;
-
-  /// Запуск сессии: открывает лист режимов (аудит v4, V5).
-  final VoidCallback onStudy;
-  final VoidCallback onMenu;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
-    final int studied = summary.totalCards - summary.newCards;
-    final double progress = summary.totalCards == 0
-        ? 0
-        : studied / summary.totalCards;
-    final bool hasWork = summary.dueCards > 0 || summary.newCards > 0;
-    // Аудит 2.0 (P3-13): единый формат дат интерфейса.
-    final String date = formatRelativeDate(summary.deck.updatedAt);
-
-    // Аудит 2.0 (P2-08): плитка выравнивается по содержимому, без резерва
-    // «три строки под имя». Под имя оставлено ровно две строки — плитки одной
-    // строки получают одинаковую высоту, но пустоты между именем и счётчиками
-    // больше нет (высота ≈230 вместо 287).
-    return AppPanel(
-      key: ValueKey<String>('deck-tile-${summary.deck.id}'),
-      onTap: onOpen,
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              _DeckMonogram(name: summary.deck.name),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: SizedBox(
-                  height:
-                      (theme.textTheme.titleMedium?.fontSize ?? 18) *
-                      (theme.textTheme.titleMedium?.height ?? 1.45) *
-                      2,
-                  child: Text(
-                    summary.deck.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                ),
-              ),
-              IconButton(
-                key: ValueKey<String>('deck-menu-${summary.deck.id}'),
-                tooltip: l10n.deckMoreActions,
-                icon: const Icon(Icons.more_horiz, size: AppSizes.icon),
-                onPressed: onMenu,
-                style: IconButton.styleFrom(
-                  foregroundColor: scheme.outline,
-                  // Находка A4: цель не меньше 44×44, а не 32 px.
-                  minimumSize: const Size(
-                    AppSizes.minTouchTarget,
-                    AppSizes.minTouchTarget,
-                  ),
-                  padding: EdgeInsets.zero,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xxs,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: <Widget>[
-              if (summary.totalCards == 0)
-                // Находка D18: одно сообщение нейтрального тона вместо чипа
-                // «В колоде пока нет карточек» + текста «Нет карточек».
-                AppStatusChip(
-                  label: l10n.deckCardsEmpty,
-                  tone: AppStatusTone.neutral,
-                  dense: true,
-                )
-              else if (summary.dueCards > 0)
-                AppStatusChip(
-                  label: l10n.deckDueCount(summary.dueCards),
-                  // Аудит v4 (V16): «к повторению» — акцент, а не тревога.
-                  tone: AppStatusTone.info,
-                  icon: Icons.schedule,
-                  dense: true,
-                )
-              else if (summary.newCards > 0)
-                AppStatusChip(
-                  label: l10n.deckNewCount(summary.newCards),
-                  tone: AppStatusTone.neutral,
-                  dense: true,
-                )
-              else if (summary.totalCards > 0)
-                AppStatusChip(
-                  label: l10n.deckAllReviewed,
-                  tone: AppStatusTone.success,
-                  icon: Icons.check_circle,
-                  dense: true,
-                ),
-              if (summary.totalCards > 0)
-                Text(
-                  l10n.deckCardCount(summary.totalCards),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  l10n.decksProgressLabel,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              Text(
-                l10n.statisticsRetentionValue((progress * 100).round()),
-                style: AppTypography.numeric(
-                  context,
-                  color: progress >= 1 ? scheme.secondary : scheme.onSurface,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xxs + 2),
-          AppProgressBar(
-            value: progress,
-            color: progress >= 1 ? scheme.secondary : scheme.primary,
-            semanticsLabel: l10n.decksProgressLabel,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Divider(height: AppSizes.borderWidth, color: scheme.surfaceContainer),
-          Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.sm),
-            child: LayoutBuilder(
-              builder: (BuildContext context, BoxConstraints inner) {
-                final Widget dateRow = Row(
-                  children: <Widget>[
-                    Icon(
-                      Icons.schedule,
-                      size: AppSizes.iconSmall,
-                      color: scheme.outline,
-                    ),
-                    const SizedBox(width: AppSpacing.xxs),
-                    Expanded(
-                      child: Text(
-                        l10n.deckUpdated(date),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                  ],
-                );
-                // Аудит v5 (V5-4): «Учить» — действие уровня карточки,
-                // поэтому outlined, а не filled: единственное filled-primary
-                // на экране — «Новая колода».
-                final Widget action = hasWork
-                    ? OutlinedButton.icon(
-                        key: ValueKey<String>('deck-study-${summary.deck.id}'),
-                        onPressed: onStudy,
-                        icon: const Icon(Icons.play_arrow),
-                        label: Text(l10n.deckStudyAction),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: scheme.primary,
-                          side: BorderSide(
-                            color: scheme.primary.withValues(alpha: 0.55),
-                          ),
-                          minimumSize: const Size(0, AppSizes.buttonHeight),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.sm,
-                          ),
-                        ),
-                      )
-                    : OutlinedButton.icon(
-                        key: ValueKey<String>('deck-study-${summary.deck.id}'),
-                        onPressed: onOpen,
-                        icon: const Icon(Icons.visibility_outlined),
-                        label: Text(l10n.deckReviewAction),
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(0, AppSizes.buttonHeight),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.sm,
-                          ),
-                        ),
-                      );
-                // Аудит 2.0 (A1 v2): на плитке шириной 188 px дата и кнопка
-                // не помещаются в одну строку — кнопка уходит на свою строку.
-                if (inner.maxWidth < 260) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      dateRow,
-                      const SizedBox(height: AppSpacing.xs),
-                      Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: action,
-                      ),
-                    ],
-                  );
-                }
-                return Row(
-                  children: <Widget>[
-                    Expanded(child: dateRow),
-                    const SizedBox(width: AppSpacing.xs),
-                    action,
-                  ],
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Монограмма колоды: нейтральный токен поверхности (аудит v4, V37/V47).
-///
-/// Раньше цвет выбирался хешем имени из четырёх ролей — в одной сетке
-/// соседствовали красный, зелёный и индиго без смысла, а два оттенка были
-/// визуально неразличимы. Теперь монограмма нейтральная, а цвет колоды несут
-/// её статусные чипы.
-class _DeckMonogram extends StatelessWidget {
-  const _DeckMonogram({required this.name, this.size = 44});
-
-  final String name;
-
-  /// Сторона квадрата: 44 в плитке сетки, 36–44 в компактной строке.
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
-    final String letter = name.trim().isEmpty
-        ? '?'
-        : name.trim().substring(0, 1).toUpperCase();
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(AppRadii.input),
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        letter,
-        style: theme.textTheme.titleMedium?.copyWith(
-          color: scheme.onSurface,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
     );
   }
 }

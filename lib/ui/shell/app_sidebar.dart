@@ -75,6 +75,14 @@ class AppSidebar extends ConsumerWidget {
         selectedIcon: Icons.view_agenda,
         branch: 0,
       ),
+      // Итерация «Фикс BottomSheet и Экран Архива»: архивность перестала быть
+      // «действием в никуда» — у неё есть собственный раздел.
+      _SidebarDestination(
+        label: l10n.navArchive,
+        icon: Icons.archive_outlined,
+        selectedIcon: Icons.archive,
+        route: AppRoutes.archivePath,
+      ),
       _SidebarDestination(
         label: l10n.navAi,
         icon: Icons.auto_awesome_outlined,
@@ -426,6 +434,14 @@ class AppNavRail extends StatelessWidget {
         icon: Icons.view_agenda_outlined,
         selectedIcon: Icons.view_agenda,
         branch: 0,
+      ),
+      // Рейка 640–1024 px: без пункта архива раздел был бы недоступен с этих
+      // ширин (там нет ни панели, ни ящика).
+      _SidebarDestination(
+        label: l10n.navArchive,
+        icon: Icons.archive_outlined,
+        selectedIcon: Icons.archive,
+        route: AppRoutes.archivePath,
       ),
       _SidebarDestination(
         label: l10n.navAi,

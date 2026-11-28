@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:cardflow/domain/session/session_plan.dart';
 import 'package:cardflow/ui/cards/card_form_screen.dart';
+import 'package:cardflow/ui/decks/archive_screen.dart';
 import 'package:cardflow/ui/decks/deck_screen.dart';
 import 'package:cardflow/ui/decks/decks_screen.dart';
 import 'package:cardflow/ui/generation/generation_screen.dart';
@@ -71,6 +72,9 @@ abstract final class AppRoutes {
 
   /// Экран «Настройки» (SPEC A6.6).
   static const String settings = 'settings';
+
+  /// Экран «Архив» архивированных колод (итерация «Экран Архива»).
+  static const String archive = 'archive';
 
   /// Экран генерации карточек с созданием новой колоды (A6.8).
   static const String generation = 'generation';
@@ -149,6 +153,9 @@ abstract final class AppRoutes {
   /// Путь экрана «Настройки» (ветка оболочки).
   static const String settingsPath = '/settings';
 
+  /// Путь экрана «Архив» архивированных колод.
+  static const String archivePath = '/archive';
+
   /// Путь экрана генерации карточек (новая колода).
   static const String generationPath = '/generate';
 
@@ -221,6 +228,13 @@ GoRouter createAppRouter({
         name: AppRoutes.deck,
         builder: (context, state) =>
             DeckScreen(deckId: state.pathParameters['deckId']!),
+      ),
+      // Архив — раздел верхнего уровня (как генерация и конструктор): открывается
+      // поверх оболочки из боковой панели и мобильного меню (ADR-058).
+      GoRoute(
+        path: AppRoutes.archivePath,
+        name: AppRoutes.archive,
+        builder: (context, state) => const ArchiveScreen(),
       ),
       GoRoute(
         path: '/decks/:deckId/study',

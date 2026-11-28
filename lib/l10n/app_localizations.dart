@@ -5736,6 +5736,90 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Свайп ↑↓ · тап — вопрос'**
   String get feedAnswerNavHint;
+
+  /// Пункт навигации «Архив» в боковой панели и мобильном меню (итерация «Фикс BottomSheet и Экран Архива»).
+  ///
+  /// In ru, this message translates to:
+  /// **'Архив'**
+  String get navArchive;
+
+  /// Заголовок экрана архивированных колод.
+  ///
+  /// In ru, this message translates to:
+  /// **'Архив колод'**
+  String get archiveTitle;
+
+  /// Подзаголовок экрана архива: сколько колод в архиве.
+  ///
+  /// In ru, this message translates to:
+  /// **'{decks, plural, one{{decks} колода в архиве} few{{decks} колоды в архиве} many{{decks} колод в архиве} other{{decks} колоды в архиве}}'**
+  String archiveSubtitleDecks(int decks);
+
+  /// Подсказка кнопки возврата с экрана архива.
+  ///
+  /// In ru, this message translates to:
+  /// **'Назад'**
+  String get archiveBackTooltip;
+
+  /// Ошибка чтения архивированных колод (без сырых исключений).
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить архив'**
+  String get archiveErrorTitle;
+
+  /// Пустое состояние экрана архива.
+  ///
+  /// In ru, this message translates to:
+  /// **'В архиве пока пусто'**
+  String get archiveEmptyTitle;
+
+  /// Пояснение пустого архива: как колода попадает в архив.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сюда попадают архивированные колоды. Колоду можно архивировать свайпом влево или через меню «Действия».'**
+  String get archiveEmptyMessage;
+
+  /// Кнопка пустого архива: вернуться к списку колод.
+  ///
+  /// In ru, this message translates to:
+  /// **'К колодам'**
+  String get archiveEmptyAction;
+
+  /// Действие: вернуть колоду из архива (archived_at = null).
+  ///
+  /// In ru, this message translates to:
+  /// **'Восстановить'**
+  String get archiveRestoreAction;
+
+  /// Действие: безвозвратно удалить архивную колоду (с подтверждением).
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить навсегда'**
+  String get archiveDeleteForeverAction;
+
+  /// Уведомление после восстановления колоды из архива.
+  ///
+  /// In ru, this message translates to:
+  /// **'Колода восстановлена'**
+  String get archiveRestoredMessage;
+
+  /// Уведомление после безвозвратного удаления колоды из архива.
+  ///
+  /// In ru, this message translates to:
+  /// **'Колода удалена навсегда'**
+  String get archiveDeletedMessage;
+
+  /// Пометка карточки архивной колоды на экране архива.
+  ///
+  /// In ru, this message translates to:
+  /// **'В архиве'**
+  String get deckArchivedChip;
+
+  /// Дата архивации в подвале карточки архивной колоды.
+  ///
+  /// In ru, this message translates to:
+  /// **'Архивирована {date}'**
+  String deckArchivedOn(String date);
 }
 
 class _AppLocalizationsDelegate
