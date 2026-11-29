@@ -68,21 +68,44 @@ CardFlow — кроссплатформенное нативное Flutter-пр�
   `generation_prompt.dart`: стабильный префикс `<materials>` → `<images>` →
   `<outline>` → `<wishes>` и изменяемый хвост `<task>` (`<part>`, `<focus>`,
   `<cards>`, `<context_only>`, `<already_created>`); **production шлёт
-  `gen-ru-v11`** (`CardGenerationService`, `GenerationPlanBuilder`,
-  `GenerationRequestEstimator`, `count_tokens`; ADR-061: v11 = v10 + Правило 8
+  `gen-ru-v12`** (`CardGenerationService`, `GenerationPlanBuilder`,
+  `GenerationRequestEstimator`, `count_tokens`; ADR-062: v12 = v11 + Правило 9
+  «параметры варианта задания»; ADR-061: v11 = v10 + Правило 8
   «только образовательная ценность», запрет вопросов о номере работы/странице/
   названии документа/объёме методички/оформлении отчёта; ADR-042/ADR-048/ADR-060:
   v10 = v8 + изображения, техническим/физическим понятиям `image` обязательно;
-  `gen-ru-v9`/`v10` сохранены; тест `card_generation_service_test` сверяет v11 и
+  `gen-ru-v9`-`v11` сохранены; тест `card_generation_service_test` сверяет v12 и
   блок изображений); каждый файл в
   `<materials>` начинается со строки `Файл: <имя>`.
-  **Структура документа (ADR-061):** `ParsedSection` несёт `headingPath` и
+  **Структура документа (ADR-061/ADR-062):** `ParsedSection` несёт `headingPath` и
   `page`; форматы без стилей (PDF/TXT/RTF/PPTX; Markdown — по `#`) получают
   заголовки от `DocumentStructureTracker` (`lib/domain/text/document_structure.dart`)
   в `ParsedDocumentBuilder`: «Лабораторная работа № 5»/«Глава 3»/«2.1 …» рвут
   раздел, страница продолжения наследует текущую работу, строки-номера страниц
   выбрасываются. Формат со стилями (DOCX/ODT/XLSX) передаёт `title` сам —
   поведение прежнее. Без этого PDF отдавал 55 безымянных разделов на 56 страниц.
+  Скептический прогон (ADR-062) уточнил правила: капс-заголовок — только **все**
+  буквы заглавные, ≤ 60 символов и без знаков предложения (OCR-абзац
+  `работЬ1, надо ПОМНОЖИТЬ…` больше не глава); после «работа/глава N» хвост с
+  запятой или строчной буквой — абзац, не заголовок; понимаются английские
+  `Chapter/Unit/Lesson/Section/Part/Module/Topic`; строки оглавления с точками —
+  **не** заголовки; приклеенный номер печатной страницы (`Глава 6 144`) убирается;
+  «текущая глава» живёт ≤ 8 страниц без подтверждения (работа — до следующей
+  работы). `§ N` в пожеланиях — номер раздела.
+  **Скан учебника (ADR-062):** нечитаемый текстовый слой (`U+FFFD`) на
+  большинстве страниц — это `scannedPdf` (путь скана), а не `garbledText`:
+  страницы отрисовываются и читаются vision-моделью; единичные битые страницы
+  пропускаются, файл разбирается дальше. `PdfScanRenderer.renderBestPages`
+  рендерит пул кандидатов (12), оценивает (`analyzeScanPage`: чернильность +
+  структура строк), берёт пригодные `maxPages` (3) — обложка/титул/оглавление не
+  тратят запрос. `ScanPagePreprocessor` (`scan_page_preprocess.dart`): поворот
+  боком страницы (сравнение структуры строк ±90°), перекос ±6° (только при
+  выигрыше ≥ 10 %), обрезка белых полей, нормализация контраста, результат —
+  **JPEG** (запрос в 1,5–2 раза меньше PNG). `PdfScanDocument.totalPages` и
+  `pageNumbers` доходят до статуса файла. Границы раздела по скану без текста не
+  определяются: `GenerationErrorCode.scanScopeUnsupported` (ARB
+  `generationErrorScanScopeUnsupported`), а не «раздел не найден».
+
   **Строгое ограничение `<wishes>` (ADR-060/ADR-061, итерация «Качество карточек
   и изображения»):**
   `lib/domain/generation/wishes_scope.dart` разбирает пожелания в `WishesScope`
@@ -759,3 +782,6 @@ CardFlow — кроссплатформенное нативное Flutter-пр�
   `test/live/generation_pipeline_live_test.dart` (тег `live`, `CARDFLOW_LIVE_TESTS=1`). Гейты:
   2750 passed + 17 skipped, покрытие 90,9 % (23160/25483), `analyze` 0, format 614/0,
   `cardflow.exe` 91,2 с, APK 101,3 МБ с INTERNET. Ограничения L206–L209.
+
+
+
