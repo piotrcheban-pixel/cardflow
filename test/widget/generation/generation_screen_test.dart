@@ -1012,6 +1012,54 @@ void main() {
     expect(runner.lastRequest!.deckName, 'схема');
   });
 
+  testWidgets('PDF-скан: статус файла показывает выбранные страницы', (
+    tester,
+  ) async {
+    // ADR-062: скан — не «весь файл», а несколько выбранных страниц. Пользователь
+    // должен видеть, что именно уйдёт модели, иначе «3 карточки из 300 страниц»
+    // выглядят как поломка.
+    gateway.picked = <PickedDocument>[
+      const PickedDocument(
+        path: '/tmp/учебник.pdf',
+        name: 'учебник.pdf',
+        sizeBytes: 8,
+      ),
+    ];
+    gateway.bytesByPath['/tmp/учебник.pdf'] = Uint8List.fromList(<int>[
+      0x25,
+      0x50,
+      0x44,
+      0x46,
+      0x2D,
+      0x31,
+      0x2E,
+      0x37,
+    ]);
+    await pumpScreen(
+      tester,
+      parsingService: FileParsingService(
+        parsers: <DocumentParser>[const _ScannedPdfParser()],
+        isolateRunner: inlineIsolate,
+        pdfScanPages: _FakePdfScanRenderer(
+          pageCount: 2,
+          totalPages: 5,
+          pageNumbers: <int>[2, 4],
+        ),
+      ),
+    );
+    await tester.tap(
+      find.byKey(const ValueKey<String>('generation-attach-zone')),
+    );
+    await tester.pumpAndSettle();
+
+    final l10n = l10nOf(tester);
+    expect(
+      find.text(l10n.generationFilePdfPagesSelected('2, 4', 5)),
+      findsOneWidget,
+    );
+    expect(find.text(l10n.generationFilePdfPages), findsNothing);
+  });
+
   testWidgets('PDF-скан: статус, без Vision — понятная ошибка', (tester) async {
     // Подтверждённое отсутствие Vision (пользовательская настройка) — запуск
     // блокируется; неизвестность обрабатывается отдельным тестом.
@@ -1659,10 +1707,21 @@ class _ShortTextPdfParser implements DocumentParser {
 
 /// Фейковый разбор PDF-скана для widget-тестов экрана генерации (ADR-037).
 class _FakePdfScanRenderer extends PdfScanPageExtractor {
-  _FakePdfScanRenderer({this.pageCount = 3, this.error});
+  _FakePdfScanRenderer({
+    this.pageCount = 3,
+    this.error,
+    this.totalPages = 0,
+    this.pageNumbers = const <int>[],
+  });
 
   final int pageCount;
   final Object? error;
+
+  /// Сколько всего страниц в PDF: статус файла показывает выбор (ADR-062).
+  final int totalPages;
+
+  /// Какие страницы выбраны (1-based); пусто — берутся первые [pageCount].
+  final List<int> pageNumbers;
 
   static final Uint8List _png = Uint8List.fromList(<int>[
     0x89,
@@ -1687,11 +1746,15 @@ class _FakePdfScanRenderer extends PdfScanPageExtractor {
     String? cacheDirectory,
   }) async {
     if (error != null) throw error!;
+    final List<int> numbers = pageNumbers.isEmpty
+        ? <int>[for (var index = 0; index < pageCount; index++) index + 1]
+        : pageNumbers;
     return PdfScanDocument(
       fileName: fileName,
+      totalPages: totalPages,
       pages: <PdfScanPage>[
-        for (var index = 0; index < pageCount; index++)
-          PdfScanPage(pageNumber: index + 1, bytes: _png, width: 2, height: 2),
+        for (final int number in numbers)
+          PdfScanPage(pageNumber: number, bytes: _png, width: 2, height: 2),
       ],
     );
   }
