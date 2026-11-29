@@ -1578,8 +1578,22 @@ class AppLocalizationsRu extends AppLocalizations {
       'Числа построены тем же планом, что исполняет генерация; второй оценки нет. Неизвестные значения не подменяются типовыми.';
 
   @override
-  String generationPreviewPartial(int processed, int failed) {
-    return 'Частичный результат: обработано фрагментов — $processed, с ошибкой — $failed. Импортируйте полученное или повторите неудавшиеся.';
+  String generationPreviewPartial(int created, int requested, String reason) {
+    return 'Создано $created из $requested карточек. Причина: $reason.';
+  }
+
+  @override
+  String generationPreviewPartialAuto(int created, String reason) {
+    return 'Создано карточек: $created. Причина: $reason.';
+  }
+
+  @override
+  String get generationPreviewPartialRetry =>
+      'Нажмите «Повторить», чтобы добрать оставшиеся.';
+
+  @override
+  String generationPreviewScopeNote(String phrase, int kept, int total) {
+    return 'Учтено пожелание: $phrase. Материал взят по ограничению — разделов $kept из $total.';
   }
 
   @override

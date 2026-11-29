@@ -1874,14 +1874,48 @@
   "@generationPlanDetailsWarningsLabel": {"description": "Строка предупреждений плана."},
   "generationPlanDetailsNote": "Числа построены тем же планом, что исполняет генерация; второй оценки нет. Неизвестные значения не подменяются типовыми.",
   "@generationPlanDetailsNote": {"description": "Пояснение к деталям плана."},
-  "generationPreviewPartial": "Частичный результат: обработано фрагментов — {processed}, с ошибкой — {failed}. Импортируйте полученное или повторите неудавшиеся.",
+  "generationPreviewPartial": "Создано {created} из {requested} карточек. Причина: {reason}.",
   "@generationPreviewPartial": {
-    "description": "Баннер частичного успеха в предпросмотре (TASK 03).",
+    "description": "Баннер частичного успеха в предпросмотре: понятное число созданных и причина недобора вместо технического лога фрагментов (итерация «Строгая фильтрация», ШАГ 4).",
     "placeholders": {
-      "processed": {
+      "created": {
         "type": "int"
       },
-      "failed": {
+      "requested": {
+        "type": "int"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "generationPreviewPartialAuto": "Создано карточек: {created}. Причина: {reason}.",
+  "@generationPreviewPartialAuto": {
+    "description": "Баннер частичного успеха, когда заказ не задан числом (авто-режим).",
+    "placeholders": {
+      "created": {
+        "type": "int"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "generationPreviewPartialRetry": "Нажмите «Повторить», чтобы добрать оставшиеся.",
+  "@generationPreviewPartialRetry": {
+    "description": "Подсказка к баннеру частичного успеха: действие повтора доступно только при неудавшихся фрагментах."
+  },
+  "generationPreviewScopeNote": "Учтено пожелание: {phrase}. Материал взят по ограничению — разделов {kept} из {total}.",
+  "@generationPreviewScopeNote": {
+    "description": "Строка о применённом ограничении материала пожеланиями (ШАГ 1 «Строгой фильтрации»).",
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      },
+      "kept": {
+        "type": "int"
+      },
+      "total": {
         "type": "int"
       }
     }

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:cardflow/domain/cards/card.dart';
 import 'package:cardflow/domain/cards/occlusion.dart';
+import 'package:cardflow/domain/generation/completion_verdict.dart';
 import 'package:cardflow/domain/generation/generated_card.dart';
 import 'package:cardflow/domain/generation/generated_card_image.dart';
 import 'package:cardflow/domain/generation/generation_attachment.dart';
@@ -15,8 +16,10 @@ import 'package:cardflow/domain/generation/generation_chunker.dart';
 import 'package:cardflow/domain/generation/generation_error.dart';
 import 'package:cardflow/domain/generation/generation_failure_reason.dart';
 import 'package:cardflow/domain/generation/generation_job.dart';
+import 'package:cardflow/domain/generation/generation_ledger.dart';
 import 'package:cardflow/domain/generation/generation_plan.dart';
 import 'package:cardflow/domain/generation/generation_run.dart';
+import 'package:cardflow/domain/text/document_format.dart';
 import 'package:cardflow/domain/text/parsed_document.dart';
 import 'package:cardflow/ui/generation/generation_preview_screen.dart';
 import 'package:cardflow/ui/state/app_providers.dart';
@@ -564,8 +567,102 @@ void main() {
       find.byKey(const ValueKey<String>('generation-preview-partial')),
       findsOneWidget,
     );
-    expect(find.textContaining('Частичный результат'), findsOneWidget);
+    // ШАГ 4 «Строгой фильтрации»: вместо «обработано фрагментов — N» —
+    // понятное число созданных карточек и причина.
+    expect(
+      find.textContaining('Создано'),
+      findsOneWidget,
+      reason: 'баннер говорит о карточках, а не о фрагментах запроса',
+    );
+    expect(find.textContaining('Причина:'), findsOneWidget);
+    expect(
+      find.byKey(
+        const ValueKey<String>('generation-preview-partial-retry'),
+      ),
+      findsOneWidget,
+      reason: 'неудавшиеся фрагменты есть — повтор доступен',
+    );
     expect(find.text(l10n.generationRetryFailed), findsOneWidget);
+  });
+
+  testWidgets('ограничение пожеланий видно в предпросмотре числом', (
+    tester,
+  ) async {
+    const String first = 'Работа №4. Трансформатор.';
+    const String second = 'Работа №5. Асинхронный двигатель.';
+    final String text = '$first\n\n$second';
+    final ParsedDocument journal = ParsedDocument(
+      format: DocumentFormat.pdf,
+      fileName: 'журнал.pdf',
+      text: text,
+      sections: <ParsedSection>[
+        ParsedSection(start: 0, end: first.length),
+        ParsedSection(start: first.length + 2, end: text.length),
+      ],
+    );
+    await pumpPreview(
+      tester,
+      resultWith(),
+      runRequest: GenerationRunRequest(
+        documents: <ParsedDocument>[journal],
+        account: testProviderAccount(presetId: 'openai', modelId: 'gpt-4o'),
+        deckName: 'Электротехника',
+        wishes: 'Только по работе №5',
+        requestedCards: 2,
+      ),
+    );
+
+    expect(
+      find.byKey(const ValueKey<String>('generation-preview-scope')),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Учтено пожелание'),
+      findsOneWidget,
+      reason: 'пользователь видит, что материал сужен его пожеланием',
+    );
+    expect(find.textContaining('разделов 1 из 2'), findsOneWidget);
+  });
+
+  testWidgets('44 из 50: причина недобора без технического лога фрагментов', (    tester,
+  ) async {
+    await pumpPreview(
+      tester,
+      GenerationRunResult(
+        jobId: 'job-1',
+        status: GenerationJobStatus.partial,
+        cards: <GeneratedCard>[
+          for (var index = 0; index < 44; index++)
+            GeneratedCard(
+              front: 'Вопрос $index',
+              back: 'Ответ $index',
+              cardType: CardType.basic,
+            ),
+        ],
+        failures: const <GenerationChunkFailure>[],
+        tokensUsed: 100,
+        estimatedTokens: 120,
+        duplicatesRemoved: 0,
+        chunkCount: 1,
+        cancelled: false,
+        verdict: const CompletionVerdict(
+          outcome: CompletionOutcome.partial,
+          requested: 50,
+          accepted: 44,
+          reasons: <ShortfallKind>[ShortfallKind.exhaustedMaterial],
+        ),
+      ),
+    );
+
+    expect(find.text('Создано 44 из 50 карточек. Причина: материал исчерпан.'), findsOneWidget);
+    expect(find.textContaining('обработано фрагментов'), findsNothing);
+    expect(
+      find.byKey(
+        const ValueKey<String>('generation-preview-partial-retry'),
+      ),
+      findsNothing,
+      reason: 'неудавшихся фрагментов нет — повторять нечего, обещать кнопку нельзя',
+    );
   });
 
   testWidgets('fatal с карточками — постоянное сообщение об остановке', (

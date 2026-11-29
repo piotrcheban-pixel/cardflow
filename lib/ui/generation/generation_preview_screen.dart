@@ -30,6 +30,8 @@ import 'package:cardflow/domain/generation/generation_run.dart';
 import 'package:cardflow/domain/generation/document_gateway.dart'
     show PickedDocument;
 import 'package:cardflow/l10n/app_localizations.dart';
+import 'package:cardflow/api/generation/generation_plan_entry.dart';
+import 'package:cardflow/domain/generation/wishes_scope.dart';
 import 'package:cardflow/ui/cards/content/card_image_view.dart';
 import 'package:cardflow/ui/components/app_dialogs.dart';
 import 'package:cardflow/ui/components/app_surfaces.dart';
@@ -458,12 +460,45 @@ class _GenerationPreviewScreenState
         color: theme.colorScheme.error,
       );
     } else if (_result.status == GenerationJobStatus.partial) {
+      // ШАГ 4 «Строгой фильтрации»: вместо технического лога фрагментов —
+      // понятное «создано N из M» и причина недобора. Подсказка о повторе
+      // показывается только когда повторять реально есть что (есть
+      // неудавшиеся фрагменты): обещать мёртвую кнопку нельзя.
+      final int created = _result.cards.length;
+      final CompletionVerdict? verdict = _result.verdict;
+      final int requested = verdict?.requested ?? _result.plan?.requestedCards ?? 0;
+      final ShortfallKind reason = verdict != null && verdict.reasons.isNotEmpty
+          ? verdict.reasons.first
+          : _result.failures.isNotEmpty
+          ? ShortfallKind.providerError
+          : ShortfallKind.exhaustedMaterial;
+      final String reasonText = shortfallReasonLabel(l10n, reason);
       add(
-        l10n.generationPreviewPartial(
-          _result.chunkCount,
-          _result.failures.length,
-        ),
+        requested > 0
+            ? l10n.generationPreviewPartial(created, requested, reasonText)
+            : l10n.generationPreviewPartialAuto(created, reasonText),
         const ValueKey<String>('generation-preview-partial'),
+      );
+      if (_result.failures.isNotEmpty) {
+        add(
+          l10n.generationPreviewPartialRetry,
+          const ValueKey<String>('generation-preview-partial-retry'),
+        );
+      }
+    }
+
+    // ШАГ 1 «Строгой фильтрации»: видно, что материал сужен пожеланием, а не
+    // «модель почему-то сделала меньше карточек». Числа — из того же фильтра,
+    // что применили план и конвейер.
+    final ScopedDocuments scoped = scopeDocumentsForRun(widget.request);
+    if (scoped.applied) {
+      add(
+        l10n.generationPreviewScopeNote(
+          scoped.scope.phrase ?? '',
+          scoped.sectionsKept,
+          scoped.sectionsTotal,
+        ),
+        const ValueKey<String>('generation-preview-scope'),
       );
     }
 

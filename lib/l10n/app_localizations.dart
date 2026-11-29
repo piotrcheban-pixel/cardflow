@@ -2540,11 +2540,29 @@ abstract class AppLocalizations {
   /// **'Числа построены тем же планом, что исполняет генерация; второй оценки нет. Неизвестные значения не подменяются типовыми.'**
   String get generationPlanDetailsNote;
 
-  /// Баннер частичного успеха в предпросмотре (TASK 03).
+  /// Баннер частичного успеха в предпросмотре: понятное число созданных и причина недобора вместо технического лога фрагментов (итерация «Строгая фильтрация», ШАГ 4).
   ///
   /// In ru, this message translates to:
-  /// **'Частичный результат: обработано фрагментов — {processed}, с ошибкой — {failed}. Импортируйте полученное или повторите неудавшиеся.'**
-  String generationPreviewPartial(int processed, int failed);
+  /// **'Создано {created} из {requested} карточек. Причина: {reason}.'**
+  String generationPreviewPartial(int created, int requested, String reason);
+
+  /// Баннер частичного успеха, когда заказ не задан числом (авто-режим).
+  ///
+  /// In ru, this message translates to:
+  /// **'Создано карточек: {created}. Причина: {reason}.'**
+  String generationPreviewPartialAuto(int created, String reason);
+
+  /// Подсказка к баннеру частичного успеха: действие повтора доступно только при неудавшихся фрагментах.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нажмите «Повторить», чтобы добрать оставшиеся.'**
+  String get generationPreviewPartialRetry;
+
+  /// Строка о применённом ограничении материала пожеланиями (ШАГ 1 «Строгой фильтрации»).
+  ///
+  /// In ru, this message translates to:
+  /// **'Учтено пожелание: {phrase}. Материал взят по ограничению — разделов {kept} из {total}.'**
+  String generationPreviewScopeNote(String phrase, int kept, int total);
 
   /// Причина недобора после исчерпания материала (7.20).
   ///
