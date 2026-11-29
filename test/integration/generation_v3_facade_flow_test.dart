@@ -661,10 +661,7 @@ void main() {
           text: text,
           sections: <ParsedSection>[
             ParsedSection(start: 0, end: first.length),
-            ParsedSection(
-              start: first.length + 2,
-              end: text.length,
-            ),
+            ParsedSection(start: first.length + 2, end: text.length),
           ],
         ),
       );
@@ -677,16 +674,13 @@ void main() {
       );
       final _FakeDeck deck = _FakeDeck();
 
-      final GenerationV3Run run = await facade(
-        port: port,
-        deck: deck,
-        understanding: understand,
-      ).run(
-        runId: 'run-work-5',
-        requestedCards: 2,
-        document: document,
-        wishes: 'Сделай 2 карточки только по работе №5',
-      );
+      final GenerationV3Run run =
+          await facade(port: port, deck: deck, understanding: understand).run(
+            runId: 'run-work-5',
+            requestedCards: 2,
+            document: document,
+            wishes: 'Сделай 2 карточки только по работе №5',
+          );
 
       expect(run.map.units, hasLength(1), reason: 'карта сужена до работы №5');
       expect(run.map.units.single.statement, contains('двигатель'));
@@ -705,33 +699,33 @@ void main() {
       expect(port.calls, 1, reason: 'партия только по единице работы №5');
     });
 
-    test('ограничение не подтвердилось картой — отчёт объясняет причину', () async {
-      final _FakeLlmPort port = _FakeLlmPort(
-        cardsFor: (CardsBatch batch) => batch.cards,
-      );
-      final _FakeDeck deck = _FakeDeck();
-      final Document document = twoWorks();
+    test(
+      'ограничение не подтвердилось картой — отчёт объясняет причину',
+      () async {
+        final _FakeLlmPort port = _FakeLlmPort(
+          cardsFor: (CardsBatch batch) => batch.cards,
+        );
+        final _FakeDeck deck = _FakeDeck();
+        final Document document = twoWorks();
 
-      final GenerationV3Run run = await facade(
-        port: port,
-        deck: deck,
-        understanding: understand,
-      ).run(
-        runId: 'run-work-9',
-        requestedCards: 2,
-        document: document,
-        wishes: 'Только работа №9',
-      );
+        final GenerationV3Run run =
+            await facade(port: port, deck: deck, understanding: understand).run(
+              runId: 'run-work-9',
+              requestedCards: 2,
+              document: document,
+              wishes: 'Только работа №9',
+            );
 
-      expect(run.map.units, isEmpty);
-      expect(
-        run.report.understandingFailures,
-        contains(kWishesScopeNotFoundCode),
-        reason: 'пользователь должен видеть, что раздел не найден',
-      );
-      expect(run.report.accepted, 0);
-      expect(port.calls, 0);
-    });
+        expect(run.map.units, isEmpty);
+        expect(
+          run.report.understandingFailures,
+          contains(kWishesScopeNotFoundCode),
+          reason: 'пользователь должен видеть, что раздел не найден',
+        );
+        expect(run.report.accepted, 0);
+        expect(port.calls, 0);
+      },
+    );
   });
 }
 

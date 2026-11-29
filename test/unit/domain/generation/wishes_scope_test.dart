@@ -43,7 +43,10 @@ void main() {
     test('без ограничения пожелания не активны', () {
       expect(parseWishesScope(null).isActive, isFalse);
       expect(parseWishesScope('').isActive, isFalse);
-      expect(parseWishesScope('Сделай 50 карточек по всему материалу').isActive, isFalse);
+      expect(
+        parseWishesScope('Сделай 50 карточек по всему материалу').isActive,
+        isFalse,
+      );
     });
 
     test('«только по Работе №5» — ограничение на работу №5', () {
@@ -75,7 +78,10 @@ void main() {
       expect(scope.kind, WishesScopeKind.topic);
       expect(scope.stems, isNotEmpty);
       expect(scope.matchesText('Опыт холостого хода трансформатора'), isTrue);
-      expect(scope.matchesText('Скольжение ротора асинхронного двигателя'), isFalse);
+      expect(
+        scope.matchesText('Скольжение ротора асинхронного двигателя'),
+        isFalse,
+      );
     });
 
     test('ограничение по ЛР и по главе', () {
@@ -190,7 +196,10 @@ void main() {
         parseWishesScope('Только про трансформаторы'),
       );
       expect(scoped.matched, isTrue);
-      expect(scoped.documents.single.text, contains('коэффициент трансформации'));
+      expect(
+        scoped.documents.single.text,
+        contains('коэффициент трансформации'),
+      );
       expect(scoped.documents.single.text, isNot(contains('скольжение')));
     });
 
@@ -224,9 +233,7 @@ void main() {
     });
 
     test('несколько документов: ограничение применяется к каждому', () {
-      final ParsedDocument first = docOf(<String>[
-        'Работа №5. Двигатель.',
-      ]);
+      final ParsedDocument first = docOf(<String>['Работа №5. Двигатель.']);
       final ParsedDocument second = docOf(<String>[
         'Работа №2. Резонанс напряжений.',
       ]);

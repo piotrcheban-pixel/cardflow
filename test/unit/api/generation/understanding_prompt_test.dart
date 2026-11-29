@@ -30,10 +30,7 @@ void main() {
 
     test('жёсткое правило ограничения по <wishes>', () {
       final String prompt = understandingSystemPromptGenMapV2;
-      expect(
-        prompt,
-        contains('ты ОБЯЗАН извлекать факты ТОЛЬКО по этой теме'),
-      );
+      expect(prompt, contains('ты ОБЯЗАН извлекать факты ТОЛЬКО по этой теме'));
       expect(prompt, contains('Все остальные факты из текста игнорируй'));
       expect(prompt, contains('<wishes>…</wishes>'));
       expect(prompt, contains('Не подменяй ограничение соседними темами'));

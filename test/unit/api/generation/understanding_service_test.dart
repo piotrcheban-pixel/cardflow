@@ -49,10 +49,7 @@ void main() {
           <String>['doc:конспект.docx#0', 'doc:конспект.docx#1'],
         );
         expect(caller.requests.first.promptVersion, understandingPromptVersion);
-        expect(
-          caller.requests.first.systemPrompt,
-          understandingSystemPrompt,
-        );
+        expect(caller.requests.first.systemPrompt, understandingSystemPrompt);
         expect(
           caller.requests.first.userContent,
           contains('<block id="doc:конспект.docx#0#0">'),

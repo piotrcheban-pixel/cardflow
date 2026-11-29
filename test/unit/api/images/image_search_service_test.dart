@@ -40,7 +40,8 @@ void main() {
     );
   }
 
-  test('приоритет провайдеров: первый с картинкой выигрывает', () async {    final first = _FakeProvider('one', <ImageCandidate>[
+  test('приоритет провайдеров: первый с картинкой выигрывает', () async {
+    final first = _FakeProvider('one', <ImageCandidate>[
       candidate('one', 'https://img.test/one.png'),
     ]);
     final second = _FakeProvider('two', <ImageCandidate>[

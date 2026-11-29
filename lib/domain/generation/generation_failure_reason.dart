@@ -59,7 +59,10 @@ enum GenerationFailureReason {
   unknown('unknown'),
 
   /// Локальное хранилище недоступно (журнал задания не читается/не пишется).
-  storage('storage_unavailable');
+  storage('storage_unavailable'),
+
+  /// Пожелания ограничили раздел, а в материале его нет («Строгая фильтрация»).
+  scopeNotFound('wishes_scope_not_found');
 
   const GenerationFailureReason(this.code);
 
@@ -91,6 +94,7 @@ enum GenerationFailureReason {
       GenerationErrorCode.refused => refusal,
       GenerationErrorCode.invalidResponse => providerResponse,
       GenerationErrorCode.storageUnavailable => storage,
+      GenerationErrorCode.wishesScopeNotFound => scopeNotFound,
     };
   }
 

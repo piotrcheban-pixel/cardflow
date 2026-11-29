@@ -98,7 +98,8 @@ class WishesScope {
   /// Маркер — структурное слово и число рядом: «Работа №5», «ЛР 4»,
   /// «Лабораторная работа № 5». Число без такого слова (5 Ом) маркером не
   /// считается.
-  static int? workMarker(String text) => _markerNumber(_tokens(text), _isWorkWord);
+  static int? workMarker(String text) =>
+      _markerNumber(_tokens(text), _isWorkWord);
 
   /// Первый номер раздела/главы, найденный в тексте; `null` — маркера нет.
   static int? sectionMarker(String? title, String text) =>
@@ -235,11 +236,7 @@ WishesScope parseWishesScope(String? wishes) {
     );
   }
   if (stems.isEmpty) return WishesScope.none;
-  return WishesScope._(
-    kind: WishesScopeKind.topic,
-    phrase: rest,
-    stems: stems,
-  );
+  return WishesScope._(kind: WishesScopeKind.topic, phrase: rest, stems: stems);
 }
 
 /// Материал после применения ограничения.

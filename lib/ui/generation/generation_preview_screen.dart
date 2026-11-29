@@ -466,7 +466,8 @@ class _GenerationPreviewScreenState
       // неудавшиеся фрагменты): обещать мёртвую кнопку нельзя.
       final int created = _result.cards.length;
       final CompletionVerdict? verdict = _result.verdict;
-      final int requested = verdict?.requested ?? _result.plan?.requestedCards ?? 0;
+      final int requested =
+          verdict?.requested ?? _result.plan?.requestedCards ?? 0;
       final ShortfallKind reason = verdict != null && verdict.reasons.isNotEmpty
           ? verdict.reasons.first
           : _result.failures.isNotEmpty

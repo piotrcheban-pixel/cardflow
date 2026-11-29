@@ -360,14 +360,7 @@ void main() {
         final AllocationPlan plan = _plan(<int>[2, 2, 2, 2, 2, 2, 2, 2]);
         final GenerationLedger ledger = _ledgerFor(
           plan,
-          acceptedByBatch: <int, int>{
-            0: 2,
-            1: 2,
-            2: 2,
-            3: 2,
-            4: 2,
-            5: 2,
-          },
+          acceptedByBatch: <int, int>{0: 2, 1: 2, 2: 2, 3: 2, 4: 2, 5: 2},
           causes: <int, ShortfallKind>{
             6: ShortfallKind.validationRejects,
             7: ShortfallKind.validationRejects,

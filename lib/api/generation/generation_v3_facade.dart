@@ -51,8 +51,10 @@ import 'package:cardflow/domain/generation/wishes_scope.dart';
 /// [wishes] — пожелания пользователя: ограничение темы («только работа №5»)
 /// обязано дойти до промпта понимания, иначе модель снова извлекает факты по
 /// всему документу (срез «Строгая фильтрация»).
-typedef UnderstandingStage =
-    Future<UnderstandingResult> Function(Document document, {String? wishes});
+typedef UnderstandingStage = Future<UnderstandingResult> Function(
+  Document document, {
+  String? wishes,
+});
 
 /// Импорт черновиков прогона в колоду (реализация — `importRunCards`, срез 8).
 typedef RunImporter = Future<int> Function(String runId);

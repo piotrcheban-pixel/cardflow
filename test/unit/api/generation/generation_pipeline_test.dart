@@ -120,9 +120,7 @@ void main() {
   }
 
   test('бюджет поиска картинок — 180 с (ШАГ 2 «Строгой фильтрации»)', () {
-    final pipeline = pipelineWith(<GenerationChunk>[
-      chunkOf(1, 'материал'),
-    ]);
+    final pipeline = pipelineWith(<GenerationChunk>[chunkOf(1, 'материал')]);
     expect(pipeline.imageSearchBudget, const Duration(seconds: 180));
   });
 

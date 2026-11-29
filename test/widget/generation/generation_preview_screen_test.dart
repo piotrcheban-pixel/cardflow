@@ -576,9 +576,7 @@ void main() {
     );
     expect(find.textContaining('Причина:'), findsOneWidget);
     expect(
-      find.byKey(
-        const ValueKey<String>('generation-preview-partial-retry'),
-      ),
+      find.byKey(const ValueKey<String>('generation-preview-partial-retry')),
       findsOneWidget,
       reason: 'неудавшиеся фрагменты есть — повтор доступен',
     );
@@ -624,7 +622,8 @@ void main() {
     expect(find.textContaining('разделов 1 из 2'), findsOneWidget);
   });
 
-  testWidgets('44 из 50: причина недобора без технического лога фрагментов', (    tester,
+  testWidgets('44 из 50: причина недобора без технического лога фрагментов', (
+    tester,
   ) async {
     await pumpPreview(
       tester,
@@ -654,12 +653,13 @@ void main() {
       ),
     );
 
-    expect(find.text('Создано 44 из 50 карточек. Причина: материал исчерпан.'), findsOneWidget);
+    expect(
+      find.text('Создано 44 из 50 карточек. Причина: материал исчерпан.'),
+      findsOneWidget,
+    );
     expect(find.textContaining('обработано фрагментов'), findsNothing);
     expect(
-      find.byKey(
-        const ValueKey<String>('generation-preview-partial-retry'),
-      ),
+      find.byKey(const ValueKey<String>('generation-preview-partial-retry')),
       findsNothing,
       reason: 'неудавшихся фрагментов нет — повторять нечего, обещать кнопку нельзя',
     );

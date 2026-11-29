@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cardflow/data/db/app_database.dart';
 import 'package:cardflow/data/transfer/media_store.dart';
+import 'package:cardflow/domain/generation/generation_error.dart';
+import 'package:cardflow/domain/generation/generation_job.dart';
 import 'package:cardflow/domain/generation/generation_run.dart';
 import 'package:cardflow/domain/text/document_format.dart';
 import 'package:cardflow/domain/text/parsed_document.dart';
@@ -166,6 +168,45 @@ void main() {
     expect(body, isNot(contains('Резонанс')));
     expect(body, isNot(contains('Оформление отчёта')));
   });
+
+  test(
+    'названного раздела нет: ошибка wishesScopeNotFound, запроса нет',
+    () async {
+      await expectLater(
+        container
+            .read(generationRunnerProvider)
+            .run(
+              GenerationRunRequest(
+                documents: <ParsedDocument>[journal()],
+                account: testProviderAccount(
+                  presetId: 'openai',
+                  modelId: 'gpt-4o-mini',
+                ),
+                deckName: 'Электротехника',
+                wishes: 'Сделай 10 карточек только по Работе №9',
+                requestedCards: 10,
+              ),
+            ),
+        throwsA(
+          isA<GenerationException>().having(
+            (GenerationException error) => error.code,
+            'code',
+            GenerationErrorCode.wishesScopeNotFound,
+          ),
+        ),
+      );
+      expect(
+        httpAdapter.requests,
+        isEmpty,
+        reason: 'модель не должна получать материал по чужой теме',
+      );
+      final GenerationJobRow row = await database
+          .select(database.generationJobs)
+          .getSingle();
+      expect(row.status, GenerationJobStatus.error.name);
+      expect(row.errorCode, GenerationErrorCode.wishesScopeNotFound.name);
+    },
+  );
 
   test('без ограничения материал уходит целиком', () async {
     await container

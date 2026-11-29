@@ -42,6 +42,8 @@ import 'package:cardflow/domain/generation/allocation.dart';
 import 'package:cardflow/domain/generation/api_key_store.dart';
 import 'package:cardflow/domain/generation/completion_verdict.dart';
 import 'package:cardflow/domain/generation/generation_card_limit.dart';
+import 'package:cardflow/domain/generation/generation_error.dart';
+import 'package:cardflow/domain/generation/generation_failure_reason.dart';
 import 'package:cardflow/domain/generation/generation_report.dart';
 import 'package:cardflow/domain/generation/dedup_mark.dart';
 import 'package:cardflow/domain/generation/generation_result.dart';
@@ -51,6 +53,7 @@ import 'package:cardflow/domain/generation/ports.dart';
 import 'package:cardflow/domain/generation/provider_account.dart';
 import 'package:cardflow/domain/generation/replenish_stage.dart';
 import 'package:cardflow/domain/generation/schema_compat_profile.dart';
+import 'package:cardflow/domain/generation/wishes_scope.dart';
 import 'package:cardflow/domain/text/parsed_document.dart';
 
 /// Импорт черновиков прогона в колоду: `(runId, deckId, deckName) → сколько`.
@@ -141,6 +144,24 @@ class GenerationV3PathRunner {
     );
 
     try {
+      // Строгая фильтрация (ШАГ 1): пожелание назвало раздел, которого в
+      // материале нет — прогон не тратит токены на Understanding по всему
+      // документу и не подменяет тему; пользователь видит явную ошибку.
+      final ScopedDocuments scoped = scopeDocumentsForRun(request);
+      if (request.documents.isNotEmpty &&
+          scoped.scope.isActive &&
+          !scoped.matched) {
+        await runStore.saveStage(
+          runId,
+          GenerationStage.failed,
+          now: clock.now(),
+        );
+        throw GenerationException(
+          GenerationErrorCode.wishesScopeNotFound,
+          details: 'wishes scope not found: ${scoped.scope.phrase ?? ''}',
+          failureReason: GenerationFailureReason.scopeNotFound,
+        );
+      }
       // Профиль совместимости схемы — один на прогон (срез 13, часть 2):
       // первая 400 на strict-схему запоминается, Understanding 12 разделов
       // платит за пробу один раз, а не двенадцать.
@@ -241,8 +262,8 @@ class GenerationV3PathRunner {
   /// не должен платить за разделы, которые пользователь исключил («только
   /// работа №5»). Фильтр тот же, что у legacy-плана ([scopeDocumentsForRun]).
   Document? documentOf(GenerationRunRequest request) {
-    final List<ParsedDocument> documents =
-        scopeDocumentsForRun(request).documents;
+    final List<ParsedDocument> documents = scopeDocumentsForRun(request)
+        .documents;
     if (documents.isEmpty) return null;
     if (documents.length == 1) {
       return contentBuilder.build(documents.single);

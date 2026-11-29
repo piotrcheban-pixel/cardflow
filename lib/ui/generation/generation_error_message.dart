@@ -60,6 +60,8 @@ String generationErrorCodeMessage(
       l10n.generationErrorAttachmentTooLarge,
     GenerationErrorCode.storageUnavailable =>
       l10n.generationErrorStorageUnavailable,
+    GenerationErrorCode.wishesScopeNotFound =>
+      l10n.generationErrorWishesScopeNotFound,
   };
 }
 

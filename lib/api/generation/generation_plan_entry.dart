@@ -15,6 +15,8 @@ library;
 import 'package:cardflow/api/generation/generation_diagnostics.dart';
 import 'package:cardflow/api/generation/generation_plan_builder.dart';
 import 'package:cardflow/domain/generation/generation_card_limit.dart';
+import 'package:cardflow/domain/generation/generation_error.dart';
+import 'package:cardflow/domain/generation/generation_failure_reason.dart';
 import 'package:cardflow/domain/generation/generation_plan.dart';
 import 'package:cardflow/domain/generation/generation_request_budget.dart';
 import 'package:cardflow/domain/generation/generation_run.dart';
@@ -81,7 +83,18 @@ GenerationPlan? buildRunPlan({
       outcome: scoped.applied
           ? scoped.diagnosticsLabel()
           : 'ограничение «${scoped.scope.phrase ?? ''}» не найдено в материале '
-                '(${scoped.sectionsTotal} разделов) — материал отправлен целиком',
+                '(${scoped.sectionsTotal} разделов)',
+    );
+  }
+  if (hasMaterials && scoped.scope.isActive && !scoped.matched) {
+    // Строгость без подмены темы: если пожелание назвало раздел, а материала
+    // по нему нет, план не строится «по всему документу» — пользователь
+    // получает явную ошибку и может уточнить пожелание. Иначе «только работа
+    // №5» снова дала бы карточки по всем работам.
+    throw GenerationException(
+      GenerationErrorCode.wishesScopeNotFound,
+      details: 'wishes scope not found: ${scoped.scope.phrase ?? ''}',
+      failureReason: GenerationFailureReason.scopeNotFound,
     );
   }
   if (!hasMaterials) {

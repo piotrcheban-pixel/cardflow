@@ -372,13 +372,28 @@ class GenerationPipeline implements GenerationRunner {
       final GenerationPlanBuilder effectiveBuilder = _calibratedBuilder(
         calibration,
       );
-      final GenerationPlan plan = _buildPlan(
-        request,
-        capabilities,
-        hasMaterials: hasMaterials,
-        topic: topic,
-        builder: effectiveBuilder,
-      );
+      final GenerationPlan plan;
+      try {
+        plan = _buildPlan(
+          request,
+          capabilities,
+          hasMaterials: hasMaterials,
+          topic: topic,
+          builder: effectiveBuilder,
+        );
+      } on GenerationException catch (error) {
+        // План не построен по доменной причине (например, ограничение
+        // пожеланий не найдено в материале): задание обязано кончиться
+        // ошибкой с кодом, а не висеть `running` (ADI-059: журнал
+        // best-effort, исходная ошибка не подменяется).
+        await _saveJob(
+          initialJob.copyWith(
+            status: GenerationJobStatus.error,
+            errorCode: error.code.name,
+          ),
+        );
+        rethrow;
+      }
       // План проверяется до первого API-запроса (D.8): невалидный план не
       // тратит токены и не маскируется частичным успехом.
       if (!plan.validity.isValid) {
@@ -1803,6 +1818,7 @@ class GenerationPipeline implements GenerationRunner {
       case GenerationErrorCode.pdfScanVisionRequired:
       case GenerationErrorCode.attachmentTooLarge:
       case GenerationErrorCode.storageUnavailable:
+      case GenerationErrorCode.wishesScopeNotFound:
         return null;
     }
   }
@@ -1956,6 +1972,7 @@ class GenerationPipeline implements GenerationRunner {
       GenerationErrorCode.pdfScanVisionRequired ||
       GenerationErrorCode.attachmentTooLarge ||
       GenerationErrorCode.storageUnavailable ||
+      GenerationErrorCode.wishesScopeNotFound ||
       GenerationErrorCode.refused ||
       GenerationErrorCode.contextOverflow ||
       GenerationErrorCode.payloadTooLarge => false,

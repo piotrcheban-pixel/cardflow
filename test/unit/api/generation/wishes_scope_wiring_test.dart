@@ -32,9 +32,7 @@ void main() {
       if (index > 0) buffer.write('\n\n');
       final int start = buffer.length;
       buffer.write(sections[index]);
-      parsed.add(
-        ParsedSection(start: start, end: buffer.length, title: null),
-      );
+      parsed.add(ParsedSection(start: start, end: buffer.length, title: null));
     }
     return ParsedDocument(
       format: DocumentFormat.pdf,
@@ -61,9 +59,8 @@ void main() {
         requestedCards: requestedCards,
       );
 
-  String materialTextOf(GenerationPlan plan) => plan.chunks
-      .map((PlannedChunk chunk) => chunk.materialsText)
-      .join('\n');
+  String materialTextOf(GenerationPlan plan) =>
+      plan.chunks.map((PlannedChunk chunk) => chunk.materialsText).join('\n');
 
   group('buildRunPlan применяет ограничение <wishes>', () {
     test('«только по работе №5»: в план попадает только работа №5', () {
