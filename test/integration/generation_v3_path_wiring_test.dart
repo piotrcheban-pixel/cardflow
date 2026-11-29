@@ -185,7 +185,7 @@ class _RoutingTransport implements GenerationTransport {
     final List<Object?> messages = request.body['messages']! as List<Object?>;
     final String system =
         (messages.first! as Map<String, Object?>)['content']! as String;
-    if (system == understandingSystemPromptGenMapV1) {
+    if (system == understandingSystemPrompt) {
       mapCalls++;
       return _openAiResponse(_mapJson(messages));
     }

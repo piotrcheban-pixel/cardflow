@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cardflow/api/generation/generation_diagnostics.dart';
 import 'package:cardflow/api/generation/generation_pipeline.dart';
 import 'package:cardflow/api/generation/request_token_counter.dart';
+import 'package:cardflow/api/prompts/system_prompt.dart';
 import 'package:cardflow/domain/generation/generated_card.dart';
 import 'package:cardflow/domain/generation/generation_job.dart';
 import 'package:cardflow/domain/generation/generation_provider.dart';
@@ -70,7 +71,7 @@ ParsedDocument docOf(String fileName, String text) => ParsedDocument(
 GenerationResult resultWithCard() => GenerationResult(
   provider: GenerationProvider.anthropic,
   model: 'claude-test',
-  promptVersion: 'gen-ru-v9',
+  promptVersion: systemPromptVersion,
   cards: <GeneratedCard>[makeGeneratedCard()],
   usage: const TokenUsage(
     promptTokens: 100,
@@ -82,7 +83,7 @@ GenerationResult resultWithCard() => GenerationResult(
 GenerationResult resultWithCards(int limit) => GenerationResult(
   provider: GenerationProvider.anthropic,
   model: 'claude-test',
-  promptVersion: 'gen-ru-v9',
+  promptVersion: systemPromptVersion,
   cards: <GeneratedCard>[
     for (var index = 0; index < limit; index++)
       makeGeneratedCard(front: 'Вопрос $index'),

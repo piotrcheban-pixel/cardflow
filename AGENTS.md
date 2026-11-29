@@ -68,10 +68,27 @@ CardFlow — кроссплатформенное нативное Flutter-пр�
   `generation_prompt.dart`: стабильный префикс `<materials>` → `<images>` →
   `<outline>` → `<wishes>` и изменяемый хвост `<task>` (`<part>`, `<focus>`,
   `<cards>`, `<context_only>`, `<already_created>`); **production шлёт
-  `gen-ru-v9`** (`CardGenerationService`, `GenerationPlanBuilder`,
-  `GenerationRequestEstimator`, `count_tokens`; ADR-042/ADR-048, тест
-  `card_generation_service_test` сверяет v9 и блок сторон); каждый файл в
+  `gen-ru-v10`** (`CardGenerationService`, `GenerationPlanBuilder`,
+  `GenerationRequestEstimator`, `count_tokens`; ADR-042/ADR-048/ADR-060: v10 =
+  v8 + изображения, техническим/физическим понятиям `image` обязательно;
+  `gen-ru-v9` сохранён; тест `card_generation_service_test` сверяет v10 и блок
+  изображений); каждый файл в
   `<materials>` начинается со строки `Файл: <имя>`.
+  **Строгое ограничение `<wishes>` (ADR-060, итерация «Строгая фильтрация»):**
+  `lib/domain/generation/wishes_scope.dart` разбирает пожелания в `WishesScope`
+  (работа/раздел по номеру, тема по префиксам слов) и сужает материал
+  (`restrictDocumentsToWishesScope`) — **до** планирования, одной точкой
+  `scopeDocumentsForRun` внутри `buildRunPlan` (предпросмотр, конвейер, v3).
+  Запрещено полагаться на текст `<wishes>` в промпте: модель его игнорирует
+  (факт: 44 карточки при просьбе «только работа №5»). Если ограничение не
+  найдено в материале — `GenerationErrorCode.wishesScopeNotFound` (ARB
+  `generationErrorWishesScopeNotFound`), а не генерация по всему документу.
+  Промпт понимания — `gen-map-v2` (жёсткое правило `<wishes>`, v1 сохранён);
+  v3 передаёт пожелания в `UnderstandingService.build(document, wishes:)`,
+  включает их в ключ кэша карты и фильтрует единицы до Allocation
+  (`api/generation/knowledge_map_scope.dart`). Предпросмотр показывает
+  «Учтено пожелание: … разделов K из N». Изображения в v3 не разрешаются
+  (L251) — правило `image` живёт в промпте legacy-пути.
   **Планирование (ADR-039/040, итерация 7.18):** характеристики модели —
   `Sourced<T>` (`lib/domain/generation/sourced.dart`), `ModelLimits`, слоистый
   `resolveModelLimits` (пользователь > API > каталог > допущение > неизвестно);

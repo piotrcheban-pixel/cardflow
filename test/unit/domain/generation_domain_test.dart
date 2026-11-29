@@ -70,6 +70,7 @@ void main() {
         GenerationErrorCode.pdfScanVisionRequired,
         GenerationErrorCode.attachmentTooLarge,
         GenerationErrorCode.storageUnavailable,
+        GenerationErrorCode.wishesScopeNotFound,
       });
     });
 

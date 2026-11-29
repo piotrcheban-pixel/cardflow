@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cardflow/api/generation/generation_diagnostics.dart';
 import 'package:cardflow/api/http/redacting_log_interceptor.dart';
+import 'package:cardflow/api/prompts/system_prompt.dart';
 import 'package:cardflow/domain/generation/generation_error.dart';
 import 'package:cardflow/domain/generation/generation_provider.dart';
 import 'package:cardflow/domain/generation/generation_request.dart';
@@ -120,7 +121,7 @@ void main() {
       expect(result.cards, hasLength(1));
       expect(result.cards.single.front, 'Что такое FSRS?');
       expect(result.usage.totalTokens, 30);
-      expect(result.promptVersion, 'gen-ru-v9');
+      expect(result.promptVersion, systemPromptVersion);
 
       expect(adapter.requests, hasLength(1));
       final sent = adapter.requests.single;

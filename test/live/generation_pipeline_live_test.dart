@@ -115,7 +115,7 @@ void main() {
       }
       // Последнее задание журнала — не ошибка, карточки учтены.
       expect(jobs.saved.last.cardsCount, result.cards.length);
-      expect(jobs.saved.last.promptVersion, 'gen-ru-v9');
+      expect(jobs.saved.last.promptVersion, systemPromptVersion);
       expect(
         result.failures.where(
           (GenerationChunkFailure f) => f.code.name == 'storageUnavailable',

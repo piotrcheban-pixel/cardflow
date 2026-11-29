@@ -537,7 +537,7 @@ void main() {
           'issues=${card.issues.map((issue) => issue.name).toList()}',
         );
       }
-      expect(result.promptVersion, 'gen-ru-v9');
+      expect(result.promptVersion, systemPromptVersion);
     },
     skip: liveSkip,
     timeout: const Timeout(Duration(minutes: 5)),

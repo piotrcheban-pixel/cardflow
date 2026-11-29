@@ -12,6 +12,7 @@ import 'package:cardflow/data/db/app_database.dart';
 import 'package:cardflow/data/generation/drift_generation_card_store.dart';
 import 'package:cardflow/data/generation/drift_generation_job_repository.dart';
 import 'package:cardflow/data/transfer/media_store.dart';
+import 'package:cardflow/api/prompts/system_prompt.dart';
 import 'package:cardflow/domain/cards/card.dart';
 import 'package:cardflow/domain/cards/card_media_json.dart';
 import 'package:cardflow/domain/cards/card_scheduling.dart';
@@ -256,7 +257,7 @@ void main() {
       expect(job.cardsCount, 1);
       expect(job.chunkCount, 1);
       expect(job.files, <String>['лекция.txt']);
-      expect(job.promptVersion, 'gen-ru-v9');
+      expect(job.promptVersion, systemPromptVersion);
 
       final imported = await container
           .read(generationCardStoreProvider)
@@ -587,7 +588,7 @@ void main() {
           .jobById(result.jobId))!;
       expect(job.status, GenerationJobStatus.done);
       expect(job.files, isEmpty);
-      expect(job.promptVersion, 'gen-ru-v9');
+      expect(job.promptVersion, systemPromptVersion);
       expect(job.cardsCount, 1);
     },
   );

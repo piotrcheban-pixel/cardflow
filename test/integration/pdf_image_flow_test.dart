@@ -9,6 +9,7 @@ import 'package:pdfrx/pdfrx.dart';
 import 'package:cardflow/api/parsers/pdf_parser.dart';
 import 'package:cardflow/data/db/app_database.dart';
 import 'package:cardflow/data/transfer/media_store.dart';
+import 'package:cardflow/api/prompts/system_prompt.dart';
 import 'package:cardflow/domain/cards/card_media_json.dart';
 import 'package:cardflow/domain/generation/document_image.dart';
 import 'package:cardflow/domain/generation/generation_card_store.dart';
@@ -190,6 +191,6 @@ void main() {
         .read(generationJobRepositoryProvider)
         .jobById(result.jobId))!;
     expect(job.status, GenerationJobStatus.done);
-    expect(job.promptVersion, 'gen-ru-v9');
+    expect(job.promptVersion, systemPromptVersion);
   });
 }

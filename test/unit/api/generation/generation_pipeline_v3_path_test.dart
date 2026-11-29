@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cardflow/api/generation/generation_pipeline.dart';
 import 'package:cardflow/api/generation/generation_cancellation.dart';
+import 'package:cardflow/api/prompts/system_prompt.dart';
 import 'package:cardflow/domain/cards/card.dart';
 import 'package:cardflow/domain/generation/generated_card.dart';
 import 'package:cardflow/domain/generation/generation_job.dart';
@@ -89,7 +90,7 @@ void main() {
         GenerationResult(
           provider: GenerationProvider.openai,
           model: 'test',
-          promptVersion: 'gen-ru-v9',
+          promptVersion: systemPromptVersion,
           cards: <GeneratedCard>[
             const GeneratedCard(
               front: 'Вопрос legacy',
