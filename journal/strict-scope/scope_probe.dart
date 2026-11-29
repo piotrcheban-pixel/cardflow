@@ -53,7 +53,10 @@ Future<void> main(List<String> args) async {
   }
 
   final ProviderPreset preset = providerPresetById('deepseek')!;
-  final ProviderAccount account = ProviderAccount.fromPreset(preset, id: preset.id);
+  final ProviderAccount account = ProviderAccount.fromPreset(
+    preset,
+    id: preset.id,
+  );
   final ScopedDocuments scoped = scopeDocumentsForRun(
     GenerationRunRequest(
       documents: <ParsedDocument>[document],
