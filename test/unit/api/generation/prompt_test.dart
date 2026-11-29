@@ -11,7 +11,7 @@ import 'package:cardflow/api/prompts/system_prompt.dart';
 void main() {
   group('системный промпт gen-ru-v5', () {
     test('v5 сохранён: текст не пустой и без подстановок Dart', () {
-      expect(systemPromptVersion, 'gen-ru-v11');
+      expect(systemPromptVersion, 'gen-ru-v12');
       expect(systemPromptGenRuV5.trim(), isNotEmpty);
       expect(systemPromptGenRuV5, isNot(contains(r'${')));
     });
@@ -321,7 +321,7 @@ void main() {
 
   group('системный промпт gen-ru-v10 (итерация «Строгая фильтрация») ', () {
     test('v10 сохранён: текст и копия в docs совпадают байт в байт', () {
-      expect(systemPrompt, systemPromptGenRuV11);
+      expect(systemPrompt, systemPromptGenRuV12);
       final File file = File('docs/prompts/gen-ru-v10.txt');
       expect(file.existsSync(), isTrue, reason: 'Копия промпта потеряна');
       expect(
@@ -363,9 +363,8 @@ void main() {
   });
 
   group('системный промпт gen-ru-v11 (итерация «Качество карточек») ', () {
-    test('версия production и копия в docs совпадают байт в байт', () {
-      expect(systemPromptVersion, 'gen-ru-v11');
-      expect(systemPrompt, systemPromptGenRuV11);
+    test('v11 сохранён и совпадает с копией в docs байт в байт', () {
+      expect(systemPrompt, systemPromptGenRuV12);
       final File file = File('docs/prompts/gen-ru-v11.txt');
       expect(file.existsSync(), isTrue, reason: 'Копия промпта потеряна');
       expect(
@@ -393,6 +392,40 @@ void main() {
           systemPromptGenRuV11,
           contains(fragment),
           reason: 'В промпте v11 нет правила: $fragment',
+        );
+      }
+    });
+  });
+
+  group('системный промпт gen-ru-v12 (итерация «Скептический прогон») ', () {
+    test('версия production и копия в docs совпадают байт в байт', () {
+      expect(systemPromptVersion, 'gen-ru-v12');
+      expect(systemPrompt, systemPromptGenRuV12);
+      final File file = File('docs/prompts/gen-ru-v12.txt');
+      expect(file.existsSync(), isTrue, reason: 'Копия промпта потеряна');
+      expect(
+        systemPromptGenRuV12,
+        file.readAsStringSync(),
+        reason: 'Промпт в коде должен быть дословной копией файла',
+      );
+    });
+
+    test('v12 содержит весь текст v11 без изменений', () {
+      expect(systemPromptGenRuV12, startsWith(systemPromptGenRuV11));
+    });
+
+    test('параметры варианта задания запрещены прямо', () {
+      for (final fragment in <String>[
+        'Правило 9. Не переноси в карточки входные данные задания',
+        'заданном варианте',
+        r'значения $n_1$, $n_2$, $h_1$, $h_2$',
+        r'как выбирают шаг сетки $h$',
+        'методом Зейделя',
+      ]) {
+        expect(
+          systemPromptGenRuV12,
+          contains(fragment),
+          reason: 'В промпте v12 нет правила: $fragment',
         );
       }
     });

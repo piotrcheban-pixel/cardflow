@@ -795,7 +795,10 @@
   "@generationErrorPdfScanUnsupported": {
     "description": "Генерация: PDF-скан, протокол не принимает PDF (итерация 7.8)."
   },
-  "generationErrorPdfScanVisionRequired": "PDF-скан без текста. Выберите модель с поддержкой изображений",
+    "generationErrorScanScopeUnsupported": "В скане нет текстового слоя — нельзя найти указанный раздел. Снимите ограничение в пожеланиях или загрузите PDF с текстом",
+  "@generationErrorScanScopeUnsupported": {
+    "description": "Генерация: пользователь ограничил раздел, а материал — скан без текста (итерация «Скептический прогон»)."
+  },"generationErrorPdfScanVisionRequired": "PDF-скан без текста. Выберите модель с поддержкой изображений",
   "@generationErrorPdfScanVisionRequired": {
     "description": "Генерация: PDF-скан отрендерен в страницы, а у модели нет Vision (итерация 7.9)."
   },
@@ -944,7 +947,18 @@
   "@generationFileScannedPdf": {
     "description": "Статус файла: PDF без текстового слоя, будет отправлен как документ при Vision (итерация 7.8)."
   },
-  "generationFilePdfPages": "Скан — страницы отправятся как изображения",
+    "generationFilePdfPagesSelected": "Скан — выбраны страницы {pages} из {total}: они уйдут модели как изображения",
+  "@generationFilePdfPagesSelected": {
+    "description": "Статус файла-скана: какие страницы выбраны для чтения (итерация «Скептический прогон»).",
+    "placeholders": {
+      "pages": {
+        "type": "String"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },"generationFilePdfPages": "Скан — страницы отправятся как изображения",
   "@generationFilePdfPages": {
     "description": "Статус файла: PDF-скан отрендерен в PNG-страницы (итерация 7.9)."
   },
@@ -4194,5 +4208,7 @@
   "deckArchivedOn": "Архивирована {date}",
   "@deckArchivedOn": {"description": "Дата архивации в подвале карточки архивной колоды.", "placeholders": {"date": {"type": "String"}}}
 }
+
+
 
 

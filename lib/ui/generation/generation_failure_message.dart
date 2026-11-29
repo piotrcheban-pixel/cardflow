@@ -36,5 +36,7 @@ String generationFailureReasonMessage(
     GenerationFailureReason.storage => l10n.generationReasonStorage,
     GenerationFailureReason.scopeNotFound =>
       l10n.generationErrorWishesScopeNotFound,
+    GenerationFailureReason.scanScopeUnsupported =>
+      l10n.generationErrorScanScopeUnsupported,
   };
 }

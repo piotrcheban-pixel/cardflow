@@ -62,7 +62,11 @@ enum GenerationFailureReason {
   storage('storage_unavailable'),
 
   /// Пожелания ограничили раздел, а в материале его нет («Строгая фильтрация»).
-  scopeNotFound('wishes_scope_not_found');
+  scopeNotFound('wishes_scope_not_found'),
+
+  /// Ограничение раздела нельзя применить к скану без текста
+  /// (итерация «Скептический прогон»).
+  scanScopeUnsupported('scan_scope_unsupported');
 
   const GenerationFailureReason(this.code);
 
@@ -95,6 +99,7 @@ enum GenerationFailureReason {
       GenerationErrorCode.invalidResponse => providerResponse,
       GenerationErrorCode.storageUnavailable => storage,
       GenerationErrorCode.wishesScopeNotFound => scopeNotFound,
+      GenerationErrorCode.scanScopeUnsupported => scanScopeUnsupported,
     };
   }
 

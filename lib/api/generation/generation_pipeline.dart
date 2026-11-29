@@ -1891,6 +1891,7 @@ class GenerationPipeline implements GenerationRunner {
       case GenerationErrorCode.attachmentTooLarge:
       case GenerationErrorCode.storageUnavailable:
       case GenerationErrorCode.wishesScopeNotFound:
+      case GenerationErrorCode.scanScopeUnsupported:
         return null;
     }
   }
@@ -2045,6 +2046,7 @@ class GenerationPipeline implements GenerationRunner {
       GenerationErrorCode.attachmentTooLarge ||
       GenerationErrorCode.storageUnavailable ||
       GenerationErrorCode.wishesScopeNotFound ||
+      GenerationErrorCode.scanScopeUnsupported ||
       GenerationErrorCode.refused ||
       GenerationErrorCode.contextOverflow ||
       GenerationErrorCode.payloadTooLarge => false,

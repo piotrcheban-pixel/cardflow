@@ -1132,6 +1132,12 @@ abstract class AppLocalizations {
   /// **'PDF-скан не поддерживается выбранной моделью'**
   String get generationErrorPdfScanUnsupported;
 
+  /// Генерация: пользователь ограничил раздел, а материал — скан без текста (итерация «Скептический прогон»).
+  ///
+  /// In ru, this message translates to:
+  /// **'В скане нет текстового слоя — нельзя найти указанный раздел. Снимите ограничение в пожеланиях или загрузите PDF с текстом'**
+  String get generationErrorScanScopeUnsupported;
+
   /// Генерация: PDF-скан отрендерен в страницы, а у модели нет Vision (итерация 7.9).
   ///
   /// In ru, this message translates to:
@@ -1347,6 +1353,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Скан — отправится как изображение'**
   String get generationFileScannedPdf;
+
+  /// Статус файла-скана: какие страницы выбраны для чтения (итерация «Скептический прогон»).
+  ///
+  /// In ru, this message translates to:
+  /// **'Скан — выбраны страницы {pages} из {total}: они уйдут модели как изображения'**
+  String generationFilePdfPagesSelected(String pages, int total);
 
   /// Статус файла: PDF-скан отрендерен в PNG-страницы (итерация 7.9).
   ///

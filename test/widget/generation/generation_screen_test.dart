@@ -1683,6 +1683,7 @@ class _FakePdfScanRenderer extends PdfScanPageExtractor {
     Uint8List bytes, {
     required String fileName,
     int? maxPages,
+    int? maxCandidates,
     String? cacheDirectory,
   }) async {
     if (error != null) throw error!;
@@ -1690,12 +1691,7 @@ class _FakePdfScanRenderer extends PdfScanPageExtractor {
       fileName: fileName,
       pages: <PdfScanPage>[
         for (var index = 0; index < pageCount; index++)
-          PdfScanPage(
-            pageNumber: index + 1,
-            pngBytes: _png,
-            width: 2,
-            height: 2,
-          ),
+          PdfScanPage(pageNumber: index + 1, bytes: _png, width: 2, height: 2),
       ],
     );
   }

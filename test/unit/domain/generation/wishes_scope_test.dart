@@ -106,6 +106,15 @@ void main() {
       expect(scope.kind, WishesScopeKind.section);
       expect(scope.numbers, <int>{3});
     });
+
+    test('«только § 76» — раздел по знаку параграфа', () {
+      // Знак «§» не доживает до токенов, поэтому разбирается отдельно:
+      // в учебниках по гидравлике это основной маркер раздела.
+      final WishesScope scope = parseWishesScope('только § 76');
+      expect(scope.isActive, isTrue);
+      expect(scope.kind, WishesScopeKind.section);
+      expect(scope.numbers, contains(76));
+    });
   });
 
   group('WishesScope.matchesSection', () {

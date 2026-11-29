@@ -1,9 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cardflow/api/generation/generation_plan_builder.dart';
 import 'package:cardflow/api/generation/generation_plan_entry.dart';
 import 'package:cardflow/api/prompts/understanding_prompt.dart';
 import 'package:cardflow/domain/generation/generation_attachment.dart';
+import 'package:cardflow/domain/generation/generation_error.dart';
 import 'package:cardflow/domain/generation/generation_plan.dart';
 import 'package:cardflow/domain/generation/generation_run.dart';
 import 'package:cardflow/domain/generation/model_capabilities.dart';
@@ -118,6 +121,73 @@ void main() {
       expect(scoped.scope.kind, WishesScopeKind.work);
       expect(scoped.sectionsKept, lessThan(scoped.sectionsTotal));
       expect(scoped.diagnosticsLabel(), contains('разделов'));
+    });
+
+    test('скан без текста + ограничение раздела → отдельная ошибка', () {
+      // Итерация «Скептический прогон»: в скане нет текста, границы работы не
+      // найти. Пользователь должен увидеть «снимите ограничение или загрузите
+      // PDF с текстом», а не «раздел не найден» и не карточки по всему скану.
+      final GenerationRunRequest scanRequest = GenerationRunRequest(
+        documents: const <ParsedDocument>[],
+        images: <GenerationAttachment>[
+          GenerationAttachment(
+            fileName: 'скан.pdf',
+            mediaType: AttachmentMediaType.png,
+            bytes: Uint8List.fromList(<int>[0x89, 0x50, 0x4E, 0x47]),
+            pageNumber: 1,
+            groupKey: 'скан.pdf',
+          ),
+        ],
+        account: testProviderAccount(),
+        deckName: 'Скан',
+        wishes: 'Сделай 10 карточек только по работе №5',
+        requestedCards: 10,
+      );
+      expect(
+        () => buildRunPlan(
+          builder: const GenerationPlanBuilder(),
+          request: scanRequest,
+          capabilities: capabilities(),
+        ),
+        throwsA(
+          isA<GenerationException>().having(
+            (GenerationException error) => error.code,
+            'code',
+            GenerationErrorCode.scanScopeUnsupported,
+          ),
+        ),
+      );
+    });
+
+    test('скан без ограничения: план строится по страницам', () {
+      final GenerationRunRequest scanRequest = GenerationRunRequest(
+        documents: const <ParsedDocument>[],
+        images: <GenerationAttachment>[
+          GenerationAttachment(
+            fileName: 'скан.pdf',
+            mediaType: AttachmentMediaType.jpeg,
+            bytes: Uint8List.fromList(<int>[0xFF, 0xD8, 0xFF, 1, 2, 3]),
+            pageNumber: 1,
+            groupKey: 'скан.pdf',
+          ),
+        ],
+        account: testProviderAccount(),
+        deckName: 'Скан',
+        wishes: 'Сделай 5 карточек',
+        requestedCards: 5,
+      );
+      final GenerationPlan plan = buildRunPlan(
+        builder: const GenerationPlanBuilder(),
+        request: scanRequest,
+        capabilities: const ModelCapabilities(
+          contextWindowTokens: 128000,
+          contextSource: CapabilitySource.officialCatalog,
+          supportsVision: true,
+          pricing: null,
+          pricingSource: CapabilitySource.unknown,
+        ),
+      )!;
+      expect(plan.chunks, isNotEmpty);
     });
   });
 

@@ -77,6 +77,50 @@ void main() {
       expect(heading.kind, DocumentHeadingKind.chapter);
       expect(heading.text, 'Кинематика');
     });
+
+    test('OCR-абзац со смешанным регистром не становится заголовком', () {
+      // Реальная строка из распознанного учебника по гидравлике: раньше
+      // «заглавных больше половины» делало её главой и портило title страницы.
+      for (final String line in <String>[
+        'работЬ1, надо ПОМНОЖИТЬ его нз единицу силы; если помножить',
+        'ОСНОВНЫе понятия и определения',
+        'µ = 0,001 Па·с — динамическая вязкость воды',
+      ]) {
+        expect(
+          detectDocumentHeading(line).startsSection,
+          isFalse,
+          reason: line,
+        );
+      }
+    });
+
+    test('заголовок капсом без знаков предложения — подзаголовок', () {
+      expect(
+        detectDocumentHeading('ВЫВОДЫ').kind,
+        DocumentHeadingKind.subheading,
+      );
+      expect(
+        detectDocumentHeading('ПОРЯДОК ВЫПОЛНЕНИЯ РАБОТЫ').kind,
+        DocumentHeadingKind.subheading,
+      );
+    });
+
+    test('английские главы: Chapter/Unit/Lesson/Part', () {
+      for (final String line in <String>[
+        'Chapter 3',
+        'UNIT 12',
+        'Lesson 2. Present Perfect',
+        'PART II',
+        'Section 4.1',
+      ]) {
+        expect(
+          detectDocumentHeading(line).kind,
+          DocumentHeadingKind.chapter,
+          reason: line,
+        );
+      }
+      expect(detectDocumentHeading('Unit 7').number, '7');
+    });
   });
 
   test('isPageNumberLine узнаёт номера страниц', () {
@@ -176,6 +220,24 @@ void main() {
         sections.single.title,
         'ЛАБОРАТОРНАЯ РАБОТА №5 · 2.1 Порядок выполнения',
       );
+    });
+
+    test('приклеенный номер страницы убирается из заголовка', () {
+      final DocumentStructureTracker tracker = DocumentStructureTracker();
+      final List<StructuredSection> sections = tracker.split(
+        page: 144,
+        lines: <String>['Глава 6 144', 'Текст главы.'],
+      );
+      expect(sections.single.title, 'Глава 6');
+    });
+
+    test('собственный номер работы не вырезается', () {
+      final DocumentStructureTracker tracker = DocumentStructureTracker();
+      final List<StructuredSection> sections = tracker.split(
+        page: 44,
+        lines: <String>['ЛАБОРАТОРНАЯ РАБОТА №5', 'Текст.'],
+      );
+      expect(sections.single.title, 'ЛАБОРАТОРНАЯ РАБОТА №5');
     });
   });
 }

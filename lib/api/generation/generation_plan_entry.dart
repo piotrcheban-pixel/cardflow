@@ -86,6 +86,21 @@ GenerationPlan? buildRunPlan({
                 '(${scoped.sectionsTotal} разделов)',
     );
   }
+  // Скан/картинки без текстового слоя: границы раздела по тексту не найти.
+  // Отдельная ошибка с двумя выходами (снять ограничение или загрузить PDF с
+  // текстом) вместо общего «раздел не найден» (итерация «Скептический прогон»).
+  if (hasMaterials &&
+      scoped.scope.isActive &&
+      request.documents.isEmpty &&
+      (request.images.isNotEmpty || request.documentImages.isNotEmpty)) {
+    throw GenerationException(
+      GenerationErrorCode.scanScopeUnsupported,
+      details:
+          'wishes scope on scan without text layer: '
+          '${scoped.scope.phrase ?? ''}',
+      failureReason: GenerationFailureReason.scanScopeUnsupported,
+    );
+  }
   if (hasMaterials && scoped.scope.isActive && !scoped.matched) {
     // Строгость без подмены темы: если пожелание назвало раздел, а материала
     // по нему нет, план не строится «по всему документу» — пользователь

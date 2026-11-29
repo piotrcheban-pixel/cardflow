@@ -83,9 +83,14 @@ final RegExp _workPattern = RegExp(
 );
 
 /// Маркер главы/раздела: «Глава 3», «Раздел 2.1», «Часть II», «§ 4».
+///
+/// Итерация «Скептический прогон»: английские учебники размечают структуру
+/// словами Chapter/Unit/Lesson/Section/Part/Module — без них 305-страничная
+/// грамматика английского разбиралась в 304 безымянных раздела.
 final RegExp _chapterPattern = RegExp(
-  r'^[^\p{L}\d]{0,6}(?:глав\p{L}*|раздел\p{L}*|част\p{L}*|параграф\p{L}*|§)'
-  r'\s*(?:№|N)?\s*([0-9IVXLC]{1,6}(?:\.\d{1,3})*)(?![\d])',
+  r'^[^\p{L}\d]{0,6}(?:глав\p{L}*|раздел\p{L}*|част\p{L}*|параграф\p{L}*|§|'
+  r'chapter|unit|lesson|section|part|module|topic)'
+  r'\s*(?:№|No\.?|N)?\s*([0-9IVXLC]{1,6}(?:\.\d{1,3})*)(?![\d])',
   caseSensitive: false,
   unicode: true,
 );
@@ -106,7 +111,12 @@ final RegExp _numberedSubheading = RegExp(
 /// Markdown-заголовок: `#`, `##`, `###`.
 final RegExp _markdownHeading = RegExp(r'^\s{0,3}(#{1,6})\s+(\S.*)$');
 
-/// Строка, состоящая только из номера страницы: «44», «- 7 -», «Стр. 12 из 56».
+/// Строка оглавления: «Unit 81. Название ……… 214» (точки-лидеры).
+///
+/// Итерация «Скептический прогон»: в учебнике английского строки оглавления
+/// распознавались как главы, и «текущая глава» всего документа становилась
+/// строкой из оглавления (с точками и номером страницы) — на 300 страниц.
+final RegExp _tocLeaderDots = RegExp(r'[.…]{3,}');
 final RegExp _pageNumberLine = RegExp(
   r'^\s*(?:[-–—]?\s*\d{1,4}\s*[-–—]?|(?:стр|с)\.[^\p{L}]{0,3}\d{1,4}'
   r'(?:\s*(?:из|/)\s*\d{1,4})?)\s*$',
@@ -130,8 +140,11 @@ DocumentHeading detectDocumentHeading(String line, {bool markdown = false}) {
   if (text.length < 2 || text.length > _maxHeadingLength) {
     return DocumentHeading.none;
   }
+  // Строка оглавления — не заголовок раздела: она называет чужие разделы и
+  // содержала бы номер страницы в названии.
+  if (_tocLeaderDots.hasMatch(text)) return DocumentHeading.none;
   final RegExpMatch? work = _workPattern.firstMatch(text);
-  if (work != null) {
+  if (work != null && _headingTailLooksLikeHeading(text, work.end)) {
     // «Работа №5. Асинхронный двигатель» и «ЛАБОРАТОРНАЯ РАБОТА №5» — маркер
     // работы. «Вопросы к работе» не совпадает: слово-маркер стоит не первым.
     // Точка в конце не мешает: «Работа №5. Двигатель.» — обычный заголовок.
@@ -142,7 +155,7 @@ DocumentHeading detectDocumentHeading(String line, {bool markdown = false}) {
     );
   }
   final RegExpMatch? chapter = _chapterPattern.firstMatch(text);
-  if (chapter != null) {
+  if (chapter != null && _headingTailLooksLikeHeading(text, chapter.end)) {
     return DocumentHeading(
       kind: DocumentHeadingKind.chapter,
       text: text,
@@ -193,19 +206,46 @@ DocumentHeading detectDocumentHeading(String line, {bool markdown = false}) {
 /// Строка — только номер страницы (мусор, который не должен попадать в материал).
 bool isPageNumberLine(String line) => _pageNumberLine.hasMatch(line);
 
+/// Хвост строки после маркера «работа/глава N» похож на заголовок, а не на
+/// продолжение абзаца.
+///
+/// Причина (итерация «Скептический прогон»): в распознанном учебнике по
+/// гидравлике строка «работЬ1, надо ПОМНОЖИТЬ его нз единицу силы…» — обычный
+/// абзац с OCR-ошибкой в слове «работы», но маркер «работ» + число 1 выглядел
+/// как «Работа №1». Признаки абзаца: сразу после номера идёт запятая/точка с
+/// запятой или строчная буква без разделителя. Заголовок продолжается точкой,
+/// двоеточием, тире, кавычкой или словом с заглавной буквы.
+bool _headingTailLooksLikeHeading(String text, int markerEnd) {
+  final String rest = text.substring(markerEnd).trim();
+  if (rest.isEmpty) return true;
+  final String first = rest[0];
+  if (first == ',' || first == ';') return false;
+  final RegExp letter = RegExp(r'\p{L}', unicode: true);
+  if (letter.hasMatch(first) && first == first.toLowerCase()) return false;
+  return true;
+}
+
 /// Строка заголовка в верхнем регистре: «ВЫВОДЫ», «ПОРЯДОК ВЫПОЛНЕНИЯ».
+///
+/// Итерация «Скептический прогон»: OCR-учебники дают строки со **смешанным**
+/// регистром («работЬ1, надо ПОМНОЖИТЬ его нз единицу силы; если помножить»),
+/// и прежнее правило «заглавных больше половины» делало заголовком обычный
+/// абзац — в 329-страничной гидравлике это дало 109 «заголовков» из мусора.
+/// Теперь: **все** буквы заглавные, короткая строка и без знаков предложения.
 bool _looksLikeCapsHeading(String text) {
+  if (text.length > 60) return false;
+  // Знаки предложения в заголовке почти не встречаются, в абзаце — постоянно.
+  if (RegExp(r'[,;:()\[\]«»"„“]').hasMatch(text)) return false;
   var letters = 0;
-  var upper = 0;
+  var lower = 0;
   for (final int rune in text.runes) {
     final String char = String.fromCharCode(rune);
     if (!RegExp(r'\p{L}', unicode: true).hasMatch(char)) continue;
     letters++;
-    if (char == char.toUpperCase() && char != char.toLowerCase()) upper++;
+    if (char != char.toUpperCase()) lower++;
   }
-  if (letters < 3) return false;
-  // Больше половины букв — заглавные: обычный текст так не пишут.
-  return upper * 2 > letters && !text.endsWith(':');
+  if (letters < 3 || lower > 0) return false;
+  return !text.endsWith(':');
 }
 
 String _normalizeNumber(String value) => value.replaceFirst(RegExp(r'^0+'), '');
@@ -259,6 +299,17 @@ class DocumentStructureTracker {
   String? _chapter;
   String? _section;
 
+  /// Страница, на которой в последний раз встретился заголовок главы/раздела.
+  ///
+  /// Нужна, чтобы «текущая глава» не тянулась через сотни страниц, если
+  /// заголовки в документе не распознаются (в учебнике английского заголовок
+  /// одного юнита держался 177 страниц): устаревший заголовок вводит модель в
+  /// заблуждение сильнее, чем его отсутствие.
+  int? _headingPage;
+
+  /// Сколько страниц заголовок считается актуальным без подтверждения.
+  static const int _maxHeadingAgePages = 8;
+
   /// Текущая работа (последний заголовок уровня работы).
   String? get currentWork => _work;
 
@@ -310,6 +361,12 @@ class DocumentStructureTracker {
       page,
       onNoiseDropped,
     );
+    _currentPage = page;
+    // Устаревший заголовок главы не тянем через документ: если страница
+    // продолжения далеко от последнего заголовка, контекст сбрасывается.
+    // Работа (лабораторная) сохраняется — она и должна идти через все страницы
+    // до следующей работы.
+    _dropStaleHeading(page);
     if (!splitSections) {
       return <StructuredSection>[
         StructuredSection(
@@ -350,7 +407,7 @@ class DocumentStructureTracker {
         if (chunkLines != null) {
           flush();
         }
-        _apply(heading);
+        _apply(_withoutTrailingPageNumber(heading, page));
         chunkLines = <String>[];
         continue;
       }
@@ -393,6 +450,52 @@ class DocumentStructureTracker {
       case DocumentHeadingKind.none:
         break;
     }
+    if (heading.startsSection) {
+      _headingPage = _currentPage;
+    }
+  }
+
+  /// Страница текущего разбора (для срока жизни заголовка).
+  int? _currentPage;
+
+  /// Сбрасывает главу/подраздел, если заголовок не подтверждался слишком долго.
+  void _dropStaleHeading(int? page) {
+    if (page == null) return;
+    final int? seen = _headingPage;
+    if (seen == null) return;
+    if (page - seen <= _maxHeadingAgePages) return;
+    _chapter = null;
+    _section = null;
+    _headingPage = null;
+  }
+
+  /// Убирает приклеенный номер страницы из заголовка: «Глава 6 144» →
+  /// «Глава 6» (оглавление и колонтитулы PDF склеивают их в одну строку).
+  ///
+  /// Собственный номер заголовка не трогается: «ЛАБОРАТОРНАЯ РАБОТА №5»
+  /// остаётся как есть.
+  static DocumentHeading _withoutTrailingPageNumber(
+    DocumentHeading heading,
+    int? page,
+  ) {
+    if (heading.number == null || page == null) return heading;
+    final Match? trailing = RegExp(r'[\s.\-–—]+(\d{1,4})$')
+        .firstMatch(heading.text);
+    if (trailing == null) return heading;
+    final String number = trailing.group(1)!;
+    if (number == heading.number) return heading;
+    // Номер страницы может отличаться от индекса в PDF на смещение (обложка,
+    // титул) — допускаем небольшой разброс, но не «любое число».
+    final int? value = int.tryParse(number);
+    if (value == null) return heading;
+    if ((value - page).abs() > 30) return heading;
+    final String text = heading.text.substring(0, trailing.start).trim();
+    if (text.isEmpty) return heading;
+    return DocumentHeading(
+      kind: heading.kind,
+      text: text,
+      number: heading.number,
+    );
   }
 
   /// Обновляет состояние по заголовку, полученному от парсера формата.

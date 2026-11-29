@@ -71,6 +71,7 @@ void main() {
         GenerationErrorCode.attachmentTooLarge,
         GenerationErrorCode.storageUnavailable,
         GenerationErrorCode.wishesScopeNotFound,
+        GenerationErrorCode.scanScopeUnsupported,
       });
     });
 

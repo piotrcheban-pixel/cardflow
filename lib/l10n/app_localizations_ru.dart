@@ -657,6 +657,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'PDF-скан не поддерживается выбранной моделью';
 
   @override
+  String get generationErrorScanScopeUnsupported =>
+      'В скане нет текстового слоя — нельзя найти указанный раздел. Снимите ограничение в пожеланиях или загрузите PDF с текстом';
+
+  @override
   String get generationErrorPdfScanVisionRequired =>
       'PDF-скан без текста. Выберите модель с поддержкой изображений';
 
@@ -788,6 +792,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get generationFileScannedPdf => 'Скан — отправится как изображение';
+
+  @override
+  String generationFilePdfPagesSelected(String pages, int total) {
+    return 'Скан — выбраны страницы $pages из $total: они уйдут модели как изображения';
+  }
 
   @override
   String get generationFilePdfPages =>

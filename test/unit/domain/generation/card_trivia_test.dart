@@ -87,4 +87,69 @@ void main() {
   test('пустой вопрос не считается служебным (другие проверки)', () {
     expect(detectCardTrivia(front: '').isTrivia, isFalse);
   });
+
+  group('параметры варианта задания (итерация «Скептический прогон») ', () {
+    test('числа конкретного варианта — не знание', () {
+      final List<(String, String, CardTriviaReason)>
+      blocked = <(String, String, CardTriviaReason)>[
+        (
+          'Чему равны размеры сторон \$l_1\$ и \$l_2\$ в заданном варианте?',
+          r'$l_1 = 1$, $l_2 = 1$',
+          CardTriviaReason.variantData,
+        ),
+        (
+          'С какими значениями \$n_1\$ и \$n_2\$ решают задачу на ЭВМ?',
+          r'$n_1 = 8$, $n_2 = 6$',
+          CardTriviaReason.variantData,
+        ),
+        (
+          'Сколько итераций достаточно выполнить при ручном счёте '
+              'по заданию?',
+          'три итерации (1, 2, 3)',
+          CardTriviaReason.variantData,
+        ),
+        (
+          'Какой номер варианта у работы?',
+          '12',
+          // Ловится правилом «вопрос о номере» — вердикт тот же.
+          CardTriviaReason.documentNumber,
+        ),
+        (
+          'Чему равны шаги сетки по варианту?',
+          r'$h_1=0{,}25$, $h_2=0{,}5$',
+          CardTriviaReason.variantData,
+        ),
+      ];
+      for (final (String front, String back, CardTriviaReason reason)
+          in blocked) {
+        final CardTriviaVerdict verdict = detectCardTrivia(
+          front: front,
+          back: back,
+        );
+        expect(verdict.isTrivia, isTrue, reason: front);
+        expect(verdict.reason, reason, reason: front);
+      }
+    });
+
+    test('вопрос про метод/формулу по заданию остаётся', () {
+      // Содержательные слова в ответе — это знание, а не параметр варианта.
+      final List<(String, String)> allowed = <(String, String)>[
+        (
+          'Каким численным методом решают краевую задачу по заданию работы?',
+          'Методом конечных разностей.',
+        ),
+        (
+          'По какой формуле вычисляют приближение при решении по варианту?',
+          r'$u_{i,j}^{(k)} = \frac{16(...) + 4(...) + f_{i,j}}{40}$',
+        ),
+      ];
+      for (final (String front, String back) in allowed) {
+        final CardTriviaVerdict verdict = detectCardTrivia(
+          front: front,
+          back: back,
+        );
+        expect(verdict.isTrivia, isFalse, reason: front);
+      }
+    });
+  });
 }

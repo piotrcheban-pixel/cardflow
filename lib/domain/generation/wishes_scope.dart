@@ -296,6 +296,12 @@ WishesScope parseWishesScope(String? wishes) {
   final List<String> tokens = _split(rest);
   final Set<int> workNumbers = <int>{};
   final Set<int> sectionNumbers = <int>{};
+  // «§ 76» — знак параграфа не доживает до токенов (`_split` оставляет только
+  // буквы и цифры), а в русских учебниках это основной маркер раздела.
+  for (final Match match in RegExp(r'§\s*(\d{1,3})').allMatches(rest)) {
+    final int? number = int.tryParse(match.group(1)!);
+    if (number != null) sectionNumbers.add(number);
+  }
   final Set<String> sectionLabels = <String>{};
   final List<String> restWords = <String>[];
   var hasWorkWord = false;

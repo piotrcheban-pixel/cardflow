@@ -40,6 +40,16 @@ enum CardTriviaReason {
 
   /// Мета-вопрос о документе: «что говорится в разделе», «о чём эта работа».
   metaQuestion,
+
+  /// Параметры конкретного варианта задания: «чему равны $l_1$ и $l_2$ в
+  /// заданном варианте», «с какими значениями $n_1$, $n_2$ решают задачу»
+  /// (итерация «Скептический прогон», методичка по информатике).
+  ///
+  /// Это входные данные задачи, а не знание предмета: у другого студента другие
+  /// числа, а запоминать свои бессмысленно. Правило срабатывает только когда
+  /// вопрос явно говорит о варианте/задании, **и** ответ — числа без
+  /// содержательных слов («методом конечных разностей» — не отбрасывается).
+  variantData,
 }
 
 /// Итог проверки карточки.
@@ -84,6 +94,13 @@ const String _documentParts =
 /// поэтому граница слова — пробел или край строки.
 const String _start = r'(?:^|\s)';
 const String _end = r'(?:\s|$)';
+
+/// Слова-маркеры «это параметры варианта/задания», а не знание предмета.
+const String _variantMarkers =
+    r'(заданн\p{L}*\s+вариант\p{L}*|по\s+вариант\p{L}*|'
+    r'вариант\p{L}*\s*(№|номер|n)?\s*\d+|ваш\p{L}*\s+вариант\p{L}*|'
+    r'по\s+заданию|в\s+задании|по\s+условию\s+задач\p{L}*|'
+    r'по\s+выданн\p{L}*\s+вариант\p{L}*|в\s+исходных\s+данных)';
 
 /// Правила «служебный вопрос»: каждое — свой шаблон и своя причина.
 final List<({CardTriviaReason reason, RegExp pattern})> _rules =
@@ -182,6 +199,12 @@ CardTriviaVerdict detectCardTrivia({
     if (_asksForCount(text) && _isBareNumber(back)) {
       return const CardTriviaVerdict(CardTriviaReason.documentVolume);
     }
+    // Параметры конкретного варианта задания: вопрос про задание/вариант (или
+    // про значения пронумерованных величин), а ответ — числа без
+    // содержательных слов.
+    if (_isVariantData(text, back, front)) {
+      return const CardTriviaVerdict(CardTriviaReason.variantData);
+    }
   }
   final String? title = sectionTitle == null ? null : _normalize(sectionTitle);
   if (title != null && title.isNotEmpty && _sameSentence(text, title)) {
@@ -194,6 +217,68 @@ bool _asksForCount(String text) =>
     RegExp(r'\bсколько\b', unicode: true).hasMatch(text);
 
 bool _isBareNumber(String value) => RegExp(r'^\s*\d{1,4}\s*$').hasMatch(value);
+
+/// Вопрос про параметры варианта/задания, ответ — только числа и обозначения.
+///
+/// «Чему равны размеры сторон $l_1$ и $l_2$ в заданном варианте?» →
+/// `$l_1 = 1$, $l_2 = 1$`: ответ состоит из чисел, формул и односимвольных
+/// обозначений. «Каким методом решают задачу по заданию?» → «методом конечных
+/// разностей»: есть содержательные слова — карточка остаётся.
+///
+/// Второй сигнал (когда слова «вариант» нет): вопрос спрашивает **значения**
+/// пронумерованных величин (`$n_1$`, `$h_2$`) — это тоже данные задания.
+bool _isVariantData(String normalizedFront, String back, String rawFront) {
+  final bool hasVariantMarker = RegExp(
+    _variantMarkers,
+    unicode: true,
+  ).hasMatch(normalizedFront);
+  final bool asksValues = RegExp(
+    r'(с какими значениями|чему равн|какое значение|укажите значения|'
+    r'при каких значениях)',
+    unicode: true,
+  ).hasMatch(normalizedFront);
+  final bool hasIndexedVariable = RegExp(r'[A-Za-zА-Яа-я]\s*_\{?\d')
+      .hasMatch(rawFront);
+  if (!hasVariantMarker && !(asksValues && hasIndexedVariable)) {
+    return false;
+  }
+  final String normalizedBack = _normalize(back);
+  if (normalizedBack.isEmpty) return false;
+  // Формула — это знание, а не параметр: «по какой формуле…» с дробью/корнем
+  // остаётся, даже если в вопросе есть слово «вариант».
+  if (_hasFormulaStructure(back)) return false;
+  // Содержательные слова ответа — от четырёх букв («метод», «разностей»),
+  // которых нет в вопросе: повтор вопроса не является новым знанием
+  // («сколько итераций…» → «три итерации»).
+  final Set<String> frontWords = RegExp(
+    r'\p{L}{4,}',
+    unicode: true,
+  ).allMatches(normalizedFront).map((Match m) => m.group(0)!).toSet();
+  for (final Match match in RegExp(
+    r'\p{L}{4,}',
+    unicode: true,
+  ).allMatches(normalizedBack)) {
+    final String word = match.group(0)!;
+    final bool repeatsFront = frontWords.any(
+      (String front) => _sameStem(front, word),
+    );
+    if (!repeatsFront) return false;
+  }
+  return true;
+}
+
+/// Совпадение по корню: «итераций»/«итерации», «методом»/«метод».
+bool _sameStem(String a, String b) {
+  final int length = a.length < b.length ? a.length : b.length;
+  final int take = length < 6 ? length : 6;
+  return a.substring(0, take) == b.substring(0, take);
+}
+
+/// В ответе есть математическая структура, а не просто присвоенные числа.
+bool _hasFormulaStructure(String back) => RegExp(
+  r'\\(?:frac|sqrt|sum|int|prod|cdot|times|left|right|partial|lim|log|ln|sin|'
+  r'cos|tan|exp|alpha|beta|gamma|omega|rho|eta|mu|sigma|Delta)|\^',
+).hasMatch(back);
 
 /// Нормализация: нижний регистр, `ё` → `е`, пунктуация → пробел.
 String _normalize(String value) {

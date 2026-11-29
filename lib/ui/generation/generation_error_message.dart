@@ -62,6 +62,8 @@ String generationErrorCodeMessage(
       l10n.generationErrorStorageUnavailable,
     GenerationErrorCode.wishesScopeNotFound =>
       l10n.generationErrorWishesScopeNotFound,
+    GenerationErrorCode.scanScopeUnsupported =>
+      l10n.generationErrorScanScopeUnsupported,
   };
 }
 
