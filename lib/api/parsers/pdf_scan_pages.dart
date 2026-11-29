@@ -24,17 +24,21 @@ class PdfScanPage {
   /// Создаёт страницу.
   const PdfScanPage({
     required this.pageNumber,
-    required this.pngBytes,
+    required this.bytes,
     required this.width,
     required this.height,
+    this.mediaType = AttachmentMediaType.png,
     this.regions = const <PdfPageRegion>[],
   });
 
   /// Номер страницы (с 1).
   final int pageNumber;
 
-  /// Полный рендер страницы (PNG).
-  final Uint8List pngBytes;
+  /// Байты страницы: подготовленная страница скана (JPEG).
+  final Uint8List bytes;
+
+  /// MIME-тип [bytes]: PNG после рендера, JPEG после подготовки.
+  final AttachmentMediaType mediaType;
 
   /// Ширина рендера в пикселях.
   final int width;
@@ -53,7 +57,12 @@ class PdfScanPage {
 /// Разобранный скан: имя файла и страницы в порядке документа.
 class PdfScanDocument {
   /// Создаёт документ.
-  const PdfScanDocument({required this.fileName, required this.pages});
+  const PdfScanDocument({
+    required this.fileName,
+    required this.pages,
+    this.totalPages = 0,
+    this.candidatePages = const <int>[],
+  });
 
   /// Имя исходного файла.
   final String fileName;
@@ -61,12 +70,23 @@ class PdfScanDocument {
   /// Страницы в порядке документа.
   final List<PdfScanPage> pages;
 
+  /// Сколько всего страниц в PDF (0 — неизвестно).
+  final int totalPages;
+
+  /// Какие страницы рассматривались как кандидаты (1-based).
+  final List<int> candidatePages;
+
   /// Количество отрендеренных страниц.
   int get pageCount => pages.length;
 
+  /// Номера выбранных страниц (1-based) — для честного сообщения в UI.
+  List<int> get pageNumbers => <int>[
+    for (final PdfScanPage page in pages) page.pageNumber,
+  ];
+
   /// Все страницы одним списком PNG (совместимость с прежним API).
-  List<Uint8List> get pagePngs => <Uint8List>[
-    for (final PdfScanPage page in pages) page.pngBytes,
+  List<Uint8List> get pageImages => <Uint8List>[
+    for (final PdfScanPage page in pages) page.bytes,
   ];
 
   /// Вложения-страницы для vision-модели (ADR-023: один PDF — один фрагмент).
@@ -74,8 +94,8 @@ class PdfScanDocument {
     for (final PdfScanPage page in pages)
       GenerationAttachment(
         fileName: fileName,
-        mediaType: AttachmentMediaType.png,
-        bytes: page.pngBytes,
+        mediaType: page.mediaType,
+        bytes: page.bytes,
         pageNumber: page.pageNumber,
         groupKey: fileName,
       ),
@@ -93,13 +113,13 @@ class PdfScanDocument {
     for (final PdfScanPage page in pages) {
       if (page.hasSingleVisual) {
         final PdfPageRegion region = page.regions.single;
-        final String digest = contentDigest(page.pngBytes);
+        final String digest = contentDigest(page.bytes);
         if (!digests.add(digest)) continue;
         images.add(
           DocumentImage(
             fileName: fileName,
-            bytes: page.pngBytes,
-            mediaType: AttachmentMediaType.png,
+            bytes: page.bytes,
+            mediaType: page.mediaType,
             page: page.pageNumber,
             width: page.width,
             height: page.height,
@@ -163,6 +183,11 @@ class PdfScanPageExtractor {
 
   /// Рендерит страницы и находит области.
   ///
+  /// Итерация «Скептический прогон»: страницы выбираются по пригодности
+  /// (`PdfScanRenderer.renderBestPages`) и готовятся к чтению
+  /// (`ScanPagePreprocessor`: перекос, поля, контраст) — первые страницы
+  /// учебника (обложка, титул, оглавление) больше не тратят запрос впустую.
+  ///
   /// [cacheDirectory] — каталог кэша PDFium из main-изолята (TASK 04);
   /// `null` — каталог рендерера или `Directory.systemTemp`.
   /// Ошибки PDFium → `ParserException(scannedPdf)` (как у рендерера); ошибки
@@ -171,31 +196,36 @@ class PdfScanPageExtractor {
     Uint8List bytes, {
     required String fileName,
     int? maxPages,
+    int? maxCandidates,
     String? cacheDirectory,
   }) async {
     final String? effectiveCache = cacheDirectory ?? this.cacheDirectory;
     final PdfScanRenderer effective = effectiveCache == null
         ? renderer
         : renderer.withCacheDirectory(effectiveCache);
-    final List<PdfScanPageRender> rendered = await effective.renderPages(
+    final PdfScanBestPages best = await effective.renderBestPages(
       bytes,
       fileName: fileName,
       maxPages: maxPages,
+      maxCandidates: maxCandidates,
     );
     final List<PdfScanPage> pages = <PdfScanPage>[];
-    for (final PdfScanPageRender render in rendered) {
+    for (final PdfScanPageRender render in best.pages) {
       List<PdfPageRegion> detected = const <PdfPageRegion>[];
       try {
-        detected = regions.detect(render.pngBytes, page: render.pageNumber);
+        detected = regions.detect(render.bytes, page: render.pageNumber);
       } on Object {
         detected = const <PdfPageRegion>[];
       }
       pages.add(
         PdfScanPage(
           pageNumber: render.pageNumber,
-          pngBytes: render.pngBytes,
+          bytes: render.bytes,
           width: render.width,
           height: render.height,
+          mediaType: render.mediaType == 'image/jpeg'
+              ? AttachmentMediaType.jpeg
+              : AttachmentMediaType.png,
           regions: detected,
         ),
       );
@@ -203,6 +233,8 @@ class PdfScanPageExtractor {
     return PdfScanDocument(
       fileName: fileName,
       pages: List<PdfScanPage>.unmodifiable(pages),
+      totalPages: best.totalPages,
+      candidatePages: best.candidatePages,
     );
   }
 }

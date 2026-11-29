@@ -131,18 +131,37 @@ void main() {
     );
   });
 
-  // Итерация 7.10, ADR-024: битый ToUnicode-словарь → U+FFFD → понятная ошибка
-  // вместо мусорного текста в запросе к API.
-  test('PDF с символами замены → ParserException(garbledText)', () async {
+  // Итерация 7.10, ADR-024: битый ToUnicode-словарь → U+FFFD. Итерация
+  // «Скептический прогон»: такой «кривой скан» с мусорным текстовым слоем не
+  // отменяет файл — страницы уходят как изображения (`scannedPdf`), потому что
+  // глифы часто отрисовываются нормально.
+  test('PDF с символами замены → скан-путь (scannedPdf)', () async {
     await expectLater(
       parse(buildGarbledPdf()),
       throwsA(
         isA<ParserException>().having(
           (ParserException e) => e.code,
           'code',
-          ParserErrorCode.garbledText,
+          ParserErrorCode.scannedPdf,
         ),
       ),
+    );
+  });
+
+  test('PDF с одной битой страницей: остальные разбираются', () async {
+    final ParsedDocument document = await parse(buildPdfWithGarbledPage());
+    expect(document.metadata.pageCount, 3);
+    expect(document.text, contains('Clean page text about hydraulics'));
+    expect(document.text, contains('Another readable page'));
+    expect(document.text, isNot(contains('\uFFFD')));
+    // Битых страниц нет в тексте: они остаются только изображениями.
+    expect(
+      document.sections.every(
+        (ParsedSection section) => !document.text
+            .substring(section.start, section.end)
+            .contains('\uFFFD'),
+      ),
+      isTrue,
     );
   });
 

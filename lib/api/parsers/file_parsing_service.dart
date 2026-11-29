@@ -138,6 +138,7 @@ class FileParsingService {
     Uint8List bytes, {
     required String fileName,
     int? maxPages,
+    int? maxCandidates,
   }) async {
     final String? cacheDirectory = await _pdfCacheDirectory();
     try {
@@ -146,6 +147,7 @@ class FileParsingService {
           bytes,
           fileName: fileName,
           maxPages: maxPages,
+          maxCandidates: maxCandidates,
           cacheDirectory: cacheDirectory,
         ),
       );

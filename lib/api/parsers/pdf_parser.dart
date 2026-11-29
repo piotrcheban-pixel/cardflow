@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:cardflow/api/parsers/document_images.dart';
@@ -150,14 +151,35 @@ class PdfParser implements DocumentParser {
         }
         pageTexts.add(text);
       }
-      // Нечитаемый текстовый слой (битый ToUnicode/кодировка) — раньше это
-      // уходило в API и провайдер отвечал 400/мусором (ADR-024).
-      for (final String pageText in pageTexts) {
-        if (quality.isUnreadable(pageText)) {
+      // Нечитаемый текстовый слой (битый ToUnicode/кодировка). Итерация
+      // «Скептический прогон»: раньше **любая** такая страница отменяла разбор
+      // файла (`garbledText`), хотя глифы на странице часто отрисовываются
+      // нормально и vision-модель их прочитает — «кривой скан» с мусорным
+      // OCR-слоем так терялся целиком.
+      final List<int> unreadablePages = <int>[
+        for (var index = 0; index < pageTexts.length; index++)
+          if (quality.isUnreadable(pageTexts[index])) index,
+      ];
+      if (unreadablePages.isNotEmpty) {
+        final int nonEmpty = pageTexts
+            .where((String text) => text.trim().isNotEmpty)
+            .length;
+        final bool mostlyUnreadable =
+            unreadablePages.length * 2 >= math.max(1, nonEmpty);
+        if (mostlyUnreadable) {
+          // Текст нечитаем, но страницы можно отрендерить: это путь скана
+          // (vision-модель читает изображение, а не текстовый слой).
           throw const ParserException(
-            ParserErrorCode.garbledText,
-            details: 'Текстовый слой PDF содержит символы замены',
+            ParserErrorCode.scannedPdf,
+            details:
+                'Текстовый слой PDF нечитаем (битая кодировка) — '
+                'страницы уйдут как изображения',
           );
+        }
+        // Частично: плохие страницы пропускаем (останутся только картинками),
+        // остальные разбираем как обычно.
+        for (final int index in unreadablePages) {
+          pageTexts[index] = '';
         }
       }
       final List<String> cleanedTexts = <String>[
@@ -348,7 +370,7 @@ class PdfParser implements DocumentParser {
         );
         if (render != null) {
           final List<PdfPageRegion> regions = _detectRegions(
-            render.pngBytes,
+            render.bytes,
             page: pageNumber,
           );
           // Страница только с текстом рендерится в «пустоту»: областей нет —
@@ -358,7 +380,7 @@ class PdfParser implements DocumentParser {
               staged: staged,
               digests: digests,
               fileName: fileName,
-              bytes: render.pngBytes,
+              bytes: render.bytes,
               width: render.width,
               height: render.height,
               page: pageNumber,

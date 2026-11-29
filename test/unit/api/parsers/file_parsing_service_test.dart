@@ -43,6 +43,7 @@ class _FakeScanPages extends PdfScanPageExtractor {
     Uint8List bytes, {
     required String fileName,
     int? maxPages,
+    int? maxCandidates,
     String? cacheDirectory,
   }) async {
     if (error != null) throw error!;
@@ -278,18 +279,8 @@ void main() {
         isolateRunner: _recordingRunner,
         pdfScanPages: _FakeScanPages(
           pages: <PdfScanPage>[
-            PdfScanPage(
-              pageNumber: 1,
-              pngBytes: png,
-              width: 1224,
-              height: 1584,
-            ),
-            PdfScanPage(
-              pageNumber: 2,
-              pngBytes: png,
-              width: 1224,
-              height: 1584,
-            ),
+            PdfScanPage(pageNumber: 1, bytes: png, width: 1224, height: 1584),
+            PdfScanPage(pageNumber: 2, bytes: png, width: 1224, height: 1584),
           ],
         ),
       );
@@ -301,7 +292,7 @@ void main() {
       );
 
       expect(scan.pageCount, 2);
-      expect(scan.pagePngs, <Uint8List>[png, png]);
+      expect(scan.pageImages, <Uint8List>[png, png]);
       expect(scan.attachments(), hasLength(2));
       expect(scan.attachments().first.pageNumber, 1);
       expect(_isolateRuns, 1, reason: 'Тяжёлый рендер — в изоляте');

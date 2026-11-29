@@ -1246,6 +1246,105 @@ Uint8List buildPdfFromFixturePages(List<PdfFixturePage> pages) {
   return writer.build(root: catalog);
 }
 
+/// PDF, где текстовый слой одной страницы нечитаем (символы замены), а
+/// остальные страницы читаются.
+///
+/// Итерация «Скептический прогон»: «кривой скан» часто несёт мусорный
+/// OCR-слой на части страниц. Такие страницы должны пропускаться (уходить как
+/// изображения), а не отменять разбор всего файла.
+Uint8List buildPdfWithGarbledPage({
+  String cleanText = 'Clean page text about hydraulics',
+  String secondCleanText = 'Another readable page',
+  int garbledGlyphs = 12,
+}) {
+  final PdfFixtureWriter writer = PdfFixtureWriter();
+  // Обычный шрифт для читаемых страниц.
+  final int helvetica = writer.addObject(
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+  );
+  // Type0 + ToUnicode → U+FFFD для «битой» страницы.
+  final StringBuffer cmap = StringBuffer()
+    ..writeln('/CIDInit /ProcSet findresource begin')
+    ..writeln('12 dict begin')
+    ..writeln('begincmap')
+    ..writeln(
+      '/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def',
+    )
+    ..writeln('/CMapName /Adobe-Identity-UCS def')
+    ..writeln('/CMapType 2 def')
+    ..writeln('1 begincodespacerange')
+    ..writeln('<0000> <FFFF>')
+    ..writeln('endcodespacerange')
+    ..writeln('$garbledGlyphs beginbfchar');
+  for (var i = 0; i < garbledGlyphs; i++) {
+    final String cid = (i + 1).toRadixString(16).padLeft(4, '0');
+    cmap.writeln('<$cid> <FFFD>');
+  }
+  cmap
+    ..writeln('endbfchar')
+    ..writeln('endcmap')
+    ..writeln('CMapName currentdict /CMap defineresource pop')
+    ..writeln('end')
+    ..writeln('end');
+  final int fontDescriptor = writer.addObject(
+    '<< /Type /FontDescriptor /FontName /Dummy /Flags 4 '
+    '/FontBBox [0 0 1000 1000] /ItalicAngle 0 /Ascent 1000 /Descent 0 '
+    '/CapHeight 700 /StemV 80 >>',
+  );
+  final int cidFont = writer.addObject(
+    '<< /Type /Font /Subtype /CIDFontType2 /BaseFont /Dummy '
+    '/CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> '
+    '/FontDescriptor $fontDescriptor 0 R /DW 1000 >>',
+  );
+  final int toUnicode = writer.addStream(
+    dictionary: '/Length ${cmap.toString().length}',
+    data: latin1.encode(cmap.toString()),
+  );
+  final int type0 = writer.addObject(
+    '<< /Type /Font /Subtype /Type0 /BaseFont /Dummy /Encoding /Identity-H '
+    '/DescendantFonts [$cidFont 0 R] /ToUnicode $toUnicode 0 R >>',
+  );
+
+  final int cleanContent = writer.addStream(
+    dictionary: '/Length ${cleanText.length}',
+    data: latin1.encode(
+      'BT /F1 24 Tf 72 720 Td (${_pdfEscape(cleanText)}) Tj ET',
+    ),
+  );
+  final int garbledContent = writer.addStream(
+    dictionary: '/Length ${garbledGlyphs * 4}',
+    data: latin1.encode(
+      'BT /F1 24 Tf 72 720 Td <${<String>[for (var i = 0; i < garbledGlyphs; i++) (i + 1).toRadixString(16).padLeft(4, '0')].join()}> Tj ET',
+    ),
+  );
+  final int secondContent = writer.addStream(
+    dictionary: '/Length ${secondCleanText.length}',
+    data: latin1.encode(
+      'BT /F1 24 Tf 72 720 Td (${_pdfEscape(secondCleanText)}) Tj ET',
+    ),
+  );
+  final int cleanPage = writer.addObject(
+    '<< /Type /Page /MediaBox [0 0 612 792] /Contents $cleanContent 0 R '
+    '/Resources << /Font << /F1 $helvetica 0 R >> >> >>',
+  );
+  final int garbledPage = writer.addObject(
+    '<< /Type /Page /MediaBox [0 0 612 792] /Contents $garbledContent 0 R '
+    '/Resources << /Font << /F1 $type0 0 R >> >> >>',
+  );
+  final int secondPage = writer.addObject(
+    '<< /Type /Page /MediaBox [0 0 612 792] /Contents $secondContent 0 R '
+    '/Resources << /Font << /F1 $helvetica 0 R >> >> >>',
+  );
+  final int pagesObject = writer.addObject(
+    '<< /Type /Pages /Kids [$cleanPage 0 R $garbledPage 0 R $secondPage 0 R] '
+    '/Count 3 >>',
+  );
+  final int catalog = writer.addObject(
+    '<< /Type /Catalog /Pages $pagesObject 0 R >>',
+  );
+  return writer.build(root: catalog);
+}
+
 /// PDF с текстом и одним встроенным изображением.
 Uint8List buildPdfWithEmbeddedImage({
   required List<int> imageBytes,

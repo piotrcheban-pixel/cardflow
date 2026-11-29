@@ -95,6 +95,12 @@ class _AttachedFile {
   List<DocumentImage> documentImages = const <DocumentImage>[];
 
   ParserErrorCode? errorCode;
+
+  /// Для скана: сколько всего страниц в PDF (0 — неизвестно).
+  int scanTotalPages = 0;
+
+  /// Для скана: какие страницы выбраны и уйдут модели (1-based).
+  List<int> scanPageNumbers = const <int>[];
 }
 
 /// Экран генерации карточек.
@@ -628,14 +634,11 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
       if (!mounted) return;
       final List<GenerationAttachment> attachments = <GenerationAttachment>[
         for (final PdfScanPage page in scan.pages)
-          if (hasValidAttachmentSignature(
-            AttachmentMediaType.png,
-            page.pngBytes,
-          ))
+          if (hasValidAttachmentSignature(page.mediaType, page.bytes))
             GenerationAttachment(
               fileName: file.picked.name,
-              mediaType: AttachmentMediaType.png,
-              bytes: page.pngBytes,
+              mediaType: page.mediaType,
+              bytes: page.bytes,
               pageNumber: page.pageNumber,
               groupKey: file.picked.path,
             ),
@@ -645,7 +648,9 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
           file
             ..status = _FileStatus.pdfPages
             ..attachments = List<GenerationAttachment>.unmodifiable(attachments)
-            ..documentImages = scan.documentImages();
+            ..documentImages = scan.documentImages()
+            ..scanTotalPages = scan.totalPages
+            ..scanPageNumbers = scan.pageNumbers;
         });
         return;
       }
@@ -1800,7 +1805,13 @@ class _FileTile extends StatelessWidget {
       _FileStatus.parsed => l10n.generationFileParsed,
       _FileStatus.image => l10n.generationFileImage,
       _FileStatus.scanned => l10n.generationFileScannedPdf,
-      _FileStatus.pdfPages => l10n.generationFilePdfPages,
+      _FileStatus.pdfPages =>
+        file.scanTotalPages > 0
+            ? l10n.generationFilePdfPagesSelected(
+                file.scanPageNumbers.join(', '),
+                file.scanTotalPages,
+              )
+            : l10n.generationFilePdfPages,
       _FileStatus.failed => parserErrorCodeMessage(
         l10n,
         file.errorCode ?? ParserErrorCode.unreadableFile,
