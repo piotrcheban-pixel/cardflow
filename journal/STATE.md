@@ -58,6 +58,12 @@ baseline — 3350 passed + 21 skipped, покрытие 90,9 %, `schemaVersion =
   «только по Работе №1» — план не построен (`wishesScopeNotFound`); без
   ограничения — 6 из 6. Логи — `journal/strict-scope/probe-*.txt`. Тот же
   сценарий закреплён тестом `wishes_scope_real_document_test` (4 теста).
+- **Живой прогон (оплачен, 2 запуска):** `test/live/strict_scope_live_test.dart`
+  — настоящий DOCX + `deepseek-flash` + `gen-ru-v10`, пожелание «только по
+  Работе №5»: 10/10 и 5/10 карточек, **все про асинхронный двигатель**, ни одной
+  по работам №2–№4 или оформлению отчёта; недобор количества — `exhausted_material`
+  (L253), а не подмена темы. Лог — `journal/strict-scope/live-scope-run.txt`
+  (без ключей и тел ответа).
 
 **Чем проверено:** `flutter analyze --no-pub lib test tool` → **No issues
 found!**; `dart format --set-exit-if-changed lib test tool` → **0 changed** (769
