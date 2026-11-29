@@ -167,7 +167,19 @@ L250–L254.
 
 Лог: `journal/strict-scope/live-scope-run.txt` (без ключей и тел ответа).
 
-## 5. Что осталось
+## 5. CI
+
+Push `5505646..37ef6a6` (9 коммитов итерации) → GitHub Actions:
+- run [124](https://github.com/piotrcheban-pixel/cardflow/actions/runs/46265302941)
+  (`37ef6a6`) — **8/9**: упал только `format + analyze` из-за неотформатированного
+  `journal/strict-scope/scope_probe.dart` (CI проверяет `dart format` по всему
+  репозиторию); 8 остальных job'ов (тесты на 3 ОС, сборки Linux/macOS/Windows/
+  Android/iOS) — success;
+- run [125](https://github.com/piotrcheban-pixel/cardflow/actions/runs/46267176334)
+  (`94456b1`, форматирование инструмента) — **9/9 job success**: format + analyze,
+  тесты на ubuntu/windows/macos, сборки linux/windows/macos/android/ios.
+
+## 6. Что осталось
 
 - `gen-ru-v10` участвовал в живом прогоне (§4a), но **доля карточек с найденной
   картинкой не измерялась** — для этого нужен замер «до/после» на одном
