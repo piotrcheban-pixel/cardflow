@@ -192,10 +192,16 @@ class UnderstandingService {
 
   /// Строит карту знаний документа (или отдаёт её из кэша).
   ///
+  /// [wishes] — пожелания пользователя: ограничение темы («только работа №5»)
+  /// обязано влиять и на извлечение фактов, и на ключ кэша. Карта, построенная
+  /// для ограниченного материала, не годится для полного, поэтому пожелания
+  /// входят в хеш: иначе повторный прогон отдал бы из кэша карту по всему
+  /// документу (дефект «44 карточки вместо работы №5»).
+  ///
   /// Запросы идут последовательно (SPEC A8.5 шаг 6: без параллельных запросов
   /// к провайдеру). Карта кэшируется только когда все фрагменты обработаны:
   /// иначе повторный прогон «запомнил» бы недобор как готовый результат.
-  Future<UnderstandingResult> build(Document document) async {
+  Future<UnderstandingResult> build(Document document, {String? wishes}) async {
     final List<Section> sections = <Section>[
       for (final Section section in document.sections)
         if (_contentBlocks(document, section).isNotEmpty) section,
@@ -204,7 +210,7 @@ class UnderstandingService {
       return UnderstandingResult(map: KnowledgeMap(documentId: document.id));
     }
 
-    final String contentHash = _contentHash(document.text);
+    final String contentHash = _contentHash(document.text, wishes);
     final KnowledgeMap? cached = await cache.read(
       documentId: document.id,
       contentHash: contentHash,
@@ -232,6 +238,7 @@ class UnderstandingService {
         sectionIds: sectionIds,
         usages: usages,
         requests: requests,
+        wishes: wishes,
       );
       units.addAll(fragment.units);
       outcomes.add(fragment.toPublic(section.id));
@@ -273,17 +280,19 @@ class UnderstandingService {
     required Set<String> sectionIds,
     required List<TokenUsage> usages,
     required _RequestCounter requests,
+    String? wishes,
     int depth = 0,
   }) async {
     final KnowledgeMapRequest request = KnowledgeMapRequest(
       fragmentId: fragmentId,
       sectionId: sectionId,
       promptVersion: understandingPromptVersion,
-      systemPrompt: understandingSystemPromptGenMapV1,
+      systemPrompt: understandingSystemPrompt,
       userContent: buildUnderstandingUserContent(
         sectionId: sectionId,
         sectionTitle: sectionTitle,
         blocks: blocks,
+        wishes: wishes,
       ),
       maxOutputTokens: maxOutputTokens,
     );
@@ -359,12 +368,17 @@ class UnderstandingService {
           )
           .toList(growable: false);
 
-  /// Ключ кэша: содержимое документа и версия промпта.
+  /// Ключ кэша: содержимое документа, версия промпта и ограничение пожеланий.
   ///
-  /// Смена промпта меняет понимание материала, поэтому старый ключ не должен
-  /// отдавать новому коду карту, построенную другой инструкцией.
-  static String _contentHash(String text) => sha256
-      .convert(utf8.encode('$understandingPromptVersion\u0000$text'))
+  /// Смена промпта или ограничения меняет понимание материала, поэтому старый
+  /// ключ не должен отдавать новому прогону карту, построенную другой
+  /// инструкцией: карта ограниченного материала непригодна для полного.
+  static String _contentHash(String text, String? wishes) => sha256
+      .convert(
+        utf8.encode(
+          '$understandingPromptVersion\u0000${(wishes ?? '').trim()}\u0000$text',
+        ),
+      )
       .toString();
 
   /// Сумма фактических `usage`; отсутствующее поле — `null` (не 0).

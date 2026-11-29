@@ -67,7 +67,10 @@ void main() {
   String material() => materialOf(12);
 
   /// Understanding без сети: блок → единица с якорем на этот блок.
-  Future<UnderstandingResult> understand(Document document) async {
+  Future<UnderstandingResult> understand(
+    Document document, {
+    String? wishes,
+  }) async {
     final List<KnowledgeUnit> units = <KnowledgeUnit>[];
     final List<Block> blocks = document.contentBlocks.toList();
     for (var index = 0; index < blocks.length; index++) {
@@ -631,7 +634,7 @@ void main() {
     final GenerationV3Run run = await facade(
       port: port,
       deck: deck,
-      understanding: (Document document) async =>
+      understanding: (Document document, {String? wishes}) async =>
           UnderstandingResult(map: KnowledgeMap(documentId: document.fileName)),
     ).run(runId: 'run-scan', requestedCards: 3, document: empty);
 
@@ -642,6 +645,93 @@ void main() {
     expect(run.report.isComplete, isFalse);
     expect(port.calls, 0, reason: 'модель не зовём: понимать нечего');
     expect(deck.written, 0);
+  });
+
+  group('Строгая фильтрация: <wishes> ограничивает карту до Allocation', () {
+    /// Документ из двух «работ»: без заголовков (как PDF), маркеры — в тексте.
+    Document twoWorks() {
+      const String first = 'Работа №4. Трансформатор. Опыт холостого хода.';
+      const String second =
+          'Работа №5. Асинхронный двигатель. Скольжение ротора.';
+      final String text = '$first\n\n$second';
+      return ContentModelBuilder().build(
+        ParsedDocument(
+          format: DocumentFormat.pdf,
+          fileName: 'журнал.pdf',
+          text: text,
+          sections: <ParsedSection>[
+            ParsedSection(start: 0, end: first.length),
+            ParsedSection(
+              start: first.length + 2,
+              end: text.length,
+            ),
+          ],
+        ),
+      );
+    }
+
+    test('единицы вне ограничения не попадают в план и карточки', () async {
+      final Document document = twoWorks();
+      final _FakeLlmPort port = _FakeLlmPort(
+        cardsFor: (CardsBatch batch) => batch.cards,
+      );
+      final _FakeDeck deck = _FakeDeck();
+
+      final GenerationV3Run run = await facade(
+        port: port,
+        deck: deck,
+        understanding: understand,
+      ).run(
+        runId: 'run-work-5',
+        requestedCards: 2,
+        document: document,
+        wishes: 'Сделай 2 карточки только по работе №5',
+      );
+
+      expect(run.map.units, hasLength(1), reason: 'карта сужена до работы №5');
+      expect(run.map.units.single.statement, contains('двигатель'));
+      expect(run.acceptedCards, isNotEmpty);
+      expect(
+        run.acceptedCards.every(
+          (GeneratedCard card) => card.unitId == run.map.units.single.id,
+        ),
+        isTrue,
+        reason: 'все карточки — по единственной единице работы №5',
+      );
+      expect(
+        run.report.understandingFailures,
+        isNot(contains(kWishesScopeNotFoundCode)),
+      );
+      expect(port.calls, 1, reason: 'партия только по единице работы №5');
+    });
+
+    test('ограничение не подтвердилось картой — отчёт объясняет причину', () async {
+      final _FakeLlmPort port = _FakeLlmPort(
+        cardsFor: (CardsBatch batch) => batch.cards,
+      );
+      final _FakeDeck deck = _FakeDeck();
+      final Document document = twoWorks();
+
+      final GenerationV3Run run = await facade(
+        port: port,
+        deck: deck,
+        understanding: understand,
+      ).run(
+        runId: 'run-work-9',
+        requestedCards: 2,
+        document: document,
+        wishes: 'Только работа №9',
+      );
+
+      expect(run.map.units, isEmpty);
+      expect(
+        run.report.understandingFailures,
+        contains(kWishesScopeNotFoundCode),
+        reason: 'пользователь должен видеть, что раздел не найден',
+      );
+      expect(run.report.accepted, 0);
+      expect(port.calls, 0);
+    });
   });
 }
 

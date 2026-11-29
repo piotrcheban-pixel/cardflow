@@ -22,6 +22,7 @@ library;
 
 import 'package:cardflow/api/generation/cards_batch_engine.dart';
 import 'package:cardflow/api/generation/content_model.dart';
+import 'package:cardflow/api/generation/knowledge_map_scope.dart';
 import 'package:cardflow/api/generation/understanding_service.dart';
 import 'package:cardflow/api/generation/validation/card_validator.dart';
 import 'package:cardflow/api/generation/validation/card_validator_gate.dart';
@@ -39,15 +40,19 @@ import 'package:cardflow/domain/generation/model_profile.dart';
 import 'package:cardflow/domain/generation/ports.dart';
 import 'package:cardflow/domain/generation/replenish_stage.dart';
 import 'package:cardflow/domain/generation/validation/semantic_matcher.dart';
+import 'package:cardflow/domain/generation/wishes_scope.dart';
 
 /// Этап Understanding: материал → карта знаний и статусы фрагментов.
 ///
 /// Тип результата — [UnderstandingResult] (срез 11): фасаду нужен не только
 /// `map`, но и фактический `usage` этапа и коды помеченных фрагментов, иначе
 /// расход Understanding и причина «карты нет» не доезжают до отчёта (п. 5/10).
-typedef UnderstandingStage = Future<UnderstandingResult> Function(
-  Document document,
-);
+///
+/// [wishes] — пожелания пользователя: ограничение темы («только работа №5»)
+/// обязано дойти до промпта понимания, иначе модель снова извлекает факты по
+/// всему документу (срез «Строгая фильтрация»).
+typedef UnderstandingStage =
+    Future<UnderstandingResult> Function(Document document, {String? wishes});
 
 /// Импорт черновиков прогона в колоду (реализация — `importRunCards`, срез 8).
 typedef RunImporter = Future<int> Function(String runId);
@@ -153,11 +158,16 @@ class GenerationV3Facade {
     required int? requestedCards,
     Document? document,
     String? theme,
+    String? wishes,
     String? targetDeckId,
     CancellationSignal? cancellation,
     DateTime? startedAt,
   }) async {
-    final _Understood understood = await _understand(document, theme);
+    final _Understood understood = await _understand(
+      document,
+      theme,
+      wishes: wishes,
+    );
     final int requested =
         requestedCards ??
         (understood.units.isEmpty ? 1 : understood.units.length);
@@ -240,18 +250,39 @@ class GenerationV3Facade {
   }
 
   /// Понимание материала или единственная единица темы (prompt-only).
-  Future<_Understood> _understand(Document? document, String? theme) async {
+  ///
+  /// Перед Allocation карта **сужается** ограничением пожеланий: даже если
+  /// модель вернула факты по другим темам, в план они не попадут (итерация
+  /// «Строгая фильтрация», ШАГ 1). Это вторая линия защиты после промпта и
+  /// фильтра материала — ограничение не должно зависеть от послушности модели.
+  Future<_Understood> _understand(
+    Document? document,
+    String? theme, {
+    String? wishes,
+  }) async {
     if (document != null) {
       final UnderstandingStage? stage = understanding;
       if (stage == null) {
         throw ArgumentError('Без этапа Understanding материал не понять');
       }
-      final UnderstandingResult result = await stage(document);
+      final UnderstandingResult result = await stage(document, wishes: wishes);
+      final WishesScope scope = parseWishesScope(wishes);
+      final KnowledgeMap map = filterKnowledgeMapByScope(
+        map: result.map,
+        document: document,
+        scope: scope,
+      );
       final List<String> failures = <String>[
         for (final KnowledgeMapFragmentOutcome fragment in result.failures)
           if (fragment.failureReason != null) fragment.failureReason!.code,
       ];
-      if (result.map.units.isEmpty &&
+      final String? scopeFailure = wishesScopeFailureCode(
+        original: result.map,
+        filtered: map,
+        scope: scope,
+      );
+      if (scopeFailure != null) failures.add(scopeFailure);
+      if (map.units.isEmpty &&
           failures.isEmpty &&
           (document.sections.isEmpty || document.contentLength == 0)) {
         // Скан без текстового слоя: Understanding не звал модель, и «ноль
@@ -259,7 +290,7 @@ class GenerationV3Facade {
         failures.add(kNoTextLayerCode);
       }
       return _Understood(
-        units: result.map.units,
+        units: map.units,
         usage: result.fromCache
             ? const TokenUsage(
                 promptTokens: 0,

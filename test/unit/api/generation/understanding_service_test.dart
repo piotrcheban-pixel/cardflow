@@ -51,7 +51,7 @@ void main() {
         expect(caller.requests.first.promptVersion, understandingPromptVersion);
         expect(
           caller.requests.first.systemPrompt,
-          understandingSystemPromptGenMapV1,
+          understandingSystemPrompt,
         );
         expect(
           caller.requests.first.userContent,
@@ -128,6 +128,56 @@ void main() {
       await service.build(_document(secondSection: 'Другая строка.'));
 
       expect(caller.callCount, 4, reason: 'Содержимое изменилось — новый ключ');
+    });
+
+    test('пожелания уходят в запрос как блок <wishes>', () async {
+      final _FakeCaller caller = _FakeCaller(
+        (KnowledgeMapRequest request) async => KnowledgeMapRawResponse(
+          json: _unitsJson(<Map<String, Object?>>[
+            _unitJson(_anchorOf(request.sectionId)),
+          ]),
+        ),
+      );
+      final UnderstandingService service = UnderstandingService(
+        caller: caller,
+        cache: InMemoryKnowledgeMapCache(),
+      );
+
+      await service.build(_document(), wishes: 'Только Работа №5');
+
+      expect(
+        caller.requests.first.userContent,
+        startsWith('<wishes>Только Работа №5</wishes>'),
+      );
+      expect(
+        caller.requests.first.systemPrompt,
+        contains('ОГРАНИЧЕНИЕ ПОЖЕЛАНИЯМИ'),
+      );
+    });
+
+    test('другие пожелания дают новый ключ кэша', () async {
+      final _FakeCaller caller = _FakeCaller(
+        (KnowledgeMapRequest request) async => KnowledgeMapRawResponse(
+          json: _unitsJson(<Map<String, Object?>>[
+            _unitJson(_anchorOf(request.sectionId)),
+          ]),
+        ),
+      );
+      final UnderstandingService service = UnderstandingService(
+        caller: caller,
+        cache: InMemoryKnowledgeMapCache(),
+      );
+
+      await service.build(_document(), wishes: 'Только Работа №5');
+      await service.build(_document(), wishes: 'Только Работа №4');
+      await service.build(_document(), wishes: 'Только Работа №5');
+
+      // 2 секции × 2 разных ограничения = 4 запроса; третья карта из кэша.
+      expect(
+        caller.callCount,
+        4,
+        reason: 'Карта ограниченного материала не переиспользуется',
+      );
     });
   });
 

@@ -466,6 +466,9 @@ class GenerationPipeline implements GenerationRunner {
       capabilities: capabilities,
       nativeCount: nativeCount,
       inputTokenSource: inputTokenSource,
+      // Ограничение <wishes> применяет та же функция, что у предпросмотра;
+      // здесь — только debug-строка о его результате.
+      diagnostics: diagnostics,
     );
     if (plan == null) {
       throw const GenerationException(GenerationErrorCode.noMaterials);

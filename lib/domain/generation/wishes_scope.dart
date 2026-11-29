@@ -35,10 +35,9 @@ class WishesScope {
   const WishesScope._({
     required this.kind,
     this.phrase,
-    Set<int> numbers = const <int>{},
-    Set<String> stems = const <String>{},
-  }) : numbers = numbers,
-       stems = stems;
+    this.numbers = const <int>{},
+    this.stems = const <String>{},
+  });
 
   /// Ограничения нет.
   static const WishesScope none = WishesScope._(kind: WishesScopeKind.none);

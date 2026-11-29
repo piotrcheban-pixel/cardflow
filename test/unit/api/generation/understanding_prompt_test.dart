@@ -4,25 +4,40 @@ import 'package:cardflow/api/generation/content_model.dart';
 import 'package:cardflow/api/prompts/understanding_prompt.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Промпт `gen-map-v1` (этап Understanding, TASK «Срез 3»): отдельная версия
-/// без правил оформления карточек — только извлечение атомарных единиц знания.
+/// Промпт понимания (этап Understanding, TASK «Срез 3»; срез «Строгая
+/// фильтрация» — `gen-map-v2`): отдельная версия без правил оформления
+/// карточек — только извлечение атомарных единиц знания и жёсткое правило
+/// ограничения `<wishes>`.
 void main() {
-  group('системный промпт gen-map-v1', () {
+  group('системный промпт gen-map-v2', () {
     test('версия закреплена и не содержит подстановок Dart', () {
-      expect(understandingPromptVersion, 'gen-map-v1');
-      expect(understandingSystemPromptGenMapV1.trim(), isNotEmpty);
-      expect(understandingSystemPromptGenMapV1, isNot(contains(r'${')));
+      expect(understandingPromptVersion, 'gen-map-v2');
+      expect(understandingSystemPromptGenMapV2.trim(), isNotEmpty);
+      expect(understandingSystemPromptGenMapV2, isNot(contains(r'${')));
+      expect(understandingSystemPrompt, understandingSystemPromptGenMapV2);
     });
 
-    test('константа совпадает с docs/prompts/gen-map-v1.txt байт в байт', () {
-      final File file = File('docs/prompts/gen-map-v1.txt');
+    test('константа совпадает с docs/prompts/gen-map-v2.txt байт в байт', () {
+      final File file = File('docs/prompts/gen-map-v2.txt');
       expect(file.existsSync(), isTrue, reason: 'Копия промпта потеряна');
       final String fromFile = file.readAsStringSync();
       expect(
-        understandingSystemPromptGenMapV1,
+        understandingSystemPromptGenMapV2,
         fromFile,
         reason: 'Промпт в коде должен быть дословной копией файла',
       );
+    });
+
+    test('жёсткое правило ограничения по <wishes>', () {
+      final String prompt = understandingSystemPromptGenMapV2;
+      expect(
+        prompt,
+        contains('ты ОБЯЗАН извлекать факты ТОЛЬКО по этой теме'),
+      );
+      expect(prompt, contains('Все остальные факты из текста игнорируй'));
+      expect(prompt, contains('<wishes>…</wishes>'));
+      expect(prompt, contains('Не подменяй ограничение соседними темами'));
+      expect(prompt, contains('{"units": []}'));
     });
 
     test('только извлечение единиц знания: нет правил оформления карточек', () {
@@ -42,7 +57,7 @@ void main() {
         'Отвечай строго по схеме.',
       ]) {
         expect(
-          understandingSystemPromptGenMapV1,
+          understandingSystemPromptGenMapV2,
           contains(fragment),
           reason: 'В промпте нет фрагмента: $fragment',
         );
@@ -57,11 +72,26 @@ void main() {
         '"back"',
       ]) {
         expect(
-          understandingSystemPromptGenMapV1,
+          understandingSystemPromptGenMapV2,
           isNot(contains(forbidden)),
           reason: 'Правило карточек не должно попасть в промпт: $forbidden',
         );
       }
+    });
+  });
+
+  group('системный промпт gen-map-v1 сохранён', () {
+    test('константа совпадает с docs/prompts/gen-map-v1.txt байт в байт', () {
+      final File file = File('docs/prompts/gen-map-v1.txt');
+      expect(file.existsSync(), isTrue, reason: 'Копия промпта потеряна');
+      expect(understandingSystemPromptGenMapV1, file.readAsStringSync());
+    });
+
+    test('в v1 нет правила ограничения — версия не подменяется', () {
+      expect(
+        understandingSystemPromptGenMapV1,
+        isNot(contains('ОГРАНИЧЕНИЕ ПОЖЕЛАНИЯМИ')),
+      );
     });
   });
 
@@ -90,6 +120,30 @@ void main() {
         contains('<block id="doc:файл.md#0#1">Второй абзац.</block>'),
       );
       expect(content, endsWith('</materials>'));
+      expect(content, isNot(contains('<wishes>')));
+    });
+
+    test('пожелания идут блоком <wishes> перед разделом', () {
+      final String content = buildUnderstandingUserContent(
+        sectionId: 'doc:файл.md#0',
+        blocks: <Block>[_block('doc:файл.md#0#0', 'Строка.')],
+        wishes: '  Только Работа №5  ',
+      );
+
+      expect(
+        content,
+        startsWith('<wishes>Только Работа №5</wishes>\n<section id='),
+      );
+    });
+
+    test('пустые пожелания не создают пустой блок', () {
+      final String content = buildUnderstandingUserContent(
+        sectionId: 'doc:файл.md#0',
+        blocks: <Block>[_block('doc:файл.md#0#0', 'Строка.')],
+        wishes: '   ',
+      );
+
+      expect(content, isNot(contains('<wishes>')));
     });
 
     test('раздел без заголовка остаётся с пустым телом тега', () {

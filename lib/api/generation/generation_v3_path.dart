@@ -29,6 +29,7 @@ import 'package:cardflow/api/generation/cards_batch_port.dart';
 import 'package:cardflow/api/generation/content_model.dart';
 import 'package:cardflow/api/generation/content_model_builder.dart';
 import 'package:cardflow/api/generation/generation_cancellation.dart';
+import 'package:cardflow/api/generation/generation_plan_entry.dart';
 import 'package:cardflow/api/generation/generation_v3_facade.dart';
 import 'package:cardflow/api/generation/http_knowledge_map_caller.dart';
 import 'package:cardflow/api/generation/understanding_service.dart';
@@ -197,6 +198,9 @@ class GenerationV3PathRunner {
             request.requestedCards ?? requestedCardCount(request.wishes),
         document: document,
         theme: document == null ? request.wishes : null,
+        // Пожелания идут и в Understanding: без них промпт понимания не знает
+        // об ограничении темы, а карта кэшируется по паре «документ+пожелания».
+        wishes: request.wishes,
         targetDeckId: request.targetDeckId,
         cancellation: cancellation == null
             ? null
@@ -232,8 +236,13 @@ class GenerationV3PathRunner {
   ///
   /// Документ нужен гейту (цитата по offsets) и Understanding; без материалов
   /// возвращается `null` — тогда путь prompt-only (тема в пожеланиях).
+  ///
+  /// Ограничение `<wishes>` применяется **до** сборки документа: Understanding
+  /// не должен платить за разделы, которые пользователь исключил («только
+  /// работа №5»). Фильтр тот же, что у legacy-плана ([scopeDocumentsForRun]).
   Document? documentOf(GenerationRunRequest request) {
-    final List<ParsedDocument> documents = request.documents;
+    final List<ParsedDocument> documents =
+        scopeDocumentsForRun(request).documents;
     if (documents.isEmpty) return null;
     if (documents.length == 1) {
       return contentBuilder.build(documents.single);
