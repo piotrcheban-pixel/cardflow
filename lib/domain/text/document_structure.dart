@@ -1,0 +1,452 @@
+/// Структура документа: заголовки, границы разделов и принадлежность страниц.
+///
+/// Зачем отдельный модуль (итерация «Качество карточек и изображения»). До него
+/// структуру задавал только парсер формата: DOCX/ODT брали стили заголовков, а
+/// PDF отдавал **по разделу на страницу** и вообще без заголовков. На реальной
+/// методичке (56 страниц, 55 «разделов», ни одного `title`) модель получала
+/// `## [s1]` без названия: она не видела ни границ лабораторной работы, ни
+/// того, к какой работе относится страница продолжения. Отсюда два класса
+/// ошибок из задачи: «в колоду попали другие работы» и «вопросы о странице и
+/// номере работы в журнале».
+///
+/// Модуль чистый (без Flutter, сети и файлов) и **универсальный**: правила
+/// работают по строкам текста, поэтому одинаково годятся для PDF, TXT, MD, RTF,
+/// PPTX и любого будущего парсера, который не умеет отдавать заголовки.
+///
+/// Правила намеренно консервативные: структурным считается только то, что
+/// нельзя спутать с обычным абзацем — «Лабораторная работа № 5», «Глава 3»,
+/// «2.1 Название», markdown-заголовок `##`. Нумерованные пункты инструкций
+/// («1. Включите стенд») остаются подзаголовками и раздел не рвут.
+library;
+
+/// Вид заголовка (уровень структуры).
+enum DocumentHeadingKind {
+  /// Не заголовок.
+  none,
+
+  /// Работа («Лабораторная работа № 5», «Работа №2», «ЛР 4», «§ 5»).
+  work,
+
+  /// Глава/раздел/часть («Глава 3», «Раздел 2», «Часть II»).
+  chapter,
+
+  /// Подраздел с многоуровневым номером («2.1», «3.2.1») или markdown `###`.
+  section,
+
+  /// Подзаголовок без номера («Цель работы», «Выводы», `ВЫВОДЫ`) — раздел не
+  /// рвёт, но помогает понять, где мы находимся.
+  subheading,
+}
+
+/// Разобранный заголовок строки.
+class DocumentHeading {
+  /// Создаёт заголовок.
+  const DocumentHeading({required this.kind, required this.text, this.number});
+
+  /// Не заголовок.
+  static const DocumentHeading none = DocumentHeading(
+    kind: DocumentHeadingKind.none,
+    text: '',
+  );
+
+  /// Вид заголовка.
+  final DocumentHeadingKind kind;
+
+  /// Текст строки без хвостовых пробелов.
+  final String text;
+
+  /// Номер из заголовка («5», «2.1») без слова-маркера; `null` — номера нет.
+  final String? number;
+
+  /// true — заголовок открывает новый раздел (работа/глава/подраздел).
+  bool get startsSection => switch (kind) {
+    DocumentHeadingKind.work ||
+    DocumentHeadingKind.chapter ||
+    DocumentHeadingKind.section => true,
+    DocumentHeadingKind.none || DocumentHeadingKind.subheading => false,
+  };
+
+  /// true — заголовок уровня работы (лабораторная/практическая работа).
+  bool get isWork => kind == DocumentHeadingKind.work;
+
+  @override
+  String toString() => 'DocumentHeading(${kind.name}: $text)';
+}
+
+/// Маркер работы в заголовке: `(\d+)` из «Лабораторная работа № 5».
+final RegExp _workPattern = RegExp(
+  r'^[^\p{L}\d]{0,6}(?:лабораторн\p{L}*\s+(?:работ\p{L}*|раб\.?)|'
+  r'лаб\.?\s*работ\p{L}*|лр|работ\p{L}*|практическ\p{L}*\s+работ\p{L}*)'
+  r'\s*(?:№|N|No\.?)?\s*(\d{1,3})(?!\d)',
+  caseSensitive: false,
+  unicode: true,
+);
+
+/// Маркер главы/раздела: «Глава 3», «Раздел 2.1», «Часть II», «§ 4».
+final RegExp _chapterPattern = RegExp(
+  r'^[^\p{L}\d]{0,6}(?:глав\p{L}*|раздел\p{L}*|част\p{L}*|параграф\p{L}*|§)'
+  r'\s*(?:№|N)?\s*([0-9IVXLC]{1,6}(?:\.\d{1,3})*)(?![\d])',
+  caseSensitive: false,
+  unicode: true,
+);
+
+/// Подраздел с многоуровневым номером: «2.1 Трёхфазные цепи».
+final RegExp _sectionNumberPattern = RegExp(
+  r'^\s*(\d{1,2}(?:\.\d{1,2})+)[.)]?\s+'
+  r'(\p{Lu}[\p{L}\d\s,()«»\-–—/]{2,90})$',
+  unicode: true,
+);
+
+/// Нумерованный подзаголовок одного уровня: «3. Кинематика» (раздел не рвёт).
+final RegExp _numberedSubheading = RegExp(
+  r'^\s*(\d{1,2})[.)]\s+(\p{Lu}[\p{L}\d\s,()«»\-–—/]{2,70})$',
+  unicode: true,
+);
+
+/// Markdown-заголовок: `#`, `##`, `###`.
+final RegExp _markdownHeading = RegExp(r'^\s{0,3}(#{1,6})\s+(\S.*)$');
+
+/// Строка, состоящая только из номера страницы: «44», «- 7 -», «Стр. 12 из 56».
+final RegExp _pageNumberLine = RegExp(
+  r'^\s*(?:[-–—]?\s*\d{1,4}\s*[-–—]?|(?:стр|с)\.[^\p{L}]{0,3}\d{1,4}'
+  r'(?:\s*(?:из|/)\s*\d{1,4})?)\s*$',
+  caseSensitive: false,
+  unicode: true,
+);
+
+/// Максимальная длина строки, которую ещё можно считать заголовком.
+const int _maxHeadingLength = 120;
+
+/// Распознаёт заголовок в строке [line].
+///
+/// [markdown] — считать ли строки `# …` заголовками: это верно для `.md`, но в
+/// `.txt` решётка может быть обычным символом.
+///
+/// Возвращает [DocumentHeading.none], если строка не похожа на заголовок:
+/// длинная, с точкой в конце предложения, начинается с строчной буквы или
+/// содержит больше двух строк-предложений.
+DocumentHeading detectDocumentHeading(String line, {bool markdown = false}) {
+  final String text = line.replaceAll(RegExp(r'[ \t]+'), ' ').trim();
+  if (text.length < 2 || text.length > _maxHeadingLength) {
+    return DocumentHeading.none;
+  }
+  final RegExpMatch? work = _workPattern.firstMatch(text);
+  if (work != null) {
+    // «Работа №5. Асинхронный двигатель» и «ЛАБОРАТОРНАЯ РАБОТА №5» — маркер
+    // работы. «Вопросы к работе» не совпадает: слово-маркер стоит не первым.
+    // Точка в конце не мешает: «Работа №5. Двигатель.» — обычный заголовок.
+    return DocumentHeading(
+      kind: DocumentHeadingKind.work,
+      text: text,
+      number: _normalizeNumber(work.group(1)!),
+    );
+  }
+  final RegExpMatch? chapter = _chapterPattern.firstMatch(text);
+  if (chapter != null) {
+    return DocumentHeading(
+      kind: DocumentHeadingKind.chapter,
+      text: text,
+      number: chapter.group(1)!.toUpperCase(),
+    );
+  }
+  if (text.endsWith('.')) {
+    // Обычное предложение: заголовок без структурного маркера точкой не
+    // заканчивается.
+    return DocumentHeading.none;
+  }
+  if (markdown) {
+    final RegExpMatch? markdownMatch = _markdownHeading.firstMatch(text);
+    if (markdownMatch != null) {
+      final int hashes = markdownMatch.group(1)!.length;
+      final String title = markdownMatch.group(2)!.trim();
+      if (title.isEmpty) return DocumentHeading.none;
+      return DocumentHeading(
+        kind: hashes <= 2
+            ? DocumentHeadingKind.chapter
+            : DocumentHeadingKind.section,
+        text: title,
+      );
+    }
+  }
+  final RegExpMatch? section = _sectionNumberPattern.firstMatch(text);
+  if (section != null) {
+    return DocumentHeading(
+      kind: DocumentHeadingKind.section,
+      text: text,
+      number: section.group(1),
+    );
+  }
+  final RegExpMatch? numbered = _numberedSubheading.firstMatch(text);
+  if (numbered != null) {
+    return DocumentHeading(
+      kind: DocumentHeadingKind.subheading,
+      text: text,
+      number: numbered.group(1),
+    );
+  }
+  if (_looksLikeCapsHeading(text)) {
+    return DocumentHeading(kind: DocumentHeadingKind.subheading, text: text);
+  }
+  return DocumentHeading.none;
+}
+
+/// Строка — только номер страницы (мусор, который не должен попадать в материал).
+bool isPageNumberLine(String line) => _pageNumberLine.hasMatch(line);
+
+/// Строка заголовка в верхнем регистре: «ВЫВОДЫ», «ПОРЯДОК ВЫПОЛНЕНИЯ».
+bool _looksLikeCapsHeading(String text) {
+  var letters = 0;
+  var upper = 0;
+  for (final int rune in text.runes) {
+    final String char = String.fromCharCode(rune);
+    if (!RegExp(r'\p{L}', unicode: true).hasMatch(char)) continue;
+    letters++;
+    if (char == char.toUpperCase() && char != char.toLowerCase()) upper++;
+  }
+  if (letters < 3) return false;
+  // Больше половины букв — заглавные: обычный текст так не пишут.
+  return upper * 2 > letters && !text.endsWith(':');
+}
+
+String _normalizeNumber(String value) => value.replaceFirst(RegExp(r'^0+'), '');
+
+/// Раздел после разбиения: заголовок, строки и путь заголовков.
+class StructuredSection {
+  /// Создаёт раздел.
+  StructuredSection({
+    required List<String> lines,
+    this.title,
+    List<String> headingPath = const <String>[],
+    this.page,
+  }) : lines = List<String>.unmodifiable(lines),
+       headingPath = List<String>.unmodifiable(headingPath);
+
+  /// Строки раздела (без служебных номеров страниц).
+  final List<String> lines;
+
+  /// Заголовок для промпта и `ParsedSection.title`; `null` — заголовка нет.
+  final String? title;
+
+  /// Путь вложенности: работа → глава → подраздел (по возрастанию глубины).
+  final List<String> headingPath;
+
+  /// Номер страницы, к которой относится раздел (`null` — формат без страниц).
+  final int? page;
+}
+
+/// Отслеживает структуру по мере поступления страниц/разделов.
+///
+/// Состояние (текущая работа и глава) переносится между страницами: у страницы
+/// продолжения нет своего заголовка, но она принадлежит той же работе — именно
+/// этого не хватало строгому ограничению пожеланий на PDF.
+class DocumentStructureTracker {
+  /// Создаёт отслеживание; [splitSections] — рвать ли раздел на заголовках.
+  DocumentStructureTracker({
+    this.splitSections = true,
+    this.markdownHeadings = false,
+  });
+
+  /// true — заголовок работы/главы/подраздела открывает новый раздел.
+  ///
+  /// `false` нужен форматам, которые уже задали структуру сами (DOCX/ODT):
+  /// там заголовки приходят из стилей, и повторное дробление только мешает.
+  final bool splitSections;
+
+  /// true — считать строки `# …` заголовками (формат `.md`).
+  final bool markdownHeadings;
+
+  String? _work;
+  String? _chapter;
+  String? _section;
+
+  /// Текущая работа (последний заголовок уровня работы).
+  String? get currentWork => _work;
+
+  /// Текущий путь заголовков: работа → глава → подраздел.
+  List<String> get headingPath => <String>[
+    if (_work case final String work) work,
+    if (_chapter case final String chapter when chapter != _work) chapter,
+    if (_section case final String section
+        when section != _chapter && section != _work)
+      section,
+  ];
+
+  /// Заголовок раздела: путь, склеенный для промпта.
+  String? get currentTitle {
+    final List<String> path = headingPath;
+    if (path.isEmpty) return null;
+    // Два уровня — предел пользы: «ЛАБОРАТОРНАЯ РАБОТА №5 · Порядок выполнения».
+    final List<String> parts = path.length <= 2
+        ? path
+        : <String>[path.first, path.last];
+    return parts.join(' · ');
+  }
+
+  /// Разбивает поступивший раздел парсера на структурные разделы.
+  ///
+  /// [title] — заголовок от парсера (DOCX/ODT/XLSX) или `null`, если формат его
+  /// не даёт. [droppedPageNumbers] — сколько строк-номеров страниц выброшено.
+  List<StructuredSection> split({
+    required List<String> lines,
+    String? title,
+    int? page,
+    void Function(int droppedLines)? onNoiseDropped,
+  }) {
+    if (title != null) {
+      // Структуру задал парсер: работаем как раньше, но обновляем состояние,
+      // чтобы страницы продолжения (если формат их даёт) получили контекст.
+      _rememberTitle(title);
+      return <StructuredSection>[
+        StructuredSection(
+          lines: lines,
+          title: title,
+          headingPath: List<String>.of(headingPath),
+          page: page,
+        ),
+      ];
+    }
+    final List<String> cleaned = _withoutPageNumbers(
+      lines,
+      page,
+      onNoiseDropped,
+    );
+    if (!splitSections) {
+      return <StructuredSection>[
+        StructuredSection(
+          lines: cleaned,
+          title: currentTitle,
+          headingPath: headingPath,
+          page: page,
+        ),
+      ];
+    }
+    final List<StructuredSection> result = <StructuredSection>[];
+    final List<String> pending = <String>[];
+    List<String>? chunkLines;
+    void flush() {
+      final List<String> chunk = chunkLines ?? const <String>[];
+      // Ведущий фрагмент до первого заголовка на этой странице («шапка»,
+      // остаток предыдущего абзаца) переносим в следующий раздел, а не делаем
+      // отдельным разделом-обрывком.
+      final List<String> own = <String>[...pending, ...chunk];
+      pending.clear();
+      if (own.isEmpty) return;
+      result.add(
+        StructuredSection(
+          lines: own,
+          title: currentTitle,
+          headingPath: headingPath,
+          page: page,
+        ),
+      );
+    }
+
+    for (final String line in cleaned) {
+      final DocumentHeading heading = detectDocumentHeading(
+        line,
+        markdown: markdownHeadings,
+      );
+      if (heading.startsSection) {
+        if (chunkLines != null) {
+          flush();
+        }
+        _apply(heading);
+        chunkLines = <String>[];
+        continue;
+      }
+      if (chunkLines == null) {
+        pending.add(line);
+      } else {
+        chunkLines.add(line);
+      }
+    }
+    if (chunkLines != null) {
+      flush();
+    } else if (pending.isNotEmpty) {
+      // Заголовка на разделе нет: это страница продолжения — она наследует
+      // текущую работу.
+      result.add(
+        StructuredSection(
+          lines: <String>[...pending],
+          title: currentTitle,
+          headingPath: headingPath,
+          page: page,
+        ),
+      );
+      pending.clear();
+    }
+    return result;
+  }
+
+  void _apply(DocumentHeading heading) {
+    switch (heading.kind) {
+      case DocumentHeadingKind.work:
+        _work = heading.text;
+        _chapter = null;
+        _section = null;
+      case DocumentHeadingKind.chapter:
+        _chapter = heading.text;
+        _section = null;
+      case DocumentHeadingKind.section:
+        _section = heading.text;
+      case DocumentHeadingKind.subheading:
+      case DocumentHeadingKind.none:
+        break;
+    }
+  }
+
+  /// Обновляет состояние по заголовку, полученному от парсера формата.
+  void _rememberTitle(String title) {
+    final DocumentHeading heading = detectDocumentHeading(
+      title,
+      markdown: markdownHeadings,
+    );
+    switch (heading.kind) {
+      case DocumentHeadingKind.work:
+        _work = heading.text;
+        _chapter = null;
+        _section = null;
+      case DocumentHeadingKind.chapter:
+        _chapter = heading.text;
+        _section = null;
+      case DocumentHeadingKind.section:
+        _section = heading.text;
+      case DocumentHeadingKind.subheading:
+      case DocumentHeadingKind.none:
+        // Заголовок стиля без номера («Общие указания») — новый раздел верхнего
+        // уровня: предыдущая работа закончилась.
+        _section = null;
+        _chapter = title;
+    }
+  }
+
+  /// Удаляет строки-номера страниц в начале и конце страницы.
+  ///
+  /// Номера страниц в PDF попадают в текстовый слой первой строкой (факт: у
+  /// каждой страницы методички первая строка — «44»). Они не имеют отношения к
+  /// теме и прямо провоцируют вопросы «на какой странице?».
+  List<String> _withoutPageNumbers(
+    List<String> lines,
+    int? page,
+    void Function(int droppedLines)? onNoiseDropped,
+  ) {
+    if (page == null || lines.isEmpty) return lines;
+    final List<String> result = List<String>.of(lines);
+    var dropped = 0;
+    // Начало страницы: не больше двух строк-номеров подряд.
+    for (var i = 0; i < result.length && i < 2; i++) {
+      if (result[i].trim().isEmpty) continue;
+      if (!isPageNumberLine(result[i])) break;
+      result[i] = '';
+      dropped++;
+    }
+    for (var i = result.length - 1; i >= 0 && i >= result.length - 2; i--) {
+      if (result[i].trim().isEmpty) continue;
+      if (!isPageNumberLine(result[i])) break;
+      result[i] = '';
+      dropped++;
+    }
+    if (dropped > 0) onNoiseDropped?.call(dropped);
+    return result;
+  }
+}

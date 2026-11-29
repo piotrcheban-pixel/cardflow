@@ -114,7 +114,13 @@ void main() {
     expect(texts[DocumentFormat.xlsx], 'Значение');
     expect(texts[DocumentFormat.pptx], 'Слайд с текстом');
     expect(texts[DocumentFormat.odt], 'Раздел\nТекст');
-    expect(texts[DocumentFormat.md], '# Тема\n\nТекст');
+    // Итерация «Качество карточек и изображения»: заголовок Markdown уходит в
+    // `Section.title` (структура), тело раздела остаётся без решётки.
+    expect(texts[DocumentFormat.md], 'Текст');
+    final ParsedDocument md = documents.firstWhere(
+      (ParsedDocument document) => document.format == DocumentFormat.md,
+    );
+    expect(md.sections.first.title, 'Тема');
     expect(texts[DocumentFormat.rtf], 'Простой текст');
     expect(texts[DocumentFormat.pdf], 'Hello CardFlow PDF');
 

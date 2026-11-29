@@ -6,6 +6,13 @@
 /// ограничение разбирается **детерминированно** и применяется к материалу до
 /// планирования: модель физически не видит разделов вне ограничения.
 ///
+/// Итерация «Качество карточек и изображения» добавила два уточнения:
+/// * границы работы определяются по **заголовкам** (`DocumentHeading`), а не по
+///   любому упоминанию числа рядом со словом «работа»: строка «Вопросы к работе
+///   1» больше не обрывает работу №5 за две страницы до конца (факт: в реальной
+///   методичке страницы 55–56 с вопросами выпадали из колоды);
+/// * ограничение умеет страницы: «только страницы 25–40».
+///
 /// Модуль чистый (без Flutter и сети) и работает по нормализованным токенам:
 /// регистр и `ё` не важны, структурные слова («работа», «раздел», «глава»,
 /// «часть») отличаются от числа/названия, а тематическое ограничение
@@ -13,6 +20,7 @@
 library;
 
 import 'package:cardflow/domain/generation/document_image.dart';
+import 'package:cardflow/domain/text/document_structure.dart';
 import 'package:cardflow/domain/text/parsed_document.dart';
 
 /// Что именно ограничивают пожелания.
@@ -26,8 +34,29 @@ enum WishesScopeKind {
   /// Раздел/глава/часть («только раздел 3», «только глава «Кинематика»»).
   section,
 
+  /// Диапазон страниц («только страницы 25–40», «только с. 12–18»).
+  pages,
+
   /// Тема/понятие («только про трансформаторы»).
   topic,
+}
+
+/// Диапазон страниц ограничения (включительно).
+class WishesPageRange {
+  /// Создаёт диапазон.
+  const WishesPageRange(this.from, this.to);
+
+  /// Первая страница.
+  final int from;
+
+  /// Последняя страница.
+  final int to;
+
+  /// true — страница входит в диапазон.
+  bool contains(int page) => page >= from && page <= to;
+
+  @override
+  String toString() => '$from–$to';
 }
 
 /// Разобранное ограничение из `<wishes>`.
@@ -36,6 +65,8 @@ class WishesScope {
     required this.kind,
     this.phrase,
     this.numbers = const <int>{},
+    this.labels = const <String>{},
+    this.pages = const <WishesPageRange>[],
     this.stems = const <String>{},
   });
 
@@ -51,6 +82,12 @@ class WishesScope {
   /// Номера работ/разделов из ограничения.
   final Set<int> numbers;
 
+  /// Метки разделов с точкой («2.1»): номер из одного числа сюда не входит.
+  final Set<String> labels;
+
+  /// Диапазоны страниц (пусто — ограничения по страницам нет).
+  final List<WishesPageRange> pages;
+
   /// Префиксы значимых слов для тематического ограничения.
   final Set<String> stems;
 
@@ -58,35 +95,70 @@ class WishesScope {
   bool get isActive => kind != WishesScopeKind.none;
 
   /// true — ограничение по номеру (работа/раздел), а не по теме.
-  bool get isNumeric => numbers.isNotEmpty;
+  bool get isNumeric => numbers.isNotEmpty || labels.isNotEmpty;
+
+  /// true — есть ограничение по страницам.
+  bool get hasPageRange => pages.isNotEmpty;
+
+  /// true — страница [page] входит хотя бы в один диапазон.
+  bool matchesPage(int? page) {
+    if (!hasPageRange) return true;
+    if (page == null) return false;
+    return pages.any((WishesPageRange range) => range.contains(page));
+  }
 
   /// Совпадает ли раздел материала с ограничением.
   ///
-  /// Проверяются и заголовок, и текст: у PDF разделы без заголовков, поэтому
-  /// ограничение ищется в тексте («Лабораторная работа № 5»).
-  bool matchesSection({String? title, required String text}) {
+  /// Проверяются заголовок, путь заголовков и текст: у PDF разделы без стилей,
+  /// поэтому ограничение ищется и в заголовках, найденных из текста
+  /// (`DocumentStructureTracker`), и в самих строках-заголовках.
+  bool matchesSection({
+    String? title,
+    required String text,
+    List<String> headingPath = const <String>[],
+  }) {
     if (!isActive) return true;
-    final List<String> titleTokens = _tokens(title ?? '');
-    final List<String> textTokens = _tokens(text);
+    final List<String> titleTokens = <String>[
+      ..._tokens(title ?? ''),
+      for (final String heading in headingPath) ..._tokens(heading),
+    ];
+    // Для работы/раздела берутся только строки-заголовки: упоминание «в работе
+    // №5» внутри абзаца не делает раздел работой №5. Теме же нужен весь текст:
+    // «Опыт холостого хода трансформатора» — обычная строка, не заголовок.
+    final List<String> headingTokens = kind == WishesScopeKind.topic
+        ? _tokens(text)
+        : _headingTokensOf(text);
     switch (kind) {
       case WishesScopeKind.none:
         return true;
+      case WishesScopeKind.pages:
+        // Страницы проверяются по `page` раздела, а не по тексту.
+        return true;
       case WishesScopeKind.work:
         for (final int number in numbers) {
-          if (_hasMarker(titleTokens, _isWorkWord, number)) return true;
-          if (_hasMarker(textTokens, _isWorkWord, number)) return true;
+          if (_hasMarker(titleTokens, _isWorkWord, '$number')) return true;
+          if (_hasMarker(headingTokens, _isWorkWord, '$number')) return true;
         }
-        return _matchesStems(titleTokens, textTokens);
+        return _matchesStems(titleTokens, headingTokens);
       case WishesScopeKind.section:
         for (final int number in numbers) {
-          if (_hasMarker(titleTokens, _isSectionWord, number)) return true;
-          if (_hasMarker(textTokens, _isSectionWord, number)) return true;
+          if (_hasMarker(titleTokens, _isSectionWord, '$number')) return true;
+          if (_hasMarker(headingTokens, _isSectionWord, '$number')) return true;
+          // Пользователь часто говорит «раздел 5», имея в виду работу №5
+          // (закреплено тестом на реальном DOCX): маркер работы с тем же
+          // номером считается совпадением.
+          if (_hasMarker(titleTokens, _isWorkWord, '$number')) return true;
+          if (_hasMarker(headingTokens, _isWorkWord, '$number')) return true;
           // Раздел может быть озаглавлен просто номером: «3. Кинематика».
-          if (titleTokens.contains('$number')) return true;
+          if (_startsWithNumber(titleTokens, '$number')) return true;
         }
-        return _matchesStems(titleTokens, textTokens);
+        for (final String label in labels) {
+          if (_hasLabel(titleTokens, label)) return true;
+          if (_hasLabel(headingTokens, label)) return true;
+        }
+        return _matchesStems(titleTokens, headingTokens);
       case WishesScopeKind.topic:
-        return _matchesStems(titleTokens, textTokens);
+        return _matchesStems(titleTokens, headingTokens);
     }
   }
 
@@ -123,13 +195,45 @@ class WishesScope {
   static bool _hasMarker(
     List<String> tokens,
     bool Function(String token) isStructural,
-    int number,
+    String number,
   ) {
     for (var index = 0; index + 1 < tokens.length; index++) {
       if (!isStructural(tokens[index])) continue;
-      if (tokens[index + 1] == '$number') return true;
+      if (tokens[index + 1] == number) return true;
     }
     return false;
+  }
+
+  /// Номер стоит первым токеном заголовка: «3. Кинематика», «2.1 Цепи».
+  static bool _startsWithNumber(List<String> tokens, String number) =>
+      tokens.isNotEmpty && tokens.first == number;
+
+  /// Метка с точкой («2.1») встречается в токенах как последовательность.
+  static bool _hasLabel(List<String> tokens, String label) {
+    final List<String> parts = label.split('.');
+    if (parts.isEmpty) return false;
+    for (var index = 0; index + parts.length <= tokens.length; index++) {
+      var matches = true;
+      for (var offset = 0; offset < parts.length; offset++) {
+        if (tokens[index + offset] != parts[offset]) {
+          matches = false;
+          break;
+        }
+      }
+      if (matches) return true;
+    }
+    return false;
+  }
+
+  /// Токены строк-заголовков раздела (обычный текст не считается маркером).
+  static List<String> _headingTokensOf(String text) {
+    final List<String> tokens = <String>[];
+    for (final String line in text.split('\n')) {
+      final DocumentHeading heading = detectDocumentHeading(line);
+      if (heading.kind == DocumentHeadingKind.none) continue;
+      tokens.addAll(_tokens(heading.text));
+    }
+    return tokens;
   }
 
   static int? _markerNumber(
@@ -148,6 +252,8 @@ class WishesScope {
   String toString() =>
       'WishesScope(${kind.name}'
       '${numbers.isEmpty ? '' : ', номера $numbers'}'
+      '${labels.isEmpty ? '' : ', метки $labels'}'
+      '${pages.isEmpty ? '' : ', страницы $pages'}'
       '${stems.isEmpty ? '' : ', основы $stems'})';
 }
 
@@ -168,14 +274,29 @@ WishesScope parseWishesScope(String? wishes) {
   String rest = text.substring(match.end).trim();
   if (rest.isEmpty) return WishesScope.none;
   // Берём только фразу ограничения: до точки/точки с запятой/новой строки.
-  final RegExp phraseEnd = RegExp(r'[.;!?]|\n');
+  // Точка перед числом — сокращение («стр. 12–18»), а не конец фразы.
+  final RegExp phraseEnd = RegExp(r'[;!?]|\n|\.(?!\s*\d)');
   final Match? end = phraseEnd.firstMatch(rest);
   if (end != null) rest = rest.substring(0, end.start).trim();
   if (rest.isEmpty) return WishesScope.none;
 
+  // Диапазон страниц вынимается до токенизации: иначе числа диапазона стали бы
+  // номерами работы/раздела. «Только страницы 25–40» → kind pages.
+  final List<WishesPageRange> pages = <WishesPageRange>[];
+  rest = rest.replaceAllMapped(_pageRangePattern, (Match match) {
+    final int? from = int.tryParse(match.group(1)!);
+    final int? to = int.tryParse(match.group(2) ?? match.group(1)!);
+    if (from == null || to == null || from <= 0 || to < from) return ' ';
+    pages.add(WishesPageRange(from, to));
+    return ' ';
+  }).trim();
+  if (rest.isEmpty && pages.isEmpty) return WishesScope.none;
+  final bool pagesOnly = rest.replaceAll(_pageOnlyWords, ' ').trim().isEmpty;
+
   final List<String> tokens = _split(rest);
   final Set<int> workNumbers = <int>{};
   final Set<int> sectionNumbers = <int>{};
+  final Set<String> sectionLabels = <String>{};
   final List<String> restWords = <String>[];
   var hasWorkWord = false;
   var hasSectionWord = false;
@@ -193,7 +314,14 @@ WishesScope parseWishesScope(String? wishes) {
       continue;
     }
     if (structuralSection) {
-      if (next != null) sectionNumbers.add(next);
+      if (next != null) {
+        sectionNumbers.add(next);
+        // «раздел 2.1»: номер с точкой запоминается меткой целиком.
+        if (index + 2 < tokens.length &&
+            RegExp(r'^\d{1,3}$').hasMatch(tokens[index + 2])) {
+          sectionLabels.add('${tokens[index + 1]}.${tokens[index + 2]}');
+        }
+      }
       continue;
     }
     if (int.tryParse(token) != null) {
@@ -201,6 +329,7 @@ WishesScope parseWishesScope(String? wishes) {
       continue;
     }
     if (_stopWords.contains(token)) continue;
+    if (_isPageWord(token)) continue;
     if (token.length < 3) continue;
     restWords.add(token);
   }
@@ -215,14 +344,25 @@ WishesScope parseWishesScope(String? wishes) {
       kind: WishesScopeKind.work,
       phrase: rest,
       numbers: workNumbers,
+      pages: pages,
       stems: stems,
     );
   }
-  if (sectionNumbers.isNotEmpty) {
+  if (sectionNumbers.isNotEmpty || sectionLabels.isNotEmpty) {
     return WishesScope._(
       kind: WishesScopeKind.section,
       phrase: rest,
       numbers: sectionNumbers,
+      labels: sectionLabels,
+      pages: pages,
+      stems: stems,
+    );
+  }
+  if (pages.isNotEmpty && pagesOnly) {
+    return WishesScope._(
+      kind: WishesScopeKind.pages,
+      phrase: rest,
+      pages: pages,
       stems: stems,
     );
   }
@@ -232,11 +372,17 @@ WishesScope parseWishesScope(String? wishes) {
     return WishesScope._(
       kind: WishesScopeKind.topic,
       phrase: rest,
+      pages: pages,
       stems: stems,
     );
   }
   if (stems.isEmpty) return WishesScope.none;
-  return WishesScope._(kind: WishesScopeKind.topic, phrase: rest, stems: stems);
+  return WishesScope._(
+    kind: WishesScopeKind.topic,
+    phrase: rest,
+    pages: pages,
+    stems: stems,
+  );
 }
 
 /// Материал после применения ограничения.
@@ -351,82 +497,112 @@ ScopedDocuments restrictDocumentsToWishesScope(
 }
 
 /// Индексы разделов, которые остаются; `null` — ограничение не найдено.
+///
+/// Границы работы определяются по **заголовкам** (`DocumentHeading`), а не по
+/// любому упоминанию числа рядом со словом «работа»: «Вопросы к работе 1» в
+/// конце работы №5 больше не выглядит началом другой работы. Если диапазон
+/// страниц задан вместе с работой/разделом/темой, он действует как фильтр.
 List<int>? _sectionsToKeep(ParsedDocument document, WishesScope scope) {
   final List<ParsedSection> sections = document.sections;
   final List<String> texts = <String>[
     for (final ParsedSection section in sections)
       document.text.substring(section.start, section.end),
   ];
+  bool pageAllowed(int index) {
+    if (!scope.hasPageRange) return true;
+    return scope.matchesPage(sections[index].page);
+  }
+
   if (scope.isNumeric) {
-    final bool Function(String token) structural =
-        scope.kind == WishesScopeKind.work ? _isWorkWord : _isSectionWord;
-    final List<int?> markers = <int?>[
+    final bool work = scope.kind == WishesScopeKind.work;
+    final List<String?> markers = <String?>[
       for (var index = 0; index < sections.length; index++)
-        _markerFor(texts[index], structural),
+        _structuralMarker(
+          section: sections[index],
+          text: texts[index],
+          work: work,
+        ),
     ];
-    // Заголовки тоже дают маркер («Работа №5» в заголовке раздела).
-    for (var index = 0; index < sections.length; index++) {
-      if (markers[index] != null) continue;
-      final String? title = sections[index].title;
-      if (title == null) continue;
-      markers[index] = _markerFor(title, structural);
-    }
-    if (markers.any((int? marker) => marker == null ? false : true)) {
+    if (markers.any((String? marker) => marker != null)) {
       final List<int> keep = <int>[];
       var inside = false;
       for (var index = 0; index < sections.length; index++) {
-        final int? marker = markers[index];
+        final String? marker = markers[index];
         if (marker != null) {
           inside = _inScope(marker, scope);
-          if (inside) keep.add(index);
+          if (inside && pageAllowed(index)) keep.add(index);
           continue;
         }
-        if (inside) keep.add(index);
-      }
-      // Число без маркера (раздел озаглавлен просто номером) — запасной путь.
-      if (keep.isEmpty) {
-        for (var index = 0; index < sections.length; index++) {
-          if (scope.matchesSection(
-            title: sections[index].title,
-            text: texts[index],
-          )) {
-            keep.add(index);
-          }
-        }
+        if (inside && pageAllowed(index)) keep.add(index);
       }
       return keep.isEmpty ? null : keep;
     }
     final List<int> keep = <int>[
       for (var index = 0; index < sections.length; index++)
-        if (scope.matchesSection(
-          title: sections[index].title,
-          text: texts[index],
-        ))
+        if (pageAllowed(index) &&
+            scope.matchesSection(
+              title: sections[index].title,
+              text: texts[index],
+              headingPath: sections[index].headingPath,
+            ))
           index,
     ];
     return keep.isEmpty ? null : keep;
   }
   final List<int> keep = <int>[
     for (var index = 0; index < sections.length; index++)
-      if (scope.matchesSection(
-        title: sections[index].title,
-        text: texts[index],
-      ))
+      if (pageAllowed(index) &&
+          scope.matchesSection(
+            title: sections[index].title,
+            text: texts[index],
+            headingPath: sections[index].headingPath,
+          ))
         index,
   ];
   return keep.isEmpty ? null : keep;
 }
 
-bool _inScope(int marker, WishesScope scope) => scope.numbers.contains(marker);
+bool _inScope(String marker, WishesScope scope) {
+  if (scope.numbers.any((int number) => '$number' == marker)) return true;
+  if (scope.labels.contains(marker)) return true;
+  // «раздел 2.1»: подраздел может быть озаглавлен «2.1.3 …» — префикс метки.
+  return scope.labels.any((String label) => marker.startsWith('$label.'));
+}
 
-int? _markerFor(String text, bool Function(String token) structural) {
-  final List<String> tokens = _tokens(text);
-  for (var index = 0; index + 1 < tokens.length; index++) {
-    if (!structural(tokens[index])) continue;
-    final int? number = int.tryParse(tokens[index + 1]);
-    if (number != null) return number;
+/// Номер из заголовков раздела: сначала `title`/`headingPath`, затем строки
+/// самого текста, но только если они распознаются как заголовки.
+String? _structuralMarker({
+  required ParsedSection section,
+  required String text,
+  required bool work,
+}) {
+  for (final String candidate in <String>[
+    if (section.title != null) section.title!,
+    ...section.headingPath,
+  ]) {
+    final String? marker = _markerOfHeading(candidate, work: work);
+    if (marker != null) return marker;
+  }
+  for (final String line in text.split('\n')) {
+    final String? marker = _markerOfHeading(line, work: work);
+    if (marker != null) return marker;
   }
   return null;
+}
+
+/// Номер из одной строки, если строка — заголовок нужного уровня.
+String? _markerOfHeading(String line, {required bool work}) {
+  final DocumentHeading heading = detectDocumentHeading(line);
+  if (work) {
+    return heading.kind == DocumentHeadingKind.work ? heading.number : null;
+  }
+  return switch (heading.kind) {
+    DocumentHeadingKind.chapter ||
+    DocumentHeadingKind.section => heading.number,
+    DocumentHeadingKind.work ||
+    DocumentHeadingKind.subheading ||
+    DocumentHeadingKind.none => null,
+  };
 }
 
 /// Пересобирает документ из выбранных разделов: новые границы, текст и
@@ -447,7 +623,13 @@ ParsedDocument? _withSections(ParsedDocument document, List<int> keep) {
     buffer.write(chunk);
     remap[index] = sections.length;
     sections.add(
-      ParsedSection(start: start, end: buffer.length, title: section.title),
+      ParsedSection(
+        start: start,
+        end: buffer.length,
+        title: section.title,
+        headingPath: section.headingPath,
+        page: section.page,
+      ),
     );
   }
   if (buffer.isEmpty || sections.isEmpty) return null;
@@ -472,6 +654,27 @@ ParsedDocument? _withSections(ParsedDocument document, List<int> keep) {
 
 bool _isWorkWord(String token) =>
     token == 'лр' || (token.startsWith('работ') && token.length > 4);
+
+/// Диапазон страниц в пожеланиях: «страницы 25–40», «со страницы 45 по 50»,
+/// «стр. 12-18».
+final RegExp _pageRangePattern = RegExp(
+  r'(?:со?\s+)?(?:страниц\p{L}*|стр\.?)\s*(?:с|со|от|по)?\s*'
+  r'(\d{1,4})(?:\s*(?:[-–—]|по|до)\s*(\d{1,4}))?',
+  caseSensitive: false,
+  unicode: true,
+);
+
+/// Слова, которые остаются от фразы «только страницы 25–40» после вынимания
+/// диапазона: если больше ничего нет — ограничение чисто постраничное.
+final RegExp _pageOnlyWords = RegExp(
+  r'(?:страниц\p{L}*|стр\.?|со?|по|от|до|и|только|исключительно|лишь|строго|'
+  r'материал\p{L}*|нужн\p{L}*|сдела\p{L}*|созда\p{L}*|карточ\p{L}*)',
+  caseSensitive: false,
+  unicode: true,
+);
+
+/// Слово-маркер страниц («страницы», «страницах», «стр.»).
+bool _isPageWord(String token) => token.startsWith('страниц') || token == 'стр';
 
 /// Структурное слово раздела.
 ///

@@ -251,4 +251,47 @@ void main() {
       expect(document.images, isEmpty);
     },
   );
+
+  group('evenlyDistributedSelection: лимит не смещён к началу документа', () {
+    test('меньше лимита — возвращаются все в порядке документа', () {
+      expect(evenlyDistributedSelection<int>(<int>[1, 2], 5), <int>[1, 2]);
+    });
+
+    test('лимит 0 — пусто; отрицательный — пусто', () {
+      expect(evenlyDistributedSelection<int>(<int>[1, 2, 3], 0), isEmpty);
+      expect(evenlyDistributedSelection<int>(<int>[1, 2, 3], -1), isEmpty);
+    });
+
+    test('ровно лимит — тот же список', () {
+      expect(evenlyDistributedSelection<int>(<int>[1, 2, 3], 3), <int>[
+        1,
+        2,
+        3,
+      ]);
+    });
+
+    test('больше лимита — первый и последний входят, порядок сохранён', () {
+      final List<int> selected = evenlyDistributedSelection<int>(
+        List<int>.generate(50, (int index) => index + 1),
+        5,
+      );
+      expect(selected, hasLength(5));
+      expect(selected.first, 1);
+      expect(selected.last, 50, reason: 'рисунки последней главы не теряются');
+      final List<int> sorted = List<int>.of(selected)..sort();
+      expect(selected, sorted, reason: 'порядок документа сохранён');
+      expect(selected.toSet(), hasLength(5), reason: 'без повторов');
+    });
+
+    test('пограничные лимиты 1 и 2', () {
+      expect(evenlyDistributedSelection<int>(<int>[1, 2, 3], 1), <int>[1]);
+      final List<int> two = evenlyDistributedSelection<int>(<int>[
+        1,
+        2,
+        3,
+        4,
+      ], 2);
+      expect(two, <int>[1, 4]);
+    });
+  });
 }

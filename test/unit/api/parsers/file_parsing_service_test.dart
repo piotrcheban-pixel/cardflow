@@ -258,7 +258,10 @@ void main() {
       final ParsedDocument document = (outcome as ParsedFileSuccess).document;
       expect(document.format, DocumentFormat.md);
       expect(document.fileName, 'лекция.md');
-      expect(document.text, '# Тема\n\nТекст');
+      // Заголовок Markdown выводится в `title` раздела, тело — без решётки
+      // (`document_structure.dart`); слова файла не теряются.
+      expect(document.sections.first.title, 'Тема');
+      expect(document.text, 'Текст');
     });
   });
 

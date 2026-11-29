@@ -108,7 +108,9 @@ void main() {
           Uint8List.fromList(utf8.encode('# Заголовок\n\n- пункт «ё»')),
           fileName: 'план.md',
         );
-    expect(md.text, contains('# Заголовок'));
+    // Заголовок Markdown — структура раздела, а не строка тела (см.
+    // `document_structure.dart`): слова не теряются, они в `title`.
+    expect(md.sections.first.title, 'Заголовок');
     expect(md.text, contains('«ё»'));
   });
 

@@ -84,7 +84,13 @@ class ParsedDocument {
 /// Границы раздела внутри [ParsedDocument.text].
 class ParsedSection {
   /// Создаёт границы раздела.
-  const ParsedSection({required this.start, required this.end, this.title});
+  const ParsedSection({
+    required this.start,
+    required this.end,
+    this.title,
+    this.headingPath = const <String>[],
+    this.page,
+  });
 
   /// Смещение начала раздела в тексте (включительно).
   final int start;
@@ -93,7 +99,24 @@ class ParsedSection {
   final int end;
 
   /// Заголовок раздела, если он выводится из документа.
+  ///
+  /// У форматов без разметки (PDF, TXT) заголовок выводит
+  /// `DocumentStructureTracker`: «ЛАБОРАТОРНАЯ РАБОТА №5 · Порядок выполнения».
+  /// Это не косметика: по нему строгое ограничение пожеланий понимает, к какой
+  /// работе относится страница продолжения.
   final String? title;
+
+  /// Путь заголовков раздела: работа → глава → подраздел.
+  ///
+  /// Нужен, когда `title` — склейка: ограничение пожеланий проверяет весь путь,
+  /// а не только заголовок верхнего уровня.
+  final List<String> headingPath;
+
+  /// Номер страницы источника (PDF); `null` — формат без страниц.
+  ///
+  /// Используется ограничением «только страницы 25–40» и диагностикой; в текст
+  /// материала номер не подставляется.
+  final int? page;
 }
 
 /// Метаданные документа, зависящие от формата.

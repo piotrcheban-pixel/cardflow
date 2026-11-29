@@ -93,6 +93,26 @@ void main() {
     },
   );
 
+  // Итерация «Качество карточек и изображения»: структуру (работы/главы)
+  // выводит `DocumentStructureTracker` в сборщике; PDF-парсер передаёт ему
+  // номер страницы и позволяет выбросить строки-номера из материала.
+  test(
+    'PDF: номера страниц не попадают в текст, номер страницы сохраняется',
+    () async {
+      final ParsedDocument document = await parse(
+        buildPdfPages(<String>['44\nFirst page text', '45\nSecond page text']),
+      );
+      expect(document.sections, hasLength(2));
+      expect(
+        document.sections.map((ParsedSection section) => section.page),
+        <int>[1, 2],
+      );
+      expect(document.text.split('\n'), isNot(contains('44')));
+      expect(document.text.split('\n'), isNot(contains('45')));
+      expect(document.text, contains('First page text'));
+    },
+  );
+
   test('запароленный PDF → ParserException(passwordProtected)', () async {
     await expectLater(
       parse(

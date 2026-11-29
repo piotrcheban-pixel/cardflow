@@ -181,16 +181,20 @@ class PdfParser implements DocumentParser {
         fileName: fileName,
         metadata: ParsedDocumentMetadata(pageCount: pageTexts.length),
       );
-      // Разделы — по страницам с текстом; сканы привязываются к ближайшему
+      // Разделы — по страницам; сканы привязываются к ближайшему
       // текстовому разделу (связь со страницей сохраняется в `page`).
+      // Заголовки и принадлежность странице к работе выводит
+      // `ParsedDocumentBuilder` (`DocumentStructureTracker`): у PDF нет стилей,
+      // но «ЛАБОРАТОРНАЯ РАБОТА №5» в тексте страницы — надёжный маркер.
       final List<int> sectionOfPage = <int>[];
       var sectionCount = 0;
-      for (final String pageText in cleanedTexts) {
+      for (var index = 0; index < cleanedTexts.length; index++) {
+        final String pageText = cleanedTexts[index];
         if (pageText.isEmpty) {
           sectionOfPage.add(-1);
           continue;
         }
-        builder.startSection();
+        builder.startSection(page: index + 1);
         builder.addLines(pageText.split('\n'));
         sectionOfPage.add(sectionCount++);
       }
@@ -378,7 +382,17 @@ class PdfParser implements DocumentParser {
       }
     }
     if (staged.length > maxImages) {
-      return List<_StagedImage>.unmodifiable(staged.sublist(0, maxImages));
+      // Лимит — защита памяти, а не «первые страницы важнее». Раньше срез брал
+      // первые N изображений документа, и на большой методичке рисунки
+      // запрошенной работы (она может быть в конце) в материал не попадали
+      // вовсе: ограничение пожеланий применяется позже, на уровне плана.
+      // Поэтому из большого набора берём равномерно распределённые по
+      // документу изображения (порядок документа сохраняется).
+      final List<_StagedImage> selected = evenlyDistributedSelection(
+        staged,
+        maxImages,
+      );
+      return List<_StagedImage>.unmodifiable(selected);
     }
     return List<_StagedImage>.unmodifiable(staged);
   }
@@ -502,4 +516,25 @@ class _StagedImage {
   const _StagedImage(this.image);
 
   final DocumentImage image;
+}
+
+/// Берёт не больше [limit] элементов, равномерно распределённых по списку.
+///
+/// Нужен для лимита изображений PDF: срез «первые N» терял рисунки последних
+/// глав, хотя ограничение пожеланий применяется позже и может указывать именно
+/// на них. Порядок элементов сохраняется; `limit <= 0` — пустой список.
+List<T> evenlyDistributedSelection<T>(List<T> items, int limit) {
+  if (limit <= 0) return <T>[];
+  if (items.length <= limit) return List<T>.of(items);
+  if (limit == 1) return <T>[items.first];
+  final List<T> selected = <T>[];
+  var previous = -1;
+  for (var index = 0; index < limit; index++) {
+    final int position = (index * (items.length - 1) / (limit - 1)).round();
+    final int safe = position <= previous ? previous + 1 : position;
+    final int clamped = safe >= items.length ? items.length - 1 : safe;
+    selected.add(items[clamped]);
+    previous = clamped;
+  }
+  return selected;
 }

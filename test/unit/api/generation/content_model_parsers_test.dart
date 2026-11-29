@@ -75,17 +75,19 @@ void main() {
       'First lesson paragraph.',
       'Second lesson paragraph.',
     ]);
-    final Map<String, NoiseKind> expectedNoise = <String, NoiseKind>{
-      '12': NoiseKind.pageNumber,
-      '13': NoiseKind.pageNumber,
-      'Fig. 2. Two nodes': NoiseKind.figureCaption,
-    };
-    for (final MapEntry<String, NoiseKind> entry in expectedNoise.entries) {
-      final Block block = model.blocks.firstWhere(
-        (Block candidate) => candidate.text == entry.key,
-      );
-      expect(block.noiseKind, entry.value, reason: entry.key);
-    }
+    // Итерация «Качество карточек и изображения»: строки-номера страниц парсер
+    // больше не отдаёт в тексте («12»/«13» были первой мотивацией вопросов «на
+    // какой странице?»), поэтому в модели их нет вовсе.
+    expect(
+      model.blocks.where(
+        (Block block) => block.text == '12' || block.text == '13',
+      ),
+      isEmpty,
+    );
+    final Block caption = model.blocks.firstWhere(
+      (Block candidate) => candidate.text == 'Fig. 2. Two nodes',
+    );
+    expect(caption.noiseKind, NoiseKind.figureCaption);
     // Колонтитул повторяется в двух разделах — оба вхождения помечены.
     final List<Block> headers = model.blocks
         .where((Block block) => block.text == 'CardFlow header')
@@ -201,8 +203,10 @@ void main() {
       expectModelInvariants(model);
       expect(model.format, DocumentFormat.md);
       expect(model.sections, hasLength(1));
+      // Итерация «Качество карточек и изображения»: заголовок Markdown —
+      // структура раздела (`Section.title`), а не строка тела.
+      expect(model.sections.single.title, 'Кинематика');
       expect(model.contentBlocks.map((Block block) => block.text), <String>[
-        '# Кинематика',
         'Скорость — это путь за время.',
         '- Первое свойство',
         '- Второе свойство',
@@ -215,7 +219,10 @@ void main() {
       expect(dash.text, 'Скорость — это путь за время.');
       expect(dash.normalizedText, 'Скорость - это путь за время.');
       final Section section = model.sections.single;
-      expect(model.text.substring(section.start, section.end), markdown);
+      expect(
+        model.text.substring(section.start, section.end),
+        'Скорость — это путь за время.\n\n- Первое свойство\n- Второе свойство',
+      );
     },
   );
 

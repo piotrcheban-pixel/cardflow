@@ -58,14 +58,23 @@ void main() {
     expect(document.metadata.encoding, 'koi8-r');
   });
 
-  test('MD читается тем же декодером, текст сохраняется как есть', () async {
+  test('MD: заголовок становится разделом, текст без потерь', () async {
     const String markdown = '# Заголовок\n\nСписок:\n- раз\n- два';
     final ParsedDocument document = await mdParser.parse(
       utf8Bytes(markdown),
       fileName: 'заметки.md',
     );
     expect(document.format, DocumentFormat.md);
-    expect(document.text, markdown);
+    // Итерация «Качество карточек и изображения»: заголовок Markdown — это
+    // структура, а не текст абзаца. Он уходит в `title` раздела (модель видит
+    // «## [s1] Заголовок»), тело раздела остаётся без решётки, и ни одно слово
+    // не теряется.
+    expect(document.sections.first.title, 'Заголовок');
+    expect(document.text, 'Список:\n- раз\n- два');
+    expect(
+      '${document.sections.first.title}\n${document.text}',
+      contains('Заголовок'),
+    );
   });
 
   test('пустой файл → ParserException(emptyText)', () async {

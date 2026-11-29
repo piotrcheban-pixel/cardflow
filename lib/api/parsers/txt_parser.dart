@@ -30,6 +30,9 @@ class TxtParser implements DocumentParser {
       format: format,
       fileName: fileName,
       metadata: ParsedDocumentMetadata(encoding: decoded.encoding),
+      // Заголовки `# …` — только для Markdown: в .txt решётка может быть
+      // обычным символом, и текст обязан сохраняться как есть.
+      markdownHeadings: format == DocumentFormat.md,
     );
     builder.addLines(decoded.text.split('\n'));
     return builder.build();

@@ -267,4 +267,218 @@ void main() {
       expect(scoped.documents[1], same(second));
     });
   });
+
+  group('границы работы по заголовкам (итерация «Качество карточек»)', () {
+    /// Документ из страниц: у каждой есть `page` и `title` (как у PDF после
+    /// `DocumentStructureTracker`).
+    ParsedDocument pagedDoc(
+      List<({int page, String? title, String text})> pages,
+    ) {
+      final StringBuffer buffer = StringBuffer();
+      final List<ParsedSection> sections = <ParsedSection>[];
+      for (final page in pages) {
+        if (buffer.isNotEmpty) buffer.write('\n\n');
+        final int start = buffer.length;
+        buffer.write(page.text);
+        sections.add(
+          ParsedSection(
+            start: start,
+            end: buffer.length,
+            title: page.title,
+            headingPath: <String>[if (page.title != null) page.title!],
+            page: page.page,
+          ),
+        );
+      }
+      final String text = buffer.toString();
+      return ParsedDocument(
+        format: DocumentFormat.pdf,
+        fileName: 'журнал.pdf',
+        text: text,
+        sections: sections,
+      );
+    }
+
+    test('«Вопросы к работе 1» не обрывает работу №5', () {
+      final ParsedDocument doc = pagedDoc(
+        <({int page, String? title, String text})>[
+          (page: 44, title: 'ЛАБОРАТОРНАЯ РАБОТА №5', text: 'Цель работы.'),
+          (page: 45, title: 'ЛАБОРАТОРНАЯ РАБОТА №5', text: 'Схема и опыты.'),
+          (
+            page: 55,
+            title: 'ЛАБОРАТОРНАЯ РАБОТА №5',
+            text: 'Вопросы к работе 1. Назовите причины.',
+          ),
+          (
+            page: 56,
+            title: 'ЛАБОРАТОРНАЯ РАБОТА №5',
+            text: 'ниев режиме холостого хода?',
+          ),
+          (
+            page: 57,
+            title: 'ЛАБОРАТОРНАЯ РАБОТА №6',
+            text: 'Синхронный генератор.',
+          ),
+        ],
+      );
+      final ScopedDocuments scoped = restrictDocumentsToWishesScope(
+        <ParsedDocument>[doc],
+        parseWishesScope('только по лабораторной работе №5'),
+      );
+      expect(scoped.sectionsKept, 4, reason: 'включая страницы вопросов');
+      final ParsedDocument restricted = scoped.documents.single;
+      expect(restricted.text, contains('Вопросы к работе'));
+      expect(restricted.text, isNot(contains('Синхронный генератор')));
+      // Происхождение разделов сохранено: страницы и заголовки не теряются.
+      expect(restricted.sections.map((ParsedSection s) => s.page), <int>[
+        44,
+        45,
+        55,
+        56,
+      ]);
+      expect(
+        restricted.sections.every((ParsedSection s) => s.title != null),
+        isTrue,
+      );
+    });
+
+    test('ограничение по страницам: «только страницы 45–55»', () {
+      final ParsedDocument doc = pagedDoc(
+        <({int page, String? title, String text})>[
+          (page: 44, title: 'ЛАБОРАТОРНАЯ РАБОТА №5', text: 'Начало.'),
+          (page: 45, title: 'ЛАБОРАТОРНАЯ РАБОТА №5', text: 'Середина.'),
+          (page: 55, title: 'ЛАБОРАТОРНАЯ РАБОТА №5', text: 'Конец.'),
+          (page: 56, title: 'ЛАБОРАТОРНАЯ РАБОТА №5', text: 'Вне диапазона.'),
+        ],
+      );
+      final WishesScope scope = parseWishesScope('только страницы 45–55');
+      expect(scope.kind, WishesScopeKind.pages);
+      expect(scope.isActive, isTrue);
+      final ScopedDocuments scoped = restrictDocumentsToWishesScope(
+        <ParsedDocument>[doc],
+        scope,
+      );
+      expect(scoped.applied, isTrue);
+      final ParsedDocument restricted = scoped.documents.single;
+      expect(restricted.sections.map((ParsedSection s) => s.page), <int>[
+        45,
+        55,
+      ]);
+      expect(restricted.text, contains('Середина'));
+      expect(restricted.text, isNot(contains('Вне диапазона')));
+    });
+
+    test('страницы без номеров: ограничение по страницам не применяется', () {
+      final ParsedDocument doc = docOf(<String>[
+        'Раздел первый.',
+        'Раздел второй.',
+      ]);
+      final ScopedDocuments scoped = restrictDocumentsToWishesScope(
+        <ParsedDocument>[doc],
+        parseWishesScope('только страницы 1–2'),
+      );
+      expect(scoped.matched, isFalse, reason: 'номеров страниц в формате нет');
+    });
+
+    test(
+      'работа и диапазон страниц вместе: фильтр по страницам внутри работы',
+      () {
+        final ParsedDocument doc = pagedDoc(
+          <({int page, String? title, String text})>[
+            (page: 44, title: 'ЛАБОРАТОРНАЯ РАБОТА №5', text: 'Начало.'),
+            (page: 45, title: 'ЛАБОРАТОРНАЯ РАБОТА №5', text: 'Середина.'),
+            (page: 46, title: 'ЛАБОРАТОРНАЯ РАБОТА №6', text: 'Синхронный.'),
+          ],
+        );
+        final WishesScope scope = parseWishesScope(
+          'только по работе №5, страницы 45–46',
+        );
+        expect(scope.kind, WishesScopeKind.work);
+        expect(scope.hasPageRange, isTrue);
+        final ScopedDocuments scoped = restrictDocumentsToWishesScope(
+          <ParsedDocument>[doc],
+          scope,
+        );
+        expect(
+          scoped.documents.single.sections.map((ParsedSection s) => s.page),
+          <int>[45],
+        );
+      },
+    );
+
+    test('путь заголовков работает, когда заголовок — только глава', () {
+      final ParsedDocument doc = pagedDoc(
+        <({int page, String? title, String text})>[
+          (
+            page: 1,
+            title: 'Глава 3. Электрические машины',
+            text: 'Асинхронные двигатели.',
+          ),
+        ],
+      );
+      final ScopedDocuments scoped = restrictDocumentsToWishesScope(
+        <ParsedDocument>[doc],
+        parseWishesScope('только по главе 3'),
+      );
+      expect(scoped.applied, isTrue);
+    });
+
+    test('«раздел 2» находит работу №2 (как в тесте на реальном DOCX)', () {
+      final ParsedDocument doc = pagedDoc(
+        <({int page, String? title, String text})>[
+          (
+            page: 11,
+            title: 'ЛАБОРАТОРНАЯ РАБОТА №2',
+            text: 'Резонанс напряжений.',
+          ),
+          (
+            page: 12,
+            title: 'ЛАБОРАТОРНАЯ РАБОТА №2',
+            text: 'Опыт 2. Измерения.',
+          ),
+          (page: 13, title: 'ЛАБОРАТОРНАЯ РАБОТА №3', text: 'Трёхфазная цепь.'),
+        ],
+      );
+      final ScopedDocuments scoped = restrictDocumentsToWishesScope(
+        <ParsedDocument>[doc],
+        parseWishesScope('только раздел 2'),
+      );
+      expect(scoped.applied, isTrue);
+      expect(scoped.documents.single.text, contains('Резонанс'));
+      expect(scoped.documents.single.text, isNot(contains('Трёхфазная')));
+    });
+
+    test('«раздел 2» не цепляется за число внутри заголовка', () {
+      final ParsedDocument doc = pagedDoc(
+        <({int page, String? title, String text})>[
+          (page: 1, title: 'Опыт 2. Измерения', text: 'Порядок измерений.'),
+        ],
+      );
+      final ScopedDocuments scoped = restrictDocumentsToWishesScope(
+        <ParsedDocument>[doc],
+        parseWishesScope('только раздел 2'),
+      );
+      expect(
+        scoped.matched,
+        isFalse,
+        reason: 'заголовок не начинается с номера и не содержит маркера',
+      );
+    });
+
+    test('«раздел 3» находит раздел, озаглавленный номером', () {
+      final ParsedDocument doc = pagedDoc(
+        <({int page, String? title, String text})>[
+          (page: 1, title: '3. Кинематика', text: 'Скорость и ускорение.'),
+          (page: 2, title: '4. Динамика', text: 'Законы Ньютона.'),
+        ],
+      );
+      final ScopedDocuments scoped = restrictDocumentsToWishesScope(
+        <ParsedDocument>[doc],
+        parseWishesScope('только раздел 3'),
+      );
+      expect(scoped.applied, isTrue);
+      expect(scoped.documents.single.text, contains('Скорость'));
+      expect(scoped.documents.single.text, isNot(contains('Ньютона')));
+    });
+  });
 }
