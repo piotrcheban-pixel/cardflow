@@ -473,12 +473,31 @@ ParsedDocument? _withSections(ParsedDocument document, List<int> keep) {
 bool _isWorkWord(String token) =>
     token == 'лр' || (token.startsWith('работ') && token.length > 4);
 
-bool _isSectionWord(String token) =>
-    token.startsWith('раздел') ||
-    token.startsWith('глав') ||
-    token.startsWith('част') ||
-    token == 'тема' ||
-    token.startsWith('тем');
+/// Структурное слово раздела.
+///
+/// «тема» — только точные словоформы: префикс `тем` ловил «температуру»,
+/// «темп» и «темпоральный», и ограничение «только про температуру» молча
+/// становилось неактивным.
+bool _isSectionWord(String token) {
+  if (token.startsWith('раздел') ||
+      token.startsWith('глав') ||
+      token.startsWith('част')) {
+    return true;
+  }
+  return _sectionHeadForms.contains(token);
+}
+
+/// Словоформы «тема» (и только они считаются структурным словом раздела).
+const Set<String> _sectionHeadForms = <String>{
+  'тема',
+  'теме',
+  'тему',
+  'темой',
+  'темы',
+  'темам',
+  'темах',
+  'темами',
+};
 
 /// Слова, которые не несут смысла ограничения.
 const Set<String> _stopWords = <String>{

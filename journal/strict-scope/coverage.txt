@@ -212,7 +212,7 @@
    90.0%  (36/40)  lib\domain\generation\token_calibration.dart
   100.0%  (7/7)  lib\domain\generation\token_estimator.dart
    96.4%  (81/84)  lib\domain\generation\validation\semantic_matcher.dart
-   85.9%  (177/206)  lib\domain\generation\wishes_scope.dart
+   85.9%  (176/205)  lib\domain\generation\wishes_scope.dart
    59.4%  (19/32)  lib\domain\review\daily_limits.dart
   100.0%  (8/8)  lib\domain\review\practice_queue.dart
    33.3%  (1/3)  lib\domain\review\review.dart
@@ -244,7 +244,7 @@
    33.3%  (1/3)  lib\domain\text\parser_exception.dart
   100.0%  (42/42)  lib\domain\text\text_sanitizer.dart
   100.0%  (31/31)  lib\domain\transfer\deck_archive.dart
-   96.0%  (96/100)  lib\ui\app.dart
+   95.0%  (95/100)  lib\ui\app.dart
    92.0%  (722/785)  lib\ui\cards\card_form_screen.dart
    95.9%  (118/123)  lib\ui\cards\content\card_content_view.dart
    85.2%  (132/155)  lib\ui\cards\content\card_image_view.dart
@@ -276,7 +276,7 @@
   100.0%  (51/51)  lib\ui\generation\generation_error_message.dart
   100.0%  (27/27)  lib\ui\generation\generation_failure_message.dart
    94.0%  (188/200)  lib\ui\generation\generation_plan_details.dart
-   84.5%  (702/831)  lib\ui\generation\generation_preview_screen.dart
+   84.5%  (704/833)  lib\ui\generation\generation_preview_screen.dart
    91.4%  (954/1044)  lib\ui\generation\generation_screen.dart
   100.0%  (48/48)  lib\ui\generation\generation_v3_progress.dart
   100.0%  (16/16)  lib\ui\generation\parser_error_message.dart
@@ -330,7 +330,7 @@
    87.5%  (112/128)  lib\ui\theme\app_tokens.dart
   100.0%  (37/37)  lib\ui\theme\app_typography.dart
 
-Итого: 90.9% (28105/30914), порог 80.0%
+Итого: 90.9% (28105/30915), порог 80.0%
 
 Не измерены (нет в lcov): lib/api/generation/generation_caller.dart, lib/api/generation/system_prompt.dart, lib/api/parsers/document_parser.dart, lib/api/prompts/system_prompt.dart, lib/api/providers/generation_adapters.dart, lib/domain/cards/card_image_refresh_result.dart, lib/domain/cards/card_media_repository.dart, lib/domain/cards/card_repository.dart, lib/domain/decks/deck_repository.dart, lib/domain/generation/api_key_store.dart, lib/domain/generation/card_image_finder.dart, lib/domain/generation/generation_settings_store.dart, lib/domain/generation/provider_accounts_store.dart, lib/domain/review/daily_usage_repository.dart, lib/domain/review/practice_repository.dart, lib/domain/review/review_repository.dart, lib/domain/session/leech_repository.dart, lib/domain/session/session_preset_repository.dart, lib/domain/settings/app_settings_store.dart, lib/domain/statistics/statistics_repository.dart, lib/domain/study/match_best_store.dart, lib/domain/transfer/archive_codec.dart, lib/domain/transfer/deck_transfer_service.dart, lib/domain/transfer/file_gateway.dart, lib/main.dart, lib/ui/m3e/m3e.dart
 ПОРОГ ПРОЙДЕН

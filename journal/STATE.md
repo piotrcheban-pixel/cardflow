@@ -61,8 +61,8 @@ baseline — 3350 passed + 21 skipped, покрытие 90,9 %, `schemaVersion =
 
 **Чем проверено:** `flutter analyze --no-pub lib test tool` → **No issues
 found!**; `dart format --set-exit-if-changed lib test tool` → **0 changed** (769
-файлов); полный прогон — `journal/strict-scope/green-full.txt` (**3396 passed +
-21 skipped, exit 0**, +46 к baseline); покрытие — **90,9 % (28105/30914)**,
+файлов); полный прогон — `journal/strict-scope/green-full.txt` (**3398 passed +
+21 skipped, exit 0**, +48 к baseline); покрытие — **90,9 % (28105/30915)**,
 порог 80 % (`journal/strict-scope/coverage.txt`); новые файлы: `wishes_scope`
 85,9 %, `knowledge_map_scope` 100 %, `generation_plan_entry` 100 %,
 `understanding_prompt` 100 %. Тесты итерации (41): домен ограничения (15),

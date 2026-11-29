@@ -130,6 +130,14 @@ class _GenerationPreviewScreenState
   bool _retrying = false;
   bool _importing = false;
 
+  /// Ограничение пожеланий, применённое к материалу запуска.
+  ///
+  /// Считается один раз: `widget.request` на экране неизменяем, а повторное
+  /// сужение пересобирало бы текст документа на каждую перерисовку.
+  late final ScopedDocuments _scopedDocuments = scopeDocumentsForRun(
+    widget.request,
+  );
+
   @override
   void initState() {
     super.initState();
@@ -490,8 +498,10 @@ class _GenerationPreviewScreenState
 
     // ШАГ 1 «Строгой фильтрации»: видно, что материал сужен пожеланием, а не
     // «модель почему-то сделала меньше карточек». Числа — из того же фильтра,
-    // что применили план и конвейер.
-    final ScopedDocuments scoped = scopeDocumentsForRun(widget.request);
+    // что применили план и конвейер. Результат считается один раз на экран:
+    // сужение пересобирает текст документа и не должно повторяться на каждой
+    // перерисовке.
+    final ScopedDocuments scoped = _scopedDocuments;
     if (scoped.applied) {
       add(
         l10n.generationPreviewScopeNote(

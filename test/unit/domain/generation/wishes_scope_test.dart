@@ -88,6 +88,24 @@ void main() {
       expect(parseWishesScope('только ЛР №4').numbers, <int>{4});
       expect(parseWishesScope('только глава «Кинематика»').isActive, isTrue);
     });
+
+    test('тема на «тем…» — это тема, а не слово «раздел»', () {
+      // Префикс «тем» ловил «температуру», и ограничение молча пропадало.
+      final WishesScope scope = parseWishesScope('только про температуру');
+      expect(scope.isActive, isTrue);
+      expect(scope.kind, WishesScopeKind.topic);
+      expect(
+        scope.matchesText('Температура плавления льда равна 0 °C'),
+        isTrue,
+      );
+      expect(scope.matchesText('Резонанс напряжений в цепи'), isFalse);
+    });
+
+    test('«только тема 3» остаётся ограничением по разделу', () {
+      final WishesScope scope = parseWishesScope('только тема 3');
+      expect(scope.kind, WishesScopeKind.section);
+      expect(scope.numbers, <int>{3});
+    });
   });
 
   group('WishesScope.matchesSection', () {

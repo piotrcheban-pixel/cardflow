@@ -68,9 +68,9 @@ L250–L254.
 | Анализатор | `flutter analyze --no-pub lib test tool` | **No issues found!** |
 | Формат | `dart format --set-exit-if-changed lib test tool` | **0 changed** (769 файлов) |
 | Полный прогон | `flutter test --no-pub --coverage --exclude-tags golden` | см. §3 |
-| Локальная проверка на файле | `dart run journal/.probe/scope_probe.dart …` | §4 |
+| Локальная проверка на файле | `dart run journal/strict-scope/scope_probe.dart …` | §4 |
 
-Новые тесты (всего 41 новый/обновлённый):
+Новые и обновлённые тесты (+48 к baseline):
 
 - `test/unit/domain/generation/wishes_scope_test.dart` — 15: разбор
   «только работа №5» / «только раздел 3» / «про трансформаторы», маркеры и
@@ -104,9 +104,9 @@ L250–L254.
 ## 3. Полный прогон и покрытие
 
 - `flutter test --no-pub --coverage --exclude-tags golden` →
-  **3396 passed + 21 skipped, exit 0** (`green-full.txt`; baseline был 3350 +
-  21, +46 тестов);
-- покрытие рукописного кода — **90,9 % (28105/30914)** при пороге 80 %
+  **3398 passed + 21 skipped, exit 0** (`green-full.txt`; baseline был 3350 +
+  21, +48 тестов);
+- покрытие рукописного кода — **90,9 % (28105/30915)** при пороге 80 %
   (`coverage.txt`); новые файлы: `wishes_scope.dart` 85,9 %,
   `knowledge_map_scope.dart` 100 %, `generation_plan_entry.dart` 100 %,
   `understanding_prompt.dart` 100 %, `generation_pipeline.dart` 95,5 %;
@@ -116,7 +116,7 @@ L250–L254.
 
 ## 4. Локальная проверка на реальном файле (ШАГ 5)
 
-Файл `journal/.probe/lab_journal.docx` (38 081 Б) собран python-docx как
+Файл `journal/.probe/lab_journal.docx` (38 081 Б; локальный артефакт, в репозиторий не коммитится) собран `journal/strict-scope/make_docx.py` (python-docx) как
 настоящий Word-документ: «Общие указания», «Работа №2. Резонанс напряжений»,
 «Работа №3. Трёхфазная цепь звездой», «Работа №4. Трансформатор», «Работа
 №5. Асинхронный двигатель» (заголовки Heading 1). Разбор — production-парсер
