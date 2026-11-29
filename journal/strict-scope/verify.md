@@ -104,9 +104,9 @@ L250–L254.
 ## 3. Полный прогон и покрытие
 
 - `flutter test --no-pub --coverage --exclude-tags golden` →
-  **3398 passed + 21 skipped, exit 0** (`green-full.txt`; baseline был 3350 +
-  21, +48 тестов);
-- покрытие рукописного кода — **90,9 % (28105/30915)** при пороге 80 %
+  **3398 passed + 22 skipped, exit 0** (`green-full.txt`; baseline был 3350 +
+  21, +48 тестов; 22-й skipped — новый live-тест без `CARDFLOW_LIVE_TESTS=1`);
+- покрытие рукописного кода — **90,9 % (28106/30915)** при пороге 80 %
   (`coverage.txt`); новые файлы: `wishes_scope.dart` 85,9 %,
   `knowledge_map_scope.dart` 100 %, `generation_plan_entry.dart` 100 %,
   `understanding_prompt.dart` 100 %, `generation_pipeline.dart` 95,5 %;

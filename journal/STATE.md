@@ -68,13 +68,15 @@ baseline — 3350 passed + 21 skipped, покрытие 90,9 %, `schemaVersion =
 **Чем проверено:** `flutter analyze --no-pub lib test tool` → **No issues
 found!**; `dart format --set-exit-if-changed lib test tool` → **0 changed** (769
 файлов); полный прогон — `journal/strict-scope/green-full.txt` (**3398 passed +
-21 skipped, exit 0**, +48 к baseline); покрытие — **90,9 % (28105/30915)**,
+22 skipped, exit 0**, +48 к baseline; 22-й skipped — новый live-тест без
+`CARDFLOW_LIVE_TESTS=1`); покрытие — **90,9 % (28106/30915)**,
 порог 80 % (`journal/strict-scope/coverage.txt`); новые файлы: `wishes_scope`
 85,9 %, `knowledge_map_scope` 100 %, `generation_plan_entry` 100 %,
-`understanding_prompt` 100 %. Тесты итерации (41): домен ограничения (15),
-проводка плана (5), промпт/сервис понимания (10), фасад v3 (2),
-production-проводка с телом HTTP-запроса (3), настоящий DOCX (4), промпт v10 и
-таймауты (4), добор (3), UI-баннеры и строка ограничения (2).
+`understanding_prompt` 100 %. Тесты итерации (+48 к baseline): домен
+ограничения (17), проводка плана (5), промпт/сервис понимания (10), фасад v3 (2),
+production-проводка с телом HTTP-запроса (3), настоящий DOCX (4), живой прогон
+на модели (1, skip без разрешения), промпт v10 и таймауты (4), добор (3),
+UI-баннеры и строка ограничения (3).
 
 **Следующий шаг:** итерация закрыта; `gen-ru-v10` и `gen-map-v2` живым платным
 прогоном не измерялись (L254), картинки в v3 не поддерживаются (L251), работа
