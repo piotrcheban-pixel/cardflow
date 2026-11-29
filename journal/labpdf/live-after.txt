@@ -1,0 +1,57 @@
+00:00 +0: loading C:/Users/piotr/OneDrive/Desktop/CardFlow/test/live/scope_real_pdf_live_test.dart
+00:00 +0: real PDF + real model: «только лабораторная работа №5» — точность, качество, изображения
+LIVE pdf: pages=56, sections=55, model=deepseek-flash, status=done, cards=12, failures=0, tokens=22400, images=12/12, triviaDropped=0, elapsed=63s
+LIVE card [img 1:answer]: По какой формуле вычисляют мощность на валу асинхронного двигателя по измеренным вращающему моменту и частоте 
+LIVE card [img 1:answer]: Как вычисляют скольжение ротора асинхронного двигателя через синхронную и фактическую частоты вращения?
+LIVE card [img 1:answer]: По какой формуле определяют коэффициент мощности двигателя через измеренные активную мощность, линейное напряж
+LIVE card [img 1:answer]: Как вычисляют КПД асинхронного двигателя по результатам измерений?
+LIVE card [img 1:answer]: Чему равна синхронная частота вращения магнитного поля исследуемого двигателя?
+LIVE card [img 1:question]: На какое превышение номинального тока статора настраивают тепловые реле для защиты двигателя от перегрузки?
+LIVE card [img 1:answer]: Что является первопричиной размыкания контактов теплового реле при перегрузке двигателя?
+LIVE card [img 1:answer]: Чем обеспечивается защита работавшего двигателя от самозапуска после перерыва электропитания?
+LIVE card [img 1:answer]: Для чего в цепи управления магнитного пускателя нужен блокировочный контакт К?
+LIVE card [img 1:answer]: Какими аппаратами обеспечивается защита трехфазного асинхронного двигателя от длительной перегрузки?
+LIVE card [img 1:question]: В каком диапазоне изменяют нагрузку на валу двигателя при снятии характеристик?
+LIVE card [img 1:answer]: В какой системе координат строят рабочие характеристики асинхронного двигателя?
+LIVE image diagnostics (50):
+  · Генерация: wishes: ограничение «по лабораторной работе № 5, с картинками»: разделов 13 из 55
+  · Генерация: картинка по запросу "induction motor slip formula diagram": wikimedia: нет релевантных кандидатов
+  · Генерация: картинка по запросу "power factor triangle diagram electrical": wikimedia: нет релевантных кандидатов
+  · Генерация: картинка по запросу "motor shaft power formula diagram": wikimedia: нет релевантных кандидатов
+  · Генерация: картинка по запросу "power factor triangle diagram electrical": wikipedia: отсеяно нерелевантных 1 из 2
+  · Генерация: картинка по запросу "motor shaft power formula diagram": wikipedia: отсеяно нерелевантных 3 из 3
+  · Генерация: картинка по запросу "motor shaft power formula diagram": wikipedia: нет релевантных кандидатов
+  · Генерация: картинка по запросу "induction motor slip formula diagram": wikipedia: скачано 176634 Б, jpeg, 960x612
+  · Генерация: картинка по запросу "motor shaft power formula diagram": openverse: нет релевантных кандидатов
+  · Генерация: картинка по запросу "power factor triangle diagram electrical": wikipedia: скачано 55796 Б, png, 637x444
+  · Генерация: картинка по запросу "power formula physics": wikimedia: отсеяно нерелевантных 1 из 2
+  · Генерация: картинка по запросу "rotating magnetic field stator diagram": wikimedia: отсеяно нерелевантных 1 из 2
+  · Генерация: картинка по запросу "rotating magnetic field stator diagram": wikimedia: нет подходящей картинки среди 1 кандидатов
+  · Генерация: картинка по запросу "energy efficiency formula chart physics": wikimedia: нет релевантных кандидатов
+  · Генерация: картинка по запросу "power formula physics": wikimedia: скачано 314324 Б, png, 960x502
+  · Генерация: картинка по запросу "thermal overload relay setting dial": wikimedia: нет релевантных кандидатов
+  · Генерация: картинка по запросу "rotating magnetic field stator diagram": wikipedia: нет подходящей картинки среди 2 кандидатов
+  · Генерация: картинка по запросу "thermal overload relay setting dial": wikipedia: отсеяно нерелевантных 2 из 3
+  · Генерация: картинка по запросу "energy efficiency formula chart physics": wikipedia: отсеяно нерелевантных 1 из 1
+  · Генерация: картинка по запросу "energy efficiency formula chart physics": wikipedia: нет релевантных кандидатов
+  · Генерация: картинка по запросу "thermal overload relay setting dial": wikipedia: скачано 91630 Б, jpeg, 960x744
+  · Генерация: картинка по запросу "energy efficiency formula chart physics": openverse: нет релевантных кандидатов
+  · Генерация: картинка по запросу "bimetallic strip thermal relay diagram": wikimedia: нет релевантных кандидатов
+  · Генерация: картинка по запросу "bimetallic strip thermal relay diagram": wikipedia: отсеяно нерелевантных 2 из 3
+  · Генерация: картинка по запросу "bimetallic strip thermal relay diagram": wikipedia: нет подходящей картинки среди 1 кандидатов
+  · Генерация: картинка по запросу "rotating magnetic field stator diagram": openverse: отсеяно нерелевантных 1 из 1
+  · Генерация: картинка по запросу "rotating magnetic field stator diagram": openverse: нет релевантных кандидатов
+  · Генерация: картинка по запросу "bimetallic strip thermal relay diagram": openverse: нет релевантных кандидатов
+  · Генерация: картинка по запросу "rotating magnetic field": wikimedia: скачано 167627 Б, png, 960x655
+  · Генерация: картинка по запросу "efficiency formula": wikimedia: скачано 179023 Б, jpeg, 960x640
+  · Генерация: картинка по запросу "image_id:img3": изображение из файла 3_Лабораторный_журнал_для_выполнения_ЛР_по_ЭиЭ_08_03_01.pdf (76829 Б)
+  · Генерация: картинка по запросу "bimetallic strip": wikimedia: скачано 81185 Б, jpeg, 960x719
+  · Генерация: картинка по запросу "magnetic contactor holding circuit diagram": wikimedia: нет релевантных кандидатов
+  · Генерация: картинка по запросу "electromagnetic brake dynamometer test bench": wikimedia: нет релевантных кандидатов
+  · Генерация: картинка по запросу "thermal overload relay circuit diagram": wikimedia: отсеяно нерелевантных 2 из 2
+  · Генерация: картинка по запросу "thermal overload relay circuit diagram": wikimedia: нет релевантных кандидатов
+  · Генерация: картинка по запросу "magnetic contactor holding circuit diagram": wikipedia: отсеяно нерелевантных 2 из 2
+  · Генерация: картинка по запросу "magnetic contactor holding circuit diagram": wikipedia: нет релевантных кандидатов
+  · Генерация: картинка по запросу "thermal overload relay circuit diagram": wikipedia: отсеяно нерелевантных 1 из 1
+  · Генерация: картинка по запросу "thermal overload relay circuit diagram": wikipedia: нет релевантных кандидатов
+01:05 +1: All tests passed!
