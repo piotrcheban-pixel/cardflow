@@ -19,6 +19,7 @@ library;
 import 'package:cardflow/api/generation/content_model.dart';
 import 'package:cardflow/api/generation/validation/card_validator.dart';
 import 'package:cardflow/domain/generation/card_gate.dart';
+import 'package:cardflow/domain/generation/card_trivia.dart';
 import 'package:cardflow/domain/generation/generated_card.dart';
 
 /// Гейт карточки на существующем [CardValidator].
@@ -52,6 +53,16 @@ class CardValidatorGate implements CardGate {
 
   @override
   CardGateResult evaluate(GeneratedCard card) {
+    // Служебный вопрос (номер работы в журнале, страница, название документа)
+    // не идёт в колоду независимо от схемы: правила промпта проверяет и
+    // детерминированное правило (`card_trivia.dart`).
+    if (detectCardTrivia(front: card.front, back: card.back).isTrivia) {
+      _blocked.add(card);
+      return CardGateResult(
+        verdict: CardGateVerdict.blocked,
+        reasons: const <CardReasonCode>[CardReasonCode.organizationalTrivia],
+      );
+    }
     final CardValidationReport report = validator.validate(
       <String, Object?>{
         'cards': <Object?>[responseJson(card)],

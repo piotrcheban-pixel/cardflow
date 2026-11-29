@@ -496,6 +496,17 @@ class _GenerationPreviewScreenState
       }
     }
 
+    // Детерминированный фильтр служебных карточек (итерация «Качество
+    // карточек и изображения»): пользователь видит, что часть ответов модели
+    // отброшена как «номер работы в журнале / страница / оформление», а не
+    // потеряна.
+    if (_result.triviaDropped > 0) {
+      add(
+        l10n.generationPreviewTriviaFiltered(_result.triviaDropped),
+        const ValueKey<String>('generation-preview-trivia'),
+      );
+    }
+
     // ШАГ 1 «Строгой фильтрации»: видно, что материал сужен пожеланием, а не
     // «модель почему-то сделала меньше карточек». Числа — из того же фильтра,
     // что применили план и конвейер. Результат считается один раз на экран:
@@ -1355,6 +1366,8 @@ String reasonLabel(AppLocalizations l10n, CardReasonCode reason) {
     CardReasonCode.sectionUnknown => l10n.generationReasonSectionUnknown,
     CardReasonCode.unitUnknown => l10n.generationReasonUnitUnknown,
     CardReasonCode.possibleDuplicate => l10n.generationReasonPossibleDuplicate,
+    CardReasonCode.organizationalTrivia =>
+      l10n.generationReasonOrganizationalTrivia,
   };
 }
 

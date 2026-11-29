@@ -622,6 +622,39 @@ void main() {
     expect(find.textContaining('разделов 1 из 2'), findsOneWidget);
   });
 
+  testWidgets('служебные карточки видны в предпросмотре числом', (
+    tester,
+  ) async {
+    final GenerationRunResult result = GenerationRunResult(
+      jobId: 'job-1',
+      status: GenerationJobStatus.done,
+      cards: <GeneratedCard>[
+        const GeneratedCard(
+          front: 'Почему при пуске скольжение равно единице?',
+          back: 'Ротор неподвижен.',
+          cardType: CardType.basic,
+        ),
+      ],
+      failures: const <GenerationChunkFailure>[],
+      tokensUsed: 42,
+      estimatedTokens: 100,
+      duplicatesRemoved: 0,
+      chunkCount: 1,
+      cancelled: false,
+      triviaDropped: 2,
+    );
+    await pumpPreview(tester, result);
+
+    // Пользователь видит, что модель ответила служебными карточками, и знает,
+    // что фильтр их убрал, а не «карточки потерялись».
+    expect(
+      find.byKey(const ValueKey<String>('generation-preview-trivia')),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Исключено служебных карточек'), findsOneWidget);
+    expect(find.textContaining('2'), findsWidgets);
+  });
+
   testWidgets('44 из 50: причина недобора без технического лога фрагментов', (
     tester,
   ) async {

@@ -1178,6 +1178,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Возможный смысловой дубль: карточка похожа на другую';
 
   @override
+  String get generationReasonOrganizationalTrivia =>
+      'Служебный вопрос без образовательной ценности: не идёт в колоду';
+
+  @override
   String generationReasonWarningMark(String reason) {
     return 'Предупреждение: $reason';
   }
@@ -1594,6 +1598,11 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get generationPreviewPartialRetry =>
       'Нажмите «Повторить», чтобы добрать оставшиеся.';
+
+  @override
+  String generationPreviewTriviaFiltered(int count) {
+    return 'Исключено служебных карточек (номера работ, страницы, оформление): $count. Вместо них добор просит вопросы по существу.';
+  }
 
   @override
   String generationPreviewScopeNote(String phrase, int kept, int total) {

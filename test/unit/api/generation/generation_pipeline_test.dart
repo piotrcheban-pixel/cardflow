@@ -103,7 +103,7 @@ void main() {
 
   GenerationPipeline pipelineWith(
     List<GenerationChunk> chunks, {
-    FakeCardImageFinder? imageFinder,
+    CardImageFinder? imageFinder,
   }) {
     caller = FakeGenerationCaller();
     jobs = FakeGenerationJobRepository();
@@ -1052,7 +1052,7 @@ void main() {
 
     Future<GenerationRunResult> runWithCards(
       List<GeneratedCard> cards, {
-      FakeCardImageFinder? finder,
+      CardImageFinder? finder,
     }) async {
       final pipeline = pipelineWith(<GenerationChunk>[
         chunkOf(1, 'материал'),
@@ -1133,7 +1133,7 @@ void main() {
     });
 
     test(
-      'одинаковый запрос: один поиск, но URL не дублируется в колоде',
+      'одинаковый запрос: URL не дублируется, повтор ищет другой вариант',
       () async {
         final finder = FakeCardImageFinder(
           byQuery: <String, GeneratedCardImage?>{'eiffel tower': image},
@@ -1145,14 +1145,45 @@ void main() {
 
         final result = await runWithCards(cards, finder: finder);
 
-        expect(finder.queries, <String>['eiffel tower']);
+        // Первая карточка заняла URL; на коллизии поиск повторяется с
+        // исключением занятого адреса (итерация «Качество карточек и
+        // изображения»): иначе вторая карточка молча оставалась без картинки,
+        // хотя в выдаче были другие варианты.
+        expect(finder.queries, <String>['eiffel tower', 'eiffel tower']);
         expect(result.cards.first.image, same(image));
         expect(
           result.cards.last.image,
           isNull,
-          reason: 'без заглушки дубль URL не привязывается',
+          reason: 'фейк отдаёт тот же URL — дубль не привязывается',
         );
         expect(result.cards.last.issues, contains(CardIssueCode.imageNotFound));
+      },
+    );
+
+    test(
+      'одинаковый запрос: разные варианты достаются обеим карточкам',
+      () async {
+        final GeneratedCardImage other = makeCardImage(
+          query: 'eiffel tower',
+          sourceUrl: 'https://example.test/other.jpg',
+          bytes: const <int>[0xFF, 0xD8, 0xFF, 9, 9, 9],
+        );
+        final finder = _SequenceImageFinder(<GeneratedCardImage>[image, other]);
+        final cards = <GeneratedCard>[
+          makeGeneratedCard(front: 'Первый', imageQuery: 'eiffel tower'),
+          makeGeneratedCard(front: 'Второй', imageQuery: 'eiffel tower'),
+        ];
+
+        final result = await runWithCards(cards, finder: finder);
+
+        expect(result.cards.first.image, isNotNull);
+        expect(result.cards.last.image, isNotNull);
+        expect(
+          result.cards.first.image!.sourceUrl,
+          isNot(result.cards.last.image!.sourceUrl),
+          reason: 'одна и та же картинка не должна попасть в две карточки',
+        );
+        expect(finder.calls.length, 2, reason: 'повтор после коллизии URL');
       },
     );
 
@@ -1311,7 +1342,10 @@ void main() {
 
     // Итерация 7.11 (ADR-027): недоступный источник картинок не задерживает
     // генерацию — суммарное время поиска ограничено бюджетом запуска.
-    test('после бюджета поиска картинки не ищутся', () async {
+    // Итерация «Качество карточек и изображения»: поиск идёт параллельно
+    // (до `kImageResolveConcurrency` одновременно), поэтому бюджет замечается
+    // после первой волны — это по-прежнему не больше волны, а не все карточки.
+    test('после бюджета новые поиски картинок не начинаются', () async {
       DateTime clockNow = DateTime.utc(2026, 11, 14, 10);
       final List<String> diagnostics = <String>[];
       final finder = _SlowImageFinder(
@@ -1335,8 +1369,11 @@ void main() {
       );
       caller.onGenerate = (GenerationRequest request, int call) async =>
           resultWith(<GeneratedCard>[
-            makeGeneratedCard(front: 'Первый', imageQuery: 'first query'),
-            makeGeneratedCard(front: 'Второй', imageQuery: 'second query'),
+            for (var index = 0; index < 5; index++)
+              makeGeneratedCard(
+                front: 'Вопрос $index',
+                imageQuery: 'query $index',
+              ),
           ]);
 
       final result = await pipeline.run(
@@ -1346,14 +1383,16 @@ void main() {
       );
 
       expect(result.status, GenerationJobStatus.done);
-      expect(result.cards, hasLength(2));
-      expect(finder.queries, <String>[
-        'first query',
-      ], reason: 'второй поиск пропущен: бюджет израсходован первым');
+      expect(result.cards, hasLength(5));
+      expect(
+        finder.queries.length,
+        lessThanOrEqualTo(kImageResolveConcurrency),
+        reason: 'бюджет останавливает новые поиски после первой волны',
+      );
       expect(result.cards.every((card) => card.image == null), isTrue);
       expect(
         diagnostics.where((message) => message.contains('бюджет')),
-        hasLength(1),
+        isNotEmpty,
       );
     });
 
@@ -1485,6 +1524,32 @@ class _SlowImageFinder implements CardImageFinder {
   }) async {
     queries.add(query);
     onSearch();
+    return null;
+  }
+}
+
+/// Фейк-поиск с разными картинками на каждый вызов: проверяет повтор после
+/// коллизии URL (второй карточке достаётся другой вариант).
+class _SequenceImageFinder implements CardImageFinder {
+  _SequenceImageFinder(this.images);
+
+  final List<GeneratedCardImage> images;
+  final List<String> calls = <String>[];
+
+  @override
+  Future<GeneratedCardImage?> findImage(
+    String query, {
+    String? fallbackQuery,
+    GeneratedCardImageKind kind = GeneratedCardImageKind.photo,
+    Set<String>? excludedSourceUrls,
+  }) async {
+    calls.add(query);
+    for (final GeneratedCardImage image in images) {
+      final String? url = image.sourceUrl;
+      if (url == null || !(excludedSourceUrls?.contains(url) ?? false)) {
+        return image;
+      }
+    }
     return null;
   }
 }

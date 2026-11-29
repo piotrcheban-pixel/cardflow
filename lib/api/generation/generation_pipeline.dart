@@ -28,6 +28,7 @@ import 'package:cardflow/domain/cards/card.dart';
 import 'package:cardflow/domain/cards/content_hash.dart';
 import 'package:cardflow/domain/cards/occlusion.dart';
 import 'package:cardflow/domain/generation/card_image_finder.dart';
+import 'package:cardflow/domain/generation/card_trivia.dart';
 import 'package:cardflow/domain/generation/completion_verdict.dart';
 import 'package:cardflow/domain/generation/dedup_report.dart';
 import 'package:cardflow/domain/generation/document_image.dart';
@@ -70,6 +71,15 @@ import 'package:cardflow/api/generation/generation_prompt.dart';
 import 'package:cardflow/api/generation/request_token_counter.dart';
 import 'package:cardflow/api/prompts/system_prompt.dart';
 import 'package:cardflow/domain/text/text_sanitizer.dart';
+
+/// Сколько изображений карточек разрешается одновременно (итерация «Качество
+/// карточек и изображения»).
+///
+/// Строго последовательный поиск упирался в суммарный бюджет времени
+/// (`imageSearchBudget`): на большой колоде поздние карточки оставались без
+/// картинок. Три параллельных поиска сохраняют вежливость к бесплатным API
+/// (Wikimedia просит не создавать нагрузку) и дают запас бюджета.
+const int kImageResolveConcurrency = 3;
 
 /// Коды ошибок, после которых повторять следующие фрагменты бессмысленно.
 const Set<GenerationErrorCode> _fatalCodes = <GenerationErrorCode>{
@@ -537,7 +547,7 @@ class GenerationPipeline implements GenerationRunner {
         tokenCountCache ?? (_tokenCache ??= ExactTokenCountCache());
     final String key = exactTokenCacheKey(
       account: request.account,
-      systemPrompt: systemPromptGenRuV10,
+      systemPrompt: systemPromptGenRuV11,
       userContent: counted.userContent,
       attachments: counted.attachments,
     );
@@ -545,7 +555,7 @@ class GenerationPipeline implements GenerationRunner {
       key: key,
       load: () => counter.count(
         request.account,
-        systemPrompt: systemPromptGenRuV10,
+        systemPrompt: systemPromptGenRuV11,
         userContent: counted.userContent,
         attachments: counted.attachments,
       ),
@@ -866,6 +876,10 @@ class GenerationPipeline implements GenerationRunner {
     var truncatedChunks = 0;
     var salvagedCards = 0;
     var imageResolveFailures = 0;
+    // Итерация «Качество карточек и изображения»: сколько служебных карточек
+    // (номер работы в журнале, страница, название документа) не пущено в
+    // колоду. Их место занимает добор — фильтр не ослабляется.
+    var triviaDropped = 0;
     // Срез 9: метрики прогона — длительности успешных батчей, помеченные
     // возможные дубли и факт расхода по слагаемым.
     final List<Duration> batchDurations = <Duration>[];
@@ -874,6 +888,12 @@ class GenerationPipeline implements GenerationRunner {
     var completionTokens = 0;
     // Стоп добора, если предыдущий раунд не дал ни одной новой карточки.
     var topUpBaseline = -1;
+    // Итерация «Качество карточек и изображения»: если модель обрывает ответ по
+    // лимиту вывода, добор просит **меньше** карточек за раз. Раньше он повторял
+    // тот же лимит, ответ снова обрывался, и на большой заказ уходили все
+    // запросы бюджета ради нескольких карточек (факт: 12 запросов на 20 карточек
+    // по всей методичке). Потолок уменьшается вдвое от оборванной партии.
+    int? truncationLimit;
     var requestsSent = 0;
     final Stopwatch operationWatch = Stopwatch()..start();
     while (index < queue.length) {
@@ -1123,6 +1143,12 @@ class GenerationPipeline implements GenerationRunner {
       if (result.truncated) {
         truncatedChunks++;
         salvagedCards += result.salvagedCards;
+        // Следующий добор просит вдвое меньше: иначе тот же лимит снова
+        // упрётся в `max_tokens` и бюджет запросов сгорит без карточек.
+        final int suggested = math.max(2, chunk.limit ~/ 2);
+        truncationLimit = truncationLimit == null
+            ? suggested
+            : math.min(truncationLimit, suggested);
       }
       tokensUsed += result.usage.totalTokens ?? 0;
       promptTokens += result.usage.promptTokens ?? 0;
@@ -1154,6 +1180,21 @@ class GenerationPipeline implements GenerationRunner {
             requestedTarget > 0 &&
             cards.length >= requestedTarget) {
           trimmed++;
+          continue;
+        }
+        // Служебный вопрос без образовательной ценности не занимает слот:
+        // модель ответила по шаблону («под каким номером в журнале работа»),
+        // карточка отбрасывается, недобор закрывает добор.
+        final CardTriviaVerdict trivia = detectCardTrivia(
+          front: card.front,
+          back: card.back,
+        );
+        if (trivia.isTrivia) {
+          triviaDropped++;
+          diagnostics.cardTriviaDropped(
+            reason: trivia.reason.name,
+            front: card.front,
+          );
           continue;
         }
         switch (_acceptCard(card, seen, cards)) {
@@ -1251,45 +1292,67 @@ class GenerationPipeline implements GenerationRunner {
           imagesPending: imageStart < cards.length,
         ),
       );
-      for (
-        var imageIndex = imageStart;
-        imageIndex < cards.length;
-        imageIndex++
-      ) {
-        // TASK 04, часть 5: поиск/разрешение изображений — best effort.
-        // Исключение при разрешении картинок раньше могло выбраться из цикла
-        // партии и оборвать весь запуск; теперь карточка сохраняется без
-        // изображения, а генерация продолжается.
-        final GeneratedCard beforeImages = cards[imageIndex];
-        try {
-          cards[imageIndex] = await _withCardImages(
-            beforeImages,
-            documentImages,
-            cancellation,
-            wishes: request.wishes,
-          );
-        } on Object catch (error) {
-          imageResolveFailures++;
-          diagnostics.imageSearch(
-            query: beforeImages.imageQuery ?? '',
-            outcome:
-                'разрешение изображений упало (${error.runtimeType}): '
-                'карточка сохранена без картинки',
-          );
-          cards[imageIndex] = _withoutImages(
-            beforeImages.clearedImageSelection(),
-          );
+      // Разрешение изображений — **параллельно** по карточкам партии
+      // (итерация «Качество карточек и изображения»). Раньше карточки шли
+      // строго по одной, и на большой колоде суммарный бюджет поиска
+      // (180 с) кончался на середине: `_imageSearchBudgeted` пропускал
+      // оставшиеся карточки, и у большинства изображений не было. Три
+      // одновременных поиска дают тот же суммарный бюджет на колоду в 3 раза
+      // быстрее; уникальность URL держит `_searchCardImage` (повтор с
+      // исключением занятого адреса).
+      final int imagesToResolve = cards.length - imageStart;
+      final int imageWorkers = imagesToResolve < kImageResolveConcurrency
+          ? imagesToResolve
+          : kImageResolveConcurrency;
+      if (imagesToResolve > 0) {
+        var nextImageIndex = imageStart;
+        var resolvedImages = 0;
+        Future<void> resolveWorker() async {
+          while (true) {
+            if (cancellation?.isCancelled ?? false) return;
+            final int imageIndex = nextImageIndex++;
+            if (imageIndex >= cards.length) return;
+            // TASK 04, часть 5: поиск/разрешение изображений — best effort.
+            // Исключение при разрешении картинок раньше могло выбраться из
+            // цикла партии и оборвать весь запуск; теперь карточка сохраняется
+            // без изображения, а генерация продолжается.
+            final GeneratedCard beforeImages = cards[imageIndex];
+            try {
+              cards[imageIndex] = await _withCardImages(
+                beforeImages,
+                documentImages,
+                cancellation,
+                wishes: request.wishes,
+              );
+            } on Object catch (error) {
+              imageResolveFailures++;
+              diagnostics.imageSearch(
+                query: beforeImages.imageQuery ?? '',
+                outcome:
+                    'разрешение изображений упало (${error.runtimeType}): '
+                    'карточка сохранена без картинки',
+              );
+              cards[imageIndex] = _withoutImages(
+                beforeImages.clearedImageSelection(),
+              );
+            }
+            resolvedImages++;
+            onProgress?.call(
+              GenerationProgress(
+                phase: GenerationProgressPhase.receiving,
+                chunkIndex: index + 1,
+                chunkCount: queue.length,
+                requestedCards: activePlan?.requestedCards,
+                cards: List<GeneratedCard>.unmodifiable(cards),
+                imagesPending: resolvedImages < imagesToResolve,
+              ),
+            );
+          }
         }
-        onProgress?.call(
-          GenerationProgress(
-            phase: GenerationProgressPhase.receiving,
-            chunkIndex: index + 1,
-            chunkCount: queue.length,
-            requestedCards: activePlan?.requestedCards,
-            cards: List<GeneratedCard>.unmodifiable(cards),
-            imagesPending: imageIndex + 1 < cards.length,
-          ),
-        );
+
+        await Future.wait(<Future<void>>[
+          for (var worker = 0; worker < imageWorkers; worker++) resolveWorker(),
+        ]);
       }
       // Состояние продолжения prompt-only: принятые карточки уже с догруженными
       // картинками (сводка не включает дубли и не раздувается).
@@ -1316,7 +1379,7 @@ class GenerationPipeline implements GenerationRunner {
         final int remaining = activePlan.requestedCards > 0
             ? activePlan.requestedCards - cards.length
             : shortfall;
-        final PlannedChunk? topUp = remaining <= 0
+        PlannedChunk? topUp = remaining <= 0
             ? null
             : _topUpChunk(
                 activePlan,
@@ -1325,6 +1388,13 @@ class GenerationPipeline implements GenerationRunner {
                 queue.length + 1,
                 maxLimit: capabilities.maxCardsPerRequest,
               );
+        // После обрыва ответа лимит добора уменьшается, чтобы не повторить
+        // упор в `max_tokens` тем же числом карточек.
+        if (topUp != null &&
+            truncationLimit != null &&
+            topUp.limit > truncationLimit) {
+          topUp = topUp.copyWith(limit: truncationLimit);
+        }
         if (topUp != null && recoveryRequests < recoveryBudget) {
           recoveryRequests++;
           topUpRounds++;
@@ -1475,6 +1545,7 @@ class GenerationPipeline implements GenerationRunner {
       salvagedCards: salvagedCards,
       imageResolveFailures: imageResolveFailures,
       exhaustedSections: exhaustedSections.length,
+      triviaDropped: triviaDropped,
     );
     diagnostics.runMetrics(metrics.toJson());
     // TASK «Срез 12», п. 4: отчёт — единственный источник правды и для
@@ -1588,6 +1659,7 @@ class GenerationPipeline implements GenerationRunner {
       truncatedChunks: truncatedChunks,
       salvagedCards: salvagedCards,
       imageResolveFailures: imageResolveFailures,
+      triviaDropped: triviaDropped,
       journalUnavailable: _journalIsUnavailable,
       verdict: verdict,
       metrics: metrics,
@@ -2130,49 +2202,73 @@ class GenerationPipeline implements GenerationRunner {
   }
 
   /// Внешний поиск настоящей картинки; `null` — не нашли/бюджет исчерпан/сбой.
+  ///
+  /// Повтор при коллизии URL (итерация «Качество карточек и изображения»):
+  /// раньше вторая карточка с тем же `image.query` получала из кэша картинку,
+  /// уже занятую первой, и оставалась **без изображения** — при узкой теме
+  /// модель часто повторяет запрос, и доля карточек с картинкой падала. Теперь
+  /// на коллизии кэш сбрасывается, и поиск идёт заново с исключением занятого
+  /// URL: цепочка отдаёт следующего кандидата.
   Future<GeneratedCardImage?> _searchCardImage(
     GeneratedCard card,
     String query,
   ) async {
-    final DateTime? startedAt = _imageSearchBudgeted ? now() : null;
-    final bool budgetExhausted =
-        _imageSearchBudgeted && _imageSearchSpent >= imageSearchBudget;
-    if (budgetExhausted) {
-      diagnostics.imageSearch(
-        query: query,
-        outcome: 'пропущен: бюджет времени поиска исчерпан',
-      );
-      return null;
+    const int maxAttempts = 2;
+    for (var attempt = 0; attempt < maxAttempts; attempt++) {
+      final DateTime? startedAt = _imageSearchBudgeted ? now() : null;
+      final bool budgetExhausted =
+          _imageSearchBudgeted && _imageSearchSpent >= imageSearchBudget;
+      if (budgetExhausted) {
+        diagnostics.imageSearch(
+          query: query,
+          outcome: 'пропущен: бюджет времени поиска исчерпан',
+        );
+        return null;
+      }
+      GeneratedCardImage? image;
+      try {
+        // На повторе кэш обходится: в нём лежит картинка с занятым URL.
+        image = attempt == 0
+            ? await _imageCache.putIfAbsent(
+                query,
+                () => imageFinder!.findImage(
+                  query,
+                  fallbackQuery: card.imageFallbackQuery,
+                  kind: card.imageKind,
+                  excludedSourceUrls: _usedImageUrls,
+                ),
+              )
+            : await imageFinder!.findImage(
+                query,
+                fallbackQuery: card.imageFallbackQuery,
+                kind: card.imageKind,
+                excludedSourceUrls: _usedImageUrls,
+              );
+      } on Object {
+        _imageCache.remove(query);
+        image = null;
+      }
+      if (startedAt != null) {
+        _imageSearchSpent += now().difference(startedAt);
+      }
+      if (image == null) {
+        _imageCache.remove(query);
+        return null;
+      }
+      final String? sourceUrl = image.sourceUrl;
+      // Один и тот же URL не должен попасть в колоду дважды.
+      if (sourceUrl != null && !_usedImageUrls.add(sourceUrl)) {
+        _imageCache.remove(query);
+        continue;
+      }
+      _imageCache[query] = Future<GeneratedCardImage?>.value(image);
+      return image;
     }
-    GeneratedCardImage? image;
-    try {
-      image = await _imageCache.putIfAbsent(
-        query,
-        () => imageFinder!.findImage(
-          query,
-          fallbackQuery: card.imageFallbackQuery,
-          kind: card.imageKind,
-          excludedSourceUrls: _usedImageUrls,
-        ),
-      );
-    } on Object {
-      _imageCache.remove(query);
-      image = null;
-    }
-    if (startedAt != null) {
-      _imageSearchSpent += now().difference(startedAt);
-    }
-    if (image == null) {
-      _imageCache.remove(query);
-      return null;
-    }
-    final String? sourceUrl = image.sourceUrl;
-    // Один и тот же URL не должен попасть в колоду дважды.
-    if (sourceUrl != null && !_usedImageUrls.add(sourceUrl)) {
-      _imageCache.remove(query);
-      return null;
-    }
-    return image;
+    diagnostics.imageSearch(
+      query: query,
+      outcome: 'пропущен: все найденные варианты уже заняты другими карточками',
+    );
+    return null;
   }
 
   /// Карточка без изображений: occlusion становится обычной с пометкой.

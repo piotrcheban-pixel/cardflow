@@ -1966,6 +1966,12 @@ abstract class AppLocalizations {
   /// **'Возможный смысловой дубль: карточка похожа на другую'**
   String get generationReasonPossibleDuplicate;
 
+  /// Код причины: карточка о номере работы/странице/названии документа отброшена (organizational_trivia).
+  ///
+  /// In ru, this message translates to:
+  /// **'Служебный вопрос без образовательной ценности: не идёт в колоду'**
+  String get generationReasonOrganizationalTrivia;
+
   /// Пометка предпросмотра среза 12: текст причины из ARB.
   ///
   /// In ru, this message translates to:
@@ -2563,6 +2569,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Нажмите «Повторить», чтобы добрать оставшиеся.'**
   String get generationPreviewPartialRetry;
+
+  /// Строка о детерминированном фильтре служебных карточек без образовательной ценности (итерация «Качество карточек и изображения»).
+  ///
+  /// In ru, this message translates to:
+  /// **'Исключено служебных карточек (номера работ, страницы, оформление): {count}. Вместо них добор просит вопросы по существу.'**
+  String generationPreviewTriviaFiltered(int count);
 
   /// Строка о применённом ограничении материала пожеланиями (ШАГ 1 «Строгой фильтрации»).
   ///

@@ -52,6 +52,7 @@ void main() {
     List<String> fronts, {
     int completionTokens = 600,
     bool sourceExhausted = false,
+    bool truncated = false,
   }) => GenerationResult(
     provider: GenerationProvider.openai,
     model: 'test',
@@ -66,6 +67,8 @@ void main() {
     ],
     usage: TokenUsage(completionTokens: completionTokens),
     sourceExhausted: sourceExhausted,
+    truncated: truncated,
+    salvagedCards: truncated ? fronts.length : 0,
   );
 
   late FakeGenerationCaller caller;
@@ -287,6 +290,74 @@ void main() {
       expect(result.status, GenerationJobStatus.done);
       expect(result.cards, hasLength(10));
       expect(caller.calls, greaterThan(1));
+    },
+  );
+
+  test('служебные карточки отбрасываются, а их место занимает добор '
+      '(количество не уменьшается)', () async {
+    final GenerationPipeline runner = pipeline();
+    caller.onGenerate = (GenerationRequest request, int call) async =>
+        resultOf(<String>[
+          for (var index = 0; index < request.limit; index++)
+            // Каждый второй вопрос — служебный: он не должен попасть в
+            // колоду, но и не должен уменьшить итоговое количество.
+            if (index.isEven)
+              'Вопрос $call-$index о двигателе'
+            else
+              'Под каким номером в журнале работа $call-$index?',
+        ]);
+    final GenerationRunResult result = await runner.run(
+      requestFor(docOf(3, 400), requestedCards: 8),
+    );
+    expect(result.cards, hasLength(8));
+    expect(result.triviaDropped, greaterThan(0));
+    for (final GeneratedCard card in result.cards) {
+      expect(
+        card.front,
+        isNot(contains('Под каким номером')),
+        reason: 'служебный вопрос не идёт в колоду',
+      );
+    }
+    expect(caller.calls, greaterThan(1), reason: 'недостачу закрывает добор');
+  });
+
+  test(
+    'обрыв ответа по лимиту: добор просит меньше карточек и набирает заказ',
+    () async {
+      // Факт живой проверки: на заказ 20 карточек модель обрывала ответ на
+      // ~9 карточках, а добор повторял тот же лимит — 12 запросов бюджета ради
+      // 14 карточек. После правки потолок добора делится вдвое.
+      final GenerationPipeline runner = pipeline();
+      final List<int> limits = <int>[];
+      caller.onGenerate = (GenerationRequest request, int call) async {
+        limits.add(request.limit);
+        if (request.limit > 6) {
+          return resultOf(<String>[
+            for (var index = 0; index < request.limit - 2; index++)
+              'Вопрос $call-$index',
+          ], truncated: true);
+        }
+        return resultOf(<String>[
+          for (var index = 0; index < request.limit; index++)
+            'Вопрос $call-$index',
+        ]);
+      };
+      final GenerationRunResult result = await runner.run(
+        requestFor(docOf(3, 400), requestedCards: 12),
+      );
+
+      expect(result.cards.length, greaterThanOrEqualTo(12));
+      expect(result.truncatedChunks, greaterThan(0));
+      expect(
+        caller.calls,
+        lessThanOrEqualTo(4),
+        reason: 'деление лимита добора экономит запросы бюджета',
+      );
+      expect(
+        limits.any((int limit) => limit <= 6),
+        isTrue,
+        reason: 'после обрыва добор просит меньше карточек',
+      );
     },
   );
 

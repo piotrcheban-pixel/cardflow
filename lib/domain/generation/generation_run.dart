@@ -250,6 +250,7 @@ class GenerationRunResult {
     this.truncatedChunks = 0,
     this.salvagedCards = 0,
     this.imageResolveFailures = 0,
+    this.triviaDropped = 0,
     this.journalUnavailable = false,
     this.verdict,
     this.metrics = GenerationMetrics.empty,
@@ -306,6 +307,14 @@ class GenerationRunResult {
   ///
   /// Карточка при этом сохранена без картинки: поиск иллюстраций — best effort.
   final int imageResolveFailures;
+
+  /// Сколько карточек отброшено как служебные (без образовательной ценности).
+  ///
+  /// Правило — `lib/domain/generation/card_trivia.dart`: «под каким номером в
+  /// журнале работа», «на какой странице», «сколько пунктов в методичке».
+  /// Отброшенная карточка не занимает слот заказа: недостачу добирает добор
+  /// (промпт `gen-ru-v11`, Правило 8, просит полезные аспекты материала).
+  final int triviaDropped;
 
   /// Журнал задания (`generation_jobs`) недоступен на запись/чтение (ADR-059).
   ///

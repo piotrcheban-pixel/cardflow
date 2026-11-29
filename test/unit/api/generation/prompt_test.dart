@@ -11,7 +11,7 @@ import 'package:cardflow/api/prompts/system_prompt.dart';
 void main() {
   group('системный промпт gen-ru-v5', () {
     test('v5 сохранён: текст не пустой и без подстановок Dart', () {
-      expect(systemPromptVersion, 'gen-ru-v10');
+      expect(systemPromptVersion, 'gen-ru-v11');
       expect(systemPromptGenRuV5.trim(), isNotEmpty);
       expect(systemPromptGenRuV5, isNot(contains(r'${')));
     });
@@ -320,9 +320,8 @@ void main() {
   });
 
   group('системный промпт gen-ru-v10 (итерация «Строгая фильтрация») ', () {
-    test('версия production и копия в docs совпадают байт в байт', () {
-      expect(systemPromptVersion, 'gen-ru-v10');
-      expect(systemPrompt, systemPromptGenRuV10);
+    test('v10 сохранён: текст и копия в docs совпадают байт в байт', () {
+      expect(systemPrompt, systemPromptGenRuV11);
       final File file = File('docs/prompts/gen-ru-v10.txt');
       expect(file.existsSync(), isTrue, reason: 'Копия промпта потеряна');
       expect(
@@ -360,6 +359,42 @@ void main() {
         isNot(contains('Изображение НЕ обязательно.')),
         reason: 'противоречие v9 было причиной 15 картинок из 45',
       );
+    });
+  });
+
+  group('системный промпт gen-ru-v11 (итерация «Качество карточек») ', () {
+    test('версия production и копия в docs совпадают байт в байт', () {
+      expect(systemPromptVersion, 'gen-ru-v11');
+      expect(systemPrompt, systemPromptGenRuV11);
+      final File file = File('docs/prompts/gen-ru-v11.txt');
+      expect(file.existsSync(), isTrue, reason: 'Копия промпта потеряна');
+      expect(
+        systemPromptGenRuV11,
+        file.readAsStringSync(),
+        reason: 'Промпт в коде должен быть дословной копией файла',
+      );
+    });
+
+    test('v11 содержит весь текст v10 без изменений', () {
+      expect(systemPromptGenRuV11, startsWith(systemPromptGenRuV10));
+    });
+
+    test('организационные вопросы запрещены прямо', () {
+      for (final fragment in <String>[
+        'Правило 8. Только образовательная ценность',
+        'Под каким номером в журнале работа?',
+        'На какой странице находится лабораторная работа',
+        'Сколько лабораторных работ в методичке?',
+        'Как называется данный документ?',
+        'не создавай карточек: верни меньше карточек',
+        'Почему в начальный момент пуска скольжение ротора равно единице?',
+      ]) {
+        expect(
+          systemPromptGenRuV11,
+          contains(fragment),
+          reason: 'В промпте v11 нет правила: $fragment',
+        );
+      }
     });
   });
 

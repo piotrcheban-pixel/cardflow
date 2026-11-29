@@ -122,15 +122,19 @@ void main() {
         // Первая партия падает сетью — остальные должны продолжить работу.
         throw const GenerationException(GenerationErrorCode.network);
       }
-      // Модель отдаёт на две карточки меньше лимита и обрывает ответ по
-      // лимиту вывода: полные карточки спасаются, недостача добирается.
-      final int count = request.limit > 2 ? request.limit - 2 : request.limit;
+      // Модель обрывает ответ, когда запрос слишком велик (реальное поведение:
+      // обрезка по `max_tokens`), и отдаёт на две карточки меньше лимита.
+      // После правки ADR-061 добор делит лимит пополам, поэтому мелкие запросы
+      // обязаны проходить целиком — иначе «бесконечный» обрыв не дал бы добить
+      // заказ (фейк, который режет любой размер, не отражает реальность).
+      final bool truncated = request.limit > 8;
+      final int count = truncated ? request.limit - 2 : request.limit;
       return resultOf(
         <String>[
           for (var index = 0; index < count; index++) 'Вопрос $call-$index',
         ],
-        truncated: true,
-        salvaged: count,
+        truncated: truncated,
+        salvaged: truncated ? count : 0,
       );
     };
     final GenerationRunResult result = await runner.run(

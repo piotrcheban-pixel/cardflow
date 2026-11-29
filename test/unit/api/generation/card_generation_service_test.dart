@@ -118,7 +118,7 @@ void main() {
     ),
   );
 
-  test('production: системный промпт по умолчанию — gen-ru-v10', () async {
+  test('production: системный промпт по умолчанию — gen-ru-v11', () async {
     final adapter = FakeProviderAdapter(
       cardsJson: cardsJson(<Map<String, Object?>>[validCardJson()]),
     );
@@ -136,7 +136,7 @@ void main() {
       httpClient: transport,
     );
     final result = await service.generate(requestFor(openAiAccount()));
-    expect(adapter.buildArgs!.systemPrompt, systemPromptGenRuV10);
+    expect(adapter.buildArgs!.systemPrompt, systemPromptGenRuV11);
     expect(adapter.buildArgs!.systemPrompt, contains('ПЛАНИРОВАНИЕ ВЫДАЧИ'));
     // v10: стороны изображений и обязательность image для технических понятий.
     expect(

@@ -1479,6 +1479,10 @@
     "description": "Код причины среза 12: unit_id вне партии (unit_unknown)."
   },
   "generationReasonPossibleDuplicate": "Возможный смысловой дубль: карточка похожа на другую",
+  "generationReasonOrganizationalTrivia": "Служебный вопрос без образовательной ценности: не идёт в колоду",
+  "@generationReasonOrganizationalTrivia": {
+    "description": "Код причины: карточка о номере работы/странице/названии документа отброшена (organizational_trivia)."
+  },
   "@generationReasonPossibleDuplicate": {
     "description": "Код пометки среза 13: этап Dedup нашёл пару каскада, карточка оставлена (possible_duplicate)."
   },
@@ -1909,7 +1913,15 @@
   "@generationPreviewPartialRetry": {
     "description": "Подсказка к баннеру частичного успеха: действие повтора доступно только при неудавшихся фрагментах."
   },
-  "generationPreviewScopeNote": "Учтено пожелание: {phrase}. Материал взят по ограничению — разделов {kept} из {total}.",
+    "generationPreviewTriviaFiltered": "Исключено служебных карточек (номера работ, страницы, оформление): {count}. Вместо них добор просит вопросы по существу.",
+  "@generationPreviewTriviaFiltered": {
+    "description": "Строка о детерминированном фильтре служебных карточек без образовательной ценности (итерация «Качество карточек и изображения»).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },"generationPreviewScopeNote": "Учтено пожелание: {phrase}. Материал взят по ограничению — разделов {kept} из {total}.",
   "@generationPreviewScopeNote": {
     "description": "Строка о применённом ограничении материала пожеланиями (ШАГ 1 «Строгой фильтрации»).",
     "placeholders": {
@@ -4182,3 +4194,5 @@
   "deckArchivedOn": "Архивирована {date}",
   "@deckArchivedOn": {"description": "Дата архивации в подвале карточки архивной колоды.", "placeholders": {"date": {"type": "String"}}}
 }
+
+

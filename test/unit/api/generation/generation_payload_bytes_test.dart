@@ -96,6 +96,10 @@ void main() {
     () {
       final String materials = 'Текст раздела про фотосинтез.';
       final DocumentImage image = documentImage(bytes: 60000);
+      // План и запрос строятся с **одним** промптом: иначе запас «±4 КБ»
+      // сравнивает разные тела (исторически тест брал v9 в запросе и текущий
+      // промпт в плане — при росте промпта запас кончился).
+      const String prompt = systemPromptGenRuV9;
       final GenerationPlan plan = const GenerationPlanBuilder().build(
         documents: <ParsedDocument>[docOf(materials)],
         capabilities: const ModelCapabilities(
@@ -105,6 +109,7 @@ void main() {
           supportsVision: true,
         ),
         documentImages: <DocumentImage>[image],
+        systemPrompt: prompt,
       );
       final PlannedChunk chunk = plan.chunks.single;
       final String userContent = buildGenerationUserContent(
@@ -115,7 +120,7 @@ void main() {
       final ProviderRequest request = adapter.buildRequest(
         apiKey: 'test-key',
         model: 'test-model',
-        systemPrompt: systemPromptGenRuV9,
+        systemPrompt: prompt,
         userContent: userContent,
         maxOutputTokens: 4096,
         baseUrl: 'https://api.example.com/v1',

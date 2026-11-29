@@ -115,13 +115,28 @@ class GenerationDiagnostics {
     required int salvagedCards,
     required int imageResolveFailures,
     required int exhaustedSections,
+    int triviaDropped = 0,
   }) {
     if (!enabled) return;
     _write(
       'Генерация: итог: запрошено=$requested, создано=$created, '
       'партий=$chunks, упало=$failedChunks, оборвано=$truncatedChunks, '
       'спасено=$salvagedCards, сбоев картинок=$imageResolveFailures, '
-      'исчерпанных разделов=$exhaustedSections',
+      'исчерпанных разделов=$exhaustedSections, '
+      'служебных отброшено=$triviaDropped',
+    );
+  }
+
+  /// Служебная карточка отброшена (итерация «Качество карточек и изображения»).
+  ///
+  /// Пишется причина и начало вопроса (до 120 символов): по ней видно, какое
+  /// именно правило `card_trivia.dart` сработало. Тело ответа модели не
+  /// пишется.
+  void cardTriviaDropped({required String reason, required String front}) {
+    if (!enabled) return;
+    _write(
+      'Генерация: служебная карточка отброшена ($reason): '
+      '"${redactedDiagnosticText(front, maxLength: 120)}"',
     );
   }
 

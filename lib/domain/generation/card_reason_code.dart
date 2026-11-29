@@ -81,7 +81,15 @@ enum CardReasonCode {
   ///
   /// Это пометка, а не отбрасывание (ARCH §3.4): решение за пользователем в
   /// предпросмотре, `duplicateRate` считает её числом, `cleanRate` — «грязной».
-  possibleDuplicate('possible_duplicate');
+  possibleDuplicate('possible_duplicate'),
+
+  /// Служебный вопрос без образовательной ценности — номер работы в журнале,
+  /// страница, название документа, объём методички, оформление отчёта
+  /// (итерация «Качество карточек и изображения», `CardTriviaRule`).
+  ///
+  /// Жёсткий дефект: такая карточка не идёт в колоду, а её место занимает
+  /// добор. Причина — `lib/domain/generation/card_trivia.dart`.
+  organizationalTrivia('organizational_trivia');
 
   const CardReasonCode(this.wireName);
 
