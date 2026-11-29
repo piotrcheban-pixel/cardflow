@@ -30,12 +30,18 @@ import 'package:cardflow/domain/generation/image_relevance.dart';
 /// Цепочка провайдеров с таймаутами, фильтрами и кэшем.
 class ImageSearchService implements CardImageFinder {
   /// Создаёт цепочку.
+  ///
+  /// Таймауты итерации «Строгая фильтрация» (ШАГ 2): по 6 секунд на провайдера
+  /// Wikimedia/Wikipedia не хватало — при 44 карточках бюджет операции
+  /// (90 с) исчерпывался на первых десятках запросов, и остальные карточки
+  /// сохранялись без картинки. Провайдеру — 10 с, на карточку — 30 с;
+  /// общий бюджет операции увеличен отдельно (`GenerationPipeline`).
   ImageSearchService({
     required this.dio,
     required this.providers,
-    this.providerTimeout = const Duration(seconds: 6),
-    this.cardBudget = const Duration(seconds: 20),
-    this.downloadTimeout = const Duration(seconds: 6),
+    this.providerTimeout = const Duration(seconds: 10),
+    this.cardBudget = const Duration(seconds: 30),
+    this.downloadTimeout = const Duration(seconds: 10),
     this.maxImageBytes = 5 * 1024 * 1024,
     this.maxConcurrentDownloads = 4,
     this.retryBackoff = const Duration(milliseconds: 300),

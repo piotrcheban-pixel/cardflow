@@ -40,8 +40,7 @@ void main() {
     );
   }
 
-  test('приоритет провайдеров: первый с картинкой выигрывает', () async {
-    final first = _FakeProvider('one', <ImageCandidate>[
+  test('приоритет провайдеров: первый с картинкой выигрывает', () async {    final first = _FakeProvider('one', <ImageCandidate>[
       candidate('one', 'https://img.test/one.png'),
     ]);
     final second = _FakeProvider('two', <ImageCandidate>[
@@ -425,6 +424,37 @@ void main() {
       );
 
       expect(await service.findImage('truss bridge'), isNotNull);
+    });
+  });
+
+  group('таймауты итерации «Строгая фильтрация» (ШАГ 2)', () {
+    test('по умолчанию 10 с провайдер, 30 с карточка, 10 с скачивание', () {
+      final service = ImageSearchService(
+        dio: Dio(),
+        providers: const <ImageProvider>[],
+      );
+
+      expect(
+        service.providerTimeout,
+        const Duration(seconds: 10),
+        reason: '6 с не хватало Wikimedia/Wikipedia (15 картинок из 45)',
+      );
+      expect(service.cardBudget, const Duration(seconds: 30));
+      expect(service.downloadTimeout, const Duration(seconds: 10));
+    });
+
+    test('явные таймауты конструктора не перекрываются', () {
+      final service = ImageSearchService(
+        dio: Dio(),
+        providers: const <ImageProvider>[],
+        providerTimeout: const Duration(seconds: 2),
+        cardBudget: const Duration(seconds: 5),
+        downloadTimeout: const Duration(seconds: 3),
+      );
+
+      expect(service.providerTimeout, const Duration(seconds: 2));
+      expect(service.cardBudget, const Duration(seconds: 5));
+      expect(service.downloadTimeout, const Duration(seconds: 3));
     });
   });
 }

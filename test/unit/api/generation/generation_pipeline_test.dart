@@ -119,6 +119,13 @@ void main() {
     );
   }
 
+  test('бюджет поиска картинок — 180 с (ШАГ 2 «Строгой фильтрации»)', () {
+    final pipeline = pipelineWith(<GenerationChunk>[
+      chunkOf(1, 'материал'),
+    ]);
+    expect(pipeline.imageSearchBudget, const Duration(seconds: 180));
+  });
+
   test('успех: один фрагмент → карточки, токены, задание done', () async {
     final pipeline = pipelineWith(<GenerationChunk>[
       chunkOf(1, 'материал лекции'),

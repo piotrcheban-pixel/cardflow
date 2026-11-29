@@ -18,7 +18,7 @@ class OpenverseImageProvider implements ImageProvider {
     Uri? endpoint,
     this.maxResults = 5,
     this.userAgent = 'CardFlow/1.0',
-    this.timeout = const Duration(seconds: 6),
+    this.timeout = const Duration(seconds: 10),
   }) : endpoint = endpoint ?? Uri.parse('https://api.openverse.org/v1/images/');
 
   /// HTTP-клиент.

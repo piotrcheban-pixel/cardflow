@@ -118,7 +118,7 @@ void main() {
     ),
   );
 
-  test('production: системный промпт по умолчанию — gen-ru-v9', () async {
+  test('production: системный промпт по умолчанию — gen-ru-v10', () async {
     final adapter = FakeProviderAdapter(
       cardsJson: cardsJson(<Map<String, Object?>>[validCardJson()]),
     );
@@ -136,12 +136,16 @@ void main() {
       httpClient: transport,
     );
     final result = await service.generate(requestFor(openAiAccount()));
-    expect(adapter.buildArgs!.systemPrompt, systemPromptGenRuV9);
+    expect(adapter.buildArgs!.systemPrompt, systemPromptGenRuV10);
     expect(adapter.buildArgs!.systemPrompt, contains('ПЛАНИРОВАНИЕ ВЫДАЧИ'));
-    // v9 (ADR-042): стороны изображений — часть контракта ответа модели.
+    // v10: стороны изображений и обязательность image для технических понятий.
     expect(
       adapter.buildArgs!.systemPrompt,
-      contains(systemPromptCardSidesGenRuV9),
+      contains(systemPromptCardImagesGenRuV10),
+    );
+    expect(
+      adapter.buildArgs!.systemPrompt,
+      contains('ОБЯЗАТЕЛЬНО заполняй image'),
     );
     expect(result.promptVersion, systemPromptVersion);
   });

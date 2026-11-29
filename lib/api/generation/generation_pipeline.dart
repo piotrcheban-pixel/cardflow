@@ -139,14 +139,23 @@ class GenerationPipeline implements GenerationRunner {
     this.planFactory,
     this.splitter = const GenerationPlanSplitter(),
     this.imageFinder,
-    this.imageSearchBudget = const Duration(seconds: 90),
+    // Бюджет времени поиска — суммарное время `CardImageFinder.findImage`
+    // (ожидание модели не считается). Было 90 с (ADR-028): при 44–50 карточках
+    // бюджет исчерпывался на первых неудачных запросах, и остальные карточки
+    // сохранялись без изображения (владелец: 15 картинок из 45). 180 с —
+    // по-прежнему предохранитель, а не «поиск без конца».
+    this.imageSearchBudget = const Duration(seconds: 180),
     this.diagnostics = const GenerationDiagnostics(),
     this.tokenCounter,
     this.tokenCountCache,
     this.now = _defaultNow,
     this.jobIdFactory = _defaultJobId,
     this.maxRecoveryRequests = 12,
-    this.maxTopUpRounds = 4,
+    // Пять раундов добора вместо четырёх (итерация «Строгая фильтрация»,
+    // ШАГ 3): владелец получил 44 карточки из 50 при неисчерпанном материале,
+    // и последний раунд не успевал добрать остаток. Предохранители — раунд без
+    // новых карточек, бюджет запросов `maxRecoveryRequests` и время операции.
+    this.maxTopUpRounds = 5,
     this.maxOperationRequests = 0,
     this.maxOperationTokens = 0,
     this.maxOperationSeconds = 0,
@@ -513,7 +522,7 @@ class GenerationPipeline implements GenerationRunner {
         tokenCountCache ?? (_tokenCache ??= ExactTokenCountCache());
     final String key = exactTokenCacheKey(
       account: request.account,
-      systemPrompt: systemPromptGenRuV9,
+      systemPrompt: systemPromptGenRuV10,
       userContent: counted.userContent,
       attachments: counted.attachments,
     );
@@ -521,7 +530,7 @@ class GenerationPipeline implements GenerationRunner {
       key: key,
       load: () => counter.count(
         request.account,
-        systemPrompt: systemPromptGenRuV9,
+        systemPrompt: systemPromptGenRuV10,
         userContent: counted.userContent,
         attachments: counted.attachments,
       ),

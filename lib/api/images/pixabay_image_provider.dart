@@ -18,7 +18,7 @@ class PixabayImageProvider implements ImageProvider {
     required String apiKey,
     Uri? endpoint,
     this.maxResults = 5,
-    this.timeout = const Duration(seconds: 6),
+    this.timeout = const Duration(seconds: 10),
   }) : apiKey = apiKey.trim(),
        endpoint = endpoint ?? Uri.parse('https://pixabay.com/api/');
 

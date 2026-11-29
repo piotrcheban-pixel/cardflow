@@ -11,7 +11,7 @@ import 'package:cardflow/api/prompts/system_prompt.dart';
 void main() {
   group('системный промпт gen-ru-v5', () {
     test('v5 сохранён: текст не пустой и без подстановок Dart', () {
-      expect(systemPromptVersion, 'gen-ru-v9');
+      expect(systemPromptVersion, 'gen-ru-v10');
       expect(systemPromptGenRuV5.trim(), isNotEmpty);
       expect(systemPromptGenRuV5, isNot(contains(r'${')));
     });
@@ -277,7 +277,6 @@ void main() {
 
     test('v9 содержит весь текст v8 без изменений', () {
       expect(systemPromptGenRuV9, startsWith(systemPromptGenRuV8));
-      expect(systemPromptVersion, 'gen-ru-v9');
     });
 
     test('v9 задаёт изображения обеих сторон', () {
@@ -318,6 +317,50 @@ void main() {
         }
       },
     );
+  });
+
+  group('системный промпт gen-ru-v10 (итерация «Строгая фильтрация») ', () {
+    test('версия production и копия в docs совпадают байт в байт', () {
+      expect(systemPromptVersion, 'gen-ru-v10');
+      expect(systemPrompt, systemPromptGenRuV10);
+      final File file = File('docs/prompts/gen-ru-v10.txt');
+      expect(file.existsSync(), isTrue, reason: 'Копия промпта потеряна');
+      expect(
+        systemPromptGenRuV10,
+        file.readAsStringSync(),
+        reason: 'Промпт в коде должен быть дословной копией файла',
+      );
+    });
+
+    test('v10 содержит весь текст v8 без изменений', () {
+      expect(systemPromptGenRuV10, startsWith(systemPromptGenRuV8));
+    });
+
+    test('изображение обязательно для технических и абстрактных понятий', () {
+      for (final fragment in <String>[
+        'ОБЯЗАТЕЛЬНО заполняй image',
+        'прибор, установка, стенд, схема',
+        'physics formula chalkboard',
+        'визуальную метафору',
+        'image = null допустимо только',
+        '«Правило 7» предыдущего раздела устарело',
+        'Пустой image у карточки о техническом или физическом понятии — ошибка',
+      ]) {
+        expect(
+          systemPromptGenRuV10,
+          contains(fragment),
+          reason: 'В промпте v10 нет правила: $fragment',
+        );
+      }
+    });
+
+    test('необязательность изображений v9 в v10 снята', () {
+      expect(
+        systemPromptGenRuV10,
+        isNot(contains('Изображение НЕ обязательно.')),
+        reason: 'противоречие v9 было причиной 15 картинок из 45',
+      );
+    });
   });
 
   group('префикс сообщения стабилен между запросами (ADR-040 §7)', () {

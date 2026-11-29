@@ -17,7 +17,7 @@ class PexelsImageProvider implements ImageProvider {
     required String apiKey,
     Uri? endpoint,
     this.maxResults = 5,
-    this.timeout = const Duration(seconds: 6),
+    this.timeout = const Duration(seconds: 10),
   }) : apiKey = apiKey.trim(),
        endpoint = endpoint ?? Uri.parse('https://api.pexels.com/v1/search');
 

@@ -70,7 +70,7 @@ Future<void> main() async {
     final ProviderRequest request = adapter.buildRequest(
       apiKey: key.trim(),
       model: model,
-      systemPrompt: systemPromptGenRuV9,
+      systemPrompt: systemPromptGenRuV10,
       userContent: userContent,
       maxOutputTokens: maxOutputTokens,
       baseUrl: baseUrl,

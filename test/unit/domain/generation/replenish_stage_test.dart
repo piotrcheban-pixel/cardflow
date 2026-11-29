@@ -55,19 +55,21 @@ void main() {
       final AllocationPlan plan = _plan(<int>[2, 3, 4]);
 
       // Батчи: 900+600, 900+900, 900+1200 = 5400 на проход.
-      expect(tokenBudgetForPlan(plan), 21600);
+      // Срез «Строгая фильтрация»: проходов по умолчанию 5 → 6 проходов в
+      // бюджете (первый + пять доборов).
+      expect(tokenBudgetForPlan(plan), 32400);
       expect(tokenBudgetForPlan(plan, passes: 1), 10800);
       expect(tokenBudgetForPlan(plan, passes: 0), 5400);
     });
 
-    test('политика по умолчанию: три прохода, запросы и время от заказа', () {
+    test('политика по умолчанию: пять проходов, запросы и время от заказа', () {
       final AllocationPlan plan = _plan(<int>[2, 3, 4]);
       const ReplenishPolicy policy = ReplenishPolicy();
 
-      expect(policy.maxPasses, 3);
-      expect(ReplenishPolicy.defaultMaxPasses, 3);
+      expect(policy.maxPasses, 5);
+      expect(ReplenishPolicy.defaultMaxPasses, 5);
       expect(policy.requestsLimit(40), 40);
-      expect(policy.tokenLimit(plan), 21600);
+      expect(policy.tokenLimit(plan), 32400);
       // Срез 10: время операции — max(10 мин, 2 с × заказ), а не константа.
       expect(policy.wallClock, isNull);
       expect(policy.wallClockFor(4), const Duration(minutes: 10));
@@ -351,15 +353,62 @@ void main() {
     });
 
     test(
+      'добор не обрывается после третьего прохода: четвёртый закрывает заказ',
+      () async {
+        // Владелец: 44 карточки вместо 50 при неисчерпанном материале. Модель
+        // отдаёт по одной карточке за проход — трёх проходов не хватало.
+        final AllocationPlan plan = _plan(<int>[2, 2, 2, 2, 2, 2, 2, 2]);
+        final GenerationLedger ledger = _ledgerFor(
+          plan,
+          acceptedByBatch: <int, int>{
+            0: 2,
+            1: 2,
+            2: 2,
+            3: 2,
+            4: 2,
+            5: 2,
+          },
+          causes: <int, ShortfallKind>{
+            6: ShortfallKind.validationRejects,
+            7: ShortfallKind.validationRejects,
+          },
+        );
+        final _FakeLlmPort port = _FakeLlmPort(
+          onGenerate: (CardsBatch batch) => _result(
+            batch,
+            cards: <GeneratedCard>[_cardForBatch(batch, batch.cards.first)],
+          ),
+        );
+
+        final ReplenishOutcome outcome = await _stage(port).run(
+          plan: plan,
+          ledger: ledger,
+          acceptedCards: _cardsOf(plan, <int>[0, 1, 2, 3, 4, 5]),
+        );
+
+        expect(
+          outcome.reason,
+          ReplenishStopReason.complete,
+          reason: 'четвёртый проход добрал остаток, а не был отрезан',
+        );
+        expect(outcome.accepted, 16);
+        expect(outcome.remaining, 0);
+        expect(port.calls.length, 4);
+      },
+    );
+
+    test(
       'бесконечный цикл невозможен: maxPasses останавливает добор',
       () async {
-        final AllocationPlan plan = _plan(<int>[2, 2, 2]);
+        final AllocationPlan plan = _plan(<int>[2, 2, 2, 2, 2]);
         final GenerationLedger ledger = _ledgerFor(
           plan,
           acceptedByBatch: <int, int>{0: 2},
           causes: <int, ShortfallKind>{
             1: ShortfallKind.providerError,
             2: ShortfallKind.providerError,
+            3: ShortfallKind.providerError,
+            4: ShortfallKind.providerError,
           },
         );
         // Модель каждый раз возвращает ровно одну карточку — заказ не закрыть.
@@ -379,12 +428,12 @@ void main() {
         expect(outcome.reason, ReplenishStopReason.maxPasses);
         expect(
           outcome.passes.length,
-          3,
+          5,
           reason: 'не больше maxPasses проходов',
         );
-        expect(port.calls.length, 3);
-        expect(outcome.accepted, 5);
-        expect(outcome.unfilledSlots, 1);
+        expect(port.calls.length, 5);
+        expect(outcome.accepted, 7);
+        expect(outcome.unfilledSlots, 3);
         expect(outcome.stage, GenerationStage.partial);
         expect(outcome.isComplete, isFalse);
       },

@@ -74,7 +74,7 @@ void main() {
 
   GenerationPipeline pipeline({
     TokenCalibrationStore? calibration,
-    int maxTopUpRounds = 4,
+    int maxTopUpRounds = 5,
     int maxOperationRequests = 0,
   }) {
     caller = FakeGenerationCaller();

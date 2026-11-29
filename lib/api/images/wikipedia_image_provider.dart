@@ -21,7 +21,7 @@ class WikipediaImageProvider implements ImageProvider {
     this.thumbWidth = 800,
     this.userAgent =
         'CardFlow/1.0 (https://github.com/piotrcheban-pixel/cardflow)',
-    this.timeout = const Duration(seconds: 6),
+    this.timeout = const Duration(seconds: 10),
   });
 
   /// HTTP-клиент.
