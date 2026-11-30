@@ -19,6 +19,7 @@
 library;
 
 import 'dart:convert';
+import 'dart:developer' as developer;
 
 import 'package:cardflow/api/generation/card_json_schema.dart';
 import 'package:cardflow/api/generation/generation_images.dart';
@@ -35,6 +36,7 @@ import 'package:cardflow/domain/generation/generation_request_budget.dart';
 import 'package:cardflow/domain/generation/generation_chunk_planner.dart';
 import 'package:cardflow/domain/generation/generation_plan.dart';
 import 'package:cardflow/domain/generation/model_capabilities.dart';
+import 'package:cardflow/domain/generation/plan/quota_planner.dart';
 import 'package:cardflow/domain/generation/plan/selected_units.dart';
 import 'package:cardflow/domain/generation/plan/unit_builder.dart';
 import 'package:cardflow/domain/generation/prompt_only_request.dart';
@@ -66,16 +68,26 @@ GenerationPlanBuilder generationPlanBuilderFor(
       ),
       catalogLineBuilder: base.planner.catalogLineBuilder,
     ),
+    quotaDiagnostics: base.quotaDiagnostics,
   );
 }
 
 /// Собирает [GenerationPlan] из разобранных документов и вложений.
 class GenerationPlanBuilder {
   /// Создаёт сборщик плана.
-  const GenerationPlanBuilder({this.planner = const GenerationChunkPlanner()});
+  const GenerationPlanBuilder({
+    this.planner = const GenerationChunkPlanner(),
+    this.quotaDiagnostics,
+  });
 
   /// Планировщик (несёт общий оценщик токенов).
   final GenerationChunkPlanner planner;
+
+  /// Диагностический приёмник сообщений планировщика квот (debug).
+  ///
+  /// Это не пользовательское предупреждение о недоборе: недобор выяснится по
+  /// факту в P4. Сюда попадает только «stretch» — квоты выше оценки.
+  final void Function(String message)? quotaDiagnostics;
 
   /// Оценщик единиц содержимого (тот же, что у планировщика).
   ContentTokenEstimator get estimator => planner.estimator;
@@ -199,6 +211,23 @@ class GenerationPlanBuilder {
             ),
           ),
         );
+    // P2: квоты по юнитам. Оценка ёмкости — только для UI; план всегда
+    // добирает до N, если пригодный материал есть (capPlanning — предпочтение).
+    final int quotaTarget = requestedCards ?? requestedCardCount(wishes) ?? 0;
+    final PlanResult quotaResult = planQuotas(
+      units: units.units,
+      requestedCards: quotaTarget,
+    );
+    if (quotaResult is QuotaPlan && quotaResult.stretchCount > 0) {
+      final String message =
+          'квоты: stretch=${quotaResult.stretchCount}, '
+          'оценка=${quotaResult.estimatedCapacity}, цель=$quotaTarget';
+      quotaDiagnostics?.call(message);
+      assert(() {
+        developer.log(message, name: 'cardflow.generation.quota');
+        return true;
+      }());
+    }
     return planner
         .plan(
           inventory: inventory,
@@ -211,7 +240,7 @@ class GenerationPlanBuilder {
           nativeCount: nativeCount,
           inputTokenSource: inputTokenSource ?? nativeCount?.source,
         )
-        .withPlanData(units: units);
+        .withPlanData(units: units, quotas: quotaResult);
   }
 
   /// Строит план генерации без материалов (prompt-only, ADR-024).

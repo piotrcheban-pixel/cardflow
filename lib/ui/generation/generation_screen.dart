@@ -1737,20 +1737,29 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
   }
 
   /// Строка «запрошено/достижимо» под оценкой токенов (TASK 03).
+  ///
+  /// P2: перед планом — предварительная оценка с `≈` («если фактов больше,
+  /// получится N»). Оценка не ограничивает запуск: план всё равно на N.
   String _planSummary(AppLocalizations l10n, GenerationPlan plan) {
+    final String planLine;
     if (plan.requestedCards > 0) {
-      return l10n.generationPlanPreview(
+      planLine = l10n.generationPlanPreview(
         plan.chunks.length,
         plan.plannedRequests,
         plan.requestedCards,
         plan.achievableCards,
       );
+    } else {
+      planLine = l10n.generationPlanPreviewAuto(
+        plan.chunks.length,
+        plan.plannedRequests,
+        plan.achievableCards,
+      );
     }
-    return l10n.generationPlanPreviewAuto(
-      plan.chunks.length,
-      plan.plannedRequests,
-      plan.achievableCards,
-    );
+    final int? capacity = plan.quotaCapacity;
+    if (capacity == null || plan.requestedCards <= 0) return planLine;
+    return '${l10n.generationPlanEstimate(capacity, plan.requestedCards)}\n'
+        '$planLine';
   }
 
   /// Предупреждения плана до запуска: реальные причины ограничений.

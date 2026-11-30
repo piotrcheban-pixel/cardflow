@@ -18,6 +18,7 @@ import 'package:cardflow/domain/generation/generation_budget.dart';
 import 'package:cardflow/domain/generation/generation_pricing.dart';
 import 'package:cardflow/domain/generation/input_planner.dart';
 import 'package:cardflow/domain/generation/model_capabilities.dart';
+import 'package:cardflow/domain/generation/plan/quota_planner.dart';
 import 'package:cardflow/domain/generation/plan/selected_units.dart';
 
 /// Режим плана: по материалам или только по теме пользователя (ADR-024).
@@ -673,6 +674,7 @@ class GenerationPlan {
     this.inputPlan,
     this.allocation,
     this.units,
+    this.quotas,
     this.reasoningReserveTokens = 0,
   }) : assert(requestedCards >= 0),
        assert(reasoningReserveTokens >= 0),
@@ -729,6 +731,24 @@ class GenerationPlan {
   /// Это единственный источник текста и `<outline>` для нового пути: сборщик
   /// промпта получает юниты, а не документ целиком.
   final SelectedUnits? units;
+
+  /// Результат планировщика квот P2; `null` — квоты не строились.
+  ///
+  /// `QuotaPlan` — Σtarget == N; `PlanInfeasible` — пригодного материала нет.
+  /// `capEstimate` внутри — только оценка для UI, не предел.
+  final PlanResult? quotas;
+
+  /// Оценка ёмкости из квот (M для строки «Предварительно ≈ M»).
+  int? get quotaCapacity => switch (quotas) {
+    final QuotaPlan plan => plan.estimatedCapacity,
+    _ => null,
+  };
+
+  /// Сколько карточек назначено сверх предварительной оценки (диагностика).
+  int get quotaStretchCount => switch (quotas) {
+    final QuotaPlan plan => plan.stretchCount,
+    _ => 0,
+  };
 
   /// Резерв на токены рассуждения reasoning-модели (§3.4), токенов.
   ///
@@ -888,6 +908,7 @@ class GenerationPlan {
     InputPlan? inputPlan,
     List<PlannedChunk>? chunks,
     SelectedUnits? units,
+    PlanResult? quotas,
   }) => GenerationPlan(
     validity: validity,
     estimate: estimate,
@@ -904,6 +925,7 @@ class GenerationPlan {
     inputPlan: inputPlan ?? this.inputPlan,
     allocation: allocation,
     units: units ?? this.units,
+    quotas: quotas ?? this.quotas,
     reasoningReserveTokens: reasoningReserveTokens,
   );
 

@@ -1352,6 +1352,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get generationCardsCountTooLarge => 'Слишком большое число';
 
   @override
+  String generationPlanEstimate(int capacity, int requested) {
+    return 'Предварительно ≈ $capacity карточек в этом разделе. План на $requested — если фактов больше, получится $requested.';
+  }
+
+  @override
   String generationPlanPreview(
     int chunks,
     int requests,

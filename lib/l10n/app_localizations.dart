@@ -2197,6 +2197,12 @@ abstract class AppLocalizations {
   /// **'Слишком большое число'**
   String get generationCardsCountTooLarge;
 
+  /// Оценка ёмкости до запуска (P2): M — только предварительная оценка с ≈; план на N — без ≈ и без обещания недобора.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предварительно ≈ {capacity} карточек в этом разделе. План на {requested} — если фактов больше, получится {requested}.'**
+  String generationPlanEstimate(int capacity, int requested);
+
   /// Предпросмотр плана до запуска: части входа, партии, заказ/в плане (7.20).
   ///
   /// In ru, this message translates to:

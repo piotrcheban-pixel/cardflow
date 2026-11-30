@@ -1708,6 +1708,18 @@
   "@generationCardsCountTooLarge": {
     "description": "Валидация: количество карточек не помещается в технический предел int (TASK 03)."
   },
+  "generationPlanEstimate": "Предварительно ≈ {capacity} карточек в этом разделе. План на {requested} — если фактов больше, получится {requested}.",
+  "@generationPlanEstimate": {
+    "description": "Оценка ёмкости до запуска (P2): M — только предварительная оценка с ≈; план на N — без ≈ и без обещания недобора.",
+    "placeholders": {
+      "capacity": {
+        "type": "int"
+      },
+      "requested": {
+        "type": "int"
+      }
+    }
+  },
   "generationPlanPreview": "План: частей входа — {chunks}, партий — {requests}; запрошено — {requested}, в плане — {achievable}",
   "@generationPlanPreview": {
     "description": "Предпросмотр плана до запуска: части входа, партии, заказ/в плане (7.20).",
