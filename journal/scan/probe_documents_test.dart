@@ -63,10 +63,8 @@ void main() {
                 await file.readAsBytes(),
                 fileName: name,
               )
-            : await const PdfParser(maxImages: 0).parse(
-                await file.readAsBytes(),
-                fileName: name,
-              );
+            : await const PdfParser(maxImages: 0)
+                  .parse(await file.readAsBytes(), fileName: name);
         watch.stop();
         final Map<String, int> titleCounts = <String, int>{};
         for (final ParsedSection section in document.sections) {

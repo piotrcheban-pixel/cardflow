@@ -20,22 +20,27 @@ void main() {
     final String text =
         'Text page with hydraulics formulas and examples.\nSecond line.';
     final bytes = buildPdfPages(<String>['', '', text, text, text]);
-    final List<PdfScanPageRender> analysisPages =
-        await const PdfScanRenderer(maxWidth: 640, maxPages: 5).renderPages(
-          bytes,
-          fileName: 't.pdf',
-          maxPages: 5,
-        );
+    final List<PdfScanPageRender> analysisPages = await const PdfScanRenderer(
+      maxWidth: 640,
+      maxPages: 5,
+    ).renderPages(bytes, fileName: 't.pdf', maxPages: 5);
     for (final PdfScanPageRender page in analysisPages) {
-      stdout.writeln('ANALYSIS|${page.pageNumber} ${page.width}x${page.height} ${analyzeScanPage(page.bytes)}');
+      stdout.writeln(
+        'ANALYSIS|${page.pageNumber} ${page.width}x${page.height} ${analyzeScanPage(page.bytes)}',
+      );
     }
     final List<PdfScanPageRender> pages =
-        await const PdfScanRenderer(maxPages: 5, maxCandidates: 5)
-            .renderBestPages(bytes, fileName: 't.pdf', maxPages: 5)
-            .then((PdfScanBestPages best) {
-              stdout.writeln('best: total=${best.totalPages} pages=${best.pages.map((p) => p.pageNumber).toList()} candidates=${best.candidatePages}');
-              return best.pages;
-            });
+        await const PdfScanRenderer(
+          maxPages: 5,
+          maxCandidates: 5,
+        ).renderBestPages(bytes, fileName: 't.pdf', maxPages: 5).then((
+          PdfScanBestPages best,
+        ) {
+          stdout.writeln(
+            'best: total=${best.totalPages} pages=${best.pages.map((p) => p.pageNumber).toList()} candidates=${best.candidatePages}',
+          );
+          return best.pages;
+        });
     stdout.writeln('выбрано: ${pages.map((p) => p.pageNumber).toList()}');
     for (final PdfScanPageRender page in pages) {
       stdout.writeln(
@@ -46,5 +51,3 @@ void main() {
     }
   }, timeout: const Timeout(Duration(minutes: 5)));
 }
-
-

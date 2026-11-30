@@ -46,7 +46,8 @@ void main() {
       );
     }
     for (final PdfScanPage page in scan.pages) {
-      File('journal/scan/prepared-page-${page.pageNumber}.jpg').writeAsBytesSync(page.bytes);
+      File('journal/scan/prepared-page-${page.pageNumber}.jpg')
+          .writeAsBytesSync(page.bytes);
     }
     final List<GenerationAttachment> attachments = scan.attachments();
     final int totalBytes = attachments.fold(
@@ -69,5 +70,3 @@ File? _find(String needle) {
   }
   return null;
 }
-
-

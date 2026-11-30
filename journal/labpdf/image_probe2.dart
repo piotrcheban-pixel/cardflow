@@ -107,8 +107,5 @@ Future<void> main() async {
     }
   }
   dio.close(force: true);
-  stdout.writeln(
-    '\nИТОГ: $found из ${queries.length} за ${totalMs ~/ 1000} с',
-  );
+  stdout.writeln('\nИТОГ: $found из ${queries.length} за ${totalMs ~/ 1000} с');
 }
-

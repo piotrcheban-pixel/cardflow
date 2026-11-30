@@ -18,4 +18,3 @@ void main(List<String> args) {
   File('docs/prompts/$version.txt').writeAsStringSync(text);
   stdout.writeln('Записано: docs/prompts/$version.txt (${text.length} симв.)');
 }
-

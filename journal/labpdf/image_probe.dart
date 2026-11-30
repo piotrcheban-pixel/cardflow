@@ -154,7 +154,11 @@ Future<void> main() async {
     totalMs += ms;
     if (image != null) {
       found++;
-      byProvider.update(image.provider ?? '?', (int v) => v + 1, ifAbsent: () => 1);
+      byProvider.update(
+        image.provider ?? '?',
+        (int v) => v + 1,
+        ifAbsent: () => 1,
+      );
       stdout.writeln(
         'OK   ${entry.query} → ${image.provider} '
         '${image.mediaType.name} ${image.bytes.length}B '
@@ -174,4 +178,3 @@ Future<void> main() async {
     'среднее ${totalMs ~/ queries.length} мс, провайдеры: $byProvider',
   );
 }
-

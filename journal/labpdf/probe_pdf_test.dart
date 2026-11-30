@@ -32,10 +32,8 @@ void main() {
     const String wishes =
         'Сделай 20 карточек только по лабораторной работе № 5';
     stdout.writeln('Файл: ${file.path}');
-    final ParsedDocument document = await const PdfParser(maxImages: 0).parse(
-      await file.readAsBytes(),
-      fileName: file.uri.pathSegments.last,
-    );
+    final ParsedDocument document = await const PdfParser(maxImages: 0)
+        .parse(await file.readAsBytes(), fileName: file.uri.pathSegments.last);
     stdout.writeln(
       'Страниц: ${document.metadata.pageCount}, разделов: '
       '${document.sections.length}, символов: ${document.text.length}',

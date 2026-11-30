@@ -21,10 +21,8 @@ void main() {
   test('гидравлика: § 76 и соседи', () async {
     final File? file = _find('Гидравлика_и_аэродинамика');
     if (file == null) return;
-    final ParsedDocument document = await const PdfParser(maxImages: 0).parse(
-      await file.readAsBytes(),
-      fileName: file.uri.pathSegments.last,
-    );
+    final ParsedDocument document = await const PdfParser(maxImages: 0)
+        .parse(await file.readAsBytes(), fileName: file.uri.pathSegments.last);
     // Показываем заголовки вокруг § 76 в исходном документе.
     final List<ParsedSection> around = <ParsedSection>[
       for (final ParsedSection section in document.sections)
