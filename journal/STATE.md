@@ -66,11 +66,14 @@
 проверкой формата tracked-файлов: в `journal/` нашлись 9 неформатированных
 probe-скриптов (`2c288bd`) и 3 `info prefer_interpolation_to_compose_strings`
 в `journal/scan/probe_pages_test.dart` (`edf030d`) — оба класса валили job
-`quality`, хотя `lib test tool` были чисты. Прогон `46524145899`: **8/9 job
-success** (quality, test ×3 ОС, build linux/windows/android/ios);
-`build macos --release` упал на 4:16 — тот же Dart собрался на iOS/Windows/
-Linux, а в прошлом зелёном прогоне macOS собирался: инфраструктурный сбой,
-прогон перезапущен новым push (номер зелёного — в отчёте шага).
+`quality`, хотя `lib test tool` были чисты. Прогоны: `46524145899` — **8/9**
+(quality, тесты ×3 ОС и сборки linux/windows/android/ios зелёные;
+`build macos --release` — инфраструктурный сбой, тот же код собрался в
+соседнем прогоне); `46529403864` — **8/9** (`build macos` зелёный, но
+`build ios` не получил macOS-раннер: job отменён через 15 минут ожидания, ни
+один шаг не выполнялся — `runner_name` пуст). Покрытие в ubuntu-job —
+**90,9 %** (29985/32971), порог 80 % пройден. Финальный прогон — после этой
+записи; зелёный номер — в отчёте шага.
 
 **Следующий шаг:** по указанию Lead. P5 (Quality Gate поверх конвейера) не
 начиналась. До production-интеграции цикла остаются: поставщик
