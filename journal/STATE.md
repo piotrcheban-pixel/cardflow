@@ -1,6 +1,50 @@
 # STATE — текущее состояние CardFlow
 
-**2026-11-30:** диагностика generation-baseline выполнена: путь, причины и замер сняты (`docs/analysis/generation-baseline.md`); корпус 200 карточек ждёт очистки и не коммитится; P4-цикл в коде, но к production не подключён.
+**2026-11-30:** P1 (смысловые юниты и охват пожеланий) закоммичен; P2 — следующий шаг. P4-цикл в коде, к production не подключён; незакоммиченная P4-проводка в `stash@{0}`.
+
+## P1: смысловые юниты документа и жёсткий охват (2026-11-30)
+
+**Задача.** Жалоба владельца: «прошу карточки по лабораторной работе №5 — получаю
+по всему документу». Материал резался по разделам парсера/страницам, «Вопросы к
+работе» и «Порядок выполнения» не были отдельными единицами. P1 выполнен первым
+(до количества), как разрешил владелец; решения — ADR-064.
+
+**Сделано (TDD red → green):**
+- **`Unit`** (`lib/domain/generation/plan/unit.dart`): `{id, fileId, fileName,
+  headingPath, pageFrom, pageTo, charStart, charEnd, tokenEstimate, mass, kind,
+  text}`; `id` — FNV-1a-хэш `(fileId, headingPath, ordinal)`. Виды: theory/task/
+  formula/table/questions/procedure/service. Вес: questions > 0, procedure 0,3,
+  service 0; содержательные — объём × плотность маркеров (`UnitMetrics`).
+- **`UnitBuilder`**: границы работ — `DocumentStructureTracker`, внутри работы —
+  смысловые подразделы («Цель работы», «Порядок выполнения», «Вопросы к работе»,
+  «Контрольные вопросы», …); сомнение questions/service — в пользу questions.
+- **`SelectedUnits`** — единственный источник текста и `<outline>`;
+  `buildGenerationUserContentFromUnits(List<Unit>, …)` не принимает документ.
+- **`WishesUnitResolution`** (`resolved | notFound | ambiguous`): при разных
+  файлах/непересекающихся страницах возвращаются варианты, первый не выбирается.
+- **`unit_chunker`**: часть — подстрока `unit.text`, текст соседа невозможен.
+- **`GenerationPlan.units`** несёт `SelectedUnits`; `GenerationPlanBuilder`
+  прикладывает юниты, старую раскладку не меняет. Схема A8.4 не расширена
+  `source_unit_id`; `source_excerpt` обязателен.
+- **Трекер (отдельный коммит):** работы, озаглавленные цитатой (реальная
+  методичка), распознаются; цитата после «ЛАБОРАТОРНАЯ РАБОТА №N» — подзаголовок.
+  В `.txt`-фикстуре нет страниц: `pageFrom/pageTo = null`, без догадок.
+
+**Красные фазы:** `lab_works_structure_test` — **Expected: <5>, Actual: <0>**
+(один безымянный раздел); тесты юнитов до реализации не компилировались
+(отсутствовали `Unit`/`UnitBuilder`). Зелёные: P1-тесты — **22 passed**;
+полный `fvm flutter test --no-pub` — **3618 passed + 27 skipped, exit 0**;
+`fvm flutter analyze --no-pub lib test` — **No issues found!**;
+`fvm dart format --set-exit-if-changed lib test` — **0 changed**.
+
+**Коммиты:** `9f644f3` (трекер: работы-цитаты), `1fcfc28` (юниты, промпт,
+резолвер, чанкер, тесты, ADR-064). P4-проводка в `stash@{0}` (не входит).
+Незакоммиченные WIP-файлы image cache убраны в `work/wip-image-cache/`, чтобы
+analyze был чистым; к P1/P2 отношения не имеют.
+
+**Следующий шаг:** P2 — `quota_planner` (PlanResult, capEstimate/capPlanning,
+stretch, Σq=N), перевод `GenerationPlanBuilder` на `PlanResult`, строка
+`generationPlanEstimate`, калибровка на 1 документе.
 
 ## P4: цикл раундов, адаптивный добор и конвейер приёмки (2026-11-30)
 

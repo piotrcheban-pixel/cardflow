@@ -166,7 +166,16 @@ CardFlow — кроссплатформенное нативное Flutter-пр�
   `lib/ui/generation/generation_plan_details.dart`; ручные характеристики —
   `ProviderAccount.withConfiguredCapabilities` + `model_capability_section.dart`.
   Документация — `docs/generation-planning.md`; сверка discovery 2026-11-21 —
-  ADR-039 §6a. Схема A8.4 v9 содержит независимые изображения сторон —
+  ADR-039 §6a. **Смысловые юниты и охват пожеланий (P1, ADR-064):**
+  `lib/domain/generation/plan/unit.dart` (`Unit`, `UnitKind`, `UnitMetrics`),
+  `unit_builder.dart` (границы работ — `DocumentStructureTracker`, включая
+  работы-цитаты; внутри — смысловые подразделы), `selected_units.dart`
+  (единственный источник текста и `<outline>`), `wishes_unit_resolver.dart`
+  (`resolved | notFound | ambiguous`, варианты без угадывания),
+  `unit_chunker.dart` (часть не пересекает границу юнита). `GenerationPlan.units`
+  несёт `SelectedUnits`; сборщик `buildGenerationUserContentFromUnits` не
+  принимает документ целиком. Схема A8.4 не расширяется `source_unit_id`:
+  источник проставляет приложение; `source_excerpt` обязателен. Схема A8.4 v9 содержит независимые изображения сторон —
   `question_image_ids`/`answer_image_ids` и необязательный `image` со `side`
   (ADR-042); `image_id`/`image_query` — только legacy v5–v8; проверка схемы — поштучно (`CardResponseSchema.splitValid`): одна плохая
   карточка не отбрасывает фрагмент. Контентные правила и мягкие проверки качества A8.4/A8.1 —
