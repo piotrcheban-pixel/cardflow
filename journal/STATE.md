@@ -1,6 +1,52 @@
 # STATE — текущее состояние CardFlow
 
-**2026-11-30:** P1 (смысловые юниты и охват пожеланий) закоммичен; P2 — следующий шаг. P4-цикл в коде, к production не подключён; незакоммиченная P4-проводка в `stash@{0}`.
+**2026-11-30:** P1 и P2 закоммичены: смысловые юниты, охват пожеланий и планировщик квот без скрытого предела ёмкости. P4-цикл в коде, к production не подключён; незакоммиченная P4-проводка в `stash@{0}`.
+
+## P2: планировщик квот без скрытого предела ёмкости (2026-11-30)
+
+**Задача.** План на N карточек, который **никогда** не отказывает из-за
+предварительной оценки объёма. `capEstimate` — только UI («≈ M»);
+`capPlanning` — только предпочтение первой раскладки; единственная граница
+исчерпания — эмпирическая P4. Решения — ADR-065.
+
+**Сделано:**
+- **`lib/domain/generation/plan/quota_planner.dart`**:
+  `sealed PlanResult` → `QuotaPlan(entries, estimatedCapacity, stretchCount)` |
+  `PlanInfeasible(noMaterial)`; `GenerationQuota {unitId, target, stretch,
+  eligible}`. `capEstimate = ceil(usableChars / 140 · d)`,
+  `d = clamp(1+0,2·(маркеры/1000−2), 0,6, 2,0)`;
+  `capPlanning = capEstimate·1,5+2`. Шаги 0–5: eligible (mass > 0, текст,
+  не service) → floor 1 / топ-N при N < K → остаток по массе (наибольшие
+  остатки) → вода наверх (предпочтение, не отсечение) → страховочный stretch.
+  `Σtarget == N` при пригодном материале; `N=0` — пустой план, не ошибка;
+  service не получает квоту ни при каком N. `stretchCount = max(0, N − Σcap)`.
+- **`GenerationPlan.quotas`** + `quotaCapacity`/`quotaStretchCount`;
+  `GenerationPlanBuilder` прикладывает `PlanResult`, старую раскладку не меняет.
+  При `stretchCount > 0` — debug-лог и опциональный `quotaDiagnostics`
+  (не пользовательское предупреждение о недоборе).
+- **UI:** ARB `generationPlanEstimate` — «Предварительно ≈ {M} карточек в этом
+  разделе. План на {N} — если фактов больше, получится {N}»; строка до запуска
+  под планом, оценка с `≈`, план без.
+- **Калибровка:** `docs/analysis/capacity-calibration.md` — **1 документ**
+  (`lab_works_extract.txt`, нехватка фикстур), `C=140` не подкручивался;
+  оценка 433 против 49 принятых в офлайн-baseline (`ŷ=0,563 < 0,8`) —
+  зафиксировано как верхняя оценка, не прогноз.
+
+**Красная фаза (compile-level, новый API):** `quota_planner_test` без
+`quota_planner.dart` — `Method not found: 'planQuotas'`, `'QuotaPlan' isn't a
+type`, `'PlanInfeasible' isn't a type`. **Зелёные:** quota/planner/builder/ARB —
+**13 passed**; полный `fvm flutter test --no-pub` — **3631 passed + 27 skipped,
+exit 0** (`.dsh-p2-full-test.log`); `fvm flutter analyze --no-pub lib test tool`
+— **No issues found!**; `fvm dart format --set-exit-if-changed lib test` —
+**0 changed**. Полный `fvm flutter analyze` — только 3 pre-existing `info` в
+`journal/scan/probe_pages_test.dart` (не менялся).
+
+**Коммиты:** `e5e57d3` (код+тесты+ADR-065+калибровка) и docs-коммит
+STATE/AGENTS; P4-проводка остаётся в `stash@{0}`.
+
+**Следующий шаг:** по указанию Lead. P3/P4 уже в коде; production-проводка квот
+в P4 (`GenerationQuotas` из `QuotaPlan`) — отдельный шаг после решения по
+старому `ReplenishStage` (L264–L267).
 
 ## P1: смысловые юниты документа и жёсткий охват (2026-11-30)
 
@@ -38,9 +84,11 @@
 `fvm dart format --set-exit-if-changed lib test` — **0 changed**.
 
 **Коммиты:** `9f644f3` (трекер: работы-цитаты), `1fcfc28` (юниты, промпт,
-резолвер, чанкер, тесты, ADR-064). P4-проводка в `stash@{0}` (не входит).
-Незакоммиченные WIP-файлы image cache убраны в `work/wip-image-cache/`, чтобы
-analyze был чистым; к P1/P2 отношения не имеют.
+резолвер, чанкер, тесты, ADR-064), `2d61276` (STATE/AGENTS). P4-проводка в
+`stash@{0}` (не входит).
+Незакоммиченные WIP-файлы image cache вынесены за пределы репозитория
+(`%TEMP%\cardflow-wip-image-cache`), чтобы analyze был чистым; к P1/P2
+отношения не имеют.
 
 **Следующий шаг:** P2 — `quota_planner` (PlanResult, capEstimate/capPlanning,
 stretch, Σq=N), перевод `GenerationPlanBuilder` на `PlanResult`, строка
