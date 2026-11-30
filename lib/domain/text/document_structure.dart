@@ -398,7 +398,25 @@ class DocumentStructureTracker {
       );
     }
 
-    for (final String line in cleaned) {
+    for (var index = 0; index < cleaned.length; index++) {
+      // Работа может быть озаглавлена цитатой, а не «Лабораторная работа №N»:
+      // в реальной методичке заголовок работы — «Цепь синусоидального тока…»,
+      // и без этого правила весь документ оставался одним безымянным разделом
+      // (факт: пожелание «только работа №5» не сужало материал).
+      final _QuotedWorkHeading? quoted = _quotedWorkHeadingAt(cleaned, index);
+      if (quoted != null) {
+        if (chunkLines != null) {
+          flush();
+        }
+        _work = quoted.title;
+        _chapter = null;
+        _section = null;
+        _headingPage = page;
+        chunkLines = <String>[];
+        index = quoted.endIndex;
+        continue;
+      }
+      final String line = cleaned[index];
       final DocumentHeading heading = detectDocumentHeading(
         line,
         markdown: markdownHeadings,
@@ -523,6 +541,63 @@ class DocumentStructureTracker {
     }
   }
 
+  /// Заголовок работы, оформленный цитатой.
+  ///
+  /// В методичках заголовок работы часто дан как название темы: «Цепь
+  /// синусоидального тока…». Это не «Лабораторная работа №N», но это граница
+  /// работы: следующая цитата с «Цель работы:» открывает следующую работу.
+  static _QuotedWorkHeading? _quotedWorkHeadingAt(
+    List<String> lines,
+    int index,
+  ) {
+    final String first = lines[index].trimLeft();
+    if (!first.startsWith('«') && !first.startsWith('"')) return null;
+    // Цитата сразу после заголовка работы — это подзаголовок той же работы
+    // («ЛАБОРАТОРНАЯ РАБОТА №5» + «Исследование двигателя»), а не новая работа.
+    for (var previous = index - 1; previous >= 0; previous--) {
+      final String line = lines[previous].trim();
+      if (line.isEmpty) continue;
+      if (detectDocumentHeading(line).isWork) return null;
+      break;
+    }
+    final StringBuffer buffer = StringBuffer();
+    var endIndex = index;
+    for (var i = index; i < lines.length && i <= index + 2; i++) {
+      final String part = lines[i].trim();
+      if (i > index) buffer.write(' ');
+      buffer.write(part);
+      endIndex = i;
+      if (part.contains('»') || (i > index && part.endsWith('"'))) break;
+    }
+    String title = buffer
+        .toString()
+        .replaceAll(RegExp(r'[ \t]+'), ' ')
+        .trim()
+        .replaceFirst(RegExp(r'^[«"]'), '')
+        .replaceFirst(RegExp(r'[»"]\.?$'), '')
+        .trim();
+    if (title.length < 10 || title.split(RegExp(r'\s+')).length < 2) {
+      return null;
+    }
+    // Цитата — заголовок работы, только если за ней идёт содержательный блок
+    // работы, а не просто цитата в абзаце.
+    var looked = 0;
+    for (var i = endIndex + 1; i < lines.length && looked < 3; i++) {
+      final String next = lines[i].trim();
+      if (next.isEmpty) continue;
+      looked++;
+      final String lower = next.toLowerCase();
+      if (lower.startsWith('цель работы') ||
+          lower.startsWith('цель:') ||
+          lower.startsWith('содержание работы') ||
+          lower.startsWith('порядок выполнения') ||
+          lower.startsWith('вопросы к работе')) {
+        return _QuotedWorkHeading(title: title, endIndex: endIndex);
+      }
+    }
+    return null;
+  }
+
   /// Удаляет строки-номера страниц в начале и конце страницы.
   ///
   /// Номера страниц в PDF попадают в текстовый слой первой строкой (факт: у
@@ -552,4 +627,12 @@ class DocumentStructureTracker {
     if (dropped > 0) onNoiseDropped?.call(dropped);
     return result;
   }
+}
+
+/// Заголовок работы-цитаты и последняя строка заголовка.
+class _QuotedWorkHeading {
+  const _QuotedWorkHeading({required this.title, required this.endIndex});
+
+  final String title;
+  final int endIndex;
 }
