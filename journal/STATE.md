@@ -1,5 +1,74 @@
 # STATE — текущее состояние CardFlow
 
+## P4: цикл раундов, адаптивный добор и конвейер приёмки (2026-11-30)
+
+**Задача:** доводить сумму до плана и останавливаться только по фактам:
+раунды, fewFacts/exhausted, перераспределение квот, приёмка после всех
+стадий. Шаг P4 серии; архитектурная зависимость P1/P2 зафиксирована:
+`QuotaPlan`/P2 в репозитории отсутствует, P4 не строит планировщик.
+Ограничения L264–L267; коммит `d3818b7`.
+
+**Факты старта:** ветка `main`, `HEAD = 7c79db4`, отслеживаемое дерево
+чистое; Flutter 3.47.9 / Dart 3.13.7 (FVM); baseline
+`test/unit/domain/generation/coverage` — 34 passed, полный baseline P3 —
+3553 passed + 27 skipped. P4 не запускает цикл с некорректным DTO:
+`GenerationQuotas` бросает `ArgumentError`, а `PlanInfeasible(noMaterial)` —
+ответственность P2.
+
+**Сделано (TDD red → green):**
+- **Домен** `lib/domain/generation/acceptance/`:
+  `CardAcceptancePipeline` (пустой список запрещён; карточка принята только
+  после всех стадий), `GenerationQuotas` (Σmᵢ = N; planned=0 только с пустыми
+  квотами), `QuotaLedger` (initial/active/remaining; остаток неотрицательный;
+  перераспределение по activeTarget; инвариант Σremaining = N − accepted),
+  `GenerationRoundLoop` (maxRounds = 2, первый раунд = N, `topUpPerRoundCap`
+  только для добора, распределение requestNext по положительным remaining
+  методом наибольших остатков), `GenerationRoundResult` (фактическая `yHat`
+  без clamp; `generatorCalls`/`httpCalls`/`requestedTotal`/`accepted`/`rounds`
+  раздельно).
+- **Приёмка по юниту:** принимается не больше
+  `min(UnitCardRequest.requested, remainingByUnit)`; перепроизводство модели
+  не заполняет квоты других юнитов и не делает remaining отрицательным.
+- **fewFacts:** серия только `fewFacts == true` **и** 0 карточек; один
+  `expandedRetry` на эпизод, второй — `exhausted` + перераспределение остатка.
+  Quality Gate/Schema/Structural-отказы серию не увеличивают, юнит не
+  исчерпывают, якоря не исключают. expandedRetry передаёт полный
+  coverage-блок и флаг стратегии; текст инструкции — адаптер/P5.
+- **Остановка:** `done → exhaustedMaterial → maxRounds → nothingToRequest`
+  (`nothingToRequest` — защитная ветвь для валидного плана).
+- **Обратная связь:** `CoverageState` хранит
+  `CoverageRejection{unitId, frontHash, reason}`; `<coverage>` следующего
+  раунда для юнита показывает `hash — reason`; статусы элементов не меняются.
+- **Стадии:** API-адаптеры `SchemaCardStage` (`CardResponseSchema`, канон
+  A8.4) и `StructuralCardStage` (существующий `CardValidator`); новых
+  `CardReasonCode`, UI-правок и production-проводки нет.
+- **P4 не подключался** к `GenerationPipeline`; старый `ReplenishStage`
+  (`maxTopUpRounds = 5`) не менялся.
+
+**Красная фаза (assertion-level):** `.dsh-p4-red.log` — **23 passed /
+30 failed** (пустой pipeline не бросал, невалидный DTO принимался, цикл
+возвращал нули вместо чисел). **Зелёный целевой:** **54 passed**
+(`.dsh-p4-green-targeted3.log`). Ключевые числа: yield 0.6/N=50 → `[50,34]`,
+50 accepted, 84 requested, done; yield 0.3 → `[50,40]`, 27 accepted,
+shortfall 23, maxRounds; capEstimate=18 → первый запрос 50; fewFacts
+A30/B20 → 3 вызова, 110 requested, rounds 1; все exhausted после второго
+раунда → exhaustedMaterial; не более 4 вызовов за волну; httpCalls ≠
+generatorCalls.
+
+**Чем проверено:** `fvm dart format lib test` → применён, затем
+`--set-exit-if-changed` → **0 changed** (790 файлов);
+`fvm flutter analyze --no-pub lib test tool` → **No issues found!**
+(`.dsh-p4-analyze-final.log`); полный `fvm flutter test --no-pub` →
+**3607 passed + 27 skipped, exit 0** (`.dsh-p4-full-test-final.log`,
++54 теста к baseline P3). Живой прогон API не проводился (бюджет не
+выделялся); схема БД, UI, ARB, парсеры не менялись.
+
+**Следующий шаг:** P5 — стадии Quality Gate поверх `CardAcceptancePipeline`
+(или по указанию Lead). До production-интеграции нужны: P2-поставщик
+`GenerationQuotas` (Σmᵢ=N), P3-покрытие для юнитов, адаптер
+`AcceptanceCard.payload`↔provider JSON/HTTP, стадии P5/P6 и решение по
+старому `ReplenishStage` (L264–L267).
+
 ## P3: промпт gen-ru-v13, цель количества и поэлементное покрытие (2026-11-30)
 
 **Задача:** модель трактует `<cards>N</cards>` как «не больше» и недодаёт;
