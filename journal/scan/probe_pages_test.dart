@@ -31,12 +31,7 @@ void main() {
           .take(6)
           .toList();
       stdout.writeln(
-        'PAGE|' +
-            page.toString() +
-            '|TITLE|' +
-            (section.title ?? '-') +
-            '|BODY|' +
-            lines.join(' / '),
+        'PAGE|$page|TITLE|${section.title ?? '-'}|BODY|${lines.join(' / ')}',
       );
     }
   }, timeout: const Timeout(Duration(minutes: 5)));
