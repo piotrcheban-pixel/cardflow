@@ -60,6 +60,18 @@
 его acceptance уже подтверждён тестами, шаг добавляет только обязательную
 проводку на юниты P1.
 
+**CI (стенд).** Гейты CI строже локальных: `dart format .` и `flutter analyze`
+по **всему** репозиторию. Поэтому локальный гейт дополнен полным
+`fvm flutter analyze --no-pub` (весь репозиторий — **No issues found!**) и
+проверкой формата tracked-файлов: в `journal/` нашлись 9 неформатированных
+probe-скриптов (`2c288bd`) и 3 `info prefer_interpolation_to_compose_strings`
+в `journal/scan/probe_pages_test.dart` (`edf030d`) — оба класса валили job
+`quality`, хотя `lib test tool` были чисты. Прогон `46524145899`: **8/9 job
+success** (quality, test ×3 ОС, build linux/windows/android/ios);
+`build macos --release` упал на 4:16 — тот же Dart собрался на iOS/Windows/
+Linux, а в прошлом зелёном прогоне macOS собирался: инфраструктурный сбой,
+прогон перезапущен новым push (номер зелёного — в отчёте шага).
+
 **Следующий шаг:** по указанию Lead. P5 (Quality Gate поверх конвейера) не
 начиналась. До production-интеграции цикла остаются: поставщик
 `GenerationQuotas` из `QuotaPlan`/`SelectedUnits`, адаптер
