@@ -681,7 +681,7 @@ class GenerationPipeline implements GenerationRunner {
     final String coverageBlock = coverageUnits.isEmpty
         ? ''
         : buildPromptContextBlocks(
-            coverage: CoverageState.fromUnits(coverageUnits),
+            coverage: CoverageState.fromCoverageUnits(coverageUnits),
           ).coverage;
     return buildGenerationUserContent(
       materialsText: materials,
@@ -2605,7 +2605,7 @@ class GenerationPipeline implements GenerationRunner {
     final List<CoverageUnit> units = _coverageUnitsOf(plan, focusSections);
     if (units.isEmpty) return CoverageState.empty();
     final Set<String> focus = focusSections.toSet();
-    CoverageState state = CoverageState.fromUnits(units);
+    CoverageState state = CoverageState.fromCoverageUnits(units);
     for (var index = 0; index < cards.length; index++) {
       final GeneratedCard card = cards[index];
       if (card.sectionId != null && !focus.contains(card.sectionId)) continue;

@@ -151,7 +151,7 @@ void main() {
 
     test('12. отчёт покрытия считает статусы и виды', () {
       final CoverageState state =
-          CoverageState.fromUnits(const <CoverageUnit>[
+          CoverageState.fromCoverageUnits(const <CoverageUnit>[
             CoverageUnit(
               id: 'u1',
               title: 'Материал',

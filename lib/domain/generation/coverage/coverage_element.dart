@@ -55,7 +55,11 @@ enum CoverageStatus {
   covered,
 }
 
-/// Вход извлечения: раздел материала, из которого берутся элементы.
+/// Legacy-вход P3: раздел материала, из которого берутся элементы.
+///
+/// Новый код (P3.1/P4) извлекает элементы из смысловых юнитов `Unit`
+/// (`plan/unit.dart`); `CoverageUnit` оставлен для прежних тестов и
+/// P3-проводки.
 final class CoverageUnit {
   /// Создаёт раздел; [title] — заголовок для отсева служебных разделов.
   const CoverageUnit({required this.id, this.title = '', required this.text});

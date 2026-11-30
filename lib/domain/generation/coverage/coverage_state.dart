@@ -15,6 +15,7 @@ import 'package:cardflow/domain/generation/card_reason_code.dart';
 import 'package:cardflow/domain/generation/coverage/coverage_element.dart';
 import 'package:cardflow/domain/generation/coverage/coverage_extractor.dart';
 import 'package:cardflow/domain/generation/coverage/coverage_matcher.dart';
+import 'package:cardflow/domain/generation/plan/unit.dart';
 import 'package:cardflow/domain/text/normalization.dart';
 
 /// Стабильный хеш front-а для обратной связи `<coverage>`.
@@ -94,7 +95,8 @@ final class CoverageReport {
 
 /// Неизменяемое состояние покрытия раздела/нескольких разделов.
 final class CoverageState {
-  CoverageState._(this.elements, this._matchedTerms, this._rejections);
+  CoverageState._(this.elements, this._matchedTerms, this._rejections)
+    : _byUnitId = _indexByUnit(elements);
 
   /// Пустое состояние (нет материала/элементов).
   factory CoverageState.empty() => CoverageState._(
@@ -114,20 +116,38 @@ final class CoverageState {
     );
   }
 
-  /// Извлекает элементы из разделов и создаёт состояние.
-  factory CoverageState.fromUnits(Iterable<CoverageUnit> units) {
+  /// Legacy P3: элементы из разделов парсера (`CoverageUnit`).
+  ///
+  /// Новый код (P3.1/P4) строит покрытие из смысловых юнитов через
+  /// [CoverageState.fromUnits]; фабрика оставлена для прежних тестов и
+  /// P3-проводки.
+  factory CoverageState.fromCoverageUnits(Iterable<CoverageUnit> units) {
     final List<CoverageElement> elements = <CoverageElement>[];
     for (final CoverageUnit unit in units) {
-      elements.addAll(extractCoverageElements(unit));
+      elements.addAll(extractFromCoverageUnits(unit));
     }
     return CoverageState.fromElements(elements);
   }
 
+  /// Строит покрытие по смысловым юнитам P1.
+  ///
+  /// `unitId` элементов — [Unit.id], якоря — дословные подстроки
+  /// [Unit.text]; [elementsFor] даёт элементы юнита по его id.
+  factory CoverageState.fromUnits(List<Unit> units) =>
+      CoverageState.fromElements(extractFromUnits(units));
+
   /// Элементы в порядке извлечения.
   final List<CoverageElement> elements;
 
+  /// Индекс элементов по `unitId` (строится один раз вместе с состоянием).
+  final Map<String, List<CoverageElement>> _byUnitId;
+
   /// Накопленные совпавшие термы элемента (объединение по карточкам).
   final Map<String, Set<String>> _matchedTerms;
+
+  /// Элементы юнита [unitId] в порядке текста.
+  List<CoverageElement> elementsFor(String unitId) =>
+      _byUnitId[unitId] ?? const <CoverageElement>[];
 
   /// Отклонённые карточки в порядке поступления (P4).
   final List<CoverageRejection> _rejections;
@@ -272,6 +292,23 @@ final class CoverageState {
       ),
     ];
     return CoverageState._(elements, _matchedTerms, next);
+  }
+
+  static Map<String, List<CoverageElement>> _indexByUnit(
+    List<CoverageElement> elements,
+  ) {
+    final Map<String, List<CoverageElement>> index =
+        <String, List<CoverageElement>>{};
+    for (final CoverageElement element in elements) {
+      (index[element.unitId] ??= <CoverageElement>[]).add(element);
+    }
+    return Map<String, List<CoverageElement>>.unmodifiable(
+      <String, List<CoverageElement>>{
+        for (final MapEntry<String, List<CoverageElement>> entry
+            in index.entries)
+          entry.key: List<CoverageElement>.unmodifiable(entry.value),
+      },
+    );
   }
 
   static int _anchorTermCount(String anchor) {

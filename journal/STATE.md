@@ -10,6 +10,37 @@ exit 0** (`.dsh-p3-reverify-full.log`); `fvm flutter analyze --no-pub lib test
 tool` — **No issues found!**. Промпт v13, схема, `normalize.dart` и `coverage/`
 не менялись, дублирующего коммита нет; см. раздел «P3» ниже.
 
+## P3.1: покрытие на новых юнитах P1 (2026-11-30)
+
+**Задача.** P3 извлекал элементы из `CoverageUnit` (legacy-раздел парсера), а
+P1/P2 работают с `Unit`/`SelectedUnits`: P4 не смог бы связать квоты с
+покрытием. Переделка входа покрытия на юниты P1 без разрыва API
+`CoverageState` и старых тестов; P4-проводка остаётся в `stash@{0}`.
+
+**Сделано.** `CoverageState.fromUnits(List<Unit>)` + `extractFromUnits`
+(маркеры по `unit.text`, `unitId = Unit.id`, якорь — подстрока `unit.text`,
+`kind=service` → 0, вопросы — материал, кап 40/юнит с приоритетом
+formula→definition→numeric) и индекс `elementsFor(unitId)`. Legacy
+`fromCoverageUnits`/`extractFromCoverageUnits` сохранены (на них остаётся
+P3-проводка пайплайна). `<coverage>` не менялся: якоря приходят из элементов,
+лимиты 1200 токен-эквивалентов / 30 элементов прежние.
+
+**Красная фаза (assertion-level).** `.dsh-p31-red-assertion.log`:
+`Expected: an object with length of <5>, Actual: []`, `Expected: non-empty,
+Actual: []`; до заглушки — compile-level (`.dsh-p31-red-compile.log`: нет
+`extractFromUnits`/`fromUnits(List<Unit>)`).
+
+**Гейты.** `fvm flutter test --no-pub test/unit/domain/generation/coverage` —
+**39 passed** (34 legacy + 5 новых, `.dsh-p31-green-targeted-final.log`);
+полный `fvm flutter test --no-pub` — **3636 passed + 27 skipped, exit 0**
+(`.dsh-p31-full-test.log`, +5 к baseline P3); `fvm flutter analyze --no-pub
+lib test tool` — **No issues found!** (`.dsh-p31-analyze.log`);
+`fvm dart format --set-exit-if-changed lib test tool` — **0 changed**
+(`.dsh-p31-format-check.log`).
+
+**Коммит.** `feat(generation): покрытие на юнитах P1 (CoverageState.fromUnits)`.
+P4 не начиналась.
+
 ## P2: планировщик квот без скрытого предела ёмкости (2026-11-30)
 
 **Задача.** План на N карточек, который **никогда** не отказывает из-за

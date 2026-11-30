@@ -19,7 +19,9 @@ void main() {
   );
 
   test('две карточки о первом определении закрывают только первый элемент', () {
-    CoverageState state = CoverageState.fromUnits(const <CoverageUnit>[unit]);
+    CoverageState state = CoverageState.fromCoverageUnits(const <CoverageUnit>[
+      unit,
+    ]);
     expect(state.elements, hasLength(5));
 
     state = state.acceptCard(
@@ -46,7 +48,9 @@ void main() {
   });
 
   test('<coverage> показывает якоря второго и третьего определения', () {
-    CoverageState state = CoverageState.fromUnits(const <CoverageUnit>[unit]);
+    CoverageState state = CoverageState.fromCoverageUnits(const <CoverageUnit>[
+      unit,
+    ]);
     state = state.acceptCard(
       cardId: 'c1',
       front: 'Что такое импульс?',

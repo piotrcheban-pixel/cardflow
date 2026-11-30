@@ -9,6 +9,7 @@ library;
 
 import 'package:cardflow/domain/generation/card_allocator.dart';
 import 'package:cardflow/domain/generation/coverage/coverage_element.dart';
+import 'package:cardflow/domain/generation/plan/unit.dart';
 
 /// Максимум элементов на один раздел (приоритет: formula, definition, numeric).
 const int kMaxCoverageElementsPerUnit = 40;
@@ -87,23 +88,47 @@ final class _Candidate {
   final TargetKind kind;
 }
 
-/// Извлекает элементы раздела в порядке текста.
+/// Legacy-вход P3: элементы раздела парсера.
+///
+/// Оставлен, чтобы прежние тесты и P3-проводка не ломались; новый код
+/// (P3.1/P4) использует [extractFromUnits].
 ///
 /// Кап — [kMaxCoverageElementsPerUnit]; при переполнении сохраняются формулы,
 /// определения и числа с единицами, затем остальные виды. Порядок элементов
 /// всегда текстовый: нумерация «элемент №1» остаётся стабильной.
-List<CoverageElement> extractCoverageElements(CoverageUnit unit) {
+List<CoverageElement> extractFromCoverageUnits(CoverageUnit unit) {
   if (unit.text.trim().isEmpty) return const <CoverageElement>[];
   final SectionFeatures features = SectionFeatures.of(
     title: unit.title,
     text: unit.text,
   );
   if (features.service) return const <CoverageElement>[];
+  return _extract(unitId: unit.id, text: unit.text);
+}
+
+/// Извлекает элементы смысловых юнитов P1 (P3.1).
+///
+/// `unit.id` становится `unitId` элемента, якорь — дословная подстрока
+/// `unit.text`. Служебный юнит (`kind=service`) элементов не даёт;
+/// «Контрольные вопросы» — полноценный материал. Кап —
+/// [kMaxCoverageElementsPerUnit] на юнит, порядок элементов — текстовый.
+List<CoverageElement> extractFromUnits(List<Unit> units) {
+  final List<CoverageElement> elements = <CoverageElement>[];
+  for (final Unit unit in units) {
+    if (unit.kind == UnitKind.service) continue;
+    elements.addAll(_extract(unitId: unit.id, text: unit.text));
+  }
+  return elements;
+}
+
+/// Извлечение по маркерам из текста одного юнита/раздела.
+List<CoverageElement> _extract({required String unitId, required String text}) {
+  if (text.trim().isEmpty) return const <CoverageElement>[];
 
   final List<_Candidate> candidates = <_Candidate>[];
   final Set<String> seenAnchors = <String>{};
   var index = 0;
-  for (final String sentence in _sentencesOf(unit.text)) {
+  for (final String sentence in _sentencesOf(text)) {
     final TargetKind? kind = _kindOf(sentence);
     if (kind == null) continue;
     final String anchor = _anchorOf(sentence);
@@ -117,8 +142,8 @@ List<CoverageElement> extractCoverageElements(CoverageUnit unit) {
   return <CoverageElement>[
     for (var elementIndex = 0; elementIndex < selected.length; elementIndex++)
       CoverageElement(
-        id: 'cov:${unit.id}#$elementIndex',
-        unitId: unit.id,
+        id: 'cov:$unitId#$elementIndex',
+        unitId: unitId,
         kind: selected[elementIndex].kind,
         anchor: selected[elementIndex].anchor,
       ),

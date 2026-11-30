@@ -7,7 +7,7 @@ import 'package:cardflow/domain/generation/coverage/coverage_extractor.dart';
 void main() {
   group('извлечение элементов', () {
     test('3 определения и 2 формулы — в порядке текста', () {
-      final List<CoverageElement> elements = extractCoverageElements(
+      final List<CoverageElement> elements = extractFromCoverageUnits(
         const CoverageUnit(
           id: 'u1',
           title: 'Импульс и энергия',
@@ -35,7 +35,7 @@ void main() {
     });
 
     test('шесть структурных маркеров дают шесть видов', () {
-      final List<CoverageElement> elements = extractCoverageElements(
+      final List<CoverageElement> elements = extractFromCoverageUnits(
         const CoverageUnit(
           id: 'u2',
           title: 'Давление',
@@ -64,7 +64,7 @@ void main() {
           'Определение — это очень длинное определение величины, которое '
           'продолжается и продолжается, чтобы превысить лимит якоря '
           'в сто двадцать символов и проверить обрезку по границе слова.';
-      final List<CoverageElement> elements = extractCoverageElements(
+      final List<CoverageElement> elements = extractFromCoverageUnits(
         const CoverageUnit(id: 'u3', title: 'Длинный', text: text),
       );
       expect(elements, isNotEmpty);
@@ -75,7 +75,7 @@ void main() {
     });
 
     test('служебный раздел — ноль элементов', () {
-      final List<CoverageElement> elements = extractCoverageElements(
+      final List<CoverageElement> elements = extractFromCoverageUnits(
         const CoverageUnit(
           id: 'u4',
           title: 'Список литературы',
@@ -86,7 +86,7 @@ void main() {
     });
 
     test('контрольные вопросы — полноценный материал, не ноль', () {
-      final List<CoverageElement> elements = extractCoverageElements(
+      final List<CoverageElement> elements = extractFromCoverageUnits(
         const CoverageUnit(
           id: 'u5',
           title: 'Контрольные вопросы',
@@ -106,7 +106,7 @@ void main() {
       for (var index = 0; index < 50; index++) {
         buffer.writeln('${index + 1}. Выполните шаг номер $index.');
       }
-      final List<CoverageElement> elements = extractCoverageElements(
+      final List<CoverageElement> elements = extractFromCoverageUnits(
         CoverageUnit(id: 'u6', title: 'Методика', text: buffer.toString()),
       );
       expect(elements, hasLength(kMaxCoverageElementsPerUnit));
@@ -121,7 +121,7 @@ void main() {
     });
 
     test('повторяющийся якорь не дублируется', () {
-      final List<CoverageElement> elements = extractCoverageElements(
+      final List<CoverageElement> elements = extractFromCoverageUnits(
         const CoverageUnit(
           id: 'u7',
           title: 'Повтор',
