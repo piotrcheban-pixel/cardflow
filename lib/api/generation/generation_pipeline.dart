@@ -61,6 +61,8 @@ import 'package:cardflow/domain/generation/image_query.dart';
 import 'package:cardflow/domain/generation/model_capabilities.dart';
 import 'package:cardflow/domain/generation/model_capability_cache.dart';
 import 'package:cardflow/domain/generation/output_batch_planner.dart';
+import 'package:cardflow/domain/generation/plan/selected_units.dart';
+import 'package:cardflow/domain/generation/plan/unit.dart';
 import 'package:cardflow/domain/generation/replenish_stage.dart';
 import 'package:cardflow/domain/text/parsed_document.dart';
 import 'package:cardflow/domain/generation/provider_account.dart';
@@ -97,6 +99,88 @@ const Set<GenerationErrorCode> _fatalCodes = <GenerationErrorCode>{
 
 /// Код в `generation_jobs.error_code` для непредвиденного сбоя пайплайна/БД.
 const String _unexpectedErrorCode = 'unexpected';
+
+/// Юниты плана P1, попадающие в разделы партии (P4).
+///
+/// `<coverage>` строится **только** по `plan.units`: [CoverageState.fromUnits]
+/// получает юниты, чей диапазон в тексте документа пересекается с диапазоном
+/// раздела партии. Legacy-путь `CoverageState.fromCoverageUnits` (разделы
+/// парсера) в конвейере больше не используется — иначе P4 не мог бы связать
+/// квоты юнитов с покрытием. Разделы берутся из тех же [documents], из которых
+/// собран план, поэтому смещения сопоставимы; раздел, которого нет в
+/// документах, не подменяется — его юниты не выбираются.
+List<Unit> unitsForSections({
+  required SelectedUnits? units,
+  required List<ParsedDocument> documents,
+  required Iterable<InputSection> sections,
+}) {
+  final List<Unit> available = units?.units ?? const <Unit>[];
+  if (available.isEmpty) return const <Unit>[];
+  final List<Unit> selected = <Unit>[];
+  for (final InputSection section in sections) {
+    final _SectionRange? range = _sectionRangeOf(section, documents);
+    if (range == null) continue;
+    for (final Unit unit in available) {
+      if (unit.fileId != range.fileName) continue;
+      if (unit.charEnd <= range.start || unit.charStart >= range.end) continue;
+      if (selected.contains(unit)) continue;
+      selected.add(unit);
+    }
+  }
+  return List<Unit>.unmodifiable(selected);
+}
+
+/// Диапазон раздела в тексте документа.
+final class _SectionRange {
+  const _SectionRange({
+    required this.fileName,
+    required this.start,
+    required this.end,
+  });
+
+  final String fileName;
+  final int start;
+  final int end;
+}
+
+/// Диапазон раздела партии в тексте документа; `null` — раздела нет.
+_SectionRange? _sectionRangeOf(
+  InputSection section,
+  List<ParsedDocument> documents,
+) {
+  final int hash = section.id.lastIndexOf('#');
+  final int? index = hash < 0
+      ? null
+      : int.tryParse(section.id.substring(hash + 1));
+  for (final ParsedDocument document in documents) {
+    if (section.documentName.isNotEmpty &&
+        document.fileName != section.documentName) {
+      continue;
+    }
+    if (index != null && index >= 0 && index < document.sections.length) {
+      final ParsedSection parsed = document.sections[index];
+      if (document.text.substring(parsed.start, parsed.end) == section.text) {
+        return _SectionRange(
+          fileName: document.fileName,
+          start: parsed.start,
+          end: parsed.end,
+        );
+      }
+    }
+    // id раздела мог быть пересобран: ищем по точному тексту, не по догадке.
+    for (final ParsedSection parsed in document.sections) {
+      if (document.text.substring(parsed.start, parsed.end) != section.text) {
+        continue;
+      }
+      return _SectionRange(
+        fileName: document.fileName,
+        start: parsed.start,
+        end: parsed.end,
+      );
+    }
+  }
+  return null;
+}
 
 /// Строитель плана для тестов/встраивания (production использует
 /// [GenerationPlanBuilder] и [PromptOnlyPlanner]).
@@ -674,14 +758,15 @@ class GenerationPipeline implements GenerationRunner {
       ])
         image.withId(imageIds[_imageKey(image)] ?? image.id),
     ]..sort(_compareImageIds);
-    final List<CoverageUnit> coverageUnits = _coverageUnitsOf(
-      plan,
-      _sectionsOf(plan, chunk),
+    final List<Unit> coverageUnits = unitsForSections(
+      units: plan.units,
+      documents: request.documents,
+      sections: _inputSectionsOf(plan, _sectionsOf(plan, chunk)),
     );
     final String coverageBlock = coverageUnits.isEmpty
         ? ''
         : buildPromptContextBlocks(
-            coverage: CoverageState.fromCoverageUnits(coverageUnits),
+            coverage: CoverageState.fromUnits(coverageUnits),
           ).coverage;
     return buildGenerationUserContent(
       materialsText: materials,
@@ -981,7 +1066,12 @@ class GenerationPipeline implements GenerationRunner {
               alreadyCreated: continuity.block ?? '',
             )
           : buildPromptContextBlocks(
-              coverage: _coverageStateFor(activePlan, chunkSections, cards),
+              coverage: _coverageStateFor(
+                activePlan,
+                chunkSections,
+                cards,
+                request.documents,
+              ),
               createdFronts: _createdFronts(cards, chunkSections),
             );
       final Stopwatch callWatch = Stopwatch()..start();
@@ -2572,6 +2662,25 @@ class GenerationPipeline implements GenerationRunner {
     return outline.isEmpty ? null : outline;
   }
 
+  /// Разделы плана по коротким id партии (`s3`) в порядке плана.
+  List<InputSection> _inputSectionsOf(
+    GenerationPlan? plan,
+    Iterable<String> sectionIds,
+  ) {
+    if (plan == null) return const <InputSection>[];
+    final Set<String> wanted = sectionIds.toSet();
+    if (wanted.isEmpty) return const <InputSection>[];
+    final List<InputSection> sections = <InputSection>[];
+    for (final InputPart part in plan.parts) {
+      for (final InputSection section in part.sections) {
+        if (!wanted.contains(section.promptId)) continue;
+        if (sections.contains(section)) continue;
+        sections.add(section);
+      }
+    }
+    return sections;
+  }
+
   /// Разделы партии как доменные единицы покрытия (id/заголовок/текст).
   List<CoverageUnit> _coverageUnitsOf(
     GenerationPlan? plan,
@@ -2597,15 +2706,23 @@ class GenerationPipeline implements GenerationRunner {
   }
 
   /// Состояние покрытия разделов партии с учётом уже принятых карточек.
+  ///
+  /// P4: покрытие строится из смысловых юнитов P1 (`unitsForSections` →
+  /// [CoverageState.fromUnits]); разделы партии только ограничивают материал.
   CoverageState _coverageStateFor(
     GenerationPlan? plan,
     List<String> focusSections,
     List<GeneratedCard> cards,
+    List<ParsedDocument> documents,
   ) {
-    final List<CoverageUnit> units = _coverageUnitsOf(plan, focusSections);
+    final List<Unit> units = unitsForSections(
+      units: plan?.units,
+      documents: documents,
+      sections: _inputSectionsOf(plan, focusSections),
+    );
     if (units.isEmpty) return CoverageState.empty();
     final Set<String> focus = focusSections.toSet();
-    CoverageState state = CoverageState.fromCoverageUnits(units);
+    CoverageState state = CoverageState.fromUnits(units);
     for (var index = 0; index < cards.length; index++) {
       final GeneratedCard card = cards[index];
       if (card.sectionId != null && !focus.contains(card.sectionId)) continue;
