@@ -1,0 +1,150 @@
+/// Результат цикла раундов P4.
+library;
+
+import 'package:cardflow/domain/generation/card_reason_code.dart';
+
+/// Причина остановки цикла.
+enum RoundStopReason {
+  /// Цель достигнута.
+  done,
+
+  /// Достигнут предел внешних раундов.
+  maxRounds,
+
+  /// Все активные юниты исчерпаны.
+  exhaustedMaterial,
+
+  /// Следующий запрос сформировать нельзя (защитная ветвь).
+  nothingToRequest,
+}
+
+/// Итог одной внешней волны.
+final class RoundYield {
+  /// Создаёт итог волны.
+  const RoundYield({
+    required this.round,
+    required this.requestedCards,
+    required this.acceptedCards,
+    required this.generatorCalls,
+    required this.httpCalls,
+  });
+
+  /// Номер волны, 1-based.
+  final int round;
+
+  /// Запрошено карточек (включая внутренние попытки волны).
+  final int requestedCards;
+
+  /// Принято после всех стадий.
+  final int acceptedCards;
+
+  /// Вызовов порта генерации.
+  final int generatorCalls;
+
+  /// HTTP-вызовов провайдера по данным адаптера.
+  final int httpCalls;
+
+  /// Фактическая урожайность волны; 0 — запросов не было.
+  double get acceptanceRate =>
+      requestedCards == 0 ? 0 : acceptedCards / requestedCards;
+}
+
+/// Результат исполнения плана.
+final class GenerationRoundResult {
+  /// Создаёт результат.
+  GenerationRoundResult({
+    required this.planned,
+    required this.accepted,
+    required this.requestedTotal,
+    required this.generatorCalls,
+    required this.httpCalls,
+    required this.yHat,
+    required this.rounds,
+    required this.remaining,
+    required Map<CardReasonCode, int> rejectedByReason,
+    required this.shortfall,
+    required List<String> exhaustedUnits,
+    required List<String> stretchUnits,
+    required this.stopReason,
+    required List<RoundYield> roundYields,
+    required this.needsFixCards,
+    required this.expandedRetryUnits,
+    required this.expandedRetryCards,
+    required this.redistributionRequests,
+    required this.redistributedCards,
+    required Map<String, int> remainingQuotaByUnit,
+    required Map<String, int> acceptedByUnit,
+  }) : rejectedByReason = Map<CardReasonCode, int>.unmodifiable(
+         rejectedByReason,
+       ),
+       exhaustedUnits = List<String>.unmodifiable(exhaustedUnits),
+       stretchUnits = List<String>.unmodifiable(stretchUnits),
+       roundYields = List<RoundYield>.unmodifiable(roundYields),
+       remainingQuotaByUnit = Map<String, int>.unmodifiable(
+         remainingQuotaByUnit,
+       ),
+       acceptedByUnit = Map<String, int>.unmodifiable(acceptedByUnit);
+
+  /// Цель плана.
+  final int planned;
+
+  /// Принято после всех стадий.
+  final int accepted;
+
+  /// Запрошено карточек за все вызовы.
+  final int requestedTotal;
+
+  /// Вызовов порта генерации.
+  final int generatorCalls;
+
+  /// HTTP-вызовов провайдера.
+  final int httpCalls;
+
+  /// Фактическая урожайность прогона `accepted / requestedTotal`.
+  final double yHat;
+
+  /// Внешних волн.
+  final int rounds;
+
+  /// Остаток до цели.
+  final int remaining;
+
+  /// Отказы по машинным причинам.
+  final Map<CardReasonCode, int> rejectedByReason;
+
+  /// Честный недобор.
+  final int shortfall;
+
+  /// Исчерпанные юниты в порядке плана.
+  final List<String> exhaustedUnits;
+
+  /// Юниты, чья квота выше оценки ёмкости (диагностика).
+  final List<String> stretchUnits;
+
+  /// Причина остановки.
+  final RoundStopReason stopReason;
+
+  /// Итоги волн.
+  final List<RoundYield> roundYields;
+
+  /// Сколько карточек требовало правки (`needsFix`).
+  final int needsFixCards;
+
+  /// Сколько юнитов получили expanded-повтор.
+  final int expandedRetryUnits;
+
+  /// Сколько карточек запрошено в expanded-повторах.
+  final int expandedRetryCards;
+
+  /// Сколько было запросов перераспределения.
+  final int redistributionRequests;
+
+  /// Сколько квоты перераспределено (в карточках).
+  final int redistributedCards;
+
+  /// Финальный остаток квот по юнитам.
+  final Map<String, int> remainingQuotaByUnit;
+
+  /// Принято по юнитам.
+  final Map<String, int> acceptedByUnit;
+}

@@ -7,9 +7,59 @@
 /// Flutter.
 library;
 
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
+
+import 'package:cardflow/domain/generation/card_reason_code.dart';
 import 'package:cardflow/domain/generation/coverage/coverage_element.dart';
 import 'package:cardflow/domain/generation/coverage/coverage_extractor.dart';
 import 'package:cardflow/domain/generation/coverage/coverage_matcher.dart';
+import 'package:cardflow/domain/text/normalization.dart';
+
+/// Стабильный хеш front-а для обратной связи `<coverage>`.
+///
+/// SHA-256 от нормализованного текста (регистр, `ё`, пунктуация, пробелы),
+/// первые 8 hex-символов. Нужен, чтобы следующий раунд видел, какая именно
+/// карточка отклонена, не раздувая промпт полным текстом.
+String cardFrontHash(String front) {
+  final String normalized = normalizeForComparison(front);
+  return sha256.convert(utf8.encode(normalized)).toString().substring(0, 8);
+}
+
+/// Отклонённая карточка: причина и стабильный хеш front-а.
+final class CoverageRejection {
+  /// Создаёт запись.
+  const CoverageRejection({
+    required this.unitId,
+    required this.frontHash,
+    required this.reason,
+  });
+
+  /// Юнит, к которому относилась карточка.
+  final String unitId;
+
+  /// Стабильный хеш front-а.
+  final String frontHash;
+
+  /// Машинная причина отказа.
+  final CardReasonCode reason;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CoverageRejection &&
+          other.unitId == unitId &&
+          other.frontHash == frontHash &&
+          other.reason == reason;
+
+  @override
+  int get hashCode => Object.hash(unitId, frontHash, reason);
+
+  @override
+  String toString() =>
+      'CoverageRejection($unitId, $frontHash, ${reason.wireName})';
+}
 
 /// Отчёт о покрытии: сколько элементов в каком статусе и по видам.
 final class CoverageReport {
@@ -44,11 +94,14 @@ final class CoverageReport {
 
 /// Неизменяемое состояние покрытия раздела/нескольких разделов.
 final class CoverageState {
-  CoverageState._(this.elements, this._matchedTerms);
+  CoverageState._(this.elements, this._matchedTerms, this._rejections);
 
   /// Пустое состояние (нет материала/элементов).
-  factory CoverageState.empty() =>
-      CoverageState._(const <CoverageElement>[], const <String, Set<String>>{});
+  factory CoverageState.empty() => CoverageState._(
+    const <CoverageElement>[],
+    const <String, Set<String>>{},
+    const <CoverageRejection>[],
+  );
 
   /// Состояние из готовых элементов (тесты/повторное использование).
   factory CoverageState.fromElements(List<CoverageElement> elements) {
@@ -57,6 +110,7 @@ final class CoverageState {
       <String, Set<String>>{
         for (final CoverageElement element in elements) element.id: <String>{},
       },
+      const <CoverageRejection>[],
     );
   }
 
@@ -74,6 +128,19 @@ final class CoverageState {
 
   /// Накопленные совпавшие термы элемента (объединение по карточкам).
   final Map<String, Set<String>> _matchedTerms;
+
+  /// Отклонённые карточки в порядке поступления (P4).
+  final List<CoverageRejection> _rejections;
+
+  /// Отклонённые карточки.
+  List<CoverageRejection> get rejections =>
+      List<CoverageRejection>.unmodifiable(_rejections);
+
+  /// Отклонённые карточки юнита.
+  List<CoverageRejection> rejectionsFor(String unitId) => <CoverageRejection>[
+    for (final CoverageRejection rejection in _rejections)
+      if (rejection.unitId == unitId) rejection,
+  ];
 
   /// true — элементов нет.
   bool get isEmpty => elements.isEmpty;
@@ -182,7 +249,29 @@ final class CoverageState {
     return CoverageState._(
       List<CoverageElement>.unmodifiable(nextElements),
       nextTerms,
+      _rejections,
     );
+  }
+
+  /// Записывает отказ карточки, не меняя статусы элементов (P4).
+  ///
+  /// Отказ не означает исчерпание материала: элементы остаются доступными,
+  /// меняется только обратная связь для следующего запроса.
+  CoverageState rejectCard({
+    required String unitId,
+    required String front,
+    required CardReasonCode reason,
+  }) {
+    if (unitId.isEmpty) return this;
+    final List<CoverageRejection> next = <CoverageRejection>[
+      ..._rejections,
+      CoverageRejection(
+        unitId: unitId,
+        frontHash: cardFrontHash(front),
+        reason: reason,
+      ),
+    ];
+    return CoverageState._(elements, _matchedTerms, next);
   }
 
   static int _anchorTermCount(String anchor) {

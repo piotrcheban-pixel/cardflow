@@ -28,6 +28,9 @@ const int kAlreadyCreatedMaxFronts = 80;
 /// Предел длины front-а в `<already_created>`.
 const int kAlreadyCreatedFrontLimit = 80;
 
+/// Сколько отказов максимум попадает в блок `<coverage>`.
+const int kCoveragePromptMaxRejections = 8;
+
 /// Готовые блоки для пользовательского сообщения.
 final class PromptContextBlocks {
   /// Создаёт блоки; пустая строка — блок не добавляется.
@@ -54,19 +57,35 @@ final class PromptContextBlocks {
 PromptContextBlocks buildPromptContextBlocks({
   required CoverageState coverage,
   List<String> createdFronts = const <String>[],
+  String? unitId,
 }) {
   const TokenEstimator estimator = TokenEstimator();
+  final List<CoverageElement> elements = <CoverageElement>[
+    for (final CoverageElement element in coverage.elements)
+      if (unitId == null || element.unitId == unitId) element,
+  ];
+  final List<CoverageRejection> rejections = _rejectionsInBlock(
+    unitId == null ? coverage.rejections : coverage.rejectionsFor(unitId),
+  );
   final List<String> uncoveredItems = <String>[];
   final List<String> partialItems = <String>[];
+  final List<String> rejectionItems = <String>[
+    for (final CoverageRejection rejection in rejections)
+      '${rejection.frontHash} — ${rejection.reason.wireName}',
+  ];
   final Map<TargetKind, int> coveredCounts = <TargetKind, int>{};
-  for (final CoverageElement element in coverage.elements) {
+  for (final CoverageElement element in elements) {
     if (element.status == CoverageStatus.covered) {
       coveredCounts[element.kind] = (coveredCounts[element.kind] ?? 0) + 1;
     }
   }
 
-  String renderCoverage() =>
-      _renderCoverageBlock(uncoveredItems, partialItems, coveredCounts);
+  String renderCoverage() => _renderCoverageBlock(
+    uncoveredItems,
+    partialItems,
+    rejectionItems,
+    coveredCounts,
+  );
 
   var elementsInBlock = 0;
   var budgetExhausted = false;
@@ -78,7 +97,7 @@ PromptContextBlocks buildPromptContextBlocks({
     final List<String> target = status == CoverageStatus.uncovered
         ? uncoveredItems
         : partialItems;
-    for (final CoverageElement element in coverage.elements) {
+    for (final CoverageElement element in elements) {
       if (element.status != status) continue;
       if (elementsInBlock >= kCoveragePromptMaxElements) break;
       final String item =
@@ -93,8 +112,14 @@ PromptContextBlocks buildPromptContextBlocks({
     }
   }
 
-  // Сводка «покрыто» — последней: при нехватке бюджета её можно не добавлять.
+  // Отказы важнее сводки «покрыто»: причина и frontHash должны дойти до
+  // следующего запроса, поэтому при нехватке бюджета первой уходит сводка.
   var coverageText = renderCoverage();
+  while (rejectionItems.isNotEmpty &&
+      estimator.estimate(coverageText) > kCoveragePromptTokenLimit) {
+    rejectionItems.removeLast();
+    coverageText = renderCoverage();
+  }
   if (coveredCounts.isNotEmpty &&
       estimator.estimate(coverageText) > kCoveragePromptTokenLimit) {
     coveredCounts.clear();
@@ -129,6 +154,7 @@ PromptContextBlocks buildPromptContextBlocks({
 String _renderCoverageBlock(
   List<String> uncovered,
   List<String> partial,
+  List<String> rejections,
   Map<TargetKind, int> coveredCounts,
 ) {
   final List<String> groups = <String>[];
@@ -137,6 +163,9 @@ String _renderCoverageBlock(
   }
   if (partial.isNotEmpty) {
     groups.add('частично: ${partial.join(', ')}');
+  }
+  if (rejections.isNotEmpty) {
+    groups.add('отклонено: ${rejections.join(', ')}');
   }
   if (coveredCounts.isNotEmpty) {
     final List<String> counts = <String>[
@@ -147,6 +176,18 @@ String _renderCoverageBlock(
     groups.add('покрыто: ${counts.join(', ')}');
   }
   return groups.join('; ');
+}
+
+List<CoverageRejection> _rejectionsInBlock(List<CoverageRejection> rejections) {
+  final List<CoverageRejection> result = <CoverageRejection>[];
+  final Set<String> seen = <String>{};
+  for (final CoverageRejection rejection in rejections) {
+    final String key = '${rejection.frontHash}|${rejection.reason.wireName}';
+    if (!seen.add(key)) continue;
+    result.add(rejection);
+    if (result.length >= kCoveragePromptMaxRejections) break;
+  }
+  return result;
 }
 
 String _shortenAnchor(String anchor) {
