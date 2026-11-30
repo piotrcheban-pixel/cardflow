@@ -35,6 +35,8 @@ import 'package:cardflow/domain/generation/generation_request_budget.dart';
 import 'package:cardflow/domain/generation/generation_chunk_planner.dart';
 import 'package:cardflow/domain/generation/generation_plan.dart';
 import 'package:cardflow/domain/generation/model_capabilities.dart';
+import 'package:cardflow/domain/generation/plan/selected_units.dart';
+import 'package:cardflow/domain/generation/plan/unit_builder.dart';
 import 'package:cardflow/domain/generation/prompt_only_request.dart';
 import 'package:cardflow/domain/generation/token_calibration.dart';
 import 'package:cardflow/domain/text/parsed_document.dart';
@@ -165,6 +167,12 @@ class GenerationPlanBuilder {
       documentImages: documentImages,
       imageTokenModel: capabilities.imageTokens,
     );
+    // P1: смысловые юниты — источник текста и `<outline>` нового пути. Они
+    // строятся из тех же документов, что и план, и не меняют старую раскладку:
+    // привязка квот к юнитам — P2.
+    final SelectedUnits units = SelectedUnits(
+      units: const UnitBuilder().build(documents),
+    );
     final GenerationOverheadTokens fixed =
         overhead ??
         GenerationOverheadTokens(
@@ -191,17 +199,19 @@ class GenerationPlanBuilder {
             ),
           ),
         );
-    return planner.plan(
-      inventory: inventory,
-      capabilities: capabilities,
-      overhead: fixed,
-      requestedCards: requestedCards ?? requestedCardCount(wishes),
-      budgetConfig: budgetConfig,
-      catalogLineBuilder: planner.catalogLineBuilder ?? _catalogLine,
-      wishes: wishes,
-      nativeCount: nativeCount,
-      inputTokenSource: inputTokenSource ?? nativeCount?.source,
-    );
+    return planner
+        .plan(
+          inventory: inventory,
+          capabilities: capabilities,
+          overhead: fixed,
+          requestedCards: requestedCards ?? requestedCardCount(wishes),
+          budgetConfig: budgetConfig,
+          catalogLineBuilder: planner.catalogLineBuilder ?? _catalogLine,
+          wishes: wishes,
+          nativeCount: nativeCount,
+          inputTokenSource: inputTokenSource ?? nativeCount?.source,
+        )
+        .withPlanData(units: units);
   }
 
   /// Строит план генерации без материалов (prompt-only, ADR-024).

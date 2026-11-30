@@ -20,6 +20,9 @@
 /// ```
 library;
 
+import 'package:cardflow/domain/generation/plan/selected_units.dart';
+import 'package:cardflow/domain/generation/plan/unit.dart';
+
 /// Собирает сообщение пользователя.
 ///
 /// [materialsText] — материалы части (у файлов уже есть строка `Файл: <имя>`;
@@ -138,4 +141,38 @@ String buildGenerationUserContent({
 String generationUserContentPrefix(String content) {
   final int index = content.indexOf('\n<task>');
   return index < 0 ? content : content.substring(0, index);
+}
+
+/// Собирает сообщение пользователя **только из выбранных юнитов** (P1).
+///
+/// В отличие от [buildGenerationUserContent], эта функция не принимает текст
+/// документа: материалы и `<outline>` строятся из [units]. Поэтому юнит,
+/// не прошедший ограничение пожеланий, физически не может попасть в промпт.
+String buildGenerationUserContentFromUnits({
+  required List<Unit> units,
+  String? wishes,
+  required int limit,
+  String? imagesCatalog,
+  int? partIndexHint,
+  int? partCountHint,
+  List<String> focusSectionIds = const <String>[],
+  String? contextOnly,
+  String? alreadyCreated,
+  String? coverage,
+}) {
+  final SelectedUnits selected = SelectedUnits(units: units);
+  final String outline = selected.renderOutline();
+  return buildGenerationUserContent(
+    materialsText: selected.renderMaterials(),
+    wishes: wishes,
+    limit: limit,
+    imagesCatalog: imagesCatalog,
+    outline: outline.isEmpty ? null : outline,
+    partIndexHint: partIndexHint,
+    partCountHint: partCountHint,
+    focusSectionIds: focusSectionIds,
+    contextOnly: contextOnly,
+    alreadyCreated: alreadyCreated,
+    coverage: coverage,
+  );
 }
