@@ -4,6 +4,7 @@ library;
 import 'package:json_schema/json_schema.dart';
 
 import 'package:cardflow/api/generation/card_json_schema.dart';
+import 'package:cardflow/domain/generation/shortfall_reason.dart';
 
 /// Результат поштучной проверки ответа модели по схеме.
 class CardPayloadValidation {
@@ -12,6 +13,7 @@ class CardPayloadValidation {
     this.cards = const <Map<String, Object?>>[],
     this.rejectedCards = 0,
     this.rootInvalid = false,
+    this.shortfallReason,
   });
 
   /// Карточки, прошедшие схему (порядок ответа сохранён).
@@ -22,6 +24,12 @@ class CardPayloadValidation {
 
   /// Корень ответа не `{"cards": [...]}` — фрагмент непригоден целиком.
   final bool rootInvalid;
+
+  /// Причина недобора из корня ответа (`shortfall_reason`, `gen-ru-v13`).
+  ///
+  /// `null` — цель по количеству достигнута или причина неизвестна/не указана:
+  /// это подсказка для отчёта, а не условие валидности.
+  final ShortfallReason? shortfallReason;
 }
 
 /// Валидатор JSON-ответа модели по канонической схеме (SPEC A8.4).
@@ -88,6 +96,7 @@ class CardResponseSchema {
     return CardPayloadValidation(
       cards: List<Map<String, Object?>>.unmodifiable(cards),
       rejectedCards: rejected,
+      shortfallReason: ShortfallReason.fromWire(json['shortfall_reason']),
     );
   }
 }

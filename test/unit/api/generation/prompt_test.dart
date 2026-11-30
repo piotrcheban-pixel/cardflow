@@ -11,7 +11,7 @@ import 'package:cardflow/api/prompts/system_prompt.dart';
 void main() {
   group('системный промпт gen-ru-v5', () {
     test('v5 сохранён: текст не пустой и без подстановок Dart', () {
-      expect(systemPromptVersion, 'gen-ru-v12');
+      expect(systemPromptVersion, 'gen-ru-v13');
       expect(systemPromptGenRuV5.trim(), isNotEmpty);
       expect(systemPromptGenRuV5, isNot(contains(r'${')));
     });
@@ -321,7 +321,7 @@ void main() {
 
   group('системный промпт gen-ru-v10 (итерация «Строгая фильтрация») ', () {
     test('v10 сохранён: текст и копия в docs совпадают байт в байт', () {
-      expect(systemPrompt, systemPromptGenRuV12);
+      expect(systemPrompt, startsWith(systemPromptGenRuV10));
       final File file = File('docs/prompts/gen-ru-v10.txt');
       expect(file.existsSync(), isTrue, reason: 'Копия промпта потеряна');
       expect(
@@ -364,7 +364,7 @@ void main() {
 
   group('системный промпт gen-ru-v11 (итерация «Качество карточек») ', () {
     test('v11 сохранён и совпадает с копией в docs байт в байт', () {
-      expect(systemPrompt, systemPromptGenRuV12);
+      expect(systemPrompt, startsWith(systemPromptGenRuV11));
       final File file = File('docs/prompts/gen-ru-v11.txt');
       expect(file.existsSync(), isTrue, reason: 'Копия промпта потеряна');
       expect(
@@ -398,9 +398,7 @@ void main() {
   });
 
   group('системный промпт gen-ru-v12 (итерация «Скептический прогон») ', () {
-    test('версия production и копия в docs совпадают байт в байт', () {
-      expect(systemPromptVersion, 'gen-ru-v12');
-      expect(systemPrompt, systemPromptGenRuV12);
+    test('v12 сохранён: текст и копия в docs совпадают байт в байт', () {
       final File file = File('docs/prompts/gen-ru-v12.txt');
       expect(file.existsSync(), isTrue, reason: 'Копия промпта потеряна');
       expect(
@@ -426,6 +424,101 @@ void main() {
           systemPromptGenRuV12,
           contains(fragment),
           reason: 'В промпте v12 нет правила: $fragment',
+        );
+      }
+    });
+  });
+
+  group('системный промпт gen-ru-v13 (target-семантика и покрытие) ', () {
+    test('версия production и копия в docs совпадают байт в байт', () {
+      expect(systemPromptVersion, 'gen-ru-v13');
+      expect(systemPrompt, systemPromptGenRuV13);
+      final File file = File('docs/prompts/gen-ru-v13.txt');
+      expect(file.existsSync(), isTrue, reason: 'Копия промпта потеряна');
+      expect(
+        systemPromptGenRuV13,
+        file.readAsStringSync(),
+        reason: 'Промпт в коде должен быть дословной копией файла',
+      );
+    });
+
+    test('v13 содержит весь текст v12 без изменений', () {
+      expect(systemPromptGenRuV13, startsWith(systemPromptGenRuV12));
+    });
+
+    test('количество: <cards> — цель, а не потолок', () {
+      for (final fragment in <String>[
+        'Правило 10. <cards> — цель, а не потолок',
+        '<cards>N</cards> — ЦЕЛЬ ответа, а не потолок',
+        'Верни ровно N карточек',
+        'Не дроби и не раздувай факты ради числа',
+        'source_exhausted всегда false',
+      ]) {
+        expect(
+          systemPromptGenRuV13,
+          contains(fragment),
+          reason: 'В промпте v13 нет правила количества: $fragment',
+        );
+      }
+    });
+
+    test('shortfall_reason: закрытый список причин недобора', () {
+      for (final fragment in <String>[
+        'shortfall_reason',
+        '"fewFacts"',
+        '"duplicates"',
+        '"outOfScope"',
+        'null — N достигнуто',
+      ]) {
+        expect(
+          systemPromptGenRuV13,
+          contains(fragment),
+          reason: 'В промпте v13 нет причины недобора: $fragment',
+        );
+      }
+    });
+
+    test('покрытие элементов и already_created', () {
+      for (final fragment in <String>[
+        'Не повторяй темы и вопросы из <already_created>',
+        'Правило 11. Покрытие образовательных элементов',
+        'Блок <coverage>',
+        'якорные фразы',
+        'Элемент может требовать нескольких карточек',
+      ]) {
+        expect(
+          systemPromptGenRuV13,
+          contains(fragment),
+          reason: 'В промпте v13 нет правила покрытия: $fragment',
+        );
+      }
+    });
+
+    test('контрольные вопросы — полноценный материал', () {
+      for (final fragment in <String>[
+        'Правило 12. Контрольные вопросы как материал',
+        'front — самостоятельный вопрос, понятный без контекста методички',
+        'не копируй формулировку вопроса дословно',
+        'ответ подтверждай текстом раздела',
+      ]) {
+        expect(
+          systemPromptGenRuV13,
+          contains(fragment),
+          reason: 'В промпте v13 нет правила вопросов: $fragment',
+        );
+      }
+    });
+
+    test('идентификатор раздела проставляет приложение', () {
+      for (final fragment in <String>[
+        'Правило 13. Идентификатор раздела',
+        'Поле section_id не заполняй',
+        'идентификатор раздела проставляет приложение',
+      ]) {
+        expect(
+          systemPromptGenRuV13,
+          contains(fragment),
+          reason: 'В промпте v13 нет правила section_id: $fragment',
         );
       }
     });
@@ -467,6 +560,47 @@ void main() {
         second,
         contains('<already_created>\n- вопрос 1\n</already_created>'),
       );
+    });
+
+    test('coverage идёт в хвосте <task> и не ломает стабильный префикс', () {
+      final String content = buildGenerationUserContent(
+        materialsText: 'Материал',
+        limit: 5,
+        coverage: 'не покрыто: definition (якорь: Сила — это мера)',
+        alreadyCreated: '- вопрос 1',
+      );
+      expect(
+        content,
+        contains(
+          '<coverage>\n'
+          'не покрыто: definition (якорь: Сила — это мера)\n'
+          '</coverage>',
+        ),
+      );
+      expect(
+        content.indexOf('<coverage>'),
+        greaterThan(content.indexOf('<cards>')),
+      );
+      expect(
+        content.indexOf('</coverage>'),
+        lessThan(content.indexOf('</task>')),
+      );
+      expect(
+        content.indexOf('<coverage>'),
+        lessThan(content.indexOf('<already_created>')),
+      );
+      expect(
+        generationUserContentPrefix(content),
+        isNot(contains('<coverage>')),
+      );
+    });
+
+    test('без coverage блок не появляется', () {
+      final String content = buildGenerationUserContent(
+        materialsText: 'Материал',
+        limit: 5,
+      );
+      expect(content, isNot(contains('<coverage>')));
     });
   });
 }

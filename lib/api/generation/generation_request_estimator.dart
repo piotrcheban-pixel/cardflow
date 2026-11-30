@@ -75,7 +75,7 @@ class GenerationRequestEstimator {
   /// Создаёт оценщик; по умолчанию — production-промпт и каноническая схема.
   const GenerationRequestEstimator({
     this.estimator = const HeuristicContentTokenEstimator(),
-    this.systemPrompt = systemPromptGenRuV12,
+    this.systemPrompt = systemPromptGenRuV13,
     this.responseSchema = canonicalCardsResponseSchema,
   });
 

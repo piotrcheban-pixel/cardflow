@@ -8,6 +8,9 @@ build/
 .idea/
 *.log
 coverage/
+# Доменный модуль покрытия образовательных элементов (не отчёт Flutter)
+!lib/domain/generation/coverage/
+!test/unit/domain/generation/coverage/
 test/failures/
 
 # FVM: версия фиксируется через .fvmrc, сам SDK и служебные файлы не коммитим

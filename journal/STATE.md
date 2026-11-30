@@ -1,5 +1,75 @@
 # STATE — текущее состояние CardFlow
 
+## P3: промпт gen-ru-v13, цель количества и поэлементное покрытие (2026-11-30)
+
+**Задача:** модель трактует `<cards>N</cards>` как «не больше» и недодаёт;
+покрытие считается по видам юнитов, а не по конкретным образовательным
+элементам. Шаг P3 из серии «target-семантика + CoverageState». Решения —
+`docs/decisions/ADR-063-quota-target-and-coverage.md`; ограничения L261–L263.
+
+**Факты старта:** ветка `main`, `HEAD = 1ffd322` (отслеживаемое дерево чистое),
+Flutter 3.47.9 / Dart 3.13.7 (FVM); baseline затронутых тестов — 131 passed,
+полный baseline по журналу — 3489 passed + 27 skipped. **`QuotaPlan`/P1–P2 в
+репозитории отсутствовали** (grep, ветки/worktree/stash, session_search —
+пусто; отчёт предыдущего шага не приложен) — по подтверждению Lead P3 выполнен
+без QuotaPlan, `shortfall_reason` сделано самостоятельным полем.
+
+**Сделано (TDD red → green, 5 подшагов):**
+- **Промпт `gen-ru-v13`** = v12 + правила 10–13: `<cards>` — цель, а не
+  потолок; ровно N при N фактах; запрет дробить/раздувать факты; при недостаче
+  `shortfall_reason ∈ {fewFacts, duplicates, outOfScope, null}`; не повторять
+  `<already_created>`; закрывать элементы `<coverage>` по якорным фразам;
+  «контрольные вопросы» — полноценный материал (front самодостаточен, не
+  дословно, ответ из текста); `section_id` не заполнять (null). Копия —
+  `docs/prompts/gen-ru-v13.txt`, v12 и прежние копии сохранены; дефолты
+  v13 в сервисе/оценщике/планировщике.
+- **Схема.** Канон: корневое nullable `shortfall_reason` (все свойства в
+  `required`, `additionalProperties: false`); `source_excerpt`/`source_file`/
+  `section_id`/`source_exhausted` сохранены (SPEC A8.4). `ShortfallReason`
+  (`domain/generation/shortfall_reason.dart`), разбор в
+  `CardPayloadValidation`/`GenerationResult`, `sourceExhausted` производится из
+  `fewFacts`; неизвестное значение → null. Схема `gen-cards-v3` явно
+  заморожена без нового поля (модель v4 его не знает).
+- **Нормализация.** `domain/generation/text/normalize.dart` — одна на домен:
+  регистр, ё→е, переносы/пробелы, стоп-лист, стеммер до двух окончаний (1–3
+  буквы), без зависимостей; для P5 (`answerInFront`, near-dup).
+- **Покрытие.** `domain/generation/coverage/`: `CoverageElement{id, unitId,
+  kind, anchor≤120, status, cardIds}`, `TargetKind` (6 видов),
+  детерминированное извлечение по маркерам (service-разделы через
+  `SectionFeatures`, «Контрольные вопросы» — не service; кап 40 с приоритетом
+  formula→definition→numeric), чистое сопоставление (≥0.6 covered,
+  0.3–0.6 partial, объединение термов нескольких карточек), отчёт.
+  `uncovered` не отбраковывает карточку и не создаёт обязательства.
+- **Промпт-блоки.** `<coverage>` компактно («не покрыто/частично/покрыто»),
+  ≤30 элементов, якорь 60; `<already_created>` — front-ы, 80 символов, ≤80;
+  общий бюджет 1200 токен-эквивалентов с приоритетом uncovered.
+- **Проводка.** `GenerationRequest.coverage` → сервис → `<task>`; пайплайн
+  строит `CoverageState` по разделам партии и принятым карточкам на каждый
+  запрос, точный подсчёт запроса включает первый блок. `section_id` ставит
+  приложение (`SectionTextIndex` по термам), модель больше его не выбирает;
+  `GeneratedCard.copyWith` получил `sectionId`.
+
+**Красные фазы (assertion-level):** `.dsh-p3-red-prompt.log` — `Expected:
+'gen-ru-v13' Actual: 'gen-ru-v12'` + отсутствующие фрагменты (99 passed /
+7 failed); `.dsh-p3-red-schema.log` — отсутствующие `ShortfallReason`/
+`shortfallReason` (compile-level для новых API). Зелёные прогоны:
+`.dsh-p3-green-schema.log` (112), `.dsh-p3-green-coverage*.log` (27),
+`.dsh-p3-green-wiring2.log` (19), целевой свип `.dsh-p3-targeted-all.log`
+(**1457 passed**).
+
+**Чем проверено:** `fvm dart format lib test` → применено, затем
+`--set-exit-if-changed` → **0 changed** (779 файлов); `fvm flutter analyze
+--no-pub lib test tool` → **No issues found!** (`.dsh-p3-analyze2.log`);
+**полный `fvm flutter test --no-pub` → 3553 passed + 27 skipped, exit 0**
+(`.dsh-p3-full-test.log`, 09:53; +64 теста к baseline). Новые тесты: промпт
+v13 (7), схема/валидатор/проекции (7), нормализация (11), извлечение (7),
+сопоставление и CoverageState (14), блоки и бюджет (6), `section_assignment`
+(7), проводка сервиса (2), пайплайн `<coverage>`+`section_id` (1).
+
+**Следующий шаг:** шаг P4 серии — по указанию Lead. Не сделано в P3: живой
+прогон v13 (бюджет не выделялся), покрытие только в legacy-пути (v3 несёт
+`unit_id`), покрытие лексическое (L261–L263).
+
 ## Скептический прогон: чужие документы и «кривой скан» (2026-11-29)
 
 **Задача:** владелец попросил «скептический» прогон и доведение до идеала:

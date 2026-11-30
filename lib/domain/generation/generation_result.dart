@@ -3,6 +3,7 @@ library;
 
 import 'package:cardflow/domain/generation/generated_card.dart';
 import 'package:cardflow/domain/generation/generation_provider.dart';
+import 'package:cardflow/domain/generation/shortfall_reason.dart';
 
 /// Расход токенов провайдером (факт после ответа; оценка до — итерация 3c).
 class TokenUsage {
@@ -55,6 +56,7 @@ class GenerationResult {
     this.sentDocumentImageIds = const <String>[],
     this.skippedDocumentImageIds = const <String>[],
     this.sourceExhausted = false,
+    this.shortfallReason,
     this.requestBytes,
     this.truncated = false,
     this.salvagedCards = 0,
@@ -98,6 +100,13 @@ class GenerationResult {
 
   /// Модель сообщила, что материал focus исчерпан (`source_exhausted`, v8).
   final bool sourceExhausted;
+
+  /// Причина недобора карточек (`shortfall_reason`, `gen-ru-v13`).
+  ///
+  /// `null` — цель `<cards>` достигнута либо причина не указана (старый
+  /// промпт/ответ). [sourceExhausted] выводится из `fewFacts`, но остаётся
+  /// совместимым с legacy-полем `source_exhausted`.
+  final ShortfallReason? shortfallReason;
 
   /// Фактический размер сериализованного тела запроса, байт (§3.4).
   ///

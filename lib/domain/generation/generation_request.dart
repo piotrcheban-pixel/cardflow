@@ -27,6 +27,7 @@ class GenerationRequest {
     this.partCountHint,
     this.contextOnly,
     this.alreadyCreated,
+    this.coverage,
     this.outline,
   });
 
@@ -78,6 +79,12 @@ class GenerationRequest {
 
   /// Компактный дайджест уже принятых карточек (`<already_created>`).
   final String? alreadyCreated;
+
+  /// Компактный блок `<coverage>` (P3): непокрытые/частичные элементы.
+  ///
+  /// Собирается доменом (`buildPromptContextBlocks`) из принятых карточек
+  /// текущей партии; `null` — блок не отправляется.
+  final String? coverage;
 
   /// Компактное оглавление части (`<outline>`, только при дроблении).
   final String? outline;

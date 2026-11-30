@@ -48,6 +48,28 @@ void main() {
     );
   }
 
+  ParsedDocument markerDoc() {
+    const List<String> paragraphs = <String>[
+      'Импульс — это произведение массы на скорость.',
+      'Сила — это мера взаимодействия тел.',
+      'Энергия — это способность тела совершать работу.',
+      r'Формула: $p = m v$.',
+      r'Закон: $F = m a$.',
+    ];
+    final StringBuffer buffer = StringBuffer();
+    for (var index = 0; index < paragraphs.length; index++) {
+      if (index > 0) buffer.write('\n\n');
+      buffer.write(paragraphs[index]);
+    }
+    final String text = buffer.toString();
+    return ParsedDocument(
+      format: DocumentFormat.txt,
+      fileName: 'импульс.txt',
+      text: text,
+      sections: <ParsedSection>[ParsedSection(start: 0, end: text.length)],
+    );
+  }
+
   GenerationResult resultOf(
     List<String> fronts, {
     int completionTokens = 600,
@@ -153,6 +175,46 @@ void main() {
     ];
     expect(prefixes.toSet(), hasLength(1), reason: 'кэш префикса');
   });
+
+  test(
+    'coverage: элементы уходят в запрос, section_id ставит приложение',
+    () async {
+      final GenerationPipeline runner = pipeline();
+      caller.onGenerate = (GenerationRequest request, int call) async =>
+          GenerationResult(
+            provider: GenerationProvider.openai,
+            model: 'test',
+            promptVersion: systemPromptVersion,
+            cards: <GeneratedCard>[
+              GeneratedCard(
+                front: 'Что такое импульс?',
+                back: 'Импульс — это произведение массы на скорость.',
+                cardType: CardType.basic,
+              ),
+            ],
+            usage: const TokenUsage(completionTokens: 100),
+          );
+
+      final GenerationRunResult result = await runner.run(
+        requestFor(markerDoc(), requestedCards: 1),
+      );
+
+      expect(result.status, GenerationJobStatus.done);
+      final GenerationRequest request = caller.requests.first;
+      expect(request.coverage, isNotNull);
+      expect(
+        request.coverage,
+        contains('не покрыто: definition (якорь: Импульс'),
+      );
+      expect(request.coverage, contains('(якорь: Сила'));
+      expect(request.coverage, contains('(якорь: Энергия'));
+      expect(
+        result.cards.single.sectionId,
+        isNotNull,
+        reason: 'v13: идентификатор раздела проставляет приложение',
+      );
+    },
+  );
 
   test('изображения: id и каталог стабильны между партиями', () async {
     final GenerationPipeline runner = pipeline();

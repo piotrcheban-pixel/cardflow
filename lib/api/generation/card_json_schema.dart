@@ -3,6 +3,11 @@
 /// Единая для всех провайдеров; проекции под возможности провайдера —
 /// `provider_schema.dart`. Документация — `docs/api-schema.md`.
 ///
+/// Итерация P3 (`gen-ru-v13`): в корне ответа появилось nullable-поле
+/// `shortfall_reason` — причина недобора карточек (`fewFacts`, `duplicates`,
+/// `outOfScope`; `null` — цель достигнута). Схема по-прежнему strict-совместима:
+/// все свойства в `required`, `additionalProperties: false`.
+///
 /// Итерация 7.19 (`gen-ru-v9`, ADR-042): модель назначает изображения обеим
 /// сторонам карточки независимо — обязательные массивы `question_image_ids` и
 /// `answer_image_ids` (могут быть пустыми) и необязательный объект `image` для
@@ -103,8 +108,11 @@ const Map<String, Object?> canonicalCardsResponseSchema = <String, Object?>{
         'additionalProperties': false,
       },
     },
+    'shortfall_reason': <String, Object?>{
+      'type': <String>['string', 'null'],
+    },
   },
-  'required': <String>['cards', 'source_exhausted'],
+  'required': <String>['cards', 'source_exhausted', 'shortfall_reason'],
   'additionalProperties': false,
 };
 
@@ -193,6 +201,11 @@ Map<String, Object?> cardsResponseSchemaV3() {
   final Map<String, Object?> schema = copyCanonicalCardsResponseSchema();
   final Map<String, Object?> properties =
       schema['properties']! as Map<String, Object?>;
+  // Контракт `gen-cards-v3` заморожен (ADR-056): `shortfall_reason` — поле
+  // промпта `gen-ru-v13`, модель `gen-cards-v4` его не знает. Корень v3
+  // остаётся `{cards, source_exhausted}`.
+  properties.remove('shortfall_reason');
+  schema['required'] = <String>['cards', 'source_exhausted'];
   final Map<String, Object?> cards =
       properties['cards']! as Map<String, Object?>;
   final Map<String, Object?> items = cards['items']! as Map<String, Object?>;

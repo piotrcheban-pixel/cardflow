@@ -205,6 +205,7 @@ void main() {
     final Map<String, Object?> payload = <String, Object?>{
       'cards': <Object?>[cardJson()],
       'source_exhausted': false,
+      'shortfall_reason': null,
     };
     expect(schema.isValid(payload), isTrue);
     final CardPayloadValidation split = schema.splitValid(payload);
@@ -226,6 +227,7 @@ void main() {
         ),
       ],
       'source_exhausted': false,
+      'shortfall_reason': null,
     };
     expect(schema.isValid(payload), isTrue);
   });

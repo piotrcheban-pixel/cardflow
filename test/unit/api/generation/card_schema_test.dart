@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cardflow/api/generation/card_json_schema.dart';
 import 'package:cardflow/api/generation/card_response_schema.dart';
 import 'package:cardflow/api/generation/provider_schema.dart';
+import 'package:cardflow/domain/generation/shortfall_reason.dart';
 
 /// Красная фаза итерации 3b: каноническая схема A8.4, локальная валидация и
 /// проекции под провайдеров (SPEC A8.2, A8.4).
@@ -40,6 +41,7 @@ void main() {
 
   Map<String, Object?> validResponse() => <String, Object?>{
     'source_exhausted': false,
+    'shortfall_reason': null,
     'cards': <Object?>[validCard()],
   };
 
@@ -51,9 +53,14 @@ void main() {
         expect(canonicalCardsResponseSchema['required'], <String>[
           'cards',
           'source_exhausted',
+          'shortfall_reason',
         ]);
         expect(canonicalCardsResponseSchema['additionalProperties'], isFalse);
-        expect(rootProperties().keys, <String>['source_exhausted', 'cards']);
+        expect(rootProperties().keys, <String>[
+          'source_exhausted',
+          'cards',
+          'shortfall_reason',
+        ]);
         expect(cardsResponseSchemaName, 'cards_response');
       },
     );
@@ -127,6 +134,16 @@ void main() {
       }
     });
 
+    test('корень: nullable shortfall_reason — union с null', () {
+      final Map<String, Object?> property =
+          rootProperties()['shortfall_reason']! as Map<String, Object?>;
+      expect(property['type'], <String>['string', 'null']);
+      expect(
+        canonicalCardsResponseSchema['required'],
+        contains('shortfall_reason'),
+      );
+    });
+
     test('copyCanonicalCardsResponseSchema возвращает независимую копию', () {
       final copy = copyCanonicalCardsResponseSchema();
       expect(copy, canonicalCardsResponseSchema);
@@ -134,6 +151,7 @@ void main() {
       expect(canonicalCardsResponseSchema['required'], <String>[
         'cards',
         'source_exhausted',
+        'shortfall_reason',
       ], reason: 'Копия не должна менять канон');
     });
   });
@@ -145,6 +163,7 @@ void main() {
       expect(
         schema.isValid(<String, Object?>{
           'source_exhausted': false,
+          'shortfall_reason': null,
           'cards': <Object?>[],
         }),
         isTrue,
@@ -168,6 +187,7 @@ void main() {
       expect(
         schema.isValid(<String, Object?>{
           'source_exhausted': false,
+          'shortfall_reason': null,
           'cards': <Object?>[card],
         }),
         isFalse,
@@ -187,6 +207,7 @@ void main() {
         expect(
           schema.isValid(<String, Object?>{
             'source_exhausted': false,
+            'shortfall_reason': null,
             'cards': <Object?>[card],
           }),
           isFalse,
@@ -205,6 +226,7 @@ void main() {
       expect(
         schema.isValid(<String, Object?>{
           'source_exhausted': false,
+          'shortfall_reason': null,
           'cards': <Object?>[card],
         }),
         isTrue,
@@ -239,10 +261,87 @@ void main() {
       expect(
         schema.isValid(<String, Object?>{
           'source_exhausted': false,
+          'shortfall_reason': null,
           'cards': <Object?>['нет'],
         }),
         isFalse,
       );
+    });
+
+    test('shortfall_reason: fewFacts/duplicates/outOfScope разбираются', () {
+      for (final MapEntry<String, ShortfallReason> entry
+          in <String, ShortfallReason>{
+            'fewFacts': ShortfallReason.fewFacts,
+            'duplicates': ShortfallReason.duplicates,
+            'outOfScope': ShortfallReason.outOfScope,
+          }.entries) {
+        final CardPayloadValidation validation = schema.splitValid(
+          <String, Object?>{
+            'cards': <Object?>[],
+            'source_exhausted': false,
+            'shortfall_reason': entry.key,
+          },
+        );
+        expect(
+          validation.shortfallReason,
+          entry.value,
+          reason: 'Причина ${entry.key} должна разбираться',
+        );
+      }
+    });
+
+    test('shortfall_reason: null и неизвестное значение → null', () {
+      for (final Object? raw in <Object?>[null, '', 'other', 42]) {
+        final CardPayloadValidation validation = schema.splitValid(
+          <String, Object?>{
+            'cards': <Object?>[],
+            'source_exhausted': false,
+            'shortfall_reason': raw,
+          },
+        );
+        expect(validation.shortfallReason, isNull);
+      }
+    });
+
+    test(
+      'shortfall_reason отсутствует в старом ответе — splitValid терпим',
+      () {
+        final CardPayloadValidation validation = schema.splitValid(
+          <String, Object?>{'cards': <Object?>[], 'source_exhausted': true},
+        );
+        expect(validation.rootInvalid, isFalse);
+        expect(validation.shortfallReason, isNull);
+      },
+    );
+
+    test('канон требует shortfall_reason (strict)', () {
+      expect(
+        schema.isValid(<String, Object?>{
+          'cards': <Object?>[],
+          'source_exhausted': false,
+        }),
+        isFalse,
+        reason: 'strict-схема требует все свойства',
+      );
+    });
+  });
+
+  group('схема gen-cards-v3 заморожена (compatibility)', () {
+    test('корень без shortfall_reason, карточка с unit_id/angle/quote_ref', () {
+      final Map<String, Object?> schema = cardsResponseSchemaV3();
+      final Map<String, Object?> properties =
+          schema['properties']! as Map<String, Object?>;
+      expect(properties.keys, <String>['source_exhausted', 'cards']);
+      expect(schema['required'], <String>['cards', 'source_exhausted']);
+      final Map<String, Object?> cards =
+          properties['cards']! as Map<String, Object?>;
+      final Map<String, Object?> item = cards['items']! as Map<String, Object?>;
+      final Map<String, Object?> itemProperties =
+          item['properties']! as Map<String, Object?>;
+      expect(itemProperties.keys, contains('unit_id'));
+      expect(itemProperties.keys, contains('angle'));
+      expect(itemProperties.keys, contains('quote_ref'));
+      expect(item['additionalProperties'], isFalse);
     });
   });
 
@@ -274,6 +373,7 @@ void main() {
       expect(canonicalCardsResponseSchema['required'], <String>[
         'cards',
         'source_exhausted',
+        'shortfall_reason',
       ]);
     });
 
@@ -298,7 +398,17 @@ void main() {
       final cards =
           (schema['properties']! as Map<String, Object?>)['cards']!
               as Map<String, Object?>;
-      expect(schema['propertyOrdering'], <String>['source_exhausted', 'cards']);
+      expect(schema['propertyOrdering'], <String>[
+        'source_exhausted',
+        'cards',
+        'shortfall_reason',
+      ]);
+      final Map<String, Object?> rootProperties =
+          schema['properties']! as Map<String, Object?>;
+      final Map<String, Object?> shortfall =
+          rootProperties['shortfall_reason']! as Map<String, Object?>;
+      expect(shortfall['type'], 'STRING');
+      expect(shortfall['nullable'], isTrue);
       final cardItemSchema = cards['items']! as Map<String, Object?>;
       expect(cardItemSchema['propertyOrdering'], <String>[
         'front',
@@ -351,15 +461,24 @@ void main() {
               as Map<String, Object?>;
       final items = cards['items']! as Map<String, Object?>;
       expect(items['additionalProperties'], isFalse);
+      final Map<String, Object?> rootProperties =
+          schema['properties']! as Map<String, Object?>;
+      final Map<String, Object?> shortfall =
+          rootProperties['shortfall_reason']! as Map<String, Object?>;
+      expect(shortfall['anyOf'], <Object?>[
+        <String, Object?>{'type': 'string'},
+        <String, Object?>{'type': 'null'},
+      ]);
     });
 
-    test('канон не изменился после построения проекций', () {
+    test('канон не изменилcя после построения проекций', () {
       openAiStrictCardSchema();
       geminiCardSchema();
       anthropicToolCardSchema();
       expect(canonicalCardsResponseSchema['required'], <String>[
         'cards',
         'source_exhausted',
+        'shortfall_reason',
       ]);
       expect(
         CardResponseSchema().isValid(validResponse()),

@@ -14,6 +14,7 @@
 ///   <focus>s1, s2</focus>
 ///   <cards>N</cards>
 ///   <context_only>…</context_only>
+///   <coverage>…</coverage>
 ///   <already_created>…</already_created>
 /// </task>
 /// ```
@@ -30,6 +31,7 @@ library;
 /// [focusSectionIds] — короткие id разделов, по которым делать карточки.
 /// [contextOnly] — перекрытие с предыдущей частью (без карточек).
 /// [alreadyCreated] — компактный дайджест уже принятых карточек.
+/// [coverage] — компактный блок покрытия образовательных элементов.
 /// [limit] — сколько карточек запрошено в этом ответе (`<cards>`).
 String buildGenerationUserContent({
   required String materialsText,
@@ -42,6 +44,7 @@ String buildGenerationUserContent({
   List<String> focusSectionIds = const <String>[],
   String? contextOnly,
   String? alreadyCreated,
+  String? coverage,
 }) {
   if (limit < 1) {
     throw ArgumentError.value(limit, 'limit', 'Лимит карточек должен быть ≥ 1');
@@ -112,6 +115,13 @@ String buildGenerationUserContent({
       ..write('\n<context_only>\n')
       ..write(overlap)
       ..write('\n</context_only>');
+  }
+  final String coverageBlock = coverage?.trim() ?? '';
+  if (coverageBlock.isNotEmpty) {
+    buffer
+      ..write('\n<coverage>\n')
+      ..write(coverageBlock)
+      ..write('\n</coverage>');
   }
   final String digest = alreadyCreated?.trim() ?? '';
   if (digest.isNotEmpty) {

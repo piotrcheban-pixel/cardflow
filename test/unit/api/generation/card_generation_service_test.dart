@@ -14,6 +14,7 @@ import 'package:cardflow/domain/generation/generation_request.dart';
 import 'package:cardflow/domain/generation/generation_result.dart';
 import 'package:cardflow/domain/generation/provider_account.dart';
 import 'package:cardflow/domain/generation/provider_protocol.dart';
+import 'package:cardflow/domain/generation/shortfall_reason.dart';
 
 import '../../../helpers/generation_fakes.dart';
 
@@ -118,7 +119,7 @@ void main() {
     ),
   );
 
-  test('production: системный промпт по умолчанию — gen-ru-v12', () async {
+  test('production: системный промпт по умолчанию — gen-ru-v13', () async {
     final adapter = FakeProviderAdapter(
       cardsJson: cardsJson(<Map<String, Object?>>[validCardJson()]),
     );
@@ -136,8 +137,11 @@ void main() {
       httpClient: transport,
     );
     final result = await service.generate(requestFor(openAiAccount()));
-    expect(adapter.buildArgs!.systemPrompt, systemPromptGenRuV12);
+    expect(adapter.buildArgs!.systemPrompt, systemPromptGenRuV13);
     expect(adapter.buildArgs!.systemPrompt, contains('ПЛАНИРОВАНИЕ ВЫДАЧИ'));
+    // v13: target-семантика, причина недобора и поэлементное покрытие.
+    expect(adapter.buildArgs!.systemPrompt, contains('shortfall_reason'));
+    expect(adapter.buildArgs!.systemPrompt, contains('<coverage>'));
     // v10: стороны изображений и обязательность image для технических понятий.
     expect(
       adapter.buildArgs!.systemPrompt,
@@ -148,6 +152,63 @@ void main() {
       contains('ОБЯЗАТЕЛЬНО заполняй image'),
     );
     expect(result.promptVersion, systemPromptVersion);
+  });
+
+  test(
+    'shortfall_reason: fewFacts означает исчерпание, прочие — нет',
+    () async {
+      for (final MapEntry<ShortfallReason?, bool> entry
+          in <ShortfallReason?, bool>{
+            ShortfallReason.fewFacts: true,
+            ShortfallReason.duplicates: false,
+            ShortfallReason.outOfScope: false,
+            null: false,
+          }.entries) {
+        final adapter = FakeProviderAdapter(
+          cardsJson: jsonEncode(<String, Object?>{
+            'cards': <Map<String, Object?>>[validCardJson()],
+            'shortfall_reason': entry.key?.wireName,
+          }),
+        );
+        final service = serviceWith(
+          adapter: adapter,
+          transport: FakeGenerationTransport(
+            response: <String, Object?>{'ok': true},
+          ),
+        );
+
+        final result = await service.generate(requestFor(openAiAccount()));
+
+        expect(result.shortfallReason, entry.key);
+        expect(result.sourceExhausted, entry.value);
+      }
+    },
+  );
+
+  test('coverage доходит до пользовательского сообщения', () async {
+    final adapter = FakeProviderAdapter(
+      cardsJson: cardsJson(<Map<String, Object?>>[validCardJson()]),
+    );
+    final service = serviceWith(
+      adapter: adapter,
+      transport: FakeGenerationTransport(
+        response: <String, Object?>{'ok': true},
+      ),
+    );
+
+    await service.generate(
+      GenerationRequest(
+        account: openAiAccount(),
+        materialsText: 'Материал',
+        limit: 5,
+        coverage: 'не покрыто: formula (якорь: p = m v)',
+      ),
+    );
+
+    expect(
+      adapter.buildArgs!.userContent,
+      contains('<coverage>\nне покрыто: formula (якорь: p = m v)\n</coverage>'),
+    );
   });
 
   test(

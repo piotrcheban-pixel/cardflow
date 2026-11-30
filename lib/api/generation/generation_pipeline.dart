@@ -30,6 +30,10 @@ import 'package:cardflow/domain/cards/occlusion.dart';
 import 'package:cardflow/domain/generation/card_image_finder.dart';
 import 'package:cardflow/domain/generation/card_trivia.dart';
 import 'package:cardflow/domain/generation/completion_verdict.dart';
+import 'package:cardflow/domain/generation/coverage/coverage_element.dart';
+import 'package:cardflow/domain/generation/coverage/coverage_prompt.dart';
+import 'package:cardflow/domain/generation/coverage/coverage_state.dart';
+import 'package:cardflow/domain/generation/coverage/section_assignment.dart';
 import 'package:cardflow/domain/generation/dedup_report.dart';
 import 'package:cardflow/domain/generation/document_image.dart';
 import 'package:cardflow/domain/generation/generated_card.dart';
@@ -670,6 +674,15 @@ class GenerationPipeline implements GenerationRunner {
       ])
         image.withId(imageIds[_imageKey(image)] ?? image.id),
     ]..sort(_compareImageIds);
+    final List<CoverageUnit> coverageUnits = _coverageUnitsOf(
+      plan,
+      _sectionsOf(plan, chunk),
+    );
+    final String coverageBlock = coverageUnits.isEmpty
+        ? ''
+        : buildPromptContextBlocks(
+            coverage: CoverageState.fromUnits(coverageUnits),
+          ).coverage;
     return buildGenerationUserContent(
       materialsText: materials,
       wishes: wishes.isEmpty ? null : wishes,
@@ -680,6 +693,7 @@ class GenerationPipeline implements GenerationRunner {
       partIndexHint: chunk.partCount < 1 ? null : chunk.partIndex + 1,
       partCountHint: chunk.partCount < 1 ? null : chunk.partCount,
       focusSectionIds: chunk.focusSectionIds,
+      coverage: coverageBlock.isEmpty ? null : coverageBlock,
       outline: _outlineOf(plan, chunk),
     );
   }
@@ -958,6 +972,18 @@ class GenerationPipeline implements GenerationRunner {
       );
 
       GenerationResult result;
+      // P3: `<coverage>` — непокрытые/частичные элементы разделов партии по
+      // принятым карточкам; `<already_created>` — front-ы принятых карточек в
+      // приоритете разделов партии. Оба блока делят один бюджет 1200 токенов.
+      final PromptContextBlocks promptContext = promptOnly
+          ? PromptContextBlocks(
+              coverage: '',
+              alreadyCreated: continuity.block ?? '',
+            )
+          : buildPromptContextBlocks(
+              coverage: _coverageStateFor(activePlan, chunkSections, cards),
+              createdFronts: _createdFronts(cards, chunkSections),
+            );
       final Stopwatch callWatch = Stopwatch()..start();
       try {
         result = await caller.generate(
@@ -972,9 +998,12 @@ class GenerationPipeline implements GenerationRunner {
             // v8: дайджест уже принятых карточек уходит в <already_created>,
             // а не в <wishes>; continuation оставлен как legacy-канал.
             continuation: null,
-            alreadyCreated: promptOnly
-                ? continuity.block
-                : _digestOf(cards, chunkSections),
+            alreadyCreated: promptContext.alreadyCreated.isEmpty
+                ? null
+                : promptContext.alreadyCreated,
+            coverage: promptContext.coverage.isEmpty
+                ? null
+                : promptContext.coverage,
             outline: _outlineOf(activePlan, chunk),
             focusSectionIds: chunk.focusSectionIds,
             // Prompt-only не имеет частей материала (`partCount == 0`):
@@ -1175,7 +1204,11 @@ class GenerationPipeline implements GenerationRunner {
       // показ колоды не ждёт сетевого поиска.
       final int imageStart = cards.length;
       final int? requestedTarget = activePlan?.requestedCards;
-      for (final GeneratedCard card in result.cards) {
+      for (final GeneratedCard card in _assignMissingSections(
+        result.cards,
+        activePlan,
+        chunkSections,
+      )) {
         if (requestedTarget != null &&
             requestedTarget > 0 &&
             cards.length >= requestedTarget) {
@@ -2539,31 +2572,94 @@ class GenerationPipeline implements GenerationRunner {
     return outline.isEmpty ? null : outline;
   }
 
-  /// Компактный дайджест принятых карточек для `<already_created>` (≤5 %).
-  String? _digestOf(List<GeneratedCard> cards, List<String> focusSections) {
-    if (cards.isEmpty) return null;
-    final Set<String> focus = focusSections.toSet();
-    final List<GeneratedCard> sorted = <GeneratedCard>[
-      for (final GeneratedCard card in cards)
-        if (card.sectionId != null && focus.contains(card.sectionId)) card,
-      ...cards.where(
-        (GeneratedCard card) =>
-            card.sectionId == null || !focus.contains(card.sectionId),
-      ),
-    ];
-    final Set<String> seenFronts = <String>{};
-    final StringBuffer buffer = StringBuffer();
-    for (final GeneratedCard card in sorted) {
-      final String front = card.front.trim();
-      if (front.isEmpty || !seenFronts.add(front)) continue;
-      final String line =
-          '- ${front.length > 80 ? '${front.substring(0, 80)}…' : front}';
-      if (buffer.length + line.length + 1 > 1200) break;
-      if (buffer.isNotEmpty) buffer.write('\n');
-      buffer.write(line);
-      if (seenFronts.length >= 20) break;
+  /// Разделы партии как доменные единицы покрытия (id/заголовок/текст).
+  List<CoverageUnit> _coverageUnitsOf(
+    GenerationPlan? plan,
+    Iterable<String> sectionIds,
+  ) {
+    if (plan == null) return const <CoverageUnit>[];
+    final Set<String> wanted = sectionIds.toSet();
+    if (wanted.isEmpty) return const <CoverageUnit>[];
+    final List<CoverageUnit> units = <CoverageUnit>[];
+    for (final InputPart part in plan.parts) {
+      for (final InputSection section in part.sections) {
+        if (!wanted.contains(section.promptId)) continue;
+        units.add(
+          CoverageUnit(
+            id: section.promptId,
+            title: section.title,
+            text: section.text,
+          ),
+        );
+      }
     }
-    return buffer.isEmpty ? null : buffer.toString();
+    return units;
+  }
+
+  /// Состояние покрытия разделов партии с учётом уже принятых карточек.
+  CoverageState _coverageStateFor(
+    GenerationPlan? plan,
+    List<String> focusSections,
+    List<GeneratedCard> cards,
+  ) {
+    final List<CoverageUnit> units = _coverageUnitsOf(plan, focusSections);
+    if (units.isEmpty) return CoverageState.empty();
+    final Set<String> focus = focusSections.toSet();
+    CoverageState state = CoverageState.fromUnits(units);
+    for (var index = 0; index < cards.length; index++) {
+      final GeneratedCard card = cards[index];
+      if (card.sectionId != null && !focus.contains(card.sectionId)) continue;
+      state = state.acceptCard(
+        cardId: 'accepted#$index',
+        front: card.front,
+        back: card.back,
+      );
+    }
+    return state;
+  }
+
+  /// Front-ы принятых карточек в приоритете разделов текущей партии.
+  List<String> _createdFronts(
+    List<GeneratedCard> cards,
+    List<String> focusSections,
+  ) {
+    if (cards.isEmpty) return const <String>[];
+    final Set<String> focus = focusSections.toSet();
+    return <String>[
+      for (final GeneratedCard card in cards)
+        if (card.sectionId != null && focus.contains(card.sectionId))
+          card.front,
+      for (final GeneratedCard card in cards)
+        if (card.sectionId == null || !focus.contains(card.sectionId))
+          card.front,
+    ];
+  }
+
+  /// Проставляет `section_id` карточкам, где модель его не указала (v13).
+  List<GeneratedCard> _assignMissingSections(
+    List<GeneratedCard> cards,
+    GenerationPlan? plan,
+    List<String> focusSections,
+  ) {
+    if (cards.isEmpty) return cards;
+    if (!cards.any((GeneratedCard card) => card.sectionId == null)) {
+      return cards;
+    }
+    final List<CoverageUnit> units = _coverageUnitsOf(plan, focusSections);
+    if (units.isEmpty) return cards;
+    final SectionTextIndex index = SectionTextIndex(<SectionText>[
+      for (final CoverageUnit unit in units)
+        SectionText(id: unit.id, title: unit.title, text: unit.text),
+    ]);
+    return <GeneratedCard>[
+      for (final GeneratedCard card in cards)
+        if (card.sectionId != null)
+          card
+        else
+          card.copyWith(
+            sectionId: index.assign(front: card.front, back: card.back),
+          ),
+    ];
   }
 
   /// Дополнительная партия для недостачи (одна, ADR-040 §8).

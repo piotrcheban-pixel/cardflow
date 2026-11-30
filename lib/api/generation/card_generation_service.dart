@@ -36,6 +36,7 @@ import 'package:cardflow/domain/generation/generation_result.dart';
 import 'package:cardflow/domain/generation/model_capabilities.dart';
 import 'package:cardflow/domain/generation/provider_account.dart';
 import 'package:cardflow/domain/generation/provider_protocol.dart';
+import 'package:cardflow/domain/generation/shortfall_reason.dart';
 import 'package:cardflow/domain/text/text_sanitizer.dart';
 
 /// Вызов модели и локальная валидация ответа (SPEC A8.2, A8.4–A8.6).
@@ -48,7 +49,7 @@ class CardGenerationService implements GenerationCaller {
     CardResponseSchema? responseSchema,
     CardContentValidator? contentValidator,
     this.jsonExtractor = const CardsJsonExtractor(),
-    this.systemPrompt = systemPromptGenRuV12,
+    this.systemPrompt = systemPromptGenRuV13,
     this.promptVersion = systemPromptVersion,
     this.maxOutputTokens = 8192,
     this.textSanitizer = const TextSanitizer(),
@@ -199,6 +200,7 @@ class CardGenerationService implements GenerationCaller {
       focusSectionIds: request.focusSectionIds,
       contextOnly: request.contextOnly,
       alreadyCreated: request.alreadyCreated,
+      coverage: request.coverage,
       outline: request.outline,
     );
     // Vision (ADR-037): модель должна ВИДЕТЬ изображения из документов, а не
@@ -265,8 +267,6 @@ class CardGenerationService implements GenerationCaller {
 
     // Поштучная проверка схемы (fix-gen, Д6): одна невалидная карточка не
     // отбрасывает весь фрагмент.
-    final bool sourceExhausted =
-        decoded is Map && decoded['source_exhausted'] == true;
     final CardPayloadValidation payload = responseSchema.splitValid(decoded);
     if (payload.rootInvalid) {
       throw GenerationException(
@@ -275,6 +275,12 @@ class CardGenerationService implements GenerationCaller {
         failureReason: GenerationFailureReason.schemaInvalid,
       );
     }
+    // v13: `fewFacts` — материал исчерпан. Legacy `source_exhausted` остаётся
+    // для ответов прежних промптов и старых сохранённых прогонов.
+    final ShortfallReason? shortfallReason = payload.shortfallReason;
+    final bool sourceExhausted =
+        shortfallReason == ShortfallReason.fewFacts ||
+        (decoded is Map && decoded['source_exhausted'] == true);
     final CardValidationOutcome outcome = contentValidator
         .validateResponseWithRejects(
           <String, Object?>{'cards': payload.cards},
@@ -296,6 +302,7 @@ class CardGenerationService implements GenerationCaller {
       sentDocumentImageIds: parts.sentIds,
       skippedDocumentImageIds: parts.skippedIds,
       sourceExhausted: sourceExhausted,
+      shortfallReason: shortfallReason,
       requestBytes: _lastRequestBytes,
       truncated: truncated,
       salvagedCards: salvaged,
