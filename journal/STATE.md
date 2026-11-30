@@ -1,6 +1,70 @@
 # STATE — текущее состояние CardFlow
 
-**2026-11-30:** P1 и P2 закоммичены: смысловые юниты, охват пожеланий и планировщик квот без скрытого предела ёмкости. P4-цикл в коде, к production не подключён; незакоммиченная P4-проводка в `stash@{0}`.
+**2026-11-30/12-01:** P1–P3.1 в HEAD; P4-цикл (`d3818b7`) проходит все числовые
+сценарии, но связь с P1 не была замкнута — в P4.1 конвейер переведён на
+`CoverageState.fromUnits(plan.units)` (`12ca339`). Ошибочный `stash@{0}`
+(P4+P5+P8) удалён, дерево чистое. P5 не начиналась.
+
+## P4.1: покрытие раундов из юнитов P1 в конвейере (2026-11-30/12-01)
+
+**Задача.** По указанию владельца: удалить ошибочный `stash@{0}` («wip:
+ошибочные изменения P4» — смесь P4+P5+P8, сделанная раньше времени) и
+замкнуть P4 на новый путь покрытия: `<coverage>` конвейера обязан строиться из
+`CoverageState.fromUnits(plan.units)`, а не из legacy-разделов парсера
+(`fromCoverageUnits`). P4-цикл без этого не мог связать квоты юнитов P1 с
+покрытием.
+
+**Факты старта:** `git stash list` — `stash@{0}: On main: wip: ошибочные
+изменения P4` (подтверждено, удалён: `Dropped stash@{0} (86ce50f…)`);
+после удаления `git status --short` (tracked) — пусто, `git diff --stat` —
+пусто. `HEAD = 8e89486`, ветка `main`, P4 (`d3818b7`) уже в истории и
+отслеживаемое дерево было чистым. `remainingCapacity` в коде отсутствует
+(grep — 0), ограничения по ёмкости в `requestNextFor` нет.
+
+**Сделано (TDD red → green):**
+- **`unitsForSections`** (`lib/api/generation/generation_pipeline.dart`):
+  юниты `plan.units`, чьи `charStart/charEnd` пересекаются с диапазоном
+  раздела партии. Диапазоны берутся из тех же `ParsedDocument`, из которых
+  собран план (id раздела сверяется с текстом; раздел не подменяется —
+  неизвестный не даёт юнитов). Смещение юнита в документе уже есть в P1,
+  поэтому маппинг не угадывается.
+- **`_coverageStateFor`** (следующий раунд) и **`_countedUserContent`**
+  (точный подсчёт запроса) строят состояние через
+  `CoverageState.fromUnits(unitsForSections(...))`; legacy
+  `fromCoverageUnits` в конвейере больше не вызывается. Матчинг принятых
+  карточек по якорям не менялся.
+- **P4-цикл не менялся**: `GenerationRoundLoop.maxRounds = 2`,
+  `topUpPerRoundCapFor(N) = max(20, ceil(0.8·N))`, `requestNextFor` без предела
+  ёмкости (`capacityEstimate` — только `stretchUnits`), все 8 числовых
+  сценариев — в `test/unit/domain/generation/acceptance/round_loop_test.dart`
+  (50/34 → 50 done; 1.0 → 1 раунд; 0.3 → [50,40], 27, shortfall 23, maxRounds;
+  structural 40 % → ŷ падает, запрос растёт; capEstimate 18 → первый запрос
+  50; всё отброшено → shortfall = planned; fewFacts дважды → exhausted и
+  квота другому юниту; все exhausted после р1 → exhaustedMaterial).
+
+**Красная фаза (compile-level, новый API):** `.dsh-p4-1-red.log` —
+`Method not found: 'unitsForSections'` (6 вхождений, файл не грузится).
+**Зелёные:** новый `generation_pipeline_coverage_units_test.dart` — **5 passed**
+(`.dsh-p4-1-green-targeted.log`); целевой свип новый + `generation_pipeline_v8`
++ `acceptance` — **67 passed**; весь `test/unit/api/generation` — **616 passed**.
+
+**Гейты.** `fvm dart format lib test` → применён; `fvm dart format
+--set-exit-if-changed lib test` — **0 changed** (807 файлов,
+`.dsh-p4-1-format-check.log`); `fvm flutter analyze --no-pub lib test tool` —
+**No issues found!** (`.dsh-p4-1-analyze.log`); полный `fvm flutter test
+--no-pub` — **3641 passed + 27 skipped, exit 0**
+(`.dsh-p4-1-full-test.log`, +5 к baseline P3.1 3636).
+
+**Коммит.** `12ca339` `feat(generation): покрытие раундов из юнитов P1
+(CoverageState.fromUnits)` (код + тест). P4-цикл `d3818b7` не переписывался:
+его acceptance уже подтверждён тестами, шаг добавляет только обязательную
+проводку на юниты P1.
+
+**Следующий шаг:** по указанию Lead. P5 (Quality Gate поверх конвейера) не
+начиналась. До production-интеграции цикла остаются: поставщик
+`GenerationQuotas` из `QuotaPlan`/`SelectedUnits`, адаптер
+`AcceptanceCard.payload`↔provider JSON/HTTP и решение по старому
+`ReplenishStage` (L264–L267).
 
 **2026-11-30, повторная постановка P3.** Срез P3 («промпт v13, target-семантика и
 поэлементное покрытие») уже выполнен и закоммичен — `7c79db4`, сообщение коммита
@@ -15,7 +79,7 @@ tool` — **No issues found!**. Промпт v13, схема, `normalize.dart` �
 **Задача.** P3 извлекал элементы из `CoverageUnit` (legacy-раздел парсера), а
 P1/P2 работают с `Unit`/`SelectedUnits`: P4 не смог бы связать квоты с
 покрытием. Переделка входа покрытия на юниты P1 без разрыва API
-`CoverageState` и старых тестов; P4-проводка остаётся в `stash@{0}`.
+`CoverageState` и старых тестов; P4-проводка остаётся в `stash@{0}` (stash удалён в P4.1).
 
 **Сделано.** `CoverageState.fromUnits(List<Unit>)` + `extractFromUnits`
 (маркеры по `unit.text`, `unitId = Unit.id`, якорь — подстрока `unit.text`,
@@ -81,7 +145,7 @@ exit 0** (`.dsh-p2-full-test.log`); `fvm flutter analyze --no-pub lib test tool`
 `journal/scan/probe_pages_test.dart` (не менялся).
 
 **Коммиты:** `e5e57d3` (код+тесты+ADR-065+калибровка) и docs-коммит
-STATE/AGENTS; P4-проводка остаётся в `stash@{0}`.
+STATE/AGENTS; P4-проводка остаётся в `stash@{0}` (stash удалён в P4.1).
 
 **Следующий шаг:** по указанию Lead. P3/P4 уже в коде; production-проводка квот
 в P4 (`GenerationQuotas` из `QuotaPlan`) — отдельный шаг после решения по
@@ -124,7 +188,7 @@ STATE/AGENTS; P4-проводка остаётся в `stash@{0}`.
 
 **Коммиты:** `9f644f3` (трекер: работы-цитаты), `1fcfc28` (юниты, промпт,
 резолвер, чанкер, тесты, ADR-064), `2d61276` (STATE/AGENTS). P4-проводка в
-`stash@{0}` (не входит).
+`stash@{0}` (не входит; stash удалён в P4.1).
 Незакоммиченные WIP-файлы image cache вынесены за пределы репозитория
 (`%TEMP%\cardflow-wip-image-cache`), чтобы analyze был чистым; к P1/P2
 отношения не имеют.
