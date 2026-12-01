@@ -138,7 +138,7 @@ void main() {
   });
 
   test(
-    'GC удаляет сирот, но сохраняет связанные медиа и файлы вне media/',
+    'GC карантинит сирот, но сохраняет связанные медиа и файлы вне media/',
     () async {
       File('${temp.path}/outside.txt').writeAsBytesSync(<int>[8]);
       await store.writeMedia(
@@ -170,11 +170,20 @@ void main() {
       expect((await db.select(db.media).get()).map((row) => row.id), <String>[
         'media-1',
       ]);
-      expect(File('${temp.path}/outside.txt').existsSync(), isTrue);
+      expect(
+        File('${temp.path}/outside.txt').existsSync(),
+        isTrue,
+        reason: 'GC трогает только media/, карантин — вне его',
+      );
+      expect(
+        Directory('${temp.path}/media-quarantine').existsSync(),
+        isTrue,
+        reason: 'ADR-069: сироты не удаляются, а переносятся в карантин',
+      );
     },
   );
 
-  test('GC сохраняет метаданные живого медиа и удаляет сиротские', () async {
+  test('GC сохраняет метаданные живого медиа и карантинит сиротские', () async {
     await store.writeMetadata(
       relativePath: 'media/media-1.png',
       metadata: const MediaMetadata(provider: 'wikimedia'),

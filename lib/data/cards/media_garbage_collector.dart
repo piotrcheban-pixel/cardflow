@@ -3,14 +3,27 @@ import 'package:cardflow/data/transfer/media_store.dart';
 import 'package:cardflow/domain/cards/card_media_json.dart';
 
 /// Удаляет только доказанно несвязанные медиа (ADR-017).
+///
+/// С ADR-069 файлы **не удаляются**: потерявшие связь с БД (аварийное
+/// восстановление создаёт новую пустую БД, и все файлы выглядят сиротами)
+/// переносятся в `media-quarantine/<дата>/` — пользователь может восстановить
+/// их вручную. Строки `media`, не связанные ни с одной карточкой, удаляются:
+/// это производные данные БД, а не байты пользователя.
 class MediaGarbageCollector {
-  MediaGarbageCollector(this.database, this.mediaStore);
+  MediaGarbageCollector(
+    this.database,
+    this.mediaStore, {
+    DateTime Function()? now,
+  }) : now = now ?? DateTime.now;
 
   final AppDatabase database;
   final MediaStore mediaStore;
 
+  /// Часы (инжектируются в тестах для стабильного имени карантина).
+  final DateTime Function() now;
+
   Future<int> collect() async {
-    var deleted = 0;
+    var deletedRows = 0;
     final retainedPaths = <String>{};
     await database.transaction(() async {
       final cards = await database.select(database.cards).get();
@@ -38,24 +51,41 @@ class MediaGarbageCollector {
         await (database.delete(
           database.media,
         )..where((table) => table.id.equals(row.id))).go();
-        deleted++;
+        deletedRows++;
       }
     });
+    final String stamp = _stamp(now());
+    var moved = 0;
+    // Сначала собираем метаданные: перенос файла уносит и его `.meta.json`,
+    // поэтому список берётся до переноса.
+    final List<String> metadataPaths = await mediaStore.listMetadata();
     for (final path in await mediaStore.listMedia()) {
       if (retainedPaths.contains(path)) continue;
-      await mediaStore.deleteMedia(path);
-      deleted++;
+      final String? quarantined = await mediaStore.quarantineMedia(
+        path,
+        stamp: stamp,
+      );
+      if (quarantined != null) moved++;
     }
-    // Побочные метаданные без живого медиафайла: удаляем вместе с базой.
-    for (final path in await mediaStore.listMetadata()) {
+    // Побочные метаданные без живого медиафайла — тоже в карантин.
+    for (final path in metadataPaths) {
       final String mediaPath = path.substring(
         0,
         path.length - MediaStore.metadataSuffix.length,
       );
       if (retainedPaths.contains(mediaPath)) continue;
-      await mediaStore.deleteMedia(mediaPath);
-      deleted++;
+      final String? quarantined = await mediaStore.quarantineMetadata(
+        path,
+        stamp: stamp,
+      );
+      if (quarantined != null) moved++;
     }
-    return deleted;
+    return deletedRows + moved;
+  }
+
+  String _stamp(DateTime value) {
+    String two(int number) => number.toString().padLeft(2, '0');
+    return '${value.year}${two(value.month)}${two(value.day)}_'
+        '${two(value.hour)}${two(value.minute)}${two(value.second)}';
   }
 }

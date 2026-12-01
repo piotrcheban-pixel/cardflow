@@ -139,6 +139,54 @@ class MediaStore {
     }
   }
 
+  /// Каталог карантина (вне `media/`, чтобы GC не сканировал его повторно).
+  static const String quarantineDirectory = 'media-quarantine';
+
+  /// Переносит медиа в карантин `media-quarantine/<stamp>/<имя>`.
+  ///
+  /// Возвращает новый относительный путь; `null` — файла нет. Побочный
+  /// `<путь>.meta.json` переносится вместе с файлом. Карантин вместо удаления —
+  /// ADR-069: файлы, потерявшие связь с БД (восстановление/пустая БД), не
+  /// уничтожаются, а остаются для ручного восстановления.
+  Future<String?> quarantineMedia(
+    String relativePath, {
+    required String stamp,
+  }) async {
+    final String? moved = await _quarantine(relativePath, stamp);
+    if (moved == null) return null;
+    await _quarantine('$relativePath$metadataSuffix', stamp);
+    return moved;
+  }
+
+  /// Переносит осиротевший побочный файл метаданных в карантин.
+  Future<String?> quarantineMetadata(
+    String relativePath, {
+    required String stamp,
+  }) => _quarantine(relativePath, stamp);
+
+  /// Общий перенос файла в `media-quarantine/<stamp>/` с уникальным именем.
+  Future<String?> _quarantine(String relativePath, String stamp) async {
+    final File source = _fileFor(relativePath);
+    if (!await source.exists()) return null;
+    final String safeStamp = stamp.replaceAll(RegExp(r'[^0-9A-Za-z_-]'), '_');
+    final String base = p.posix.basename(relativePath);
+    var targetPath = p.posix.join(quarantineDirectory, safeStamp, base);
+    File target = _fileFor(targetPath);
+    var attempt = 0;
+    while (await target.exists()) {
+      attempt++;
+      targetPath = p.posix.join(
+        quarantineDirectory,
+        safeStamp,
+        '${attempt}_$base',
+      );
+      target = _fileFor(targetPath);
+    }
+    await target.parent.create(recursive: true);
+    await source.rename(target.path);
+    return targetPath;
+  }
+
   /// Временный префикс имени файла (не совпадает с basename реального файла).
   String _tempPrefix() => '.cardflow-tmp-';
 
