@@ -4,8 +4,8 @@
 **П.5 не применим в исходной формулировке: архитектурный фикс (промпт v13,
 target-семантика P3, provenance P4) устранил ответ в вопросе; детектор оставлен
 как regression safety net.** P6: семантический критик и раунд починки — в коде
-(`7c9c4d0`); CI — **8/9**: macOS-сборка блокирована внешним `sqlite3`
-`jwt:expired` (3 попытки, стоп по правилу; ниже). P7 не начиналась.
+(`7c9c4d0`); CI — **9/9** на `4ac5b83` (run `46707099188`), **P6 принят
+полностью**. P7 не начиналась.
 
 ## P6: семантический критик как стадия приёмки и раунд починки (2026-12-01)
 
@@ -101,19 +101,16 @@ test/unit/domain/generation/acceptance/round_loop_test.dart` — **пусто**;
 
 **Коммиты.** `7c9c4d0` — `feat(generation): семантический критик как стадия
 приёмки и раунд починки` (код + тесты + ADR-067); docs — этот отчёт и L268.
-**CI.** Run [`46690551163`](https://github.com/piotrcheban-pixel/cardflow/actions/runs/46690551163)
-на `3396ab0`, **8/9** после повторных попыток: `format + analyze`, `test`
-(ubuntu/windows/macos), `build linux/windows/ios/android` — **success**;
-`build macos` — **внешний сбой** `sqlite3` precompiled download
-`HTTP 618 jwt:expired` (`sqlite3-3.9.1`, лог job `142796445314`; та же причина
-упала в `build android` attempt 1 — лог job `142796445228`, повтор Android
-прошёл). Попытка 2 (rerun failed): Android success, macOS `cancelled` раннером
-через 15 мин; попытка 3 (rerun macOS): снова `cancelled` через 15 мин. Три
-попытки — **стоп по правилу**, четвёртой нет: причина внешняя (GitHub asset
-JWT), не код P6; все тесты и quality в тех же прогонах зелёные, четыре
-платформы собрались. Тот же `jwt:expired` был в P5 (run `46590801134`).
-Снятие — новый прогон, когда GitHub отдаст валидный asset (или пин/вендоринг
-`sqlite3` отдельным решением, вне границ P6).
+**CI.** Run [`46707099188`](https://github.com/piotrcheban-pixel/cardflow/actions/runs/46707099188)
+на `4ac5b83` — **9/9 job success**: `format + analyze`, `test`
+(ubuntu/windows/macos), `build linux/windows/macos/android/ios`. **P6 принят
+полностью.** Предыдущий run [`46690551163`](https://github.com/piotrcheban-pixel/cardflow/actions/runs/46690551163)
+на `3396ab0` дал 8/9: `build macos` падал на **внешнем** `sqlite3-3.9.1`
+precompiled download `HTTP 618 jwt:expired` (лог job `142796445314`; та же
+причина уронила `build android` в attempt 1 — лог job `142796445228`), тот же
+`jwt:expired` был в P5 (run `46590801134`). После свежего прогона GitHub отдал
+валидный asset — все сборки, включая macOS, зелёные; код P6 не менялся между
+8/9 и 9/9.
 
 ## P5: детерминированный шлюз качества и происхождение (2026-12-01)
 
