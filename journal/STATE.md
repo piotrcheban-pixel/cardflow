@@ -39,7 +39,7 @@ P6 — **3699 passed + 27 skipped**, analyze 0.
 
 **Сделано (TDD red → green).**
 - **Схема v4** (`lib/data/db/tables.dart`, `app_database.dart`): 4 таблицы,
-  3 индекса, CHECK через `CustomExpression<bool>`; миграция 3 → 4 создаёт
+  4 индекса, CHECK через `CustomExpression<bool>`; миграция 3 → 4 создаёт
   таблицы **и** индексы (`Migrator` индексы сам не создаёт). Снимок
   `drift_schemas/drift_schema_v4.json`, `schema_v4.dart`/`schema.dart` в обоих
   `test/**/migrations/generated/`, `GeneratedHelper.versions = [1,2,3,4]`.
