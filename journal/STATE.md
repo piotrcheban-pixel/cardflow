@@ -9,6 +9,71 @@ target-семантика P3, provenance P4) устранил ответ в во
 (`8524330`). **P7.2** (resume-логика P4-цикла, `<coverage>` после перезапуска,
 отмена) — в коде (`e5b5fc1`); UI «Продолжить» — L270, проводка P4 — L264/L269.
 
+**2026-12-02:** **P9** (сводка результата и повтор упавших фрагментов) — в коде
+(`2c5277f`); пять исходов одной строкой над списком карточек, действия — в
+`bottomNavigationBar`, полный прогон 3820 passed + 27 skipped.
+
+## P9: сводка результата и повтор неудачных фрагментов (2026-12-02)
+
+**Задача.** Над списком карточек — одна-две строки сводки с пятью исходами:
+полный успех «50 из 50»; исчерпанный раздел «48 из 50: в разделе «3.2 …»
+материал исчерпан» (заголовок — из `plan.inputPlan`); ошибки фрагментов
+«41 из 50: 4 фрагмента вернули ошибку» + «Повторить эти фрагменты»; мало фактов
+«27 из 50: в материале меньше фактов, чем нужно» + «Добавить материал»;
+«50 из 50, но 6 карточек остались без изображения». Символ `≈` — только у
+предварительной оценки, у достигнутого числа его нет.
+
+**Решения.** Приоритет: ошибки фрагментов → исчерпанный раздел → мало фактов
+(actionable-причина не прячется). Fallback для обрыва ответа/сбоя провайдера —
+только «N из M», без выдуманной причины. «Картинки»: v3 — `imageStage.failed`,
+legacy — `imageResolveFailures` + `CardIssueCode.imageNotFound`. Действия
+перенесены в `bottomNavigationBar` (ретроспектива 3c); повтор — существующий
+`retryFailed` (только упавшие фрагменты, не весь прогон). «Добавить материал» —
+возврат на экран генерации (материалы там сохраняются); отдельного пикера поверх
+предпросмотра нет.
+
+**Сделано (TDD red → green, assertion-level).**
+- `lib/domain/generation/generation_result_summary.dart` —
+  `GenerationResultSummary.fromRunResult`: исход + `accepted/requested`,
+  число упавших/повторяемых фрагментов, `missingImages`, заголовок раздела.
+- `lib/ui/generation/generation_result_summary.dart` — строка сводки, только
+  ARB; `GenerationResultSummaryView`.
+- `generation_preview_screen.dart` — сводка первым элементом списка; удалены
+  дубли счётчика/причины (старый partial-баннер, `materialExhausted`,
+  `shortfall`, верхние строки отчёта/вердикта); кнопка повтора и «Добавить
+  материал» — в нижней панели. Покрытие, токены, причины числами, понимание и
+  изображения сохранены.
+- ARB: `generationResultSummary*` (Complete/Auto/ExhaustedSection/Exhausted/
+  Failed/FewFacts/ImagesMissing/Incomplete), `generationResultRetryFailed`,
+  `generationResultAddMaterial`; `fvm flutter gen-l10n`.
+
+**Красные фазы.** `.dsh-p9-red-unit.log` — 11 failed: `Expected:
+GenerationResultOutcome.<failedFragments>, Actual: <complete>`, `Expected:
+<48>, Actual: <0>`; `.dsh-p9-red-widget.log` — 5 failed: `Found 0 widgets with
+text "50 из 50"`, `"27 из 50: в материале меньше фактов…"`, `"50 из 50, но 6
+карточек остались без изображения"`.
+
+**Тесты.** unit — 11/11; widget — 5/5 (пять исходов; для 41/50 helper
+`scrollUntilVisible` до последней карточки + проверка, что кнопка повтора в
+нижней панели остаётся hit-testable; тап повтора обновляет результат).
+Обновлены существующие preview/report/v3/order-batches тесты — 44/44; весь
+`test/widget/generation` — 105/105; guard-тесты (ru_strings/no_webview/
+architecture) — 27/27.
+
+**Чем проверено.** `fvm flutter test --no-pub` — **3820 passed + 27 skipped,
+exit 0** (`.dsh-p9-full-test.log`; +16 к baseline P8.1); `fvm flutter analyze
+--no-pub lib test tool` — **No issues found!**; `fvm dart format
+--set-exit-if-changed lib test` — **0 changed** (857 файлов).
+
+**Коммит.** `2c5277f` — `feat(generation): сводка результата и повтор
+неудачных фрагментов`.
+
+**Границы/следующее.** `GenerationRunResult`/`GenerationReport`, пайплайн и
+v3-путь не менялись. Для v3 без плана заголовок раздела неизвестен — общая
+формулировка «материал исчерпан» (расширение отчёта — отдельный срез). **P9 —
+последний срез; дальше финальный прогон «было/стало» на реальном документе и
+решение о включении P-пайплайна по умолчанию.**
+
 **2026-12-02:** **P8.1** (стратегия иллюстрации `concrete | abstract | none`)
 — в коде (`59c6bb1`); бинарный `image_required`/`image_needed` удалён,
 разметка 40 карточек и метрики precision/recall отменены, заглушки и
