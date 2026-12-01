@@ -1987,6 +1987,116 @@
   "@generationPreviewPartialRetry": {
     "description": "Подсказка к баннеру частичного успеха: действие повтора доступно только при неудавшихся фрагментах."
   },
+  "generationResultSummaryComplete": "{accepted} из {requested}",
+  "@generationResultSummaryComplete": {
+    "description": "P9: сводка полного успеха — достигнутое число без оценки и без «≈».",
+    "placeholders": {
+      "accepted": {
+        "type": "int"
+      },
+      "requested": {
+        "type": "int"
+      }
+    }
+  },
+  "generationResultSummaryAuto": "Создано карточек: {accepted}",
+  "@generationResultSummaryAuto": {
+    "description": "P9: сводка, когда заказ не задан числом (авто-режим).",
+    "placeholders": {
+      "accepted": {
+        "type": "int"
+      }
+    }
+  },
+  "generationResultSummaryExhaustedSection": "{accepted} из {requested}: в разделе «{section}» материал исчерпан",
+  "@generationResultSummaryExhaustedSection": {
+    "description": "P9: недобор из-за исчерпания конкретного раздела; заголовок раздела — из плана.",
+    "placeholders": {
+      "accepted": {
+        "type": "int"
+      },
+      "requested": {
+        "type": "int"
+      },
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "generationResultSummaryExhausted": "{accepted} из {requested}: материал исчерпан",
+  "@generationResultSummaryExhausted": {
+    "description": "P9: недобор из-за исчерпания раздела, заголовок которого неизвестен.",
+    "placeholders": {
+      "accepted": {
+        "type": "int"
+      },
+      "requested": {
+        "type": "int"
+      }
+    }
+  },
+  "generationResultSummaryFailed": "{accepted} из {requested}: {count, plural, one{{count} фрагмент вернул ошибку} few{{count} фрагмента вернули ошибку} many{{count} фрагментов вернули ошибку} other{{count} фрагмента вернули ошибку}}",
+  "@generationResultSummaryFailed": {
+    "description": "P9: недобор из-за ошибок фрагментов; повтор доступен только для упавших фрагментов.",
+    "placeholders": {
+      "accepted": {
+        "type": "int"
+      },
+      "requested": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "generationResultSummaryFewFacts": "{accepted} из {requested}: в материале меньше фактов, чем нужно",
+  "@generationResultSummaryFewFacts": {
+    "description": "P9: недобор без сбоев — материал содержательно не покрывает заказ.",
+    "placeholders": {
+      "accepted": {
+        "type": "int"
+      },
+      "requested": {
+        "type": "int"
+      }
+    }
+  },
+  "generationResultSummaryImagesMissing": "{accepted} из {requested}, но {count, plural, one{{count} карточка осталась без изображения} few{{count} карточки остались без изображения} many{{count} карточек остались без изображения} other{{count} карточки остались без изображения}}",
+  "@generationResultSummaryImagesMissing": {
+    "description": "P9: заказ выполнен, но стадия изображений частично провалилась.",
+    "placeholders": {
+      "accepted": {
+        "type": "int"
+      },
+      "requested": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "generationResultSummaryIncomplete": "{accepted} из {requested}",
+  "@generationResultSummaryIncomplete": {
+    "description": "P9: честный fallback, когда причина недобора не относится к пяти исходам (обрыв ответа и т. п.).",
+    "placeholders": {
+      "accepted": {
+        "type": "int"
+      },
+      "requested": {
+        "type": "int"
+      }
+    }
+  },
+  "generationResultRetryFailed": "Повторить эти фрагменты",
+  "@generationResultRetryFailed": {
+    "description": "P9: кнопка повтора только упавших фрагментов в нижней панели предпросмотра."
+  },
+  "generationResultAddMaterial": "Добавить материал",
+  "@generationResultAddMaterial": {
+    "description": "P9: действие при нехватке фактов — вернуться на экран генерации и добавить материал."
+  },
     "generationPreviewTriviaFiltered": "Исключено служебных карточек (номера работ, страницы, оформление): {count}. Вместо них добор просит вопросы по существу.",
   "@generationPreviewTriviaFiltered": {
     "description": "Строка о детерминированном фильтре служебных карточек без образовательной ценности (итерация «Качество карточек и изображения»).",

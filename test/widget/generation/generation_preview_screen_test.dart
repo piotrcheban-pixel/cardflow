@@ -422,6 +422,8 @@ void main() {
     );
     await pumpPreview(tester, resultWith(cards: <GeneratedCard>[card]));
     final l10n = l10nOf(tester);
+    // Сводка над списком добавила высоту — карточка ушла за сгиб.
+    await scrollTo(tester, find.text(l10n.cardTypeOcclusion));
 
     expect(find.text(l10n.cardTypeOcclusion), findsOneWidget);
     expect(
@@ -459,12 +461,13 @@ void main() {
     );
     await pumpPreview(tester, resultWith(cards: <GeneratedCard>[card]));
 
-    expect(
-      find.byKey(
-        const ValueKey<String>('generation-preview-question-image-0-0'),
-      ),
-      findsOneWidget,
+    final Finder image = find.byKey(
+      const ValueKey<String>('generation-preview-question-image-0-0'),
     );
+    // Сводка над списком добавила высоту — карточка ушла за сгиб.
+    await scrollTo(tester, image);
+
+    expect(image, findsOneWidget);
     expect(find.byType(Image), findsOneWidget);
 
     await tester.tap(
@@ -480,6 +483,11 @@ void main() {
   testWidgets('поиск картинки не удался — предупреждение и пометка карточки', (
     tester,
   ) async {
+    // Сводка над списком добавила высоту: на высоком окне предупреждение и
+    // чекбокс видны одновременно, без прокрутки туда-обратно.
+    tester.view.physicalSize = const Size(900, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final GeneratedCard failed = makeGeneratedCard(
       front: 'Что такое спайность минерала?',
       back: 'Способность раскалываться.',
@@ -502,6 +510,19 @@ void main() {
       findsOneWidget,
     );
     expect(find.text(l10n.generationImageSearchFailed(1)), findsOneWidget);
+
+    // Снятая галочка убирает карточку из импорта — предупреждение тоже уходит.
+    // Делаем это до прокрутки: сводка над списком сдвинула содержимое, и
+    // возврат к чекбоксу из глубины списка хрупок.
+    await tester.tap(
+      find.byKey(const ValueKey<String>('generation-preview-checkbox-0')),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey<String>('generation-preview-image-warning')),
+      findsNothing,
+    );
+
     await scrollTo(tester, find.text(l10n.generationIssueImageNotFound));
     expect(find.text(l10n.generationIssueImageNotFound), findsOneWidget);
     final Finder downloaded = find.byKey(
@@ -516,16 +537,6 @@ void main() {
       downloaded,
       findsOneWidget,
       reason: 'скачанная картинка всё равно видна',
-    );
-
-    // Снятая галочка убирает карточку из импорта — предупреждение тоже уходит.
-    await tester.tap(
-      find.byKey(const ValueKey<String>('generation-preview-checkbox-0')),
-    );
-    await tester.pumpAndSettle();
-    expect(
-      find.byKey(const ValueKey<String>('generation-preview-image-warning')),
-      findsNothing,
     );
   });
 
@@ -564,23 +575,30 @@ void main() {
     );
     final l10n = l10nOf(tester);
     expect(
-      find.byKey(const ValueKey<String>('generation-preview-partial')),
+      find.byKey(const ValueKey<String>('generation-result-summary')),
       findsOneWidget,
+      reason: 'сводка — одна строка над списком карточек',
     );
-    // ШАГ 4 «Строгой фильтрации»: вместо «обработано фрагментов — N» —
-    // понятное число созданных карточек и причина.
     expect(
-      find.textContaining('Создано'),
+      find.text(l10n.generationResultSummaryAuto(2)),
       findsOneWidget,
-      reason: 'баннер говорит о карточках, а не о фрагментах запроса',
+      reason: 'заказ не задан числом — честное число созданных карточек',
     );
-    expect(find.textContaining('Причина:'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('generation-preview-partial')),
+      findsNothing,
+      reason: 'старый баннер частичного успеха заменён сводкой',
+    );
     expect(
       find.byKey(const ValueKey<String>('generation-preview-partial-retry')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('generation-preview-retry-failed')),
       findsOneWidget,
       reason: 'неудавшиеся фрагменты есть — повтор доступен',
     );
-    expect(find.text(l10n.generationRetryFailed), findsOneWidget);
+    expect(find.text(l10n.generationResultRetryFailed), findsOneWidget);
   });
 
   testWidgets('ограничение пожеланий видно в предпросмотре числом', (
@@ -686,8 +704,9 @@ void main() {
       ),
     );
 
+    final l10n = l10nOf(tester);
     expect(
-      find.text('Создано 44 из 50 карточек. Причина: материал исчерпан.'),
+      find.text(l10n.generationResultSummaryFewFacts(44, 50)),
       findsOneWidget,
     );
     expect(find.textContaining('обработано фрагментов'), findsNothing);
@@ -695,6 +714,10 @@ void main() {
       find.byKey(const ValueKey<String>('generation-preview-partial-retry')),
       findsNothing,
       reason: 'неудавшихся фрагментов нет — повторять нечего, обещать кнопку нельзя',
+    );
+    expect(
+      find.byKey(const ValueKey<String>('generation-preview-retry-failed')),
+      findsNothing,
     );
   });
 

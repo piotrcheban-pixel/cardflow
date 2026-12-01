@@ -113,7 +113,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('вердикт: «принято N из M» и причины недобора', (
+  testWidgets('сводка: «N из M» и причины недобора', (
     WidgetTester tester,
   ) async {
     await pumpPreview(tester);
@@ -122,7 +122,10 @@ void main() {
       find.byKey(const ValueKey<String>('generation-preview-verdict')),
       findsOneWidget,
     );
-    expect(find.text(l10n.generationVerdictPartial(3, 5)), findsOneWidget);
+    expect(
+      find.text(l10n.generationResultSummaryIncomplete(3, 5)),
+      findsOneWidget,
+    );
     expect(find.text(l10n.generationShortfallReasonsTitle), findsOneWidget);
     expect(find.text(l10n.generationShortfallTruncated), findsOneWidget);
   });

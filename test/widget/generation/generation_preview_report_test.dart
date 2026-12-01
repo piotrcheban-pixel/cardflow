@@ -116,11 +116,14 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.text(l10n.generationVerdictPartial(6, 8)),
+      find.text(l10n.generationResultSummaryFewFacts(6, 8)),
       findsOneWidget,
       reason: 'числа — из отчёта, а не из вердикта (9 из 10)',
     );
-    expect(find.text(l10n.generationVerdictPartial(9, 10)), findsNothing);
+    expect(
+      find.text(l10n.generationResultSummaryFewFacts(9, 10)),
+      findsNothing,
+    );
     expect(
       find.text(
         l10n.generationReportShortfall(
@@ -267,6 +270,9 @@ void main() {
       find.byKey(const ValueKey<String>('generation-preview-verdict')),
       findsOneWidget,
     );
-    expect(find.text(l10n.generationVerdictPartial(9, 10)), findsOneWidget);
+    expect(
+      find.text(l10n.generationResultSummaryIncomplete(9, 10)),
+      findsOneWidget,
+    );
   });
 }

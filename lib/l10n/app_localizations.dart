@@ -2648,6 +2648,74 @@ abstract class AppLocalizations {
   /// **'Нажмите «Повторить», чтобы добрать оставшиеся.'**
   String get generationPreviewPartialRetry;
 
+  /// P9: сводка полного успеха — достигнутое число без оценки и без «≈».
+  ///
+  /// In ru, this message translates to:
+  /// **'{accepted} из {requested}'**
+  String generationResultSummaryComplete(int accepted, int requested);
+
+  /// P9: сводка, когда заказ не задан числом (авто-режим).
+  ///
+  /// In ru, this message translates to:
+  /// **'Создано карточек: {accepted}'**
+  String generationResultSummaryAuto(int accepted);
+
+  /// P9: недобор из-за исчерпания конкретного раздела; заголовок раздела — из плана.
+  ///
+  /// In ru, this message translates to:
+  /// **'{accepted} из {requested}: в разделе «{section}» материал исчерпан'**
+  String generationResultSummaryExhaustedSection(
+    int accepted,
+    int requested,
+    String section,
+  );
+
+  /// P9: недобор из-за исчерпания раздела, заголовок которого неизвестен.
+  ///
+  /// In ru, this message translates to:
+  /// **'{accepted} из {requested}: материал исчерпан'**
+  String generationResultSummaryExhausted(int accepted, int requested);
+
+  /// P9: недобор из-за ошибок фрагментов; повтор доступен только для упавших фрагментов.
+  ///
+  /// In ru, this message translates to:
+  /// **'{accepted} из {requested}: {count, plural, one{{count} фрагмент вернул ошибку} few{{count} фрагмента вернули ошибку} many{{count} фрагментов вернули ошибку} other{{count} фрагмента вернули ошибку}}'**
+  String generationResultSummaryFailed(int accepted, int requested, int count);
+
+  /// P9: недобор без сбоев — материал содержательно не покрывает заказ.
+  ///
+  /// In ru, this message translates to:
+  /// **'{accepted} из {requested}: в материале меньше фактов, чем нужно'**
+  String generationResultSummaryFewFacts(int accepted, int requested);
+
+  /// P9: заказ выполнен, но стадия изображений частично провалилась.
+  ///
+  /// In ru, this message translates to:
+  /// **'{accepted} из {requested}, но {count, plural, one{{count} карточка осталась без изображения} few{{count} карточки остались без изображения} many{{count} карточек остались без изображения} other{{count} карточки остались без изображения}}'**
+  String generationResultSummaryImagesMissing(
+    int accepted,
+    int requested,
+    int count,
+  );
+
+  /// P9: честный fallback, когда причина недобора не относится к пяти исходам (обрыв ответа и т. п.).
+  ///
+  /// In ru, this message translates to:
+  /// **'{accepted} из {requested}'**
+  String generationResultSummaryIncomplete(int accepted, int requested);
+
+  /// P9: кнопка повтора только упавших фрагментов в нижней панели предпросмотра.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить эти фрагменты'**
+  String get generationResultRetryFailed;
+
+  /// P9: действие при нехватке фактов — вернуться на экран генерации и добавить материал.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить материал'**
+  String get generationResultAddMaterial;
+
   /// Строка о детерминированном фильтре служебных карточек без образовательной ценности (итерация «Качество карточек и изображения»).
   ///
   /// In ru, this message translates to:

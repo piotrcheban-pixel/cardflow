@@ -20,12 +20,12 @@ import 'package:cardflow/domain/generation/generation_attachment.dart';
 import 'package:cardflow/domain/generation/generation_card_store.dart';
 import 'package:cardflow/domain/generation/generation_error.dart';
 import 'package:cardflow/domain/generation/generation_failure_reason.dart';
-import 'package:cardflow/domain/generation/generation_job.dart';
 import 'package:cardflow/domain/generation/generation_ledger.dart';
 import 'package:cardflow/domain/generation/completion_verdict.dart';
 import 'package:cardflow/domain/generation/generation_report.dart';
 import 'package:cardflow/domain/generation/images/image_stage_models.dart';
 import 'package:cardflow/domain/generation/generation_result.dart';
+import 'package:cardflow/domain/generation/generation_result_summary.dart';
 import 'package:cardflow/domain/generation/generation_plan.dart';
 import 'package:cardflow/domain/generation/generation_run.dart';
 import 'package:cardflow/domain/generation/document_gateway.dart'
@@ -39,6 +39,7 @@ import 'package:cardflow/ui/components/app_surfaces.dart';
 import 'package:cardflow/ui/decks/deck_actions.dart' show showAppMessage;
 import 'package:cardflow/ui/generation/generation_error_message.dart';
 import 'package:cardflow/ui/generation/generation_failure_message.dart';
+import 'package:cardflow/ui/generation/generation_result_summary.dart';
 import 'package:cardflow/ui/state/app_providers.dart';
 import 'package:cardflow/ui/theme/app_tokens.dart';
 
@@ -468,33 +469,6 @@ class _GenerationPreviewScreenState
         const ValueKey<String>('generation-preview-fatal'),
         color: theme.colorScheme.error,
       );
-    } else if (_result.status == GenerationJobStatus.partial) {
-      // ШАГ 4 «Строгой фильтрации»: вместо технического лога фрагментов —
-      // понятное «создано N из M» и причина недобора. Подсказка о повторе
-      // показывается только когда повторять реально есть что (есть
-      // неудавшиеся фрагменты): обещать мёртвую кнопку нельзя.
-      final int created = _result.cards.length;
-      final CompletionVerdict? verdict = _result.verdict;
-      final int requested =
-          verdict?.requested ?? _result.plan?.requestedCards ?? 0;
-      final ShortfallKind reason = verdict != null && verdict.reasons.isNotEmpty
-          ? verdict.reasons.first
-          : _result.failures.isNotEmpty
-          ? ShortfallKind.providerError
-          : ShortfallKind.exhaustedMaterial;
-      final String reasonText = shortfallReasonLabel(l10n, reason);
-      add(
-        requested > 0
-            ? l10n.generationPreviewPartial(created, requested, reasonText)
-            : l10n.generationPreviewPartialAuto(created, reasonText),
-        const ValueKey<String>('generation-preview-partial'),
-      );
-      if (_result.failures.isNotEmpty) {
-        add(
-          l10n.generationPreviewPartialRetry,
-          const ValueKey<String>('generation-preview-partial-retry'),
-        );
-      }
     }
 
     // Детерминированный фильтр служебных карточек (итерация «Качество
@@ -603,6 +577,10 @@ class _GenerationPreviewScreenState
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
+    // Сводка считается один раз на сборку: числа — из результата/отчёта, текст
+    // выбирается по исходу. Действия, зависящие от исхода, — в нижней панели.
+    final GenerationResultSummary summary =
+        GenerationResultSummary.fromRunResult(_result);
     final int chunkTotal = _result.chunkCount == 0
         ? _result.failures.length
         : _result.chunkCount;
@@ -623,6 +601,8 @@ class _GenerationPreviewScreenState
               AppSpacing.xxl,
             ),
             children: <Widget>[
+              if (!_result.cancelled)
+                GenerationResultSummaryView(summary: summary),
               ..._statusWidgets(l10n, theme),
               if (_result.requestedCards > 0 &&
                   _result.requestedCards > _result.achievableCards)
@@ -653,48 +633,6 @@ class _GenerationPreviewScreenState
                     key: const ValueKey<String>(
                       'generation-preview-plan-above-requested',
                     ),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.tertiary,
-                    ),
-                  ),
-                ),
-              // §5 задания 7.20: фактически созданное количество и причина
-              // недобора — материал исчерпан, а не «бюджет модели». Причиной
-              // считается только исчерпание (`shortfallCards`/`skippedBatches`);
-              // недобор из-за сбоев партий объясняется баннером частичного
-              // успеха и материалом НЕ называется.
-              if (_result.requestedCards > 0 &&
-                  (_result.exhaustedSectionIds.isNotEmpty ||
-                      _result.skippedBatches > 0))
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(
-                    l10n.generationPreviewMaterialExhausted(
-                      _result.cards.length,
-                      _result.requestedCards,
-                    ),
-                    key: const ValueKey<String>(
-                      'generation-preview-material-exhausted',
-                    ),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.tertiary,
-                    ),
-                  ),
-                ),
-              // Цель не достигнута без исчерпания материала и без отказов
-              // партий: честно сообщаем недобор, не называя его материалом.
-              if (_result.requestedCards > 0 &&
-                  _result.cards.length < _result.requestedCards &&
-                  _result.exhaustedSectionIds.isEmpty &&
-                  _result.failures.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(
-                    l10n.generationPreviewShortfall(
-                      _result.cards.length,
-                      _result.requestedCards,
-                    ),
-                    key: const ValueKey<String>('generation-preview-shortfall'),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.tertiary,
                     ),
@@ -877,7 +815,8 @@ class _GenerationPreviewScreenState
                       ),
                     ),
                   ),
-                if (_imagesNotFound > 0)
+                if (_imagesNotFound > 0 &&
+                    summary.outcome != GenerationResultOutcome.imagesMissing)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: Row(
@@ -928,18 +867,15 @@ class _GenerationPreviewScreenState
                       ),
                     ),
                   ),
-                const SizedBox(height: 8),
-                OutlinedButton(
-                  key: const ValueKey<String>(
-                    'generation-preview-retry-failed',
-                  ),
-                  onPressed: _retrying ? null : _retryFailed,
-                  child: Text(l10n.generationRetryFailed),
-                ),
                 const SizedBox(height: 16),
               ],
               if (_result.report != null) ...<Widget>[
-                _RunReportSummary(report: _result.report!, l10n: l10n),
+                _RunReportSummary(
+                  report: _result.report!,
+                  l10n: l10n,
+                  showImageStage:
+                      summary.outcome != GenerationResultOutcome.imagesMissing,
+                ),
                 const SizedBox(height: AppSpacing.xs),
               ] else if (_result.verdict != null) ...<Widget>[
                 _RunVerdictSummary(verdict: _result.verdict!, l10n: l10n),
@@ -975,6 +911,36 @@ class _GenerationPreviewScreenState
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
+                    // Действия исхода — здесь, а не в прокручиваемом списке:
+                    // повтор упавших фрагментов не должен требовать прокрутки
+                    // (ретроспектива итерации 3c).
+                    if (summary.outcome ==
+                            GenerationResultOutcome.failedFragments &&
+                        summary.retryableFragments > 0) ...<Widget>[
+                      OutlinedButton(
+                        key: const ValueKey<String>(
+                          'generation-preview-retry-failed',
+                        ),
+                        onPressed: _retrying || _importing
+                            ? null
+                            : _retryFailed,
+                        child: Text(l10n.generationResultRetryFailed),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                    ],
+                    if (summary.outcome ==
+                        GenerationResultOutcome.fewFacts) ...<Widget>[
+                      OutlinedButton(
+                        key: const ValueKey<String>(
+                          'generation-preview-add-material',
+                        ),
+                        onPressed: _importing
+                            ? null
+                            : () => Navigator.of(context).maybePop(),
+                        child: Text(l10n.generationResultAddMaterial),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                    ],
                     FilledButton(
                       key: const ValueKey<String>(
                         'generation-preview-import-all',
@@ -1477,43 +1443,33 @@ String shortfallReasonLabel(AppLocalizations l10n, ShortfallKind kind) {
 
 /// Отчёт прогона v3 в предпросмотре (TASK «Срез 11», п. 9).
 ///
-/// Все числа — из [GenerationReport], а не из [CompletionVerdict] и не из
-/// счётчиков экрана: «принято N из M», причины недобора **с числами**, покрытие
-/// единиц знания и расход токенов по этапам. Причины, по которым Understanding
-/// не дал карту (скан без текста, битый ответ), показываются отдельной строкой —
-/// предпросмотр не остаётся пустым без объяснения (п. 10).
+/// Числа — из [GenerationReport], а не из счётчиков экрана: причины недобора
+/// **с числами**, покрытие единиц знания и расход токенов по этапам. Счётчик
+/// «принято N из M» и причина недобора вынесены в сводку над списком
+/// (`GenerationResultSummary`), поэтому здесь их нет — чтобы не дублировать.
 class _RunReportSummary extends StatelessWidget {
-  const _RunReportSummary({required this.report, required this.l10n});
+  const _RunReportSummary({
+    required this.report,
+    required this.l10n,
+    this.showImageStage = true,
+  });
 
   final GenerationReport report;
   final AppLocalizations l10n;
+
+  /// Показывать строку стадии изображений; false — её уже объяснила сводка.
+  final bool showImageStage;
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
-    final bool done = report.isComplete;
-    final String text = report.requested > 0
-        ? (done
-              ? l10n.generationVerdictDone(report.accepted, report.requested)
-              : l10n.generationVerdictPartial(
-                  report.accepted,
-                  report.requested,
-                ))
-        : l10n.generationVerdictAuto(report.accepted);
     final int tokens = _tokensOf(report);
     final ImageStageReport? imageStage = report.imageStage;
     return Column(
       key: const ValueKey<String>('generation-preview-report'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(
-          text,
-          key: const ValueKey<String>('generation-preview-report-text'),
-          style: theme.textTheme.labelLarge?.copyWith(
-            color: done ? scheme.primary : scheme.onSurface,
-          ),
-        ),
         if (report.understandingFailures.isNotEmpty)
           _VerdictLine(
             key: const ValueKey<String>('generation-preview-understanding'),
@@ -1568,7 +1524,7 @@ class _RunReportSummary extends StatelessWidget {
             text: l10n.generationReportTokens(tokens),
             color: scheme.onSurfaceVariant,
           ),
-        if (imageStage != null && imageStage.withoutImage > 0)
+        if (showImageStage && imageStage != null && imageStage.withoutImage > 0)
           _VerdictLine(
             key: const ValueKey<String>('generation-preview-images'),
             text: l10n.generationImageStageWithoutImage(
@@ -1622,7 +1578,10 @@ class _RunReportSummary extends StatelessWidget {
   }
 }
 
-/// Итог прогона v3 в предпросмотре: «принято N из M» и причины недобора.
+/// Итог прогона без отчёта: причины недобора из [CompletionVerdict].
+///
+/// Счётчик «принято N из M» уже показан сводкой над списком; здесь — только
+/// причины, чтобы не дублировать числа.
 class _RunVerdictSummary extends StatelessWidget {
   const _RunVerdictSummary({required this.verdict, required this.l10n});
 
@@ -1633,26 +1592,10 @@ class _RunVerdictSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
-    final bool done = verdict.isDone;
-    final String text = verdict.requested > 0
-        ? (done
-              ? l10n.generationVerdictDone(verdict.accepted, verdict.requested)
-              : l10n.generationVerdictPartial(
-                  verdict.accepted,
-                  verdict.requested,
-                ))
-        : l10n.generationVerdictAuto(verdict.accepted);
     return Column(
       key: const ValueKey<String>('generation-preview-verdict'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(
-          text,
-          key: const ValueKey<String>('generation-preview-verdict-text'),
-          style: theme.textTheme.labelLarge?.copyWith(
-            color: done ? scheme.primary : scheme.onSurface,
-          ),
-        ),
         if (verdict.reasons.isNotEmpty || verdict.requestsWithoutCards > 0) ...[
           const SizedBox(height: AppSpacing.xxs),
           Text(

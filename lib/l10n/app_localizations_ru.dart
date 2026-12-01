@@ -1650,6 +1650,76 @@ class AppLocalizationsRu extends AppLocalizations {
       'Нажмите «Повторить», чтобы добрать оставшиеся.';
 
   @override
+  String generationResultSummaryComplete(int accepted, int requested) {
+    return '$accepted из $requested';
+  }
+
+  @override
+  String generationResultSummaryAuto(int accepted) {
+    return 'Создано карточек: $accepted';
+  }
+
+  @override
+  String generationResultSummaryExhaustedSection(
+    int accepted,
+    int requested,
+    String section,
+  ) {
+    return '$accepted из $requested: в разделе «$section» материал исчерпан';
+  }
+
+  @override
+  String generationResultSummaryExhausted(int accepted, int requested) {
+    return '$accepted из $requested: материал исчерпан';
+  }
+
+  @override
+  String generationResultSummaryFailed(int accepted, int requested, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count фрагмента вернули ошибку',
+      many: '$count фрагментов вернули ошибку',
+      few: '$count фрагмента вернули ошибку',
+      one: '$count фрагмент вернул ошибку',
+    );
+    return '$accepted из $requested: $_temp0';
+  }
+
+  @override
+  String generationResultSummaryFewFacts(int accepted, int requested) {
+    return '$accepted из $requested: в материале меньше фактов, чем нужно';
+  }
+
+  @override
+  String generationResultSummaryImagesMissing(
+    int accepted,
+    int requested,
+    int count,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count карточки остались без изображения',
+      many: '$count карточек остались без изображения',
+      few: '$count карточки остались без изображения',
+      one: '$count карточка осталась без изображения',
+    );
+    return '$accepted из $requested, но $_temp0';
+  }
+
+  @override
+  String generationResultSummaryIncomplete(int accepted, int requested) {
+    return '$accepted из $requested';
+  }
+
+  @override
+  String get generationResultRetryFailed => 'Повторить эти фрагменты';
+
+  @override
+  String get generationResultAddMaterial => 'Добавить материал';
+
+  @override
   String generationPreviewTriviaFiltered(int count) {
     return 'Исключено служебных карточек (номера работ, страницы, оформление): $count. Вместо них добор просит вопросы по существу.';
   }

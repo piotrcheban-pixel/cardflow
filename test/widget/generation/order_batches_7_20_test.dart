@@ -267,13 +267,13 @@ void main() {
       await tester.pumpAndSettle();
 
       final Finder exhausted = find.byKey(
-        const ValueKey<String>('generation-preview-material-exhausted'),
+        const ValueKey<String>('generation-result-summary-text'),
       );
       expect(exhausted, findsOneWidget);
+      final AppLocalizations l10n = l10nOf(tester);
       expect(
         tester.widget<Text>(exhausted).data,
-        'Материал исчерпан: создано 1 карточек из 40. '
-        'Оставшиеся партии остановлены — карточки не выдумывались.',
+        l10n.generationResultSummaryExhausted(1, 40),
       );
       // Требование §4: запрошенное число видно и в предпросмотре.
       expect(
@@ -348,16 +348,19 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    final Finder summary = find.byKey(
+      const ValueKey<String>('generation-result-summary-text'),
+    );
+    expect(summary, findsOneWidget);
+    final AppLocalizations l10n = l10nOf(tester);
     expect(
-      find.byKey(
-        const ValueKey<String>('generation-preview-material-exhausted'),
-      ),
-      findsNothing,
-      reason: 'сбой сети — не исчерпание материала',
+      tester.widget<Text>(summary).data,
+      l10n.generationResultSummaryFailed(1, 40, 1),
     );
     expect(
-      find.byKey(const ValueKey<String>('generation-preview-partial')),
-      findsOneWidget,
+      tester.widget<Text>(summary).data,
+      isNot(contains('материал исчерпан')),
+      reason: 'сбой сети — не исчерпание материала',
     );
   });
 

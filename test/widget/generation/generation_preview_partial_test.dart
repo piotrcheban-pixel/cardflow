@@ -209,12 +209,23 @@ void main() {
     );
     await pumpPreview(tester, resultWith(cards: <GeneratedCard>[card]));
 
-    expect(
-      find.byKey(
-        const ValueKey<String>('generation-preview-question-image-0-0'),
-      ),
-      findsOneWidget,
+    final Finder image = find.byKey(
+      const ValueKey<String>('generation-preview-question-image-0-0'),
     );
+    // Сводка над списком добавила высоту — карточка ушла за сгиб.
+    await tester.scrollUntilVisible(
+      image,
+      240,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const ValueKey<String>('generation-preview-list')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+
+    expect(image, findsOneWidget);
     // Аудит 2.0 (P2-20): карточка предпросмотра выше — действие у изображения
     // может оказаться за сгибом, поэтому сначала прокручиваем к нему.
     final Finder removeButton = find.byKey(
