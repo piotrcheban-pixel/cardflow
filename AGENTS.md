@@ -68,7 +68,7 @@ CardFlow — кроссплатформенное нативное Flutter-пр�
   `generation_prompt.dart`: стабильный префикс `<materials>` → `<images>` →
   `<outline>` → `<wishes>` и изменяемый хвост `<task>` (`<part>`, `<focus>`,
   `<cards>`, `<context_only>`, `<already_created>`); **production шлёт
-  `gen-ru-v12`** (`CardGenerationService`, `GenerationPlanBuilder`,
+  `gen-ru-v13`** (`CardGenerationService`, `GenerationPlanBuilder`,
   `GenerationRequestEstimator`, `count_tokens`; ADR-062: v12 = v11 + Правило 9
   «параметры варианта задания»; ADR-061: v11 = v10 + Правило 8
   «только образовательная ценность», запрет вопросов о номере работы/странице/
@@ -140,8 +140,21 @@ CardFlow — кроссплатформенное нативное Flutter-пр�
   v3 передаёт пожелания в `UnderstandingService.build(document, wishes:)`,
   включает их в ключ кэша карты и фильтрует единицы до Allocation
   (`api/generation/knowledge_map_scope.dart`). Предпросмотр показывает
-  «Учтено пожелание: … разделов K из N». Изображения в v3 не разрешаются
-  (L251) — правило `image` живёт в промпте legacy-пути.
+  «Учтено пожелание: … разделов K из N». **P8 (ADR-069):** в v3 появилась
+  отдельная стадия изображений **после приёмки, до импорта** —
+  `ImageStage` (`lib/domain/generation/images/`): классификатор `image_required`
+  отдельным LLM-вызовом `image-stage-v1` (`lib/api/prompts/image_stage_prompt.dart`,
+  HTTP — `http_image_requirement_classifier.dart`) → объект/kind → поиск
+  (`CardImageFinder`) → проверка (`StrictImageVerifier`) → генерация-fallback,
+  если провайдер умеет (сейчас не умеет: «генерация недоступна» в отчёте);
+  батчами, бюджет 180 с и конкурентность 3, сбой не блокирует импорт.
+  Черновик `card_drafts.card_json` **v2** хранит **локальный путь**
+  (`image-staging/<run>/<uuid>.<ext>`), не URL и не байты; импорт переносит
+  файл в `media/`, пишет строку `media` и `media_json` v2, staging удаляет
+  (`CardImageSink.updateImages` обновляет черновик после стадии). Отчёт —
+  `GenerationReport.imageStage` (coverage/reverseCoverage/причины) + строка
+  «Без картинки: N (причина)» в предпросмотре. Правило `image` в
+  `gen-ru-v13` и конвейер приёмки не менялись.
   **Планирование (ADR-039/040, итерация 7.18):** характеристики модели —
   `Sourced<T>` (`lib/domain/generation/sourced.dart`), `ModelLimits`, слоистый
   `resolveModelLimits` (пользователь > API > каталог > допущение > неизвестно);
@@ -234,7 +247,8 @@ CardFlow — кроссплатформенное нативное Flutter-пр�
   `GenerationRunSnapshot` + `planGenerationResume` (выполненные партии не
   перезапрашиваются, без единиц карты → `understanding`); кэш карты знаний —
   `DriftKnowledgeMapCache`. Форматы хранения — `knowledge_map_json.dart` и
-  `generated_card_json.dart` (v1, строгий разбор; байты изображений в БД не
+  `generated_card_json.dart` (v1 — без изображений; v2 — локальные пути
+  изображений `image-staging/…`, строгий разбор; байты изображений в БД не
   пишутся). К конвейеру/UI не подключено до S9.
   **Prompt-only и диагностика (ADR-024, TASK 02B-FINAL):** файлы необязательны — без вложений, но с темой
   план строит `PromptOnlyPlanner` (`ChunkKind.promptOnly`, `GenerationMode.promptOnly`) без фиктивных
@@ -356,7 +370,9 @@ CardFlow — кроссплатформенное нативное Flutter-пр�
   `lib/ui/cards/occlusion_mask_editor.dart`. Изображение occlusion — первый `media_json`, маски — 
   `occlusion_json` v1 (нормализованные 0..1); запись файла/строк `media` транзакционная
   (`DriftCardRepository` + `MediaStore`), чтение сессий — `CardMediaRepository`, GC — 
-  `MediaGarbageCollector` при старте. LaTeX-рендер — только UI, проверка — `latex_checker.dart`.
+  `MediaGarbageCollector` при старте: с ADR-069 файлы **не удаляются**, сироты переносятся в
+  `media-quarantine/<дата>/` (восстановление/пустая БД больше не стирают байты; 163 файла
+  владельца были потеряны именно удалением). LaTeX-рендер — только UI, проверка — `latex_checker.dart`.
   **Единый inline-рендер (ADR-034, 7.17):** любой текст карточки вне карточки (варианты «Теста»,
   плитки «Пар», утверждение/пояснение «Верно/Неверно», правильный ответ и diff «Ввода», список
   ошибок итогов) идёт через `CardText` (`card_text.dart`) → `InlineLatexText` +
