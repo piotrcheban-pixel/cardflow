@@ -89,8 +89,12 @@ test` — **0 changed**.
 покрыты тестом. Байты картинок — P8.
 
 **Коммиты.** `e5b5fc1` — `feat(generation): resume-логика P4-цикла и
-<coverage> после перезапуска (P7.2)` (код/тесты); docs — ADR-068 §7, STATE,
-L269–L272, AGENTS.
+<coverage> после перезапуска (P7.2)` (код/тесты); `d5c57b0` — docs (ADR-068 §7,
+STATE, L269–L272, AGENTS). **CI:** run
+[`46739044577`](https://github.com/piotrcheban-pixel/cardflow/actions/runs/46739044577)
+на `d5c57b0` — **9/9 success** (`format + analyze`, `test ubuntu/windows/macos`,
+`build linux/windows/android/ios/macos`); macOS-раннеры в этот раз выделены,
+внешний блокер P4.1 не проявился. **Стоп: P8 не начинать — отдельный диалог.**
 
 ## P7.1: миграция 3 → 4, персистентный план, покрытие и rejections (2026-12-01)
 
