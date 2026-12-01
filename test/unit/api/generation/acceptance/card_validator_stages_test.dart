@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cardflow/api/generation/acceptance/card_validator_stages.dart';
 import 'package:cardflow/api/generation/validation/card_validator.dart'
     hide CardVerdict;
+import 'package:cardflow/domain/generation/acceptance/answer_in_front_stage.dart';
 import 'package:cardflow/domain/generation/acceptance/pipeline.dart';
 
 AcceptanceCard _card({
@@ -102,21 +103,39 @@ void main() {
     expect(verdict.isAccepted, isTrue);
   });
 
-  test('answerInQuestion не отклоняется стадиями P4 (это P5)', () async {
+  test(
+    'короткий числовой back не даёт ключевых термов — стадия молчит',
+    () async {
+      final AcceptanceCard card = _card(
+        front: 'Импульс равен 5 кг·м/с',
+        back: '5',
+      );
+      expect((await schema.evaluate(card)).isAccepted, isTrue);
+      expect((await structural.evaluate(card)).isAccepted, isTrue);
+      expect(
+        (await const AnswerInFrontStage().evaluate(card)).isAccepted,
+        isTrue,
+      );
+    },
+  );
+
+  test('answerInFront: ключевые термы back во front — отказ', () async {
     final AcceptanceCard card = _card(
-      front: 'Импульс равен 5 кг·м/с',
-      back: '5',
+      front: 'Импульс — это произведение массы на скорость?',
+      back: 'произведение массы на скорость',
     );
-    expect((await schema.evaluate(card)).isAccepted, isTrue);
-    expect((await structural.evaluate(card)).isAccepted, isTrue);
+    final CardVerdict verdict = await const AnswerInFrontStage().evaluate(card);
+    expect(verdict.isRejected, isTrue);
+    expect(verdict.reason, CardReasonCode.answerInFront);
   });
 
-  test('стандартный конвейер содержит schema и structural', () {
+  test('стандартный конвейер: schema → structural → answerInFront', () {
     final CardAcceptancePipeline pipeline = buildStandardAcceptancePipeline(
       validator: validator,
     );
-    expect(pipeline.stages, hasLength(2));
+    expect(pipeline.stages, hasLength(3));
     expect(pipeline.stages[0], isA<SchemaCardStage>());
     expect(pipeline.stages[1], isA<StructuralCardStage>());
+    expect(pipeline.stages[2], isA<AnswerInFrontStage>());
   });
 }

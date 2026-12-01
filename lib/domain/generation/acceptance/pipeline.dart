@@ -10,10 +10,21 @@ import 'package:cardflow/domain/generation/card_reason_code.dart';
 /// Карточка на входе конвейера: сырой payload ответа модели.
 final class AcceptanceCard {
   /// Создаёт карточку с payload.
-  const AcceptanceCard(this.payload);
+  ///
+  /// [sourceUnitId] — unit, для которого приложение отправило запрос. Это
+  /// **не** поле ответа модели: `source_unit_id` из payload не читается
+  /// (проверку происхождения делает приложение, а не модель).
+  const AcceptanceCard(this.payload, {this.sourceUnitId});
 
   /// Сырые поля карточки (канон A8.4).
   final Map<String, Object?> payload;
+
+  /// Unit задачи генерации, назначенный приложением; `null` — не назначен.
+  final String? sourceUnitId;
+
+  /// Копия с unit-контекстом приложения (перекрывает любое значение адаптера).
+  AcceptanceCard withSourceUnit(String unitId) =>
+      AcceptanceCard(payload, sourceUnitId: unitId);
 
   /// `front`, если строка; иначе пустая строка.
   String get front {

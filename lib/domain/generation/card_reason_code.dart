@@ -39,6 +39,24 @@ enum CardReasonCode {
   /// проверяет вопрос, в котором уже есть ответ.
   answerInQuestion('answer_in_question'),
 
+  /// Ключевые термы `back` видны во `front` не меньше чем на порог P5.
+  ///
+  /// Шире [answerInQuestion]: ловит переставленные слова и длинные ответы, не
+  /// совпадающие дословно. Правило — `lib/domain/generation/answer_in_front.dart`.
+  answerInFront('answer_in_front'),
+
+  /// `source_excerpt` не найден ни в своём unit, ни в других unit-ах прогона.
+  ///
+  /// Происхождение определяет приложение (`SourceProvenanceStage`), а не поле
+  /// `source_unit_id` модели.
+  excerptNotInUnit('excerpt_not_in_unit'),
+
+  /// `source_excerpt` найден в тексте другого unit этого прогона.
+  ///
+  /// Прямое доказательство утечки охвата: цитата относится не к тому unit,
+  /// для которого отправлен запрос.
+  excerptFromOtherUnit('excerpt_from_other_unit'),
+
   /// Вопрос несамостоятелен: «этот», «выше», «см. рис.» — без материала
   /// нечитаем.
   questionNotSelfContained('question_not_self_contained'),
@@ -98,7 +116,12 @@ enum CardReasonCode {
 
   /// true, если код — причина отбрасывания, а не пометки.
   bool get isRejecting => switch (this) {
-    missingRequiredField || unknownCardType || emptyFront => true,
+    missingRequiredField ||
+    unknownCardType ||
+    emptyFront ||
+    answerInFront ||
+    excerptNotInUnit ||
+    excerptFromOtherUnit => true,
     _ => false,
   };
 
@@ -106,11 +129,14 @@ enum CardReasonCode {
   ///
   /// Список задан владельцем (`TASK.txt` срез 10, п. 2): цитата вне материала,
   /// ответ внутри вопроса, чужой язык, пустое после нормализации, нечитаемая
-  /// формула. Остальные содержательные проверки A8.4 остаются пометками —
-  /// «не отбрасывать молча» (A8.4) сохраняется для них.
+  /// формула. P5 добавляет детектор ответа во front и проверку происхождения —
+  /// это тоже жёсткие дефекты: карточка не идёт в колоду, слот забирает добор.
   bool get isBlocking => switch (this) {
     quoteOutOfRange ||
     answerInQuestion ||
+    answerInFront ||
+    excerptNotInUnit ||
+    excerptFromOtherUnit ||
     wrongLanguage ||
     emptyAfterNormalization ||
     unparseableLatex => true,

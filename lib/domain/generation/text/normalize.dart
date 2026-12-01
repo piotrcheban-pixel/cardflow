@@ -246,13 +246,18 @@ String normalizeText(String text) {
 ///
 /// Порядок первого появления сохраняется, повторы удаляются: сравнение
 /// якоря и карточки считается по множеству термов.
-List<String> normalizeTerms(String text) {
+///
+/// [minWordLength] — минимальная длина исходного слова до стеммера. По
+/// умолчанию 2 (прежнее поведение); `answerInFront` просит 4: короткие слова
+/// («ток», «оси») слишком легко случайно совпадают.
+List<String> normalizeTerms(String text, {int minWordLength = 2}) {
+  assert(minWordLength >= 1, 'Минимальная длина слова должна быть >= 1');
   final String normalized = normalizeText(text);
   if (normalized.isEmpty) return const <String>[];
   final List<String> terms = <String>[];
   final Set<String> seen = <String>{};
   for (final String raw in normalized.split(_termSeparator)) {
-    if (raw.length < 2) continue;
+    if (raw.length < minWordLength) continue;
     if (kRussianStopWords.contains(raw)) continue;
     final String stem = stemRuWord(raw);
     if (stem.length < 2) continue;

@@ -9,6 +9,7 @@ library;
 import 'package:cardflow/api/generation/card_response_schema.dart';
 import 'package:cardflow/api/generation/validation/card_validator.dart'
     hide CardVerdict;
+import 'package:cardflow/domain/generation/acceptance/answer_in_front_stage.dart';
 import 'package:cardflow/domain/generation/acceptance/pipeline.dart';
 
 /// Проверка по канонической схеме карточки A8.4.
@@ -68,7 +69,10 @@ final class StructuralCardStage implements CardAcceptanceStage {
   }
 }
 
-/// Стандартный production-конвейер: schema → structural → дополнительные.
+/// Стандартный production-конвейер: schema → structural → answerInFront.
+///
+/// `answerInFront` — детерминированное правило P5; `extraStages` (например,
+/// provenance с unit-контекстом) добавляются после него.
 CardAcceptancePipeline buildStandardAcceptancePipeline({
   CardResponseSchema? schema,
   CardValidator validator = const CardValidator(),
@@ -77,6 +81,7 @@ CardAcceptancePipeline buildStandardAcceptancePipeline({
   return CardAcceptancePipeline(<CardAcceptanceStage>[
     SchemaCardStage(schema: schema),
     StructuralCardStage(validator: validator),
+    const AnswerInFrontStage(),
     ...extraStages,
   ]);
 }

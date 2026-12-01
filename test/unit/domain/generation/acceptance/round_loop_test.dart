@@ -233,6 +233,42 @@ void main() {
     expect(result.yHat, closeTo(0.3, 1e-9));
   });
 
+  test(
+    'answerInFront не занимает слот: отклонённая карточка, следующая принята',
+    () async {
+      final _Generator generator = _Generator(
+        (RoundRequest request, int call) => RoundReply(
+          units: <UnitReply>[
+            UnitReply(
+              unitId: request.units.single.unitId,
+              cards: <AcceptanceCard>[
+                AcceptanceCard(<String, Object?>{
+                  'front': 'Импульс — это произведение массы на скорость?',
+                  'back': 'произведение массы на скорость',
+                  'card_type': 'basic',
+                }),
+                AcceptanceCard(<String, Object?>{
+                  'front': 'Что такое сила?',
+                  'back': 'Мера взаимодействия тел.',
+                  'card_type': 'basic',
+                }),
+              ],
+            ),
+          ],
+        ),
+      );
+      final GenerationRoundResult result = await GenerationRoundLoop(
+        quotas: _quotas(<String, int>{'u': 1}),
+        generator: generator,
+        pipeline: _pipeline(),
+      ).run();
+
+      expect(result.accepted, 1);
+      expect(result.rejectedByReason[CardReasonCode.answerInFront], 1);
+      expect(result.remaining, 0);
+    },
+  );
+
   test('урожайность после конвейера: structural режет 40%', () async {
     final _Generator generator = _Generator(
       (RoundRequest request, int call) =>

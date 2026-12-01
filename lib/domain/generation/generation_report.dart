@@ -168,6 +168,7 @@ class GenerationReport {
     this.acceptedWithWarnings = 0,
     this.acceptedDuplicates = 0,
     this.blocked = 0,
+    this.crossUnitLeak = 0,
     Map<String, int> warningCodes = const <String, int>{},
     Map<DedupLevel, int> duplicatesByLevel = const <DedupLevel, int>{},
     int? duplicateMarked,
@@ -222,6 +223,7 @@ class GenerationReport {
     int blocked = 0,
     int acceptedDuplicates = 0,
     int understandingRequests = 0,
+    int crossUnitLeak = 0,
   }) {
     final List<String> reasons = <String>[];
     if (!outcome.isComplete) {
@@ -314,6 +316,7 @@ class GenerationReport {
       acceptedWithWarnings: acceptedWithWarnings,
       acceptedDuplicates: acceptedDuplicates,
       blocked: blocked,
+      crossUnitLeak: crossUnitLeak,
       warningCodes: warningCodes,
       duplicatesByLevel: duplicatesByLevel,
       duplicateMarked: duplicateMarked,
@@ -427,6 +430,13 @@ class GenerationReport {
   ///
   /// Отдельно от [invalid]: `blockRate` считается по этому числу.
   final int blocked;
+
+  /// Сколько раз цитата карточки найдена в чужом unit-е (P5).
+  ///
+  /// Прямое доказательство утечки охвата: `CardReasonCode.excerptFromOtherUnit`.
+  /// Счётчик заполняет вызывающий слой, когда provenance-стадия подключена;
+  /// 0 — проверки не было.
+  final int crossUnitLeak;
 
   /// Коды пометок принятых карточек с числами (`not_atomic`: 2, …).
   ///

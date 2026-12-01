@@ -444,7 +444,13 @@ final class GenerationRoundLoop {
         if (state.accepted >= quotas.plannedCards) break;
         final int remaining = state.ledger.remainingByUnit[unitId] ?? 0;
         if (remaining <= 0) break;
-        final CardVerdict verdict = await pipeline.evaluate(card);
+        // P5: unit, для которого отправлен запрос, назначает приложение, а не
+        // модель. Значение из payload (`source_unit_id`) не читается; адаптер
+        // мог положить своё — оно перекрывается контекстом цикла.
+        final AcceptanceCard contextual = card.sourceUnitId == unitId
+            ? card
+            : card.withSourceUnit(unitId);
+        final CardVerdict verdict = await pipeline.evaluate(contextual);
         if (verdict.isAccepted) {
           final String cardId = 'accepted#${state.accepted}';
           state.ledger = state.ledger.recordAccepted(unitId);

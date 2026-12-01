@@ -1353,6 +1353,7 @@ String reasonLabel(AppLocalizations l10n, CardReasonCode reason) {
     CardReasonCode.tagsAdjusted => l10n.generationIssueTagsAdjusted,
     CardReasonCode.unparseableLatex => l10n.generationIssueLatexBroken,
     CardReasonCode.answerInQuestion => l10n.generationIssueAnswerInFront,
+    CardReasonCode.answerInFront => l10n.generationIssueAnswerInFront,
     CardReasonCode.questionNotSelfContained =>
       l10n.generationReasonQuestionNotSelfContained,
     CardReasonCode.notAtomic => l10n.generationReasonNotAtomic,
@@ -1363,6 +1364,8 @@ String reasonLabel(AppLocalizations l10n, CardReasonCode reason) {
     CardReasonCode.quoteUnverified => l10n.generationMarkNoSource,
     CardReasonCode.quoteOutOfRange => l10n.generationReasonQuoteOutOfRange,
     CardReasonCode.quoteNotLiteral => l10n.generationReasonQuoteNotLiteral,
+    CardReasonCode.excerptNotInUnit => l10n.generationIssueExcerptMismatch,
+    CardReasonCode.excerptFromOtherUnit => l10n.generationIssueExcerptMismatch,
     CardReasonCode.sectionUnknown => l10n.generationReasonSectionUnknown,
     CardReasonCode.unitUnknown => l10n.generationReasonUnitUnknown,
     CardReasonCode.possibleDuplicate => l10n.generationReasonPossibleDuplicate,

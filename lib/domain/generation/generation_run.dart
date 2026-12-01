@@ -251,6 +251,10 @@ class GenerationRunResult {
     this.salvagedCards = 0,
     this.imageResolveFailures = 0,
     this.triviaDropped = 0,
+    this.answerInFrontDropped = 0,
+    this.duplicatesDropped = 0,
+    this.excerptNotInUnitDropped = 0,
+    this.crossUnitLeak = 0,
     this.journalUnavailable = false,
     this.verdict,
     this.metrics = GenerationMetrics.empty,
@@ -315,6 +319,31 @@ class GenerationRunResult {
   /// Отброшенная карточка не занимает слот заказа: недостачу добирает добор
   /// (промпт `gen-ru-v11`, Правило 8, просит полезные аспекты материала).
   final int triviaDropped;
+
+  /// Сколько карточек отброшено детектором «ответ уже в вопросе» (P5).
+  ///
+  /// Правило — `lib/domain/generation/answer_in_front.dart`: ключевые термы
+  /// `back` видны во `front` не меньше чем на 60 %. Карточка не занимает слот,
+  /// недостачу закрывает добор; `CardReasonCode.answerInFront`.
+  final int answerInFrontDropped;
+
+  /// Сколько почти-дублей отброшено SimHash-индексом (P5).
+  ///
+  /// Это **не** [duplicatesRemoved]: там точные дубли по `content_hash`; здесь
+  /// переформулировки с расстоянием Хэмминга ≤ 3 (`near_duplicate.dart`).
+  final int duplicatesDropped;
+
+  /// Сколько карточек отброшено как цитата вне своего unit (P5).
+  ///
+  /// `source_excerpt` не найден ни в unit-е, для которого отправлен запрос,
+  /// ни в одном другом unit-е прогона (`CardReasonCode.excerptNotInUnit`).
+  final int excerptNotInUnitDropped;
+
+  /// Сколько раз цитата карточки найдена в тексте чужого unit-а (P5).
+  ///
+  /// Прямое доказательство утечки охвата: карточка ссылается на материал не
+  /// того unit-а, для которого был запрос (`CardReasonCode.excerptFromOtherUnit`).
+  final int crossUnitLeak;
 
   /// Журнал задания (`generation_jobs`) недоступен на запись/чтение (ADR-059).
   ///
