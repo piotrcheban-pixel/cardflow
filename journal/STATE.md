@@ -5,7 +5,105 @@
 target-семантика P3, provenance P4) устранил ответ в вопросе; детектор оставлен
 как regression safety net.** P6: семантический критик и раунд починки — в коде
 (`7c9c4d0`); CI — **9/9** на `4ac5b83` (run `46707099188`), **P6 принят
-полностью**. P7 не начиналась.
+полностью**. **P7.1** (данные, миграция 3 → 4, store, JSON-кодеки) — в коде;
+resume-логика и UI «Продолжить» — P7.2 (L269/L270).
+
+## P7.1: миграция 3 → 4, персистентный план, покрытие и rejections (2026-12-01)
+
+**Задача.** Прогон P4 живёт в памяти: перезапуск теряет план, покрытие и принятые
+карточки, а повторный запуск заново парсит материал. P7.1 — слой данных для
+resume: схема v4, JSON-кодеки, `DriftGenerationPlanStore`. Resume-логика
+(`GenerationRoundLoop.resume`), интеграция с циклом, UI «Продолжить (23 из 50)» —
+**P7.2**, отдельный диалог. P4 в production не проведён (L264), поэтому шаг
+test-only; решения — `docs/decisions/ADR-068-generation-plan-persistence-p7.md`.
+
+**Факты старта:** ветка `main`, отслеживаемое дерево чистое, `HEAD = d79f918`;
+частичной реализации P7 не было (grep по таблицам/store — 0, stash пуст);
+`schemaVersion = 3`, 15 таблиц; drift 2.35.4 / drift_dev 2.35.3; полный baseline
+P6 — **3699 passed + 27 skipped**, analyze 0.
+
+**Решения (владелец подтвердил q1–q6 в плане).**
+- **q1:** `generation_cards` как третья таблица P7: `card_drafts` привязан к
+  `generation_runs` (v3) и не подходит для P7-job; ключ идемпотентности
+  `(jobId, unitId, partIndex, attempt, cardIndex)` — PK таблицы.
+- **q2:** `attempt` юнита — максимум по попыткам его частей; attempt части — в
+  ключе карточки (лимит 4 попытки на чанк — P7.2).
+- **q3:** `status` + отдельная `last_reason`; CHECK в БД.
+- **q4:** `heading_path` — JSON-массив строк.
+- **q5:** `card_ids_json` — JSON-массив id в порядке принятия.
+- **q6:** `text` + `content_hash` + `file_name` + `order_index`;
+  `kind/mass/pages/offsets` намеренно не персистятся (граница в ADR).
+- **Rejections:** владелец добавил четвёртую таблицу `generation_coverage_rejections`
+  (PK `(job_id, unit_id, element_id, content_hash)`, индекс `(job_id, unit_id)`) —
+  одна миграция v4 вместо v5 позже.
+
+**Сделано (TDD red → green).**
+- **Схема v4** (`lib/data/db/tables.dart`, `app_database.dart`): 4 таблицы,
+  3 индекса, CHECK через `CustomExpression<bool>`; миграция 3 → 4 создаёт
+  таблицы **и** индексы (`Migrator` индексы сам не создаёт). Снимок
+  `drift_schemas/drift_schema_v4.json`, `schema_v4.dart`/`schema.dart` в обоих
+  `test/**/migrations/generated/`, `GeneratedHelper.versions = [1,2,3,4]`.
+  Бэкап `cardflow.sqlite.bak` срабатывает до миграции (тест на реальном v3-файле:
+  копия — v3 без таблиц P7).
+- **CHECK-спайк пройден:** dump сериализует `.check()` как `dsl_features.check`,
+  `schema generate` восстанавливает `$customConstraints`; `SchemaVerifier`
+  проходит, SQLite отвергает неизвестный статус. Откат на домен не понадобился.
+- **Кодеки** `lib/domain/generation/persistence/`: `unit_json`,
+  `selected_units_json`, `quota_plan_json`, `coverage_state_json` (версия 1,
+  строгий разбор: неизвестная версия/вид/статус/причина, отсутствующие поля,
+  диапазоны, дубли). `CoverageState.restored(elements, matchedTerms,
+  rejections)` — восстановление покрытия вместе с отвергнутыми карточками.
+- **Домен:** `PlanUnitStatus` (wire, `fromWire` → `FormatException`),
+  `planCardId` (стабильный id карточки), `PlanUnitState`/`PlanAcceptedCard`/
+  `GenerationPlanSnapshot` (planned/accepted/remaining/isResumable),
+  `PlanUnitRoundUpdate` (абсолютные attempt/fewFactsStreak/topUpAttempts/status/
+  lastReason — `GenerationRoundResult` их не несёт).
+- **Store** `lib/data/generation/drift_generation_plan_store.dart`:
+  `openPlan` (идемпотентен, юниты с нулевой квотой сразу `done`),
+  `saveAccepted` (карточки + покрытие + rejections + счётчики юнита — **одна
+  транзакция**; слияние покрытия без понижения статуса; `StateError` на повтор
+  той же части с другим ответом; best-effort `generation_jobs` после коммита),
+  `saveRejections`, `saveRound` (статусы/квоты; `exhausted/failed` не
+  понижаются), `loadSnapshot` (план/покрытие/rejections/карточки; накопленные
+  термы покрытия **пересчитываются** по карточкам; битая строка —
+  `FormatException`), `latestResumableRunId` (running + юнит pending/in_progress).
+
+**Красные фазы (assertion-level, логи).** `.dsh-p7-red-migration.log` —
+**26 passed / 7 failed**: `Expected: <4>, Actual: <3>`; таблицы P7 отсутствуют
+(`Actual: []`), индексы `Actual: {4 старых}`. Индексы миграции отдельно:
+`.dsh-p7-red-migration-index.log` — `Expected: contains 'idx_plan_units_job_status'`,
+`Actual: [idx_card_drafts_run_hash, …]` + `Schema does not match` от verifier.
+`.dsh-p7-red-codecs.log` — **10 passed / 20 failed**: `Expected: throws
+FormatException, Actual: returned Unit:…`, `threw _TypeError`, `threw
+_AssertionError` по всем четырём типам (строгость ещё не написана).
+`.dsh-p7-red-store.log` — **2 passed / 15 failed**: `Expected: <3>, Actual: <0>`
+(quotaDone), `Expected: throws StateError, Actual: emitted <null>` (повтор с
+другим ответом), `Expected: throws GenerationException, Actual: emitted <null>`
+(атомарность), `Expected: 'done', Actual: 'running'` (статус задания).
+
+**Зелёные прогоны.** Миграция v4 — **6/6**, все миграционные — **20/20**
+(`.dsh-p7-green-migration.log`, `.dsh-p7-green-migration-all.log`); кодеки —
+**30/30** (`.dsh-p7-green-codecs.log`); store — **21/21**
+(`.dsh-p7-green-store.log`); schema_test — **33/33**.
+
+**Чем проверено.** `fvm flutter test --no-pub` — **3762 passed + 27 skipped,
+exit 0** (`.dsh-p7-full-test.log`; +63 к baseline P6: 6 миграционных, 30 кодеков,
+21 store, +6 точечных правок существующих тестов); `fvm flutter analyze --no-pub`
+— **No issues found!** (`.dsh-p7-analyze-2.log`); `fvm dart format
+--set-exit-if-changed` по всем tracked `.dart` — **0 changed** (898 файлов,
+`.dsh-p7-format-tracked.log`).
+
+**Находки/ограничения.** Rejections хранятся на уровне юнита (`element_id = ''`):
+домен P4 отклоняет карточку юнита, атрибуции к элементу нет — PK таблицы
+допускает её позже. Повторные попытки без карточек (429/5xx) не пишутся: бюджет
+4 попыток после перезапуска начинается заново (P7.2). P7-карточки не
+импортируются в колоду (импорт — v3 `importRunCards`); UI не подключён.
+Зафиксировано L269/L270.
+
+**Коммиты.** `feat(generation): миграция 3→4, персистентный план, покрытие и
+rejections (P7.1)` (схема/кодеки/store/тесты/ADR-068) + docs-коммит (STATE,
+L269/L270). **CI:** — (заполняется после прогона). **Стоп: P7.2 не начинать —
+отдельный диалог.**
 
 ## P6: семантический критик как стадия приёмки и раунд починки (2026-12-01)
 
