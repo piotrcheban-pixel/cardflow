@@ -1,9 +1,102 @@
 # STATE — текущее состояние CardFlow
 
-**2026-11-30/12-01:** P1–P3.1 в HEAD; P4-цикл (`d3818b7`) проходит все числовые
-сценарии, но связь с P1 не была замкнута — в P4.1 конвейер переведён на
-`CoverageState.fromUnits(plan.units)` (`12ca339`). Ошибочный `stash@{0}`
-(P4+P5+P8) удалён, дерево чистое. P5 не начиналась.
+**2026-12-01:** P1–P4.1 и P5-код в HEAD (`1e8c7a5`); P5 выполнен частично:
+`answerInFront`, near-дубли и provenance-стадия с тестами зелёные, **п.5
+(метрика на корпусе) заблокирован — 0 позитивов `answer_in_question`**. P6 не
+начиналась.
+
+## P5: детерминированный шлюз качества и происхождение (2026-12-01)
+
+**Задача.** Жалоба владельца «карточки некачественные, ответ в вопросе».
+Проверки — кодом; происхождение карточки определяет **приложение**, а не
+заявление модели. Шаг P5 серии; P4 к production не подключён (L264), поэтому
+проверки живут в конвейере приёмки P4/домене, а счётчики — контракт для будущей
+проводки.
+
+**Корпус (подготовка A/B/C).** `test/fixtures/generation/labeled_ru_cards.json`
+починен: валидный JSON, **164 записи**; все 164 размечены (99 `good`, 65 `bad`),
+неразмеченных (`label: null`) в файле **0** — расхождение с постановкой
+«120 размеченных + 44 null» зафиксировано; метки не менялись. Механический
+split по порядку: первые 60 размеченных — `dev`, следующие 60 — `test`,
+остальные 44 размеченных — `split: null` (порядок записей не менялся).
+Проверки: `length = 164`, `split=dev = 60`, `split=test = 60`,
+`label=null & split!=null = 0`, `label!=null & split=null = 44`.
+
+**C (позитивы).** Запрос `label_reason` с `answer|ответ` даёт **4** записи, но
+все четыре — бытовые упоминания слова «ответ» («к ответу нужна картинка»,
+«ответ очевиден», «тривиальный ответ»), а не ответ во `front`. Фактических
+позитивов `answer_in_question` — **0**, recall = 0/0 не определён. Порог не
+подгонялся, данные не синтезировались, разметка не менялась.
+
+**Приёмка P5 неполная: п.5 не выполнен из-за отсутствия позитивов в корпусе,
+детектор проверен только тестами п.1–4.**
+
+**Сделано (TDD):**
+- **`lib/domain/generation/answer_in_front.dart`** — `answerInFrontOverlap` и
+  `detectAnswerInFront`: ключевые термы `back` — слова длиной ≥ 4 вне
+  стоп-листа (общий `normalize.dart` P3; добавлен `normalizeTerms
+  (minWordLength:)`, обратная совместимость), порог
+  `kAnswerInFrontOverlapThreshold = 0,6` (именованная константа с
+  комментарием), `cloze` не проверяется.
+- **`CardReasonCode.answerInFront`** + `AnswerInFrontStage` в
+  `CardAcceptancePipeline` (стандартный конвейер: schema → structural →
+  answerInFront). Отклонённая карточка **не занимает слот** — тест P4
+  (`bad, good` при `requested=1` → accepted 1).
+- **`lib/domain/generation/near_duplicate.dart`** — SimHash 64-bit по
+  `normalizeTerms(front)` (FNV-1a 64, знак суммы бит), `hammingDistance64`,
+  `kNearDuplicateHammingThreshold = 3`; `NearDuplicateIndex` с принятыми в
+  прогоне (`remember`) и карточками целевой колоды (`existingFronts`).
+- **`SourceProvenanceStage`** (`acceptance/provenance_stage.dart`):
+  `sourceUnitId` назначает приложение (`AcceptanceCard.sourceUnitId`, в P4 —
+  `UnitReply.unitId`); поле `source_unit_id` из payload **не читается вообще**.
+  `source_excerpt` нормализуется (пробелы, ё→е, переносы): ≥ 40 символов —
+  подстрока в тексте своего unit; < 40 — каждый терм в тексте своего unit;
+  не найдена нигде — `excerptNotInUnit`; найдена в другом unit прогона —
+  `excerptFromOtherUnit` + `crossUnitLeak++`.
+- **Счётчики:** `GenerationRunResult.answerInFrontDropped`,
+  `duplicatesDropped`, `excerptNotInUnitDropped`, `crossUnitLeak`;
+  `GenerationReport.crossUnitLeak`. Проверены тестами; в production заполнит
+  будущая проводка P4.
+- **UI (вынужденная правка):** `reasonLabel` в
+  `generation_preview_screen.dart` — три новых кода спроецированы на
+  существующие ARB-строки (`answerInFront` → `generationIssueAnswerInFront`,
+  `excerptNotInUnit`/`excerptFromOtherUnit` →
+  `generationIssueExcerptMismatch`), новых literals/ARB нет.
+
+**Красная фаза.** `.dsh-p5-targeted-1.log`: **3 падения** — near-dup
+`Expected: <10>, Actual: <2>` (тяжёлые пересказы при Hamming 3 не ловятся) и
+две ошибки ожиданий в тесте `normalizeTerms` (стеммер). После исправления
+тестовых данных/ожиданий (порог не менялся) — `.dsh-p5-targeted-green.log`
+**78 passed**.
+
+**Гейты.** `fvm dart format --set-exit-if-changed .` — **0 changed** (887
+файлов, `.dsh-p5-format-all.log`); `fvm flutter analyze --no-pub` —
+**No issues found!** (`.dsh-p5-analyze-final.log`); полный
+`fvm flutter test --no-pub` — **3677 passed + 27 skipped, exit 0**
+(`.dsh-p5-full-test-final.log`).
+
+**Находки/ограничения.**
+- **Near-dup:** 10/10 на малых правках (порядок слов, пунктуация, словоформа,
+  стоп-слово, ё/е); синонимический пересказ на пороге 3 не ловится — свойство
+  SimHash по словам, порог не менялся. 10 разных карточек одной темы — 0
+  ложных.
+- **Скан `answerInFront` по корпусу:** 8 срабатываний (5 dev, 3 test), все —
+  ложные для правила 0,6 из-за общих слов вопроса/ответа («выключатель»,
+  «токи», «опыты»); список передан владельцу, разметка не менялась. Включать
+  в production без калибровки нельзя.
+- **P4 не подключён к production** (L264): старый `GenerationPipeline` не
+  менялся; production-эффект — отдельная проводка.
+- **Корпус не закоммичен:** `docs/analysis/corpus-provenance.md` запрещает
+  коммит до подтверждения очистки владельцем; файл остаётся рабочим
+  материалом для будущей разметки позитивов.
+
+**Коммит.** `1e8c7a5` `feat(generation): детектор ответа в вопросе, near-дубли
+и проверка происхождения` (код + тесты + ADR-066). **CI:** run
+`46557088460` — **9/9 success (все 9 job'ов)**.
+
+**Следующий шаг.** P6 не начиналась; по указанию Lead. П.5 требует ручных
+позитивов `answer_in_question` в dev/test-части корпуса (≥ 10 на класс для
+осмысленного recall); после них — калибровка порога только на dev.
 
 ## P4.1: покрытие раундов из юнитов P1 в конвейере (2026-11-30/12-01)
 
