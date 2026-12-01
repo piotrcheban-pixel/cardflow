@@ -7648,6 +7648,2549 @@ class KnowledgeMapsCompanion extends UpdateCompanion<KnowledgeMapRow> {
   }
 }
 
+class $GenerationPlanUnitsTable extends GenerationPlanUnits
+    with TableInfo<$GenerationPlanUnitsTable, GenerationPlanUnitRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GenerationPlanUnitsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _jobIdMeta = const VerificationMeta('jobId');
+  @override
+  late final GeneratedColumn<String> jobId = GeneratedColumn<String>(
+    'job_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES generation_jobs (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _unitIdMeta = const VerificationMeta('unitId');
+  @override
+  late final GeneratedColumn<String> unitId = GeneratedColumn<String>(
+    'unit_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _orderIndexMeta = const VerificationMeta(
+    'orderIndex',
+  );
+  @override
+  late final GeneratedColumn<int> orderIndex = GeneratedColumn<int>(
+    'order_index',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _headingPathMeta = const VerificationMeta(
+    'headingPath',
+  );
+  @override
+  late final GeneratedColumn<String> headingPath = GeneratedColumn<String>(
+    'heading_path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fileNameMeta = const VerificationMeta(
+    'fileName',
+  );
+  @override
+  late final GeneratedColumn<String> fileName = GeneratedColumn<String>(
+    'file_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unitTextMeta = const VerificationMeta(
+    'unitText',
+  );
+  @override
+  late final GeneratedColumn<String> unitText = GeneratedColumn<String>(
+    'text',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _contentHashMeta = const VerificationMeta(
+    'contentHash',
+  );
+  @override
+  late final GeneratedColumn<String> contentHash = GeneratedColumn<String>(
+    'content_hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _quotaTargetMeta = const VerificationMeta(
+    'quotaTarget',
+  );
+  @override
+  late final GeneratedColumn<int> quotaTarget = GeneratedColumn<int>(
+    'quota_target',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _quotaDoneMeta = const VerificationMeta(
+    'quotaDone',
+  );
+  @override
+  late final GeneratedColumn<int> quotaDone = GeneratedColumn<int>(
+    'quota_done',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    check: () => const CustomExpression<bool>(
+      "status IN ('pending','in_progress','done','exhausted','failed')",
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _attemptMeta = const VerificationMeta(
+    'attempt',
+  );
+  @override
+  late final GeneratedColumn<int> attempt = GeneratedColumn<int>(
+    'attempt',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _fewFactsStreakMeta = const VerificationMeta(
+    'fewFactsStreak',
+  );
+  @override
+  late final GeneratedColumn<int> fewFactsStreak = GeneratedColumn<int>(
+    'few_facts_streak',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _topUpAttemptsMeta = const VerificationMeta(
+    'topUpAttempts',
+  );
+  @override
+  late final GeneratedColumn<int> topUpAttempts = GeneratedColumn<int>(
+    'top_up_attempts',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _lastReasonMeta = const VerificationMeta(
+    'lastReason',
+  );
+  @override
+  late final GeneratedColumn<String> lastReason = GeneratedColumn<String>(
+    'last_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    jobId,
+    unitId,
+    orderIndex,
+    headingPath,
+    fileName,
+    unitText,
+    contentHash,
+    quotaTarget,
+    quotaDone,
+    status,
+    attempt,
+    fewFactsStreak,
+    topUpAttempts,
+    lastReason,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'generation_plan_units';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GenerationPlanUnitRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('job_id')) {
+      context.handle(
+        _jobIdMeta,
+        jobId.isAcceptableOrUnknown(data['job_id']!, _jobIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_jobIdMeta);
+    }
+    if (data.containsKey('unit_id')) {
+      context.handle(
+        _unitIdMeta,
+        unitId.isAcceptableOrUnknown(data['unit_id']!, _unitIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_unitIdMeta);
+    }
+    if (data.containsKey('order_index')) {
+      context.handle(
+        _orderIndexMeta,
+        orderIndex.isAcceptableOrUnknown(data['order_index']!, _orderIndexMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_orderIndexMeta);
+    }
+    if (data.containsKey('heading_path')) {
+      context.handle(
+        _headingPathMeta,
+        headingPath.isAcceptableOrUnknown(
+          data['heading_path']!,
+          _headingPathMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_headingPathMeta);
+    }
+    if (data.containsKey('file_name')) {
+      context.handle(
+        _fileNameMeta,
+        fileName.isAcceptableOrUnknown(data['file_name']!, _fileNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fileNameMeta);
+    }
+    if (data.containsKey('text')) {
+      context.handle(
+        _unitTextMeta,
+        unitText.isAcceptableOrUnknown(data['text']!, _unitTextMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_unitTextMeta);
+    }
+    if (data.containsKey('content_hash')) {
+      context.handle(
+        _contentHashMeta,
+        contentHash.isAcceptableOrUnknown(
+          data['content_hash']!,
+          _contentHashMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_contentHashMeta);
+    }
+    if (data.containsKey('quota_target')) {
+      context.handle(
+        _quotaTargetMeta,
+        quotaTarget.isAcceptableOrUnknown(
+          data['quota_target']!,
+          _quotaTargetMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_quotaTargetMeta);
+    }
+    if (data.containsKey('quota_done')) {
+      context.handle(
+        _quotaDoneMeta,
+        quotaDone.isAcceptableOrUnknown(data['quota_done']!, _quotaDoneMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('attempt')) {
+      context.handle(
+        _attemptMeta,
+        attempt.isAcceptableOrUnknown(data['attempt']!, _attemptMeta),
+      );
+    }
+    if (data.containsKey('few_facts_streak')) {
+      context.handle(
+        _fewFactsStreakMeta,
+        fewFactsStreak.isAcceptableOrUnknown(
+          data['few_facts_streak']!,
+          _fewFactsStreakMeta,
+        ),
+      );
+    }
+    if (data.containsKey('top_up_attempts')) {
+      context.handle(
+        _topUpAttemptsMeta,
+        topUpAttempts.isAcceptableOrUnknown(
+          data['top_up_attempts']!,
+          _topUpAttemptsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_reason')) {
+      context.handle(
+        _lastReasonMeta,
+        lastReason.isAcceptableOrUnknown(data['last_reason']!, _lastReasonMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {jobId, unitId};
+  @override
+  GenerationPlanUnitRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GenerationPlanUnitRow(
+      jobId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}job_id'],
+      )!,
+      unitId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit_id'],
+      )!,
+      orderIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}order_index'],
+      )!,
+      headingPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}heading_path'],
+      )!,
+      fileName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}file_name'],
+      )!,
+      unitText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}text'],
+      )!,
+      contentHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content_hash'],
+      )!,
+      quotaTarget: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}quota_target'],
+      )!,
+      quotaDone: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}quota_done'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      attempt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}attempt'],
+      )!,
+      fewFactsStreak: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}few_facts_streak'],
+      )!,
+      topUpAttempts: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}top_up_attempts'],
+      )!,
+      lastReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_reason'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $GenerationPlanUnitsTable createAlias(String alias) {
+    return $GenerationPlanUnitsTable(attachedDatabase, alias);
+  }
+}
+
+class GenerationPlanUnitRow extends DataClass
+    implements Insertable<GenerationPlanUnitRow> {
+  /// Прогон-владелец (`generation_jobs.id`).
+  final String jobId;
+
+  /// Стабильный id юнита P1 (`Unit.id`).
+  final String unitId;
+
+  /// Порядок юнита в плане (стабилен между перезапусками).
+  final int orderIndex;
+
+  /// Путь заголовков, JSON-массив строк.
+  final String headingPath;
+
+  /// Имя файла-источника: строка `Файл: <имя>` в `<materials>` обязана
+  /// совпадать после resume.
+  final String fileName;
+
+  /// Текст юнита (единственный материал промпта; resume не парсит файл заново).
+  ///
+  /// SQL-имя — `text` (`.named`): геттер `text` перекрыл бы builder `text()`
+  /// базового класса `Table`.
+  final String unitText;
+
+  /// SHA-256 (hex) точного текста юнита: P7.2 сверяет материал с исходником.
+  final String contentHash;
+
+  /// Сколько карточек назначено юниту (`QuotaPlan` / `GenerationQuota`).
+  final int quotaTarget;
+
+  /// Сколько карточек уже принято (считается по `generation_cards`).
+  final int quotaDone;
+
+  /// Состояние юнита: `pending | in_progress | done | exhausted | failed`.
+  ///
+  /// CHECK в БД — «эквивалент» доменного enum: неизвестное значение не
+  /// запишется, а чтение всё равно строгое (`PlanUnitStatus.fromWire`).
+  final String status;
+
+  /// Глубина повторов юнита: максимум по номерам попыток его частей.
+  final int attempt;
+
+  /// Серия `fewFacts` подряд (P4): второй эпизод делает юнит исчерпанным.
+  final int fewFactsStreak;
+
+  /// Сколько доборов (top-up/expanded/перераспределение) пришлось на юнит.
+  final int topUpAttempts;
+
+  /// Машинный код причины для `exhausted` (`fewFacts`) или `failed`
+  /// (`GenerationErrorCode.name`); `NULL` — причина не объявлена.
+  final String? lastReason;
+
+  /// Момент последнего изменения (epoch ms).
+  final int updatedAt;
+  const GenerationPlanUnitRow({
+    required this.jobId,
+    required this.unitId,
+    required this.orderIndex,
+    required this.headingPath,
+    required this.fileName,
+    required this.unitText,
+    required this.contentHash,
+    required this.quotaTarget,
+    required this.quotaDone,
+    required this.status,
+    required this.attempt,
+    required this.fewFactsStreak,
+    required this.topUpAttempts,
+    this.lastReason,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['job_id'] = Variable<String>(jobId);
+    map['unit_id'] = Variable<String>(unitId);
+    map['order_index'] = Variable<int>(orderIndex);
+    map['heading_path'] = Variable<String>(headingPath);
+    map['file_name'] = Variable<String>(fileName);
+    map['text'] = Variable<String>(unitText);
+    map['content_hash'] = Variable<String>(contentHash);
+    map['quota_target'] = Variable<int>(quotaTarget);
+    map['quota_done'] = Variable<int>(quotaDone);
+    map['status'] = Variable<String>(status);
+    map['attempt'] = Variable<int>(attempt);
+    map['few_facts_streak'] = Variable<int>(fewFactsStreak);
+    map['top_up_attempts'] = Variable<int>(topUpAttempts);
+    if (!nullToAbsent || lastReason != null) {
+      map['last_reason'] = Variable<String>(lastReason);
+    }
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  GenerationPlanUnitsCompanion toCompanion(bool nullToAbsent) {
+    return GenerationPlanUnitsCompanion(
+      jobId: Value(jobId),
+      unitId: Value(unitId),
+      orderIndex: Value(orderIndex),
+      headingPath: Value(headingPath),
+      fileName: Value(fileName),
+      unitText: Value(unitText),
+      contentHash: Value(contentHash),
+      quotaTarget: Value(quotaTarget),
+      quotaDone: Value(quotaDone),
+      status: Value(status),
+      attempt: Value(attempt),
+      fewFactsStreak: Value(fewFactsStreak),
+      topUpAttempts: Value(topUpAttempts),
+      lastReason: lastReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastReason),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory GenerationPlanUnitRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GenerationPlanUnitRow(
+      jobId: serializer.fromJson<String>(json['jobId']),
+      unitId: serializer.fromJson<String>(json['unitId']),
+      orderIndex: serializer.fromJson<int>(json['orderIndex']),
+      headingPath: serializer.fromJson<String>(json['headingPath']),
+      fileName: serializer.fromJson<String>(json['fileName']),
+      unitText: serializer.fromJson<String>(json['unitText']),
+      contentHash: serializer.fromJson<String>(json['contentHash']),
+      quotaTarget: serializer.fromJson<int>(json['quotaTarget']),
+      quotaDone: serializer.fromJson<int>(json['quotaDone']),
+      status: serializer.fromJson<String>(json['status']),
+      attempt: serializer.fromJson<int>(json['attempt']),
+      fewFactsStreak: serializer.fromJson<int>(json['fewFactsStreak']),
+      topUpAttempts: serializer.fromJson<int>(json['topUpAttempts']),
+      lastReason: serializer.fromJson<String?>(json['lastReason']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'jobId': serializer.toJson<String>(jobId),
+      'unitId': serializer.toJson<String>(unitId),
+      'orderIndex': serializer.toJson<int>(orderIndex),
+      'headingPath': serializer.toJson<String>(headingPath),
+      'fileName': serializer.toJson<String>(fileName),
+      'unitText': serializer.toJson<String>(unitText),
+      'contentHash': serializer.toJson<String>(contentHash),
+      'quotaTarget': serializer.toJson<int>(quotaTarget),
+      'quotaDone': serializer.toJson<int>(quotaDone),
+      'status': serializer.toJson<String>(status),
+      'attempt': serializer.toJson<int>(attempt),
+      'fewFactsStreak': serializer.toJson<int>(fewFactsStreak),
+      'topUpAttempts': serializer.toJson<int>(topUpAttempts),
+      'lastReason': serializer.toJson<String?>(lastReason),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  GenerationPlanUnitRow copyWith({
+    String? jobId,
+    String? unitId,
+    int? orderIndex,
+    String? headingPath,
+    String? fileName,
+    String? unitText,
+    String? contentHash,
+    int? quotaTarget,
+    int? quotaDone,
+    String? status,
+    int? attempt,
+    int? fewFactsStreak,
+    int? topUpAttempts,
+    Value<String?> lastReason = const Value.absent(),
+    int? updatedAt,
+  }) => GenerationPlanUnitRow(
+    jobId: jobId ?? this.jobId,
+    unitId: unitId ?? this.unitId,
+    orderIndex: orderIndex ?? this.orderIndex,
+    headingPath: headingPath ?? this.headingPath,
+    fileName: fileName ?? this.fileName,
+    unitText: unitText ?? this.unitText,
+    contentHash: contentHash ?? this.contentHash,
+    quotaTarget: quotaTarget ?? this.quotaTarget,
+    quotaDone: quotaDone ?? this.quotaDone,
+    status: status ?? this.status,
+    attempt: attempt ?? this.attempt,
+    fewFactsStreak: fewFactsStreak ?? this.fewFactsStreak,
+    topUpAttempts: topUpAttempts ?? this.topUpAttempts,
+    lastReason: lastReason.present ? lastReason.value : this.lastReason,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  GenerationPlanUnitRow copyWithCompanion(GenerationPlanUnitsCompanion data) {
+    return GenerationPlanUnitRow(
+      jobId: data.jobId.present ? data.jobId.value : this.jobId,
+      unitId: data.unitId.present ? data.unitId.value : this.unitId,
+      orderIndex: data.orderIndex.present
+          ? data.orderIndex.value
+          : this.orderIndex,
+      headingPath: data.headingPath.present
+          ? data.headingPath.value
+          : this.headingPath,
+      fileName: data.fileName.present ? data.fileName.value : this.fileName,
+      unitText: data.unitText.present ? data.unitText.value : this.unitText,
+      contentHash: data.contentHash.present
+          ? data.contentHash.value
+          : this.contentHash,
+      quotaTarget: data.quotaTarget.present
+          ? data.quotaTarget.value
+          : this.quotaTarget,
+      quotaDone: data.quotaDone.present ? data.quotaDone.value : this.quotaDone,
+      status: data.status.present ? data.status.value : this.status,
+      attempt: data.attempt.present ? data.attempt.value : this.attempt,
+      fewFactsStreak: data.fewFactsStreak.present
+          ? data.fewFactsStreak.value
+          : this.fewFactsStreak,
+      topUpAttempts: data.topUpAttempts.present
+          ? data.topUpAttempts.value
+          : this.topUpAttempts,
+      lastReason: data.lastReason.present
+          ? data.lastReason.value
+          : this.lastReason,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GenerationPlanUnitRow(')
+          ..write('jobId: $jobId, ')
+          ..write('unitId: $unitId, ')
+          ..write('orderIndex: $orderIndex, ')
+          ..write('headingPath: $headingPath, ')
+          ..write('fileName: $fileName, ')
+          ..write('unitText: $unitText, ')
+          ..write('contentHash: $contentHash, ')
+          ..write('quotaTarget: $quotaTarget, ')
+          ..write('quotaDone: $quotaDone, ')
+          ..write('status: $status, ')
+          ..write('attempt: $attempt, ')
+          ..write('fewFactsStreak: $fewFactsStreak, ')
+          ..write('topUpAttempts: $topUpAttempts, ')
+          ..write('lastReason: $lastReason, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    jobId,
+    unitId,
+    orderIndex,
+    headingPath,
+    fileName,
+    unitText,
+    contentHash,
+    quotaTarget,
+    quotaDone,
+    status,
+    attempt,
+    fewFactsStreak,
+    topUpAttempts,
+    lastReason,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GenerationPlanUnitRow &&
+          other.jobId == this.jobId &&
+          other.unitId == this.unitId &&
+          other.orderIndex == this.orderIndex &&
+          other.headingPath == this.headingPath &&
+          other.fileName == this.fileName &&
+          other.unitText == this.unitText &&
+          other.contentHash == this.contentHash &&
+          other.quotaTarget == this.quotaTarget &&
+          other.quotaDone == this.quotaDone &&
+          other.status == this.status &&
+          other.attempt == this.attempt &&
+          other.fewFactsStreak == this.fewFactsStreak &&
+          other.topUpAttempts == this.topUpAttempts &&
+          other.lastReason == this.lastReason &&
+          other.updatedAt == this.updatedAt);
+}
+
+class GenerationPlanUnitsCompanion
+    extends UpdateCompanion<GenerationPlanUnitRow> {
+  final Value<String> jobId;
+  final Value<String> unitId;
+  final Value<int> orderIndex;
+  final Value<String> headingPath;
+  final Value<String> fileName;
+  final Value<String> unitText;
+  final Value<String> contentHash;
+  final Value<int> quotaTarget;
+  final Value<int> quotaDone;
+  final Value<String> status;
+  final Value<int> attempt;
+  final Value<int> fewFactsStreak;
+  final Value<int> topUpAttempts;
+  final Value<String?> lastReason;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const GenerationPlanUnitsCompanion({
+    this.jobId = const Value.absent(),
+    this.unitId = const Value.absent(),
+    this.orderIndex = const Value.absent(),
+    this.headingPath = const Value.absent(),
+    this.fileName = const Value.absent(),
+    this.unitText = const Value.absent(),
+    this.contentHash = const Value.absent(),
+    this.quotaTarget = const Value.absent(),
+    this.quotaDone = const Value.absent(),
+    this.status = const Value.absent(),
+    this.attempt = const Value.absent(),
+    this.fewFactsStreak = const Value.absent(),
+    this.topUpAttempts = const Value.absent(),
+    this.lastReason = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  GenerationPlanUnitsCompanion.insert({
+    required String jobId,
+    required String unitId,
+    required int orderIndex,
+    required String headingPath,
+    required String fileName,
+    required String unitText,
+    required String contentHash,
+    required int quotaTarget,
+    this.quotaDone = const Value.absent(),
+    required String status,
+    this.attempt = const Value.absent(),
+    this.fewFactsStreak = const Value.absent(),
+    this.topUpAttempts = const Value.absent(),
+    this.lastReason = const Value.absent(),
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : jobId = Value(jobId),
+       unitId = Value(unitId),
+       orderIndex = Value(orderIndex),
+       headingPath = Value(headingPath),
+       fileName = Value(fileName),
+       unitText = Value(unitText),
+       contentHash = Value(contentHash),
+       quotaTarget = Value(quotaTarget),
+       status = Value(status),
+       updatedAt = Value(updatedAt);
+  static Insertable<GenerationPlanUnitRow> custom({
+    Expression<String>? jobId,
+    Expression<String>? unitId,
+    Expression<int>? orderIndex,
+    Expression<String>? headingPath,
+    Expression<String>? fileName,
+    Expression<String>? unitText,
+    Expression<String>? contentHash,
+    Expression<int>? quotaTarget,
+    Expression<int>? quotaDone,
+    Expression<String>? status,
+    Expression<int>? attempt,
+    Expression<int>? fewFactsStreak,
+    Expression<int>? topUpAttempts,
+    Expression<String>? lastReason,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (jobId != null) 'job_id': jobId,
+      if (unitId != null) 'unit_id': unitId,
+      if (orderIndex != null) 'order_index': orderIndex,
+      if (headingPath != null) 'heading_path': headingPath,
+      if (fileName != null) 'file_name': fileName,
+      if (unitText != null) 'text': unitText,
+      if (contentHash != null) 'content_hash': contentHash,
+      if (quotaTarget != null) 'quota_target': quotaTarget,
+      if (quotaDone != null) 'quota_done': quotaDone,
+      if (status != null) 'status': status,
+      if (attempt != null) 'attempt': attempt,
+      if (fewFactsStreak != null) 'few_facts_streak': fewFactsStreak,
+      if (topUpAttempts != null) 'top_up_attempts': topUpAttempts,
+      if (lastReason != null) 'last_reason': lastReason,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  GenerationPlanUnitsCompanion copyWith({
+    Value<String>? jobId,
+    Value<String>? unitId,
+    Value<int>? orderIndex,
+    Value<String>? headingPath,
+    Value<String>? fileName,
+    Value<String>? unitText,
+    Value<String>? contentHash,
+    Value<int>? quotaTarget,
+    Value<int>? quotaDone,
+    Value<String>? status,
+    Value<int>? attempt,
+    Value<int>? fewFactsStreak,
+    Value<int>? topUpAttempts,
+    Value<String?>? lastReason,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return GenerationPlanUnitsCompanion(
+      jobId: jobId ?? this.jobId,
+      unitId: unitId ?? this.unitId,
+      orderIndex: orderIndex ?? this.orderIndex,
+      headingPath: headingPath ?? this.headingPath,
+      fileName: fileName ?? this.fileName,
+      unitText: unitText ?? this.unitText,
+      contentHash: contentHash ?? this.contentHash,
+      quotaTarget: quotaTarget ?? this.quotaTarget,
+      quotaDone: quotaDone ?? this.quotaDone,
+      status: status ?? this.status,
+      attempt: attempt ?? this.attempt,
+      fewFactsStreak: fewFactsStreak ?? this.fewFactsStreak,
+      topUpAttempts: topUpAttempts ?? this.topUpAttempts,
+      lastReason: lastReason ?? this.lastReason,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (jobId.present) {
+      map['job_id'] = Variable<String>(jobId.value);
+    }
+    if (unitId.present) {
+      map['unit_id'] = Variable<String>(unitId.value);
+    }
+    if (orderIndex.present) {
+      map['order_index'] = Variable<int>(orderIndex.value);
+    }
+    if (headingPath.present) {
+      map['heading_path'] = Variable<String>(headingPath.value);
+    }
+    if (fileName.present) {
+      map['file_name'] = Variable<String>(fileName.value);
+    }
+    if (unitText.present) {
+      map['text'] = Variable<String>(unitText.value);
+    }
+    if (contentHash.present) {
+      map['content_hash'] = Variable<String>(contentHash.value);
+    }
+    if (quotaTarget.present) {
+      map['quota_target'] = Variable<int>(quotaTarget.value);
+    }
+    if (quotaDone.present) {
+      map['quota_done'] = Variable<int>(quotaDone.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (attempt.present) {
+      map['attempt'] = Variable<int>(attempt.value);
+    }
+    if (fewFactsStreak.present) {
+      map['few_facts_streak'] = Variable<int>(fewFactsStreak.value);
+    }
+    if (topUpAttempts.present) {
+      map['top_up_attempts'] = Variable<int>(topUpAttempts.value);
+    }
+    if (lastReason.present) {
+      map['last_reason'] = Variable<String>(lastReason.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GenerationPlanUnitsCompanion(')
+          ..write('jobId: $jobId, ')
+          ..write('unitId: $unitId, ')
+          ..write('orderIndex: $orderIndex, ')
+          ..write('headingPath: $headingPath, ')
+          ..write('fileName: $fileName, ')
+          ..write('unitText: $unitText, ')
+          ..write('contentHash: $contentHash, ')
+          ..write('quotaTarget: $quotaTarget, ')
+          ..write('quotaDone: $quotaDone, ')
+          ..write('status: $status, ')
+          ..write('attempt: $attempt, ')
+          ..write('fewFactsStreak: $fewFactsStreak, ')
+          ..write('topUpAttempts: $topUpAttempts, ')
+          ..write('lastReason: $lastReason, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $GenerationCoverageElementsTable extends GenerationCoverageElements
+    with
+        TableInfo<
+          $GenerationCoverageElementsTable,
+          GenerationCoverageElementRow
+        > {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GenerationCoverageElementsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _jobIdMeta = const VerificationMeta('jobId');
+  @override
+  late final GeneratedColumn<String> jobId = GeneratedColumn<String>(
+    'job_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES generation_jobs (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _unitIdMeta = const VerificationMeta('unitId');
+  @override
+  late final GeneratedColumn<String> unitId = GeneratedColumn<String>(
+    'unit_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _elementIdMeta = const VerificationMeta(
+    'elementId',
+  );
+  @override
+  late final GeneratedColumn<String> elementId = GeneratedColumn<String>(
+    'element_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _orderIndexMeta = const VerificationMeta(
+    'orderIndex',
+  );
+  @override
+  late final GeneratedColumn<int> orderIndex = GeneratedColumn<int>(
+    'order_index',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _anchorMeta = const VerificationMeta('anchor');
+  @override
+  late final GeneratedColumn<String> anchor = GeneratedColumn<String>(
+    'anchor',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    check: () => const CustomExpression<bool>(
+      "status IN ('uncovered','partial','covered')",
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cardIdsJsonMeta = const VerificationMeta(
+    'cardIdsJson',
+  );
+  @override
+  late final GeneratedColumn<String> cardIdsJson = GeneratedColumn<String>(
+    'card_ids_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    jobId,
+    unitId,
+    elementId,
+    orderIndex,
+    kind,
+    anchor,
+    status,
+    cardIdsJson,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'generation_coverage_elements';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GenerationCoverageElementRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('job_id')) {
+      context.handle(
+        _jobIdMeta,
+        jobId.isAcceptableOrUnknown(data['job_id']!, _jobIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_jobIdMeta);
+    }
+    if (data.containsKey('unit_id')) {
+      context.handle(
+        _unitIdMeta,
+        unitId.isAcceptableOrUnknown(data['unit_id']!, _unitIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_unitIdMeta);
+    }
+    if (data.containsKey('element_id')) {
+      context.handle(
+        _elementIdMeta,
+        elementId.isAcceptableOrUnknown(data['element_id']!, _elementIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_elementIdMeta);
+    }
+    if (data.containsKey('order_index')) {
+      context.handle(
+        _orderIndexMeta,
+        orderIndex.isAcceptableOrUnknown(data['order_index']!, _orderIndexMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_orderIndexMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('anchor')) {
+      context.handle(
+        _anchorMeta,
+        anchor.isAcceptableOrUnknown(data['anchor']!, _anchorMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_anchorMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('card_ids_json')) {
+      context.handle(
+        _cardIdsJsonMeta,
+        cardIdsJson.isAcceptableOrUnknown(
+          data['card_ids_json']!,
+          _cardIdsJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {jobId, unitId, elementId};
+  @override
+  GenerationCoverageElementRow map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GenerationCoverageElementRow(
+      jobId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}job_id'],
+      )!,
+      unitId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit_id'],
+      )!,
+      elementId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}element_id'],
+      )!,
+      orderIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}order_index'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      anchor: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}anchor'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      cardIdsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}card_ids_json'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $GenerationCoverageElementsTable createAlias(String alias) {
+    return $GenerationCoverageElementsTable(attachedDatabase, alias);
+  }
+}
+
+class GenerationCoverageElementRow extends DataClass
+    implements Insertable<GenerationCoverageElementRow> {
+  /// Прогон-владелец (`generation_jobs.id`).
+  final String jobId;
+
+  /// Юнит плана (`generation_plan_units.unit_id`).
+  final String unitId;
+
+  /// Стабильный id элемента P3 (`cov:<unitId>#<индекс>`).
+  final String elementId;
+
+  /// Порядок элемента внутри юнита.
+  final int orderIndex;
+
+  /// Вид элемента (`TargetKind.wireName`).
+  final String kind;
+
+  /// Дословная якорная фраза материала (≤120 символов).
+  final String anchor;
+
+  /// `uncovered | partial | covered` (CHECK — как у юнитов).
+  final String status;
+
+  /// JSON-массив принятых карточек, закрывающих элемент (в порядке принятия).
+  final String cardIdsJson;
+
+  /// Момент последнего изменения (epoch ms).
+  final int updatedAt;
+  const GenerationCoverageElementRow({
+    required this.jobId,
+    required this.unitId,
+    required this.elementId,
+    required this.orderIndex,
+    required this.kind,
+    required this.anchor,
+    required this.status,
+    required this.cardIdsJson,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['job_id'] = Variable<String>(jobId);
+    map['unit_id'] = Variable<String>(unitId);
+    map['element_id'] = Variable<String>(elementId);
+    map['order_index'] = Variable<int>(orderIndex);
+    map['kind'] = Variable<String>(kind);
+    map['anchor'] = Variable<String>(anchor);
+    map['status'] = Variable<String>(status);
+    map['card_ids_json'] = Variable<String>(cardIdsJson);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  GenerationCoverageElementsCompanion toCompanion(bool nullToAbsent) {
+    return GenerationCoverageElementsCompanion(
+      jobId: Value(jobId),
+      unitId: Value(unitId),
+      elementId: Value(elementId),
+      orderIndex: Value(orderIndex),
+      kind: Value(kind),
+      anchor: Value(anchor),
+      status: Value(status),
+      cardIdsJson: Value(cardIdsJson),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory GenerationCoverageElementRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GenerationCoverageElementRow(
+      jobId: serializer.fromJson<String>(json['jobId']),
+      unitId: serializer.fromJson<String>(json['unitId']),
+      elementId: serializer.fromJson<String>(json['elementId']),
+      orderIndex: serializer.fromJson<int>(json['orderIndex']),
+      kind: serializer.fromJson<String>(json['kind']),
+      anchor: serializer.fromJson<String>(json['anchor']),
+      status: serializer.fromJson<String>(json['status']),
+      cardIdsJson: serializer.fromJson<String>(json['cardIdsJson']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'jobId': serializer.toJson<String>(jobId),
+      'unitId': serializer.toJson<String>(unitId),
+      'elementId': serializer.toJson<String>(elementId),
+      'orderIndex': serializer.toJson<int>(orderIndex),
+      'kind': serializer.toJson<String>(kind),
+      'anchor': serializer.toJson<String>(anchor),
+      'status': serializer.toJson<String>(status),
+      'cardIdsJson': serializer.toJson<String>(cardIdsJson),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  GenerationCoverageElementRow copyWith({
+    String? jobId,
+    String? unitId,
+    String? elementId,
+    int? orderIndex,
+    String? kind,
+    String? anchor,
+    String? status,
+    String? cardIdsJson,
+    int? updatedAt,
+  }) => GenerationCoverageElementRow(
+    jobId: jobId ?? this.jobId,
+    unitId: unitId ?? this.unitId,
+    elementId: elementId ?? this.elementId,
+    orderIndex: orderIndex ?? this.orderIndex,
+    kind: kind ?? this.kind,
+    anchor: anchor ?? this.anchor,
+    status: status ?? this.status,
+    cardIdsJson: cardIdsJson ?? this.cardIdsJson,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  GenerationCoverageElementRow copyWithCompanion(
+    GenerationCoverageElementsCompanion data,
+  ) {
+    return GenerationCoverageElementRow(
+      jobId: data.jobId.present ? data.jobId.value : this.jobId,
+      unitId: data.unitId.present ? data.unitId.value : this.unitId,
+      elementId: data.elementId.present ? data.elementId.value : this.elementId,
+      orderIndex: data.orderIndex.present
+          ? data.orderIndex.value
+          : this.orderIndex,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      anchor: data.anchor.present ? data.anchor.value : this.anchor,
+      status: data.status.present ? data.status.value : this.status,
+      cardIdsJson: data.cardIdsJson.present
+          ? data.cardIdsJson.value
+          : this.cardIdsJson,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GenerationCoverageElementRow(')
+          ..write('jobId: $jobId, ')
+          ..write('unitId: $unitId, ')
+          ..write('elementId: $elementId, ')
+          ..write('orderIndex: $orderIndex, ')
+          ..write('kind: $kind, ')
+          ..write('anchor: $anchor, ')
+          ..write('status: $status, ')
+          ..write('cardIdsJson: $cardIdsJson, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    jobId,
+    unitId,
+    elementId,
+    orderIndex,
+    kind,
+    anchor,
+    status,
+    cardIdsJson,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GenerationCoverageElementRow &&
+          other.jobId == this.jobId &&
+          other.unitId == this.unitId &&
+          other.elementId == this.elementId &&
+          other.orderIndex == this.orderIndex &&
+          other.kind == this.kind &&
+          other.anchor == this.anchor &&
+          other.status == this.status &&
+          other.cardIdsJson == this.cardIdsJson &&
+          other.updatedAt == this.updatedAt);
+}
+
+class GenerationCoverageElementsCompanion
+    extends UpdateCompanion<GenerationCoverageElementRow> {
+  final Value<String> jobId;
+  final Value<String> unitId;
+  final Value<String> elementId;
+  final Value<int> orderIndex;
+  final Value<String> kind;
+  final Value<String> anchor;
+  final Value<String> status;
+  final Value<String> cardIdsJson;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const GenerationCoverageElementsCompanion({
+    this.jobId = const Value.absent(),
+    this.unitId = const Value.absent(),
+    this.elementId = const Value.absent(),
+    this.orderIndex = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.anchor = const Value.absent(),
+    this.status = const Value.absent(),
+    this.cardIdsJson = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  GenerationCoverageElementsCompanion.insert({
+    required String jobId,
+    required String unitId,
+    required String elementId,
+    required int orderIndex,
+    required String kind,
+    required String anchor,
+    required String status,
+    this.cardIdsJson = const Value.absent(),
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : jobId = Value(jobId),
+       unitId = Value(unitId),
+       elementId = Value(elementId),
+       orderIndex = Value(orderIndex),
+       kind = Value(kind),
+       anchor = Value(anchor),
+       status = Value(status),
+       updatedAt = Value(updatedAt);
+  static Insertable<GenerationCoverageElementRow> custom({
+    Expression<String>? jobId,
+    Expression<String>? unitId,
+    Expression<String>? elementId,
+    Expression<int>? orderIndex,
+    Expression<String>? kind,
+    Expression<String>? anchor,
+    Expression<String>? status,
+    Expression<String>? cardIdsJson,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (jobId != null) 'job_id': jobId,
+      if (unitId != null) 'unit_id': unitId,
+      if (elementId != null) 'element_id': elementId,
+      if (orderIndex != null) 'order_index': orderIndex,
+      if (kind != null) 'kind': kind,
+      if (anchor != null) 'anchor': anchor,
+      if (status != null) 'status': status,
+      if (cardIdsJson != null) 'card_ids_json': cardIdsJson,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  GenerationCoverageElementsCompanion copyWith({
+    Value<String>? jobId,
+    Value<String>? unitId,
+    Value<String>? elementId,
+    Value<int>? orderIndex,
+    Value<String>? kind,
+    Value<String>? anchor,
+    Value<String>? status,
+    Value<String>? cardIdsJson,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return GenerationCoverageElementsCompanion(
+      jobId: jobId ?? this.jobId,
+      unitId: unitId ?? this.unitId,
+      elementId: elementId ?? this.elementId,
+      orderIndex: orderIndex ?? this.orderIndex,
+      kind: kind ?? this.kind,
+      anchor: anchor ?? this.anchor,
+      status: status ?? this.status,
+      cardIdsJson: cardIdsJson ?? this.cardIdsJson,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (jobId.present) {
+      map['job_id'] = Variable<String>(jobId.value);
+    }
+    if (unitId.present) {
+      map['unit_id'] = Variable<String>(unitId.value);
+    }
+    if (elementId.present) {
+      map['element_id'] = Variable<String>(elementId.value);
+    }
+    if (orderIndex.present) {
+      map['order_index'] = Variable<int>(orderIndex.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (anchor.present) {
+      map['anchor'] = Variable<String>(anchor.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (cardIdsJson.present) {
+      map['card_ids_json'] = Variable<String>(cardIdsJson.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GenerationCoverageElementsCompanion(')
+          ..write('jobId: $jobId, ')
+          ..write('unitId: $unitId, ')
+          ..write('elementId: $elementId, ')
+          ..write('orderIndex: $orderIndex, ')
+          ..write('kind: $kind, ')
+          ..write('anchor: $anchor, ')
+          ..write('status: $status, ')
+          ..write('cardIdsJson: $cardIdsJson, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $GenerationCardsTable extends GenerationCards
+    with TableInfo<$GenerationCardsTable, GenerationCardRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GenerationCardsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _jobIdMeta = const VerificationMeta('jobId');
+  @override
+  late final GeneratedColumn<String> jobId = GeneratedColumn<String>(
+    'job_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES generation_jobs (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _unitIdMeta = const VerificationMeta('unitId');
+  @override
+  late final GeneratedColumn<String> unitId = GeneratedColumn<String>(
+    'unit_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _partIndexMeta = const VerificationMeta(
+    'partIndex',
+  );
+  @override
+  late final GeneratedColumn<int> partIndex = GeneratedColumn<int>(
+    'part_index',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _attemptMeta = const VerificationMeta(
+    'attempt',
+  );
+  @override
+  late final GeneratedColumn<int> attempt = GeneratedColumn<int>(
+    'attempt',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cardIndexMeta = const VerificationMeta(
+    'cardIndex',
+  );
+  @override
+  late final GeneratedColumn<int> cardIndex = GeneratedColumn<int>(
+    'card_index',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cardIdMeta = const VerificationMeta('cardId');
+  @override
+  late final GeneratedColumn<String> cardId = GeneratedColumn<String>(
+    'card_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _contentHashMeta = const VerificationMeta(
+    'contentHash',
+  );
+  @override
+  late final GeneratedColumn<String> contentHash = GeneratedColumn<String>(
+    'content_hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cardJsonMeta = const VerificationMeta(
+    'cardJson',
+  );
+  @override
+  late final GeneratedColumn<String> cardJson = GeneratedColumn<String>(
+    'card_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    jobId,
+    unitId,
+    partIndex,
+    attempt,
+    cardIndex,
+    cardId,
+    contentHash,
+    cardJson,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'generation_cards';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GenerationCardRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('job_id')) {
+      context.handle(
+        _jobIdMeta,
+        jobId.isAcceptableOrUnknown(data['job_id']!, _jobIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_jobIdMeta);
+    }
+    if (data.containsKey('unit_id')) {
+      context.handle(
+        _unitIdMeta,
+        unitId.isAcceptableOrUnknown(data['unit_id']!, _unitIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_unitIdMeta);
+    }
+    if (data.containsKey('part_index')) {
+      context.handle(
+        _partIndexMeta,
+        partIndex.isAcceptableOrUnknown(data['part_index']!, _partIndexMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_partIndexMeta);
+    }
+    if (data.containsKey('attempt')) {
+      context.handle(
+        _attemptMeta,
+        attempt.isAcceptableOrUnknown(data['attempt']!, _attemptMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_attemptMeta);
+    }
+    if (data.containsKey('card_index')) {
+      context.handle(
+        _cardIndexMeta,
+        cardIndex.isAcceptableOrUnknown(data['card_index']!, _cardIndexMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cardIndexMeta);
+    }
+    if (data.containsKey('card_id')) {
+      context.handle(
+        _cardIdMeta,
+        cardId.isAcceptableOrUnknown(data['card_id']!, _cardIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cardIdMeta);
+    }
+    if (data.containsKey('content_hash')) {
+      context.handle(
+        _contentHashMeta,
+        contentHash.isAcceptableOrUnknown(
+          data['content_hash']!,
+          _contentHashMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_contentHashMeta);
+    }
+    if (data.containsKey('card_json')) {
+      context.handle(
+        _cardJsonMeta,
+        cardJson.isAcceptableOrUnknown(data['card_json']!, _cardJsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cardJsonMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {
+    jobId,
+    unitId,
+    partIndex,
+    attempt,
+    cardIndex,
+  };
+  @override
+  GenerationCardRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GenerationCardRow(
+      jobId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}job_id'],
+      )!,
+      unitId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit_id'],
+      )!,
+      partIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}part_index'],
+      )!,
+      attempt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}attempt'],
+      )!,
+      cardIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}card_index'],
+      )!,
+      cardId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}card_id'],
+      )!,
+      contentHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content_hash'],
+      )!,
+      cardJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}card_json'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $GenerationCardsTable createAlias(String alias) {
+    return $GenerationCardsTable(attachedDatabase, alias);
+  }
+}
+
+class GenerationCardRow extends DataClass
+    implements Insertable<GenerationCardRow> {
+  /// Прогон-владелец (`generation_jobs.id`).
+  final String jobId;
+
+  /// Юнит плана.
+  final String unitId;
+
+  /// Номер части юнита (`UnitPart.index`; 0 — юнит не режется).
+  final int partIndex;
+
+  /// Номер попытки части (1-based): повтор после 429/5xx или падения.
+  final int attempt;
+
+  /// Порядковый номер карточки в ответе части (0-based).
+  final int cardIndex;
+
+  /// Стабильный id карточки (детерминированный; попадает в покрытие).
+  final String cardId;
+
+  /// SHA-256 (hex) `front + "\u0000" + back` — как у `card_drafts`.
+  final String contentHash;
+
+  /// Структура карточки, JSON (без байтов изображений; P8).
+  final String cardJson;
+
+  /// Момент приёмки (epoch ms).
+  final int createdAt;
+  const GenerationCardRow({
+    required this.jobId,
+    required this.unitId,
+    required this.partIndex,
+    required this.attempt,
+    required this.cardIndex,
+    required this.cardId,
+    required this.contentHash,
+    required this.cardJson,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['job_id'] = Variable<String>(jobId);
+    map['unit_id'] = Variable<String>(unitId);
+    map['part_index'] = Variable<int>(partIndex);
+    map['attempt'] = Variable<int>(attempt);
+    map['card_index'] = Variable<int>(cardIndex);
+    map['card_id'] = Variable<String>(cardId);
+    map['content_hash'] = Variable<String>(contentHash);
+    map['card_json'] = Variable<String>(cardJson);
+    map['created_at'] = Variable<int>(createdAt);
+    return map;
+  }
+
+  GenerationCardsCompanion toCompanion(bool nullToAbsent) {
+    return GenerationCardsCompanion(
+      jobId: Value(jobId),
+      unitId: Value(unitId),
+      partIndex: Value(partIndex),
+      attempt: Value(attempt),
+      cardIndex: Value(cardIndex),
+      cardId: Value(cardId),
+      contentHash: Value(contentHash),
+      cardJson: Value(cardJson),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory GenerationCardRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GenerationCardRow(
+      jobId: serializer.fromJson<String>(json['jobId']),
+      unitId: serializer.fromJson<String>(json['unitId']),
+      partIndex: serializer.fromJson<int>(json['partIndex']),
+      attempt: serializer.fromJson<int>(json['attempt']),
+      cardIndex: serializer.fromJson<int>(json['cardIndex']),
+      cardId: serializer.fromJson<String>(json['cardId']),
+      contentHash: serializer.fromJson<String>(json['contentHash']),
+      cardJson: serializer.fromJson<String>(json['cardJson']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'jobId': serializer.toJson<String>(jobId),
+      'unitId': serializer.toJson<String>(unitId),
+      'partIndex': serializer.toJson<int>(partIndex),
+      'attempt': serializer.toJson<int>(attempt),
+      'cardIndex': serializer.toJson<int>(cardIndex),
+      'cardId': serializer.toJson<String>(cardId),
+      'contentHash': serializer.toJson<String>(contentHash),
+      'cardJson': serializer.toJson<String>(cardJson),
+      'createdAt': serializer.toJson<int>(createdAt),
+    };
+  }
+
+  GenerationCardRow copyWith({
+    String? jobId,
+    String? unitId,
+    int? partIndex,
+    int? attempt,
+    int? cardIndex,
+    String? cardId,
+    String? contentHash,
+    String? cardJson,
+    int? createdAt,
+  }) => GenerationCardRow(
+    jobId: jobId ?? this.jobId,
+    unitId: unitId ?? this.unitId,
+    partIndex: partIndex ?? this.partIndex,
+    attempt: attempt ?? this.attempt,
+    cardIndex: cardIndex ?? this.cardIndex,
+    cardId: cardId ?? this.cardId,
+    contentHash: contentHash ?? this.contentHash,
+    cardJson: cardJson ?? this.cardJson,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  GenerationCardRow copyWithCompanion(GenerationCardsCompanion data) {
+    return GenerationCardRow(
+      jobId: data.jobId.present ? data.jobId.value : this.jobId,
+      unitId: data.unitId.present ? data.unitId.value : this.unitId,
+      partIndex: data.partIndex.present ? data.partIndex.value : this.partIndex,
+      attempt: data.attempt.present ? data.attempt.value : this.attempt,
+      cardIndex: data.cardIndex.present ? data.cardIndex.value : this.cardIndex,
+      cardId: data.cardId.present ? data.cardId.value : this.cardId,
+      contentHash: data.contentHash.present
+          ? data.contentHash.value
+          : this.contentHash,
+      cardJson: data.cardJson.present ? data.cardJson.value : this.cardJson,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GenerationCardRow(')
+          ..write('jobId: $jobId, ')
+          ..write('unitId: $unitId, ')
+          ..write('partIndex: $partIndex, ')
+          ..write('attempt: $attempt, ')
+          ..write('cardIndex: $cardIndex, ')
+          ..write('cardId: $cardId, ')
+          ..write('contentHash: $contentHash, ')
+          ..write('cardJson: $cardJson, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    jobId,
+    unitId,
+    partIndex,
+    attempt,
+    cardIndex,
+    cardId,
+    contentHash,
+    cardJson,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GenerationCardRow &&
+          other.jobId == this.jobId &&
+          other.unitId == this.unitId &&
+          other.partIndex == this.partIndex &&
+          other.attempt == this.attempt &&
+          other.cardIndex == this.cardIndex &&
+          other.cardId == this.cardId &&
+          other.contentHash == this.contentHash &&
+          other.cardJson == this.cardJson &&
+          other.createdAt == this.createdAt);
+}
+
+class GenerationCardsCompanion extends UpdateCompanion<GenerationCardRow> {
+  final Value<String> jobId;
+  final Value<String> unitId;
+  final Value<int> partIndex;
+  final Value<int> attempt;
+  final Value<int> cardIndex;
+  final Value<String> cardId;
+  final Value<String> contentHash;
+  final Value<String> cardJson;
+  final Value<int> createdAt;
+  final Value<int> rowid;
+  const GenerationCardsCompanion({
+    this.jobId = const Value.absent(),
+    this.unitId = const Value.absent(),
+    this.partIndex = const Value.absent(),
+    this.attempt = const Value.absent(),
+    this.cardIndex = const Value.absent(),
+    this.cardId = const Value.absent(),
+    this.contentHash = const Value.absent(),
+    this.cardJson = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  GenerationCardsCompanion.insert({
+    required String jobId,
+    required String unitId,
+    required int partIndex,
+    required int attempt,
+    required int cardIndex,
+    required String cardId,
+    required String contentHash,
+    required String cardJson,
+    required int createdAt,
+    this.rowid = const Value.absent(),
+  }) : jobId = Value(jobId),
+       unitId = Value(unitId),
+       partIndex = Value(partIndex),
+       attempt = Value(attempt),
+       cardIndex = Value(cardIndex),
+       cardId = Value(cardId),
+       contentHash = Value(contentHash),
+       cardJson = Value(cardJson),
+       createdAt = Value(createdAt);
+  static Insertable<GenerationCardRow> custom({
+    Expression<String>? jobId,
+    Expression<String>? unitId,
+    Expression<int>? partIndex,
+    Expression<int>? attempt,
+    Expression<int>? cardIndex,
+    Expression<String>? cardId,
+    Expression<String>? contentHash,
+    Expression<String>? cardJson,
+    Expression<int>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (jobId != null) 'job_id': jobId,
+      if (unitId != null) 'unit_id': unitId,
+      if (partIndex != null) 'part_index': partIndex,
+      if (attempt != null) 'attempt': attempt,
+      if (cardIndex != null) 'card_index': cardIndex,
+      if (cardId != null) 'card_id': cardId,
+      if (contentHash != null) 'content_hash': contentHash,
+      if (cardJson != null) 'card_json': cardJson,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  GenerationCardsCompanion copyWith({
+    Value<String>? jobId,
+    Value<String>? unitId,
+    Value<int>? partIndex,
+    Value<int>? attempt,
+    Value<int>? cardIndex,
+    Value<String>? cardId,
+    Value<String>? contentHash,
+    Value<String>? cardJson,
+    Value<int>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return GenerationCardsCompanion(
+      jobId: jobId ?? this.jobId,
+      unitId: unitId ?? this.unitId,
+      partIndex: partIndex ?? this.partIndex,
+      attempt: attempt ?? this.attempt,
+      cardIndex: cardIndex ?? this.cardIndex,
+      cardId: cardId ?? this.cardId,
+      contentHash: contentHash ?? this.contentHash,
+      cardJson: cardJson ?? this.cardJson,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (jobId.present) {
+      map['job_id'] = Variable<String>(jobId.value);
+    }
+    if (unitId.present) {
+      map['unit_id'] = Variable<String>(unitId.value);
+    }
+    if (partIndex.present) {
+      map['part_index'] = Variable<int>(partIndex.value);
+    }
+    if (attempt.present) {
+      map['attempt'] = Variable<int>(attempt.value);
+    }
+    if (cardIndex.present) {
+      map['card_index'] = Variable<int>(cardIndex.value);
+    }
+    if (cardId.present) {
+      map['card_id'] = Variable<String>(cardId.value);
+    }
+    if (contentHash.present) {
+      map['content_hash'] = Variable<String>(contentHash.value);
+    }
+    if (cardJson.present) {
+      map['card_json'] = Variable<String>(cardJson.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GenerationCardsCompanion(')
+          ..write('jobId: $jobId, ')
+          ..write('unitId: $unitId, ')
+          ..write('partIndex: $partIndex, ')
+          ..write('attempt: $attempt, ')
+          ..write('cardIndex: $cardIndex, ')
+          ..write('cardId: $cardId, ')
+          ..write('contentHash: $contentHash, ')
+          ..write('cardJson: $cardJson, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $GenerationCoverageRejectionsTable extends GenerationCoverageRejections
+    with
+        TableInfo<
+          $GenerationCoverageRejectionsTable,
+          GenerationCoverageRejectionRow
+        > {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GenerationCoverageRejectionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _jobIdMeta = const VerificationMeta('jobId');
+  @override
+  late final GeneratedColumn<String> jobId = GeneratedColumn<String>(
+    'job_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES generation_jobs (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _unitIdMeta = const VerificationMeta('unitId');
+  @override
+  late final GeneratedColumn<String> unitId = GeneratedColumn<String>(
+    'unit_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _elementIdMeta = const VerificationMeta(
+    'elementId',
+  );
+  @override
+  late final GeneratedColumn<String> elementId = GeneratedColumn<String>(
+    'element_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _contentHashMeta = const VerificationMeta(
+    'contentHash',
+  );
+  @override
+  late final GeneratedColumn<String> contentHash = GeneratedColumn<String>(
+    'content_hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _reasonMeta = const VerificationMeta('reason');
+  @override
+  late final GeneratedColumn<String> reason = GeneratedColumn<String>(
+    'reason',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    jobId,
+    unitId,
+    elementId,
+    contentHash,
+    reason,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'generation_coverage_rejections';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GenerationCoverageRejectionRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('job_id')) {
+      context.handle(
+        _jobIdMeta,
+        jobId.isAcceptableOrUnknown(data['job_id']!, _jobIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_jobIdMeta);
+    }
+    if (data.containsKey('unit_id')) {
+      context.handle(
+        _unitIdMeta,
+        unitId.isAcceptableOrUnknown(data['unit_id']!, _unitIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_unitIdMeta);
+    }
+    if (data.containsKey('element_id')) {
+      context.handle(
+        _elementIdMeta,
+        elementId.isAcceptableOrUnknown(data['element_id']!, _elementIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_elementIdMeta);
+    }
+    if (data.containsKey('content_hash')) {
+      context.handle(
+        _contentHashMeta,
+        contentHash.isAcceptableOrUnknown(
+          data['content_hash']!,
+          _contentHashMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_contentHashMeta);
+    }
+    if (data.containsKey('reason')) {
+      context.handle(
+        _reasonMeta,
+        reason.isAcceptableOrUnknown(data['reason']!, _reasonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_reasonMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {
+    jobId,
+    unitId,
+    elementId,
+    contentHash,
+  };
+  @override
+  GenerationCoverageRejectionRow map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GenerationCoverageRejectionRow(
+      jobId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}job_id'],
+      )!,
+      unitId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit_id'],
+      )!,
+      elementId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}element_id'],
+      )!,
+      contentHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content_hash'],
+      )!,
+      reason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reason'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $GenerationCoverageRejectionsTable createAlias(String alias) {
+    return $GenerationCoverageRejectionsTable(attachedDatabase, alias);
+  }
+}
+
+class GenerationCoverageRejectionRow extends DataClass
+    implements Insertable<GenerationCoverageRejectionRow> {
+  /// Прогон-владелец (`generation_jobs.id`).
+  final String jobId;
+
+  /// Юнит, к которому относилась карточка.
+  final String unitId;
+
+  /// Элемент покрытия; `''` — отказ на уровне юнита (см. doc-комментарий).
+  final String elementId;
+
+  /// Стабильный хеш front-а отклонённой карточки (`CoverageRejection.frontHash`).
+  final String contentHash;
+
+  /// Машинная причина (`CardReasonCode.wireName`).
+  final String reason;
+
+  /// Момент отказа (epoch ms).
+  final int createdAt;
+  const GenerationCoverageRejectionRow({
+    required this.jobId,
+    required this.unitId,
+    required this.elementId,
+    required this.contentHash,
+    required this.reason,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['job_id'] = Variable<String>(jobId);
+    map['unit_id'] = Variable<String>(unitId);
+    map['element_id'] = Variable<String>(elementId);
+    map['content_hash'] = Variable<String>(contentHash);
+    map['reason'] = Variable<String>(reason);
+    map['created_at'] = Variable<int>(createdAt);
+    return map;
+  }
+
+  GenerationCoverageRejectionsCompanion toCompanion(bool nullToAbsent) {
+    return GenerationCoverageRejectionsCompanion(
+      jobId: Value(jobId),
+      unitId: Value(unitId),
+      elementId: Value(elementId),
+      contentHash: Value(contentHash),
+      reason: Value(reason),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory GenerationCoverageRejectionRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GenerationCoverageRejectionRow(
+      jobId: serializer.fromJson<String>(json['jobId']),
+      unitId: serializer.fromJson<String>(json['unitId']),
+      elementId: serializer.fromJson<String>(json['elementId']),
+      contentHash: serializer.fromJson<String>(json['contentHash']),
+      reason: serializer.fromJson<String>(json['reason']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'jobId': serializer.toJson<String>(jobId),
+      'unitId': serializer.toJson<String>(unitId),
+      'elementId': serializer.toJson<String>(elementId),
+      'contentHash': serializer.toJson<String>(contentHash),
+      'reason': serializer.toJson<String>(reason),
+      'createdAt': serializer.toJson<int>(createdAt),
+    };
+  }
+
+  GenerationCoverageRejectionRow copyWith({
+    String? jobId,
+    String? unitId,
+    String? elementId,
+    String? contentHash,
+    String? reason,
+    int? createdAt,
+  }) => GenerationCoverageRejectionRow(
+    jobId: jobId ?? this.jobId,
+    unitId: unitId ?? this.unitId,
+    elementId: elementId ?? this.elementId,
+    contentHash: contentHash ?? this.contentHash,
+    reason: reason ?? this.reason,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  GenerationCoverageRejectionRow copyWithCompanion(
+    GenerationCoverageRejectionsCompanion data,
+  ) {
+    return GenerationCoverageRejectionRow(
+      jobId: data.jobId.present ? data.jobId.value : this.jobId,
+      unitId: data.unitId.present ? data.unitId.value : this.unitId,
+      elementId: data.elementId.present ? data.elementId.value : this.elementId,
+      contentHash: data.contentHash.present
+          ? data.contentHash.value
+          : this.contentHash,
+      reason: data.reason.present ? data.reason.value : this.reason,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GenerationCoverageRejectionRow(')
+          ..write('jobId: $jobId, ')
+          ..write('unitId: $unitId, ')
+          ..write('elementId: $elementId, ')
+          ..write('contentHash: $contentHash, ')
+          ..write('reason: $reason, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(jobId, unitId, elementId, contentHash, reason, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GenerationCoverageRejectionRow &&
+          other.jobId == this.jobId &&
+          other.unitId == this.unitId &&
+          other.elementId == this.elementId &&
+          other.contentHash == this.contentHash &&
+          other.reason == this.reason &&
+          other.createdAt == this.createdAt);
+}
+
+class GenerationCoverageRejectionsCompanion
+    extends UpdateCompanion<GenerationCoverageRejectionRow> {
+  final Value<String> jobId;
+  final Value<String> unitId;
+  final Value<String> elementId;
+  final Value<String> contentHash;
+  final Value<String> reason;
+  final Value<int> createdAt;
+  final Value<int> rowid;
+  const GenerationCoverageRejectionsCompanion({
+    this.jobId = const Value.absent(),
+    this.unitId = const Value.absent(),
+    this.elementId = const Value.absent(),
+    this.contentHash = const Value.absent(),
+    this.reason = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  GenerationCoverageRejectionsCompanion.insert({
+    required String jobId,
+    required String unitId,
+    required String elementId,
+    required String contentHash,
+    required String reason,
+    required int createdAt,
+    this.rowid = const Value.absent(),
+  }) : jobId = Value(jobId),
+       unitId = Value(unitId),
+       elementId = Value(elementId),
+       contentHash = Value(contentHash),
+       reason = Value(reason),
+       createdAt = Value(createdAt);
+  static Insertable<GenerationCoverageRejectionRow> custom({
+    Expression<String>? jobId,
+    Expression<String>? unitId,
+    Expression<String>? elementId,
+    Expression<String>? contentHash,
+    Expression<String>? reason,
+    Expression<int>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (jobId != null) 'job_id': jobId,
+      if (unitId != null) 'unit_id': unitId,
+      if (elementId != null) 'element_id': elementId,
+      if (contentHash != null) 'content_hash': contentHash,
+      if (reason != null) 'reason': reason,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  GenerationCoverageRejectionsCompanion copyWith({
+    Value<String>? jobId,
+    Value<String>? unitId,
+    Value<String>? elementId,
+    Value<String>? contentHash,
+    Value<String>? reason,
+    Value<int>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return GenerationCoverageRejectionsCompanion(
+      jobId: jobId ?? this.jobId,
+      unitId: unitId ?? this.unitId,
+      elementId: elementId ?? this.elementId,
+      contentHash: contentHash ?? this.contentHash,
+      reason: reason ?? this.reason,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (jobId.present) {
+      map['job_id'] = Variable<String>(jobId.value);
+    }
+    if (unitId.present) {
+      map['unit_id'] = Variable<String>(unitId.value);
+    }
+    if (elementId.present) {
+      map['element_id'] = Variable<String>(elementId.value);
+    }
+    if (contentHash.present) {
+      map['content_hash'] = Variable<String>(contentHash.value);
+    }
+    if (reason.present) {
+      map['reason'] = Variable<String>(reason.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GenerationCoverageRejectionsCompanion(')
+          ..write('jobId: $jobId, ')
+          ..write('unitId: $unitId, ')
+          ..write('elementId: $elementId, ')
+          ..write('contentHash: $contentHash, ')
+          ..write('reason: $reason, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -7669,6 +10212,15 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $GenerationBatchesTable(this);
   late final $CardDraftsTable cardDrafts = $CardDraftsTable(this);
   late final $KnowledgeMapsTable knowledgeMaps = $KnowledgeMapsTable(this);
+  late final $GenerationPlanUnitsTable generationPlanUnits =
+      $GenerationPlanUnitsTable(this);
+  late final $GenerationCoverageElementsTable generationCoverageElements =
+      $GenerationCoverageElementsTable(this);
+  late final $GenerationCardsTable generationCards = $GenerationCardsTable(
+    this,
+  );
+  late final $GenerationCoverageRejectionsTable generationCoverageRejections =
+      $GenerationCoverageRejectionsTable(this);
   late final Index idxCardsDeckDue = Index(
     'idx_cards_deck_due',
     'CREATE INDEX idx_cards_deck_due ON cards (deck_id, due)',
@@ -7684,6 +10236,22 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final Index idxCardDraftsRunHash = Index(
     'idx_card_drafts_run_hash',
     'CREATE UNIQUE INDEX idx_card_drafts_run_hash ON card_drafts (run_id, content_hash)',
+  );
+  late final Index idxPlanUnitsJobStatus = Index(
+    'idx_plan_units_job_status',
+    'CREATE INDEX idx_plan_units_job_status ON generation_plan_units (job_id, status)',
+  );
+  late final Index idxPlanUnitsJobOrder = Index(
+    'idx_plan_units_job_order',
+    'CREATE INDEX idx_plan_units_job_order ON generation_plan_units (job_id, order_index)',
+  );
+  late final Index idxCoverageJobStatus = Index(
+    'idx_coverage_job_status',
+    'CREATE INDEX idx_coverage_job_status ON generation_coverage_elements (job_id, status)',
+  );
+  late final Index idxCoverageRejectionsJobUnit = Index(
+    'idx_coverage_rejections_job_unit',
+    'CREATE INDEX idx_coverage_rejections_job_unit ON generation_coverage_rejections (job_id, unit_id)',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -7705,10 +10273,18 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     generationBatches,
     cardDrafts,
     knowledgeMaps,
+    generationPlanUnits,
+    generationCoverageElements,
+    generationCards,
+    generationCoverageRejections,
     idxCardsDeckDue,
     idxCardsHash,
     idxReviewLogsCard,
     idxCardDraftsRunHash,
+    idxPlanUnitsJobStatus,
+    idxPlanUnitsJobOrder,
+    idxCoverageJobStatus,
+    idxCoverageRejectionsJobUnit,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -7739,6 +10315,38 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('card_drafts', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'generation_jobs',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('generation_plan_units', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'generation_jobs',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [
+        TableUpdate('generation_coverage_elements', kind: UpdateKind.delete),
+      ],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'generation_jobs',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('generation_cards', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'generation_jobs',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [
+        TableUpdate('generation_coverage_rejections', kind: UpdateKind.delete),
+      ],
     ),
   ]);
 }
@@ -9762,6 +12370,111 @@ typedef $$GenerationJobsTableUpdateCompanionBuilder =
       Value<int> rowid,
     });
 
+final class $$GenerationJobsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $GenerationJobsTable, GenerationJobRow> {
+  $$GenerationJobsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<
+    $GenerationPlanUnitsTable,
+    List<GenerationPlanUnitRow>
+  >
+  _generationPlanUnitsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.generationPlanUnits,
+        aliasName: 'generation_jobs__id__generation_plan_units__job_id',
+      );
+
+  $$GenerationPlanUnitsTableProcessedTableManager get generationPlanUnitsRefs {
+    final manager = $$GenerationPlanUnitsTableTableManager(
+      $_db,
+      $_db.generationPlanUnits,
+    ).filter((f) => f.jobId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _generationPlanUnitsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $GenerationCoverageElementsTable,
+    List<GenerationCoverageElementRow>
+  >
+  _generationCoverageElementsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.generationCoverageElements,
+        aliasName: 'generation_jobs__id__generation_coverage_elements__job_id',
+      );
+
+  $$GenerationCoverageElementsTableProcessedTableManager
+  get generationCoverageElementsRefs {
+    final manager = $$GenerationCoverageElementsTableTableManager(
+      $_db,
+      $_db.generationCoverageElements,
+    ).filter((f) => f.jobId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _generationCoverageElementsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$GenerationCardsTable, List<GenerationCardRow>>
+  _generationCardsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.generationCards,
+    aliasName: 'generation_jobs__id__generation_cards__job_id',
+  );
+
+  $$GenerationCardsTableProcessedTableManager get generationCardsRefs {
+    final manager = $$GenerationCardsTableTableManager(
+      $_db,
+      $_db.generationCards,
+    ).filter((f) => f.jobId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _generationCardsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $GenerationCoverageRejectionsTable,
+    List<GenerationCoverageRejectionRow>
+  >
+  _generationCoverageRejectionsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.generationCoverageRejections,
+        aliasName:
+            'generation_jobs__id__generation_coverage_rejections__job_id',
+      );
+
+  $$GenerationCoverageRejectionsTableProcessedTableManager
+  get generationCoverageRejectionsRefs {
+    final manager = $$GenerationCoverageRejectionsTableTableManager(
+      $_db,
+      $_db.generationCoverageRejections,
+    ).filter((f) => f.jobId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _generationCoverageRejectionsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
 class $$GenerationJobsTableFilterComposer
     extends Composer<_$AppDatabase, $GenerationJobsTable> {
   $$GenerationJobsTableFilterComposer({
@@ -9830,6 +12543,112 @@ class $$GenerationJobsTableFilterComposer
     column: $table.resultDeckId,
     builder: (column) => ColumnFilters(column),
   );
+
+  Expression<bool> generationPlanUnitsRefs(
+    Expression<bool> Function($$GenerationPlanUnitsTableFilterComposer f) f,
+  ) {
+    final $$GenerationPlanUnitsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.generationPlanUnits,
+      getReferencedColumn: (t) => t.jobId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GenerationPlanUnitsTableFilterComposer(
+            $db: $db,
+            $table: $db.generationPlanUnits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> generationCoverageElementsRefs(
+    Expression<bool> Function($$GenerationCoverageElementsTableFilterComposer f)
+    f,
+  ) {
+    final $$GenerationCoverageElementsTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.generationCoverageElements,
+          getReferencedColumn: (t) => t.jobId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$GenerationCoverageElementsTableFilterComposer(
+                $db: $db,
+                $table: $db.generationCoverageElements,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<bool> generationCardsRefs(
+    Expression<bool> Function($$GenerationCardsTableFilterComposer f) f,
+  ) {
+    final $$GenerationCardsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.generationCards,
+      getReferencedColumn: (t) => t.jobId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GenerationCardsTableFilterComposer(
+            $db: $db,
+            $table: $db.generationCards,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> generationCoverageRejectionsRefs(
+    Expression<bool> Function(
+      $$GenerationCoverageRejectionsTableFilterComposer f,
+    )
+    f,
+  ) {
+    final $$GenerationCoverageRejectionsTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.generationCoverageRejections,
+          getReferencedColumn: (t) => t.jobId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$GenerationCoverageRejectionsTableFilterComposer(
+                $db: $db,
+                $table: $db.generationCoverageRejections,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$GenerationJobsTableOrderingComposer
@@ -9956,6 +12775,115 @@ class $$GenerationJobsTableAnnotationComposer
     column: $table.resultDeckId,
     builder: (column) => column,
   );
+
+  Expression<T> generationPlanUnitsRefs<T extends Object>(
+    Expression<T> Function($$GenerationPlanUnitsTableAnnotationComposer a) f,
+  ) {
+    final $$GenerationPlanUnitsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.generationPlanUnits,
+          getReferencedColumn: (t) => t.jobId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$GenerationPlanUnitsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.generationPlanUnits,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> generationCoverageElementsRefs<T extends Object>(
+    Expression<T> Function(
+      $$GenerationCoverageElementsTableAnnotationComposer a,
+    )
+    f,
+  ) {
+    final $$GenerationCoverageElementsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.generationCoverageElements,
+          getReferencedColumn: (t) => t.jobId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$GenerationCoverageElementsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.generationCoverageElements,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> generationCardsRefs<T extends Object>(
+    Expression<T> Function($$GenerationCardsTableAnnotationComposer a) f,
+  ) {
+    final $$GenerationCardsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.generationCards,
+      getReferencedColumn: (t) => t.jobId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GenerationCardsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.generationCards,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> generationCoverageRejectionsRefs<T extends Object>(
+    Expression<T> Function(
+      $$GenerationCoverageRejectionsTableAnnotationComposer a,
+    )
+    f,
+  ) {
+    final $$GenerationCoverageRejectionsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.generationCoverageRejections,
+          getReferencedColumn: (t) => t.jobId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$GenerationCoverageRejectionsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.generationCoverageRejections,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$GenerationJobsTableTableManager
@@ -9969,16 +12897,14 @@ class $$GenerationJobsTableTableManager
           $$GenerationJobsTableAnnotationComposer,
           $$GenerationJobsTableCreateCompanionBuilder,
           $$GenerationJobsTableUpdateCompanionBuilder,
-          (
-            GenerationJobRow,
-            BaseReferences<
-              _$AppDatabase,
-              $GenerationJobsTable,
-              GenerationJobRow
-            >,
-          ),
+          (GenerationJobRow, $$GenerationJobsTableReferences),
           GenerationJobRow,
-          PrefetchHooks Function()
+          PrefetchHooks Function({
+            bool generationPlanUnitsRefs,
+            bool generationCoverageElementsRefs,
+            bool generationCardsRefs,
+            bool generationCoverageRejectionsRefs,
+          })
         > {
   $$GenerationJobsTableTableManager(
     _$AppDatabase db,
@@ -10057,15 +12983,114 @@ class $$GenerationJobsTableTableManager
               .map(
                 (e) => (
                   e.readTable<$GenerationJobsTable, GenerationJobRow>(table),
-                  BaseReferences<
-                    _$AppDatabase,
-                    $GenerationJobsTable,
-                    GenerationJobRow
-                  >(db, table, e),
+                  $$GenerationJobsTableReferences(db, table, e),
                 ),
               )
               .toList(),
-          prefetchHooksCallback: null,
+          prefetchHooksCallback:
+              ({
+                generationPlanUnitsRefs = false,
+                generationCoverageElementsRefs = false,
+                generationCardsRefs = false,
+                generationCoverageRejectionsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (generationPlanUnitsRefs) db.generationPlanUnits,
+                    if (generationCoverageElementsRefs)
+                      db.generationCoverageElements,
+                    if (generationCardsRefs) db.generationCards,
+                    if (generationCoverageRejectionsRefs)
+                      db.generationCoverageRejections,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (generationPlanUnitsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          GenerationJobRow,
+                          $GenerationJobsTable,
+                          GenerationPlanUnitRow,
+                          $GenerationPlanUnitsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$GenerationJobsTableReferences
+                              ._generationPlanUnitsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$GenerationJobsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).generationPlanUnitsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'job_id',
+                          typedResults: items,
+                        ),
+                      if (generationCoverageElementsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          GenerationJobRow,
+                          $GenerationJobsTable,
+                          GenerationCoverageElementRow,
+                          $GenerationCoverageElementsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$GenerationJobsTableReferences
+                              ._generationCoverageElementsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$GenerationJobsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).generationCoverageElementsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'job_id',
+                          typedResults: items,
+                        ),
+                      if (generationCardsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          GenerationJobRow,
+                          $GenerationJobsTable,
+                          GenerationCardRow,
+                          $GenerationCardsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$GenerationJobsTableReferences
+                              ._generationCardsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$GenerationJobsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).generationCardsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'job_id',
+                          typedResults: items,
+                        ),
+                      if (generationCoverageRejectionsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          GenerationJobRow,
+                          $GenerationJobsTable,
+                          GenerationCoverageRejectionRow,
+                          $GenerationCoverageRejectionsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$GenerationJobsTableReferences
+                              ._generationCoverageRejectionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$GenerationJobsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).generationCoverageRejectionsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'job_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
         ),
       );
 }
@@ -10080,12 +13105,14 @@ typedef $$GenerationJobsTableProcessedTableManager =
       $$GenerationJobsTableAnnotationComposer,
       $$GenerationJobsTableCreateCompanionBuilder,
       $$GenerationJobsTableUpdateCompanionBuilder,
-      (
-        GenerationJobRow,
-        BaseReferences<_$AppDatabase, $GenerationJobsTable, GenerationJobRow>,
-      ),
+      (GenerationJobRow, $$GenerationJobsTableReferences),
       GenerationJobRow,
-      PrefetchHooks Function()
+      PrefetchHooks Function({
+        bool generationPlanUnitsRefs,
+        bool generationCoverageElementsRefs,
+        bool generationCardsRefs,
+        bool generationCoverageRejectionsRefs,
+      })
     >;
 typedef $$AppSettingsTableCreateCompanionBuilder =
     AppSettingsCompanion Function({
@@ -12513,6 +15540,1743 @@ typedef $$KnowledgeMapsTableProcessedTableManager =
       KnowledgeMapRow,
       PrefetchHooks Function()
     >;
+typedef $$GenerationPlanUnitsTableCreateCompanionBuilder =
+    GenerationPlanUnitsCompanion Function({
+      required String jobId,
+      required String unitId,
+      required int orderIndex,
+      required String headingPath,
+      required String fileName,
+      required String unitText,
+      required String contentHash,
+      required int quotaTarget,
+      Value<int> quotaDone,
+      required String status,
+      Value<int> attempt,
+      Value<int> fewFactsStreak,
+      Value<int> topUpAttempts,
+      Value<String?> lastReason,
+      required int updatedAt,
+      Value<int> rowid,
+    });
+typedef $$GenerationPlanUnitsTableUpdateCompanionBuilder =
+    GenerationPlanUnitsCompanion Function({
+      Value<String> jobId,
+      Value<String> unitId,
+      Value<int> orderIndex,
+      Value<String> headingPath,
+      Value<String> fileName,
+      Value<String> unitText,
+      Value<String> contentHash,
+      Value<int> quotaTarget,
+      Value<int> quotaDone,
+      Value<String> status,
+      Value<int> attempt,
+      Value<int> fewFactsStreak,
+      Value<int> topUpAttempts,
+      Value<String?> lastReason,
+      Value<int> updatedAt,
+      Value<int> rowid,
+    });
+
+final class $$GenerationPlanUnitsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $GenerationPlanUnitsTable,
+          GenerationPlanUnitRow
+        > {
+  $$GenerationPlanUnitsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $GenerationJobsTable _jobIdTable(_$AppDatabase db) => db.generationJobs
+      .createAlias('generation_plan_units__job_id__generation_jobs__id');
+
+  $$GenerationJobsTableProcessedTableManager get jobId {
+    final $_column = $_itemColumn<String>('job_id')!;
+
+    final manager = $$GenerationJobsTableTableManager(
+      $_db,
+      $_db.generationJobs,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_jobIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$GenerationPlanUnitsTableFilterComposer
+    extends Composer<_$AppDatabase, $GenerationPlanUnitsTable> {
+  $$GenerationPlanUnitsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get unitId => $composableBuilder(
+    column: $table.unitId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get orderIndex => $composableBuilder(
+    column: $table.orderIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get headingPath => $composableBuilder(
+    column: $table.headingPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fileName => $composableBuilder(
+    column: $table.fileName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unitText => $composableBuilder(
+    column: $table.unitText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contentHash => $composableBuilder(
+    column: $table.contentHash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get quotaTarget => $composableBuilder(
+    column: $table.quotaTarget,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get quotaDone => $composableBuilder(
+    column: $table.quotaDone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get attempt => $composableBuilder(
+    column: $table.attempt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get fewFactsStreak => $composableBuilder(
+    column: $table.fewFactsStreak,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get topUpAttempts => $composableBuilder(
+    column: $table.topUpAttempts,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastReason => $composableBuilder(
+    column: $table.lastReason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$GenerationJobsTableFilterComposer get jobId {
+    final $$GenerationJobsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.jobId,
+      referencedTable: $db.generationJobs,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GenerationJobsTableFilterComposer(
+            $db: $db,
+            $table: $db.generationJobs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GenerationPlanUnitsTableOrderingComposer
+    extends Composer<_$AppDatabase, $GenerationPlanUnitsTable> {
+  $$GenerationPlanUnitsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get unitId => $composableBuilder(
+    column: $table.unitId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get orderIndex => $composableBuilder(
+    column: $table.orderIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get headingPath => $composableBuilder(
+    column: $table.headingPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fileName => $composableBuilder(
+    column: $table.fileName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unitText => $composableBuilder(
+    column: $table.unitText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contentHash => $composableBuilder(
+    column: $table.contentHash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get quotaTarget => $composableBuilder(
+    column: $table.quotaTarget,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get quotaDone => $composableBuilder(
+    column: $table.quotaDone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get attempt => $composableBuilder(
+    column: $table.attempt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fewFactsStreak => $composableBuilder(
+    column: $table.fewFactsStreak,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get topUpAttempts => $composableBuilder(
+    column: $table.topUpAttempts,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastReason => $composableBuilder(
+    column: $table.lastReason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$GenerationJobsTableOrderingComposer get jobId {
+    final $$GenerationJobsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.jobId,
+      referencedTable: $db.generationJobs,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GenerationJobsTableOrderingComposer(
+            $db: $db,
+            $table: $db.generationJobs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GenerationPlanUnitsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GenerationPlanUnitsTable> {
+  $$GenerationPlanUnitsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get unitId =>
+      $composableBuilder(column: $table.unitId, builder: (column) => column);
+
+  GeneratedColumn<int> get orderIndex => $composableBuilder(
+    column: $table.orderIndex,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get headingPath => $composableBuilder(
+    column: $table.headingPath,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get fileName =>
+      $composableBuilder(column: $table.fileName, builder: (column) => column);
+
+  GeneratedColumn<String> get unitText =>
+      $composableBuilder(column: $table.unitText, builder: (column) => column);
+
+  GeneratedColumn<String> get contentHash => $composableBuilder(
+    column: $table.contentHash,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get quotaTarget => $composableBuilder(
+    column: $table.quotaTarget,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get quotaDone =>
+      $composableBuilder(column: $table.quotaDone, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<int> get attempt =>
+      $composableBuilder(column: $table.attempt, builder: (column) => column);
+
+  GeneratedColumn<int> get fewFactsStreak => $composableBuilder(
+    column: $table.fewFactsStreak,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get topUpAttempts => $composableBuilder(
+    column: $table.topUpAttempts,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get lastReason => $composableBuilder(
+    column: $table.lastReason,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$GenerationJobsTableAnnotationComposer get jobId {
+    final $$GenerationJobsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.jobId,
+      referencedTable: $db.generationJobs,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GenerationJobsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.generationJobs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GenerationPlanUnitsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $GenerationPlanUnitsTable,
+          GenerationPlanUnitRow,
+          $$GenerationPlanUnitsTableFilterComposer,
+          $$GenerationPlanUnitsTableOrderingComposer,
+          $$GenerationPlanUnitsTableAnnotationComposer,
+          $$GenerationPlanUnitsTableCreateCompanionBuilder,
+          $$GenerationPlanUnitsTableUpdateCompanionBuilder,
+          (GenerationPlanUnitRow, $$GenerationPlanUnitsTableReferences),
+          GenerationPlanUnitRow,
+          PrefetchHooks Function({bool jobId})
+        > {
+  $$GenerationPlanUnitsTableTableManager(
+    _$AppDatabase db,
+    $GenerationPlanUnitsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GenerationPlanUnitsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GenerationPlanUnitsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$GenerationPlanUnitsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> jobId = const Value.absent(),
+                Value<String> unitId = const Value.absent(),
+                Value<int> orderIndex = const Value.absent(),
+                Value<String> headingPath = const Value.absent(),
+                Value<String> fileName = const Value.absent(),
+                Value<String> unitText = const Value.absent(),
+                Value<String> contentHash = const Value.absent(),
+                Value<int> quotaTarget = const Value.absent(),
+                Value<int> quotaDone = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> attempt = const Value.absent(),
+                Value<int> fewFactsStreak = const Value.absent(),
+                Value<int> topUpAttempts = const Value.absent(),
+                Value<String?> lastReason = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GenerationPlanUnitsCompanion(
+                jobId: jobId,
+                unitId: unitId,
+                orderIndex: orderIndex,
+                headingPath: headingPath,
+                fileName: fileName,
+                unitText: unitText,
+                contentHash: contentHash,
+                quotaTarget: quotaTarget,
+                quotaDone: quotaDone,
+                status: status,
+                attempt: attempt,
+                fewFactsStreak: fewFactsStreak,
+                topUpAttempts: topUpAttempts,
+                lastReason: lastReason,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String jobId,
+                required String unitId,
+                required int orderIndex,
+                required String headingPath,
+                required String fileName,
+                required String unitText,
+                required String contentHash,
+                required int quotaTarget,
+                Value<int> quotaDone = const Value.absent(),
+                required String status,
+                Value<int> attempt = const Value.absent(),
+                Value<int> fewFactsStreak = const Value.absent(),
+                Value<int> topUpAttempts = const Value.absent(),
+                Value<String?> lastReason = const Value.absent(),
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => GenerationPlanUnitsCompanion.insert(
+                jobId: jobId,
+                unitId: unitId,
+                orderIndex: orderIndex,
+                headingPath: headingPath,
+                fileName: fileName,
+                unitText: unitText,
+                contentHash: contentHash,
+                quotaTarget: quotaTarget,
+                quotaDone: quotaDone,
+                status: status,
+                attempt: attempt,
+                fewFactsStreak: fewFactsStreak,
+                topUpAttempts: topUpAttempts,
+                lastReason: lastReason,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$GenerationPlanUnitsTable, GenerationPlanUnitRow>(
+                    table,
+                  ),
+                  $$GenerationPlanUnitsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({jobId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (jobId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.jobId,
+                        referencedTable: $$GenerationPlanUnitsTableReferences
+                            ._jobIdTable(db),
+                        referencedColumn: $$GenerationPlanUnitsTableReferences
+                            ._jobIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$GenerationPlanUnitsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $GenerationPlanUnitsTable,
+      GenerationPlanUnitRow,
+      $$GenerationPlanUnitsTableFilterComposer,
+      $$GenerationPlanUnitsTableOrderingComposer,
+      $$GenerationPlanUnitsTableAnnotationComposer,
+      $$GenerationPlanUnitsTableCreateCompanionBuilder,
+      $$GenerationPlanUnitsTableUpdateCompanionBuilder,
+      (GenerationPlanUnitRow, $$GenerationPlanUnitsTableReferences),
+      GenerationPlanUnitRow,
+      PrefetchHooks Function({bool jobId})
+    >;
+typedef $$GenerationCoverageElementsTableCreateCompanionBuilder =
+    GenerationCoverageElementsCompanion Function({
+      required String jobId,
+      required String unitId,
+      required String elementId,
+      required int orderIndex,
+      required String kind,
+      required String anchor,
+      required String status,
+      Value<String> cardIdsJson,
+      required int updatedAt,
+      Value<int> rowid,
+    });
+typedef $$GenerationCoverageElementsTableUpdateCompanionBuilder =
+    GenerationCoverageElementsCompanion Function({
+      Value<String> jobId,
+      Value<String> unitId,
+      Value<String> elementId,
+      Value<int> orderIndex,
+      Value<String> kind,
+      Value<String> anchor,
+      Value<String> status,
+      Value<String> cardIdsJson,
+      Value<int> updatedAt,
+      Value<int> rowid,
+    });
+
+final class $$GenerationCoverageElementsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $GenerationCoverageElementsTable,
+          GenerationCoverageElementRow
+        > {
+  $$GenerationCoverageElementsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $GenerationJobsTable _jobIdTable(_$AppDatabase db) => db.generationJobs
+      .createAlias('generation_coverage_elements__job_id__generation_jobs__id');
+
+  $$GenerationJobsTableProcessedTableManager get jobId {
+    final $_column = $_itemColumn<String>('job_id')!;
+
+    final manager = $$GenerationJobsTableTableManager(
+      $_db,
+      $_db.generationJobs,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_jobIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$GenerationCoverageElementsTableFilterComposer
+    extends Composer<_$AppDatabase, $GenerationCoverageElementsTable> {
+  $$GenerationCoverageElementsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get unitId => $composableBuilder(
+    column: $table.unitId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get elementId => $composableBuilder(
+    column: $table.elementId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get orderIndex => $composableBuilder(
+    column: $table.orderIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get anchor => $composableBuilder(
+    column: $table.anchor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cardIdsJson => $composableBuilder(
+    column: $table.cardIdsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$GenerationJobsTableFilterComposer get jobId {
+    final $$GenerationJobsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.jobId,
+      referencedTable: $db.generationJobs,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GenerationJobsTableFilterComposer(
+            $db: $db,
+            $table: $db.generationJobs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GenerationCoverageElementsTableOrderingComposer
+    extends Composer<_$AppDatabase, $GenerationCoverageElementsTable> {
+  $$GenerationCoverageElementsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get unitId => $composableBuilder(
+    column: $table.unitId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get elementId => $composableBuilder(
+    column: $table.elementId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get orderIndex => $composableBuilder(
+    column: $table.orderIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get anchor => $composableBuilder(
+    column: $table.anchor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cardIdsJson => $composableBuilder(
+    column: $table.cardIdsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$GenerationJobsTableOrderingComposer get jobId {
+    final $$GenerationJobsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.jobId,
+      referencedTable: $db.generationJobs,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GenerationJobsTableOrderingComposer(
+            $db: $db,
+            $table: $db.generationJobs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GenerationCoverageElementsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GenerationCoverageElementsTable> {
+  $$GenerationCoverageElementsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get unitId =>
+      $composableBuilder(column: $table.unitId, builder: (column) => column);
+
+  GeneratedColumn<String> get elementId =>
+      $composableBuilder(column: $table.elementId, builder: (column) => column);
+
+  GeneratedColumn<int> get orderIndex => $composableBuilder(
+    column: $table.orderIndex,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get anchor =>
+      $composableBuilder(column: $table.anchor, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get cardIdsJson => $composableBuilder(
+    column: $table.cardIdsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$GenerationJobsTableAnnotationComposer get jobId {
+    final $$GenerationJobsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.jobId,
+      referencedTable: $db.generationJobs,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GenerationJobsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.generationJobs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GenerationCoverageElementsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $GenerationCoverageElementsTable,
+          GenerationCoverageElementRow,
+          $$GenerationCoverageElementsTableFilterComposer,
+          $$GenerationCoverageElementsTableOrderingComposer,
+          $$GenerationCoverageElementsTableAnnotationComposer,
+          $$GenerationCoverageElementsTableCreateCompanionBuilder,
+          $$GenerationCoverageElementsTableUpdateCompanionBuilder,
+          (
+            GenerationCoverageElementRow,
+            $$GenerationCoverageElementsTableReferences,
+          ),
+          GenerationCoverageElementRow,
+          PrefetchHooks Function({bool jobId})
+        > {
+  $$GenerationCoverageElementsTableTableManager(
+    _$AppDatabase db,
+    $GenerationCoverageElementsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GenerationCoverageElementsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$GenerationCoverageElementsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$GenerationCoverageElementsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> jobId = const Value.absent(),
+                Value<String> unitId = const Value.absent(),
+                Value<String> elementId = const Value.absent(),
+                Value<int> orderIndex = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> anchor = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String> cardIdsJson = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GenerationCoverageElementsCompanion(
+                jobId: jobId,
+                unitId: unitId,
+                elementId: elementId,
+                orderIndex: orderIndex,
+                kind: kind,
+                anchor: anchor,
+                status: status,
+                cardIdsJson: cardIdsJson,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String jobId,
+                required String unitId,
+                required String elementId,
+                required int orderIndex,
+                required String kind,
+                required String anchor,
+                required String status,
+                Value<String> cardIdsJson = const Value.absent(),
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => GenerationCoverageElementsCompanion.insert(
+                jobId: jobId,
+                unitId: unitId,
+                elementId: elementId,
+                orderIndex: orderIndex,
+                kind: kind,
+                anchor: anchor,
+                status: status,
+                cardIdsJson: cardIdsJson,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $GenerationCoverageElementsTable,
+                    GenerationCoverageElementRow
+                  >(table),
+                  $$GenerationCoverageElementsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({jobId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (jobId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.jobId,
+                        referencedTable:
+                            $$GenerationCoverageElementsTableReferences
+                                ._jobIdTable(db),
+                        referencedColumn:
+                            $$GenerationCoverageElementsTableReferences
+                                ._jobIdTable(db)
+                                .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$GenerationCoverageElementsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $GenerationCoverageElementsTable,
+      GenerationCoverageElementRow,
+      $$GenerationCoverageElementsTableFilterComposer,
+      $$GenerationCoverageElementsTableOrderingComposer,
+      $$GenerationCoverageElementsTableAnnotationComposer,
+      $$GenerationCoverageElementsTableCreateCompanionBuilder,
+      $$GenerationCoverageElementsTableUpdateCompanionBuilder,
+      (
+        GenerationCoverageElementRow,
+        $$GenerationCoverageElementsTableReferences,
+      ),
+      GenerationCoverageElementRow,
+      PrefetchHooks Function({bool jobId})
+    >;
+typedef $$GenerationCardsTableCreateCompanionBuilder =
+    GenerationCardsCompanion Function({
+      required String jobId,
+      required String unitId,
+      required int partIndex,
+      required int attempt,
+      required int cardIndex,
+      required String cardId,
+      required String contentHash,
+      required String cardJson,
+      required int createdAt,
+      Value<int> rowid,
+    });
+typedef $$GenerationCardsTableUpdateCompanionBuilder =
+    GenerationCardsCompanion Function({
+      Value<String> jobId,
+      Value<String> unitId,
+      Value<int> partIndex,
+      Value<int> attempt,
+      Value<int> cardIndex,
+      Value<String> cardId,
+      Value<String> contentHash,
+      Value<String> cardJson,
+      Value<int> createdAt,
+      Value<int> rowid,
+    });
+
+final class $$GenerationCardsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $GenerationCardsTable,
+          GenerationCardRow
+        > {
+  $$GenerationCardsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $GenerationJobsTable _jobIdTable(_$AppDatabase db) => db.generationJobs
+      .createAlias('generation_cards__job_id__generation_jobs__id');
+
+  $$GenerationJobsTableProcessedTableManager get jobId {
+    final $_column = $_itemColumn<String>('job_id')!;
+
+    final manager = $$GenerationJobsTableTableManager(
+      $_db,
+      $_db.generationJobs,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_jobIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$GenerationCardsTableFilterComposer
+    extends Composer<_$AppDatabase, $GenerationCardsTable> {
+  $$GenerationCardsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get unitId => $composableBuilder(
+    column: $table.unitId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get partIndex => $composableBuilder(
+    column: $table.partIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get attempt => $composableBuilder(
+    column: $table.attempt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get cardIndex => $composableBuilder(
+    column: $table.cardIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cardId => $composableBuilder(
+    column: $table.cardId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contentHash => $composableBuilder(
+    column: $table.contentHash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cardJson => $composableBuilder(
+    column: $table.cardJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$GenerationJobsTableFilterComposer get jobId {
+    final $$GenerationJobsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.jobId,
+      referencedTable: $db.generationJobs,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GenerationJobsTableFilterComposer(
+            $db: $db,
+            $table: $db.generationJobs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GenerationCardsTableOrderingComposer
+    extends Composer<_$AppDatabase, $GenerationCardsTable> {
+  $$GenerationCardsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get unitId => $composableBuilder(
+    column: $table.unitId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get partIndex => $composableBuilder(
+    column: $table.partIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get attempt => $composableBuilder(
+    column: $table.attempt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get cardIndex => $composableBuilder(
+    column: $table.cardIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cardId => $composableBuilder(
+    column: $table.cardId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contentHash => $composableBuilder(
+    column: $table.contentHash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cardJson => $composableBuilder(
+    column: $table.cardJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$GenerationJobsTableOrderingComposer get jobId {
+    final $$GenerationJobsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.jobId,
+      referencedTable: $db.generationJobs,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GenerationJobsTableOrderingComposer(
+            $db: $db,
+            $table: $db.generationJobs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GenerationCardsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GenerationCardsTable> {
+  $$GenerationCardsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get unitId =>
+      $composableBuilder(column: $table.unitId, builder: (column) => column);
+
+  GeneratedColumn<int> get partIndex =>
+      $composableBuilder(column: $table.partIndex, builder: (column) => column);
+
+  GeneratedColumn<int> get attempt =>
+      $composableBuilder(column: $table.attempt, builder: (column) => column);
+
+  GeneratedColumn<int> get cardIndex =>
+      $composableBuilder(column: $table.cardIndex, builder: (column) => column);
+
+  GeneratedColumn<String> get cardId =>
+      $composableBuilder(column: $table.cardId, builder: (column) => column);
+
+  GeneratedColumn<String> get contentHash => $composableBuilder(
+    column: $table.contentHash,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get cardJson =>
+      $composableBuilder(column: $table.cardJson, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$GenerationJobsTableAnnotationComposer get jobId {
+    final $$GenerationJobsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.jobId,
+      referencedTable: $db.generationJobs,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GenerationJobsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.generationJobs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GenerationCardsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $GenerationCardsTable,
+          GenerationCardRow,
+          $$GenerationCardsTableFilterComposer,
+          $$GenerationCardsTableOrderingComposer,
+          $$GenerationCardsTableAnnotationComposer,
+          $$GenerationCardsTableCreateCompanionBuilder,
+          $$GenerationCardsTableUpdateCompanionBuilder,
+          (GenerationCardRow, $$GenerationCardsTableReferences),
+          GenerationCardRow,
+          PrefetchHooks Function({bool jobId})
+        > {
+  $$GenerationCardsTableTableManager(
+    _$AppDatabase db,
+    $GenerationCardsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GenerationCardsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GenerationCardsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GenerationCardsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> jobId = const Value.absent(),
+                Value<String> unitId = const Value.absent(),
+                Value<int> partIndex = const Value.absent(),
+                Value<int> attempt = const Value.absent(),
+                Value<int> cardIndex = const Value.absent(),
+                Value<String> cardId = const Value.absent(),
+                Value<String> contentHash = const Value.absent(),
+                Value<String> cardJson = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GenerationCardsCompanion(
+                jobId: jobId,
+                unitId: unitId,
+                partIndex: partIndex,
+                attempt: attempt,
+                cardIndex: cardIndex,
+                cardId: cardId,
+                contentHash: contentHash,
+                cardJson: cardJson,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String jobId,
+                required String unitId,
+                required int partIndex,
+                required int attempt,
+                required int cardIndex,
+                required String cardId,
+                required String contentHash,
+                required String cardJson,
+                required int createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => GenerationCardsCompanion.insert(
+                jobId: jobId,
+                unitId: unitId,
+                partIndex: partIndex,
+                attempt: attempt,
+                cardIndex: cardIndex,
+                cardId: cardId,
+                contentHash: contentHash,
+                cardJson: cardJson,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$GenerationCardsTable, GenerationCardRow>(table),
+                  $$GenerationCardsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({jobId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (jobId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.jobId,
+                        referencedTable: $$GenerationCardsTableReferences
+                            ._jobIdTable(db),
+                        referencedColumn: $$GenerationCardsTableReferences
+                            ._jobIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$GenerationCardsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $GenerationCardsTable,
+      GenerationCardRow,
+      $$GenerationCardsTableFilterComposer,
+      $$GenerationCardsTableOrderingComposer,
+      $$GenerationCardsTableAnnotationComposer,
+      $$GenerationCardsTableCreateCompanionBuilder,
+      $$GenerationCardsTableUpdateCompanionBuilder,
+      (GenerationCardRow, $$GenerationCardsTableReferences),
+      GenerationCardRow,
+      PrefetchHooks Function({bool jobId})
+    >;
+typedef $$GenerationCoverageRejectionsTableCreateCompanionBuilder =
+    GenerationCoverageRejectionsCompanion Function({
+      required String jobId,
+      required String unitId,
+      required String elementId,
+      required String contentHash,
+      required String reason,
+      required int createdAt,
+      Value<int> rowid,
+    });
+typedef $$GenerationCoverageRejectionsTableUpdateCompanionBuilder =
+    GenerationCoverageRejectionsCompanion Function({
+      Value<String> jobId,
+      Value<String> unitId,
+      Value<String> elementId,
+      Value<String> contentHash,
+      Value<String> reason,
+      Value<int> createdAt,
+      Value<int> rowid,
+    });
+
+final class $$GenerationCoverageRejectionsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $GenerationCoverageRejectionsTable,
+          GenerationCoverageRejectionRow
+        > {
+  $$GenerationCoverageRejectionsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $GenerationJobsTable _jobIdTable(_$AppDatabase db) =>
+      db.generationJobs.createAlias(
+        'generation_coverage_rejections__job_id__generation_jobs__id',
+      );
+
+  $$GenerationJobsTableProcessedTableManager get jobId {
+    final $_column = $_itemColumn<String>('job_id')!;
+
+    final manager = $$GenerationJobsTableTableManager(
+      $_db,
+      $_db.generationJobs,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_jobIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$GenerationCoverageRejectionsTableFilterComposer
+    extends Composer<_$AppDatabase, $GenerationCoverageRejectionsTable> {
+  $$GenerationCoverageRejectionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get unitId => $composableBuilder(
+    column: $table.unitId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get elementId => $composableBuilder(
+    column: $table.elementId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contentHash => $composableBuilder(
+    column: $table.contentHash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$GenerationJobsTableFilterComposer get jobId {
+    final $$GenerationJobsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.jobId,
+      referencedTable: $db.generationJobs,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GenerationJobsTableFilterComposer(
+            $db: $db,
+            $table: $db.generationJobs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GenerationCoverageRejectionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $GenerationCoverageRejectionsTable> {
+  $$GenerationCoverageRejectionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get unitId => $composableBuilder(
+    column: $table.unitId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get elementId => $composableBuilder(
+    column: $table.elementId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contentHash => $composableBuilder(
+    column: $table.contentHash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$GenerationJobsTableOrderingComposer get jobId {
+    final $$GenerationJobsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.jobId,
+      referencedTable: $db.generationJobs,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GenerationJobsTableOrderingComposer(
+            $db: $db,
+            $table: $db.generationJobs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GenerationCoverageRejectionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GenerationCoverageRejectionsTable> {
+  $$GenerationCoverageRejectionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get unitId =>
+      $composableBuilder(column: $table.unitId, builder: (column) => column);
+
+  GeneratedColumn<String> get elementId =>
+      $composableBuilder(column: $table.elementId, builder: (column) => column);
+
+  GeneratedColumn<String> get contentHash => $composableBuilder(
+    column: $table.contentHash,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reason =>
+      $composableBuilder(column: $table.reason, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$GenerationJobsTableAnnotationComposer get jobId {
+    final $$GenerationJobsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.jobId,
+      referencedTable: $db.generationJobs,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GenerationJobsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.generationJobs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GenerationCoverageRejectionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $GenerationCoverageRejectionsTable,
+          GenerationCoverageRejectionRow,
+          $$GenerationCoverageRejectionsTableFilterComposer,
+          $$GenerationCoverageRejectionsTableOrderingComposer,
+          $$GenerationCoverageRejectionsTableAnnotationComposer,
+          $$GenerationCoverageRejectionsTableCreateCompanionBuilder,
+          $$GenerationCoverageRejectionsTableUpdateCompanionBuilder,
+          (
+            GenerationCoverageRejectionRow,
+            $$GenerationCoverageRejectionsTableReferences,
+          ),
+          GenerationCoverageRejectionRow,
+          PrefetchHooks Function({bool jobId})
+        > {
+  $$GenerationCoverageRejectionsTableTableManager(
+    _$AppDatabase db,
+    $GenerationCoverageRejectionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GenerationCoverageRejectionsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$GenerationCoverageRejectionsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$GenerationCoverageRejectionsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> jobId = const Value.absent(),
+                Value<String> unitId = const Value.absent(),
+                Value<String> elementId = const Value.absent(),
+                Value<String> contentHash = const Value.absent(),
+                Value<String> reason = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GenerationCoverageRejectionsCompanion(
+                jobId: jobId,
+                unitId: unitId,
+                elementId: elementId,
+                contentHash: contentHash,
+                reason: reason,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String jobId,
+                required String unitId,
+                required String elementId,
+                required String contentHash,
+                required String reason,
+                required int createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => GenerationCoverageRejectionsCompanion.insert(
+                jobId: jobId,
+                unitId: unitId,
+                elementId: elementId,
+                contentHash: contentHash,
+                reason: reason,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $GenerationCoverageRejectionsTable,
+                    GenerationCoverageRejectionRow
+                  >(table),
+                  $$GenerationCoverageRejectionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({jobId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (jobId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.jobId,
+                        referencedTable:
+                            $$GenerationCoverageRejectionsTableReferences
+                                ._jobIdTable(db),
+                        referencedColumn:
+                            $$GenerationCoverageRejectionsTableReferences
+                                ._jobIdTable(db)
+                                .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$GenerationCoverageRejectionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $GenerationCoverageRejectionsTable,
+      GenerationCoverageRejectionRow,
+      $$GenerationCoverageRejectionsTableFilterComposer,
+      $$GenerationCoverageRejectionsTableOrderingComposer,
+      $$GenerationCoverageRejectionsTableAnnotationComposer,
+      $$GenerationCoverageRejectionsTableCreateCompanionBuilder,
+      $$GenerationCoverageRejectionsTableUpdateCompanionBuilder,
+      (
+        GenerationCoverageRejectionRow,
+        $$GenerationCoverageRejectionsTableReferences,
+      ),
+      GenerationCoverageRejectionRow,
+      PrefetchHooks Function({bool jobId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -12547,4 +17311,20 @@ class $AppDatabaseManager {
       $$CardDraftsTableTableManager(_db, _db.cardDrafts);
   $$KnowledgeMapsTableTableManager get knowledgeMaps =>
       $$KnowledgeMapsTableTableManager(_db, _db.knowledgeMaps);
+  $$GenerationPlanUnitsTableTableManager get generationPlanUnits =>
+      $$GenerationPlanUnitsTableTableManager(_db, _db.generationPlanUnits);
+  $$GenerationCoverageElementsTableTableManager
+  get generationCoverageElements =>
+      $$GenerationCoverageElementsTableTableManager(
+        _db,
+        _db.generationCoverageElements,
+      );
+  $$GenerationCardsTableTableManager get generationCards =>
+      $$GenerationCardsTableTableManager(_db, _db.generationCards);
+  $$GenerationCoverageRejectionsTableTableManager
+  get generationCoverageRejections =>
+      $$GenerationCoverageRejectionsTableTableManager(
+        _db,
+        _db.generationCoverageRejections,
+      );
 }

@@ -1,15 +1,16 @@
 // Drift-база приложения CardFlow: 10 таблиц SPEC A5 + 5 таблиц прогона
-// генерации v3 (TASK «Срез 8», ADR-051), schemaVersion = 3.
+// генерации v3 (TASK «Срез 8», ADR-051) + 4 таблицы персистентного плана P7
+// (ADR-068), schemaVersion = 4.
 //
 // Политика миграций — ADR-005:
 //  - onCreate: createAll() создаёт таблицы и объявленные индексы;
 //  - beforeOpen: `PRAGMA foreign_keys = ON` (иначе не работает `ON DELETE CASCADE`);
-//  - onUpgrade: шаговая миграция 1 → 2 (таблицы прогона генерации) и 2 → 3
-//    (пометки дедупа в `card_drafts`), снимки схемы —
-//    `drift_schemas/drift_schema_v{1,2,3}.json`; апгрейд на версию без шага и
-//    понижение версии — fail-fast StateError (данные не теряются молча); перед
-//    миграцией файл БД копируется в `cardflow.sqlite.bak`
-//    (`database_opener.dart`).
+//  - onUpgrade: шаговая миграция 1 → 2 (таблицы прогона генерации), 2 → 3
+//    (пометки дедупа в `card_drafts`) и 3 → 4 (план P7, покрытие, карточки,
+//    rejections), снимки схемы — `drift_schemas/drift_schema_v{1,2,3,4}.json`;
+//    апгрейд на версию без шага и понижение версии — fail-fast StateError
+//    (данные не теряются молча); перед миграцией файл БД копируется в
+//    `cardflow.sqlite.bak` (`database_opener.dart`).
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 
@@ -17,7 +18,7 @@ import 'tables.dart';
 
 part 'app_database.g.dart';
 
-/// База данных приложения (SPEC A5 + ADR-051).
+/// База данных приложения (SPEC A5 + ADR-051 + ADR-068).
 @DriftDatabase(
   tables: <Type>[
     Decks,
@@ -35,6 +36,10 @@ part 'app_database.g.dart';
     GenerationBatches,
     CardDrafts,
     KnowledgeMaps,
+    GenerationPlanUnits,
+    GenerationCoverageElements,
+    GenerationCards,
+    GenerationCoverageRejections,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -44,8 +49,8 @@ class AppDatabase extends _$AppDatabase {
   /// Тестовая/локальная БД в памяти (`NativeDatabase.memory()`, ADR-005).
   factory AppDatabase.inMemory() => AppDatabase(NativeDatabase.memory());
 
-  /// Версия схемы: 3 — пометки дедупа `card_drafts` (TASK «Срез 13»).
-  static const int currentSchemaVersion = 3;
+  /// Версия схемы: 4 — персистентный план прогона P7 (ADR-068).
+  static const int currentSchemaVersion = 4;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -93,6 +98,23 @@ class AppDatabase extends _$AppDatabase {
         // колонками (Migrator берёт актуальное определение таблицы).
         await m.addColumn(cardDrafts, cardDrafts.isDuplicateOf);
         await m.addColumn(cardDrafts, cardDrafts.dedupLevel);
+      }
+      if (from < 4) {
+        // P7.1 (ADR-068): персистентный план прогона, покрытие, принятые
+        // карточки и отклонения. Шаг выполняется для любой БД старее v4
+        // (с v1 таблицы v2 уже созданы выше в актуальном виде).
+        //
+        // Таблицы создаются в порядке FK: все четыре ссылаются только на
+        // `generation_jobs`, которая существует с v1. Индексы — отдельными
+        // вызовами: `Migrator` индексы вместе с таблицей не создаёт.
+        await m.createTable(generationPlanUnits);
+        await m.createIndex(idxPlanUnitsJobStatus);
+        await m.createIndex(idxPlanUnitsJobOrder);
+        await m.createTable(generationCoverageElements);
+        await m.createIndex(idxCoverageJobStatus);
+        await m.createTable(generationCards);
+        await m.createTable(generationCoverageRejections);
+        await m.createIndex(idxCoverageRejectionsJobUnit);
       }
     },
     beforeOpen: (OpeningDetails details) async {

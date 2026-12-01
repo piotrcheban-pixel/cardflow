@@ -1,6 +1,6 @@
-// Schema-тест SPEC A5: 10 таблиц A5 + 5 таблиц прогона генерации (ADR-051),
-// колонки/типы/NOT NULL/DEFAULT, индексы, PRAGMA foreign_keys=ON, каскад,
-// открытие БД (ADR-005).
+// Schema-тест SPEC A5: 10 таблиц A5 + 5 таблиц прогона генерации (ADR-051)
+// + 4 таблицы персистентного плана P7 (ADR-068), колонки/типы/NOT NULL/DEFAULT,
+// индексы, PRAGMA foreign_keys=ON, каскад, открытие БД (ADR-005).
 import 'dart:io';
 
 import 'package:drift/drift.dart';
@@ -50,36 +50,43 @@ void main() {
   });
 
   group('SPEC A5: таблицы и колонки', () {
-    test('schemaVersion == 3 (срез 13: пометки дедупа в card_drafts)', () {
-      expect(db.schemaVersion, 3);
+    test('schemaVersion == 4 (P7.1: план, покрытие, карточки, rejections)', () {
+      expect(db.schemaVersion, 4);
     });
 
-    test('созданы 10 таблиц SPEC A5 и 5 таблиц прогона генерации', () async {
-      final rows = await db
-          .customSelect(
-            "SELECT name FROM sqlite_master "
-            "WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
-          )
-          .get();
-      final names = rows.map((row) => row.read<String>('name')).toList();
-      expect(names, <String>[
-        'app_settings',
-        'card_drafts',
-        'cards',
-        'decks',
-        'generation_batches',
-        'generation_jobs',
-        'generation_runs',
-        'generation_units',
-        'knowledge_maps',
-        'media',
-        'practice_logs',
-        'review_logs',
-        'session_presets',
-        'source_docs',
-        'sync_meta',
-      ]);
-    });
+    test(
+      'созданы 10 таблиц SPEC A5, 5 таблиц прогона и 4 таблицы P7',
+      () async {
+        final rows = await db
+            .customSelect(
+              "SELECT name FROM sqlite_master "
+              "WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
+            )
+            .get();
+        final names = rows.map((row) => row.read<String>('name')).toList();
+        expect(names, <String>[
+          'app_settings',
+          'card_drafts',
+          'cards',
+          'decks',
+          'generation_batches',
+          'generation_cards',
+          'generation_coverage_elements',
+          'generation_coverage_rejections',
+          'generation_jobs',
+          'generation_plan_units',
+          'generation_runs',
+          'generation_units',
+          'knowledge_maps',
+          'media',
+          'practice_logs',
+          'review_logs',
+          'session_presets',
+          'source_docs',
+          'sync_meta',
+        ]);
+      },
+    );
 
     test('decks: колонки соответствуют A5', () async {
       expect(await _columnsOf(db, 'decks'), <String>[
@@ -270,10 +277,81 @@ void main() {
         'created_at INTEGER NOT NULL',
       ]);
     });
+
+    test(
+      'generation_plan_units: колонки соответствуют ADR-068 (P7.1)',
+      () async {
+        expect(await _columnsOf(db, 'generation_plan_units'), <String>[
+          'job_id TEXT NOT NULL PK',
+          'unit_id TEXT NOT NULL PK',
+          'order_index INTEGER NOT NULL',
+          'heading_path TEXT NOT NULL',
+          'file_name TEXT NOT NULL',
+          'text TEXT NOT NULL',
+          'content_hash TEXT NOT NULL',
+          'quota_target INTEGER NOT NULL',
+          'quota_done INTEGER NOT NULL DEFAULT 0',
+          'status TEXT NOT NULL',
+          'attempt INTEGER NOT NULL DEFAULT 0',
+          'few_facts_streak INTEGER NOT NULL DEFAULT 0',
+          'top_up_attempts INTEGER NOT NULL DEFAULT 0',
+          'last_reason TEXT',
+          'updated_at INTEGER NOT NULL',
+        ]);
+      },
+    );
+
+    test(
+      'generation_coverage_elements: колонки соответствуют ADR-068',
+      () async {
+        expect(await _columnsOf(db, 'generation_coverage_elements'), <String>[
+          'job_id TEXT NOT NULL PK',
+          'unit_id TEXT NOT NULL PK',
+          'element_id TEXT NOT NULL PK',
+          'order_index INTEGER NOT NULL',
+          'kind TEXT NOT NULL',
+          'anchor TEXT NOT NULL',
+          'status TEXT NOT NULL',
+          "card_ids_json TEXT NOT NULL DEFAULT '[]'",
+          'updated_at INTEGER NOT NULL',
+        ]);
+      },
+    );
+
+    test(
+      'generation_cards: колонки соответствуют ADR-068 (ключ части)',
+      () async {
+        expect(await _columnsOf(db, 'generation_cards'), <String>[
+          'job_id TEXT NOT NULL PK',
+          'unit_id TEXT NOT NULL PK',
+          'part_index INTEGER NOT NULL PK',
+          'attempt INTEGER NOT NULL PK',
+          'card_index INTEGER NOT NULL PK',
+          'card_id TEXT NOT NULL',
+          'content_hash TEXT NOT NULL',
+          'card_json TEXT NOT NULL',
+          'created_at INTEGER NOT NULL',
+        ]);
+      },
+    );
+
+    test(
+      'generation_coverage_rejections: колонки соответствуют ADR-068',
+      () async {
+        expect(await _columnsOf(db, 'generation_coverage_rejections'), <String>[
+          'job_id TEXT NOT NULL PK',
+          'unit_id TEXT NOT NULL PK',
+          'element_id TEXT NOT NULL PK',
+          'content_hash TEXT NOT NULL PK',
+          'reason TEXT NOT NULL',
+          'created_at INTEGER NOT NULL',
+        ]);
+      },
+    );
   });
 
   group('SPEC A5: индексы', () {
-    test('созданы индексы A5 и уникальный индекс черновиков ADR-051', () async {
+    test('созданы индексы A5, ADR-051 и ADR-068 (P7.1)', () async {
       final rows = await db
           .customSelect(
             "SELECT name, tbl_name FROM sqlite_master "
@@ -289,6 +367,10 @@ void main() {
         'idx_card_drafts_run_hash': 'card_drafts',
         'idx_cards_deck_due': 'cards',
         'idx_cards_hash': 'cards',
+        'idx_coverage_job_status': 'generation_coverage_elements',
+        'idx_coverage_rejections_job_unit': 'generation_coverage_rejections',
+        'idx_plan_units_job_order': 'generation_plan_units',
+        'idx_plan_units_job_status': 'generation_plan_units',
         'idx_review_logs_card': 'review_logs',
       });
 
@@ -309,6 +391,22 @@ void main() {
       expect(await indexColumns('idx_card_drafts_run_hash'), <String>[
         'run_id',
         'content_hash',
+      ]);
+      expect(await indexColumns('idx_plan_units_job_status'), <String>[
+        'job_id',
+        'status',
+      ]);
+      expect(await indexColumns('idx_plan_units_job_order'), <String>[
+        'job_id',
+        'order_index',
+      ]);
+      expect(await indexColumns('idx_coverage_job_status'), <String>[
+        'job_id',
+        'status',
+      ]);
+      expect(await indexColumns('idx_coverage_rejections_job_unit'), <String>[
+        'job_id',
+        'unit_id',
       ]);
     });
   });
@@ -358,10 +456,11 @@ void main() {
 
   group('открытие БД (ADR-005)', () {
     test('onUpgrade на неизвестную версию — fail-fast StateError', () async {
-      // Миграции 1 → 2 (ADR-051) и 2 → 3 (срез 13) реализованы; fail-fast
-      // остаётся для версий без шага: данные не «досоздаются» молча.
+      // Миграции 1 → 2 (ADR-051), 2 → 3 (срез 13) и 3 → 4 (P7.1, ADR-068)
+      // реализованы; fail-fast остаётся для версий без шага: данные не
+      // «досоздаются» молча.
       await expectLater(
-        db.migration.onUpgrade(Migrator(db), 3, 4),
+        db.migration.onUpgrade(Migrator(db), 4, 5),
         throwsA(
           isA<StateError>().having(
             (error) => error.message,

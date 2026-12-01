@@ -117,7 +117,7 @@ void main() {
         final AppDatabase db = AppDatabase(connection);
         addTearDown(db.close);
 
-        await verifier.migrateAndValidate(db, 3);
+        await verifier.migrateAndValidate(db, 4);
 
         // Новые таблицы прогона генерации реально созданы в БД (а не только в
         // сгенерированном коде).
@@ -245,7 +245,7 @@ void main() {
       await db.customSelect('SELECT 1').get();
 
       await expectLater(
-        db.migration.onUpgrade(Migrator(db), 3, 1),
+        db.migration.onUpgrade(Migrator(db), 4, 3),
         throwsA(
           isA<StateError>().having(
             (StateError error) => error.message,
@@ -262,7 +262,7 @@ void main() {
       await db.customSelect('SELECT 1').get();
 
       await expectLater(
-        db.migration.onUpgrade(Migrator(db), 3, 4),
+        db.migration.onUpgrade(Migrator(db), 4, 5),
         throwsA(
           isA<StateError>().having(
             (StateError error) => error.message,

@@ -8,6 +8,12 @@
 // Время хранится как INTEGER epoch **миллисекунды** (UTC), bool — как 0/1:
 // маппинг в `DateTime`/`bool` делают репозитории (`lib/data/db/epoch.dart`),
 // а не drift, чтобы формат в БД был ровно по SPEC A5.
+//
+// P7.1 (ADR-068) добавляет персистентный план прогона: четыре таблицы
+// `generation_plan_units`, `generation_coverage_elements`, `generation_cards`
+// и `generation_coverage_rejections`. Владелец строки — `generation_jobs`
+// (живое совместимое представление SPEC A5); v3-журнал (`generation_runs`,
+// `card_drafts`) не меняется.
 import 'package:drift/drift.dart';
 
 /// Колоды (SPEC A5: `decks`).
@@ -466,6 +472,206 @@ class KnowledgeMaps extends Table {
 
   @override
   Set<Column> get primaryKey => {documentId, contentHash};
+}
+
+/// Строка плана прогона P7: сколько карточек задано юниту и что уже принято
+/// (ADR-068).
+///
+/// Владелец — `generation_jobs.id` (`run_id` v3-журнала не используется):
+/// P7-прогон не создаёт строку `generation_runs` и не попадает в v3-восстановление.
+/// `heading_path` — JSON-массив заголовков (P1 `Unit.headingPath`), `text` —
+/// сохранённый текст юнита: resume не повторяет парсинг. `attempt` — глубина
+/// повторов юнита (максимум по попыткам его частей), `top_up_attempts` — доборы.
+/// `last_reason` — машинный код причины для `exhausted`/`failed`; статус
+/// причину не содержит.
+@DataClassName('GenerationPlanUnitRow')
+@TableIndex(name: 'idx_plan_units_job_status', columns: {#jobId, #status})
+@TableIndex(name: 'idx_plan_units_job_order', columns: {#jobId, #orderIndex})
+class GenerationPlanUnits extends Table {
+  /// Прогон-владелец (`generation_jobs.id`).
+  TextColumn get jobId =>
+      text().references(GenerationJobs, #id, onDelete: KeyAction.cascade)();
+
+  /// Стабильный id юнита P1 (`Unit.id`).
+  TextColumn get unitId => text()();
+
+  /// Порядок юнита в плане (стабилен между перезапусками).
+  IntColumn get orderIndex => integer()();
+
+  /// Путь заголовков, JSON-массив строк.
+  TextColumn get headingPath => text()();
+
+  /// Имя файла-источника: строка `Файл: <имя>` в `<materials>` обязана
+  /// совпадать после resume.
+  TextColumn get fileName => text()();
+
+  /// Текст юнита (единственный материал промпта; resume не парсит файл заново).
+  ///
+  /// SQL-имя — `text` (`.named`): геттер `text` перекрыл бы builder `text()`
+  /// базового класса `Table`.
+  TextColumn get unitText => text().named('text')();
+
+  /// SHA-256 (hex) точного текста юнита: P7.2 сверяет материал с исходником.
+  TextColumn get contentHash => text()();
+
+  /// Сколько карточек назначено юниту (`QuotaPlan` / `GenerationQuota`).
+  IntColumn get quotaTarget => integer()();
+
+  /// Сколько карточек уже принято (считается по `generation_cards`).
+  IntColumn get quotaDone => integer().withDefault(const Constant(0))();
+
+  /// Состояние юнита: `pending | in_progress | done | exhausted | failed`.
+  ///
+  /// CHECK в БД — «эквивалент» доменного enum: неизвестное значение не
+  /// запишется, а чтение всё равно строгое (`PlanUnitStatus.fromWire`).
+  TextColumn get status => text().check(
+    const CustomExpression<bool>(
+      "status IN ('pending','in_progress','done','exhausted','failed')",
+    ),
+  )();
+
+  /// Глубина повторов юнита: максимум по номерам попыток его частей.
+  IntColumn get attempt => integer().withDefault(const Constant(0))();
+
+  /// Серия `fewFacts` подряд (P4): второй эпизод делает юнит исчерпанным.
+  IntColumn get fewFactsStreak => integer().withDefault(const Constant(0))();
+
+  /// Сколько доборов (top-up/expanded/перераспределение) пришлось на юнит.
+  IntColumn get topUpAttempts => integer().withDefault(const Constant(0))();
+
+  /// Машинный код причины для `exhausted` (`fewFacts`) или `failed`
+  /// (`GenerationErrorCode.name`); `NULL` — причина не объявлена.
+  TextColumn get lastReason => text().nullable()();
+
+  /// Момент последнего изменения (epoch ms).
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {jobId, unitId};
+}
+
+/// Образовательный элемент покрытия прогона P7 (ADR-068).
+///
+/// Прямое продолжение P3 `CoverageElement`: после перезапуска `<coverage>`
+/// строится по статусам и якорям из этой таблицы, а не по повторному разбору
+/// документа. `card_ids_json` — JSON-массив `generation_cards.card_id` в порядке
+/// принятия. `order_index` сохраняет порядок элементов: id вида
+/// `cov:<unitId>#10` лексикографически не сортируется.
+@DataClassName('GenerationCoverageElementRow')
+@TableIndex(name: 'idx_coverage_job_status', columns: {#jobId, #status})
+class GenerationCoverageElements extends Table {
+  /// Прогон-владелец (`generation_jobs.id`).
+  TextColumn get jobId =>
+      text().references(GenerationJobs, #id, onDelete: KeyAction.cascade)();
+
+  /// Юнит плана (`generation_plan_units.unit_id`).
+  TextColumn get unitId => text()();
+
+  /// Стабильный id элемента P3 (`cov:<unitId>#<индекс>`).
+  TextColumn get elementId => text()();
+
+  /// Порядок элемента внутри юнита.
+  IntColumn get orderIndex => integer()();
+
+  /// Вид элемента (`TargetKind.wireName`).
+  TextColumn get kind => text()();
+
+  /// Дословная якорная фраза материала (≤120 символов).
+  TextColumn get anchor => text()();
+
+  /// `uncovered | partial | covered` (CHECK — как у юнитов).
+  TextColumn get status => text().check(
+    const CustomExpression<bool>("status IN ('uncovered','partial','covered')"),
+  )();
+
+  /// JSON-массив принятых карточек, закрывающих элемент (в порядке принятия).
+  TextColumn get cardIdsJson => text().withDefault(const Constant('[]'))();
+
+  /// Момент последнего изменения (epoch ms).
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {jobId, unitId, elementId};
+}
+
+/// Принятая карточка прогона P7 — ключ идемпотентности части (ADR-068).
+///
+/// `PK (job_id, unit_id, part_index, attempt, card_index)` — это и есть
+/// идемпотентность по `(jobId, unitId, partIndex, attempt)`: повторная приёмка
+/// того же ответа не создаёт дублей, а `card_index` различает карточки одного
+/// ответа. `card_id` — детерминированный стабильный id (одна функция для store
+/// и цикла), он же попадает в покрытие. Формат `card_json` — существующий
+/// `generated_card_json` v1.
+@DataClassName('GenerationCardRow')
+class GenerationCards extends Table {
+  /// Прогон-владелец (`generation_jobs.id`).
+  TextColumn get jobId =>
+      text().references(GenerationJobs, #id, onDelete: KeyAction.cascade)();
+
+  /// Юнит плана.
+  TextColumn get unitId => text()();
+
+  /// Номер части юнита (`UnitPart.index`; 0 — юнит не режется).
+  IntColumn get partIndex => integer()();
+
+  /// Номер попытки части (1-based): повтор после 429/5xx или падения.
+  IntColumn get attempt => integer()();
+
+  /// Порядковый номер карточки в ответе части (0-based).
+  IntColumn get cardIndex => integer()();
+
+  /// Стабильный id карточки (детерминированный; попадает в покрытие).
+  TextColumn get cardId => text()();
+
+  /// SHA-256 (hex) `front + "\u0000" + back` — как у `card_drafts`.
+  TextColumn get contentHash => text()();
+
+  /// Структура карточки, JSON (без байтов изображений; P8).
+  TextColumn get cardJson => text()();
+
+  /// Момент приёмки (epoch ms).
+  IntColumn get createdAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {jobId, unitId, partIndex, attempt, cardIndex};
+}
+
+/// Отклонённые карточки прогона P7 (ADR-068): обратная связь `<coverage>`.
+///
+/// После resume блок `<coverage>` юнита содержит строки
+/// «`hash — reason`» для уже отклонённых карточек, чтобы модель не
+/// переспрашивала. `element_id` — атрибуция к элементу; домен P4 отклоняет
+/// карточку на уровне юнита (`CoverageRejection` не знает элемента), поэтому
+/// сейчас это пустая строка «на уровне юнита» (зафиксировано в ADR);
+/// `content_hash` — `CoverageRejection.frontHash`, ровно то значение, которое
+/// печатает `<coverage>`.
+@DataClassName('GenerationCoverageRejectionRow')
+@TableIndex(
+  name: 'idx_coverage_rejections_job_unit',
+  columns: {#jobId, #unitId},
+)
+class GenerationCoverageRejections extends Table {
+  /// Прогон-владелец (`generation_jobs.id`).
+  TextColumn get jobId =>
+      text().references(GenerationJobs, #id, onDelete: KeyAction.cascade)();
+
+  /// Юнит, к которому относилась карточка.
+  TextColumn get unitId => text()();
+
+  /// Элемент покрытия; `''` — отказ на уровне юнита (см. doc-комментарий).
+  TextColumn get elementId => text()();
+
+  /// Стабильный хеш front-а отклонённой карточки (`CoverageRejection.frontHash`).
+  TextColumn get contentHash => text()();
+
+  /// Машинная причина (`CardReasonCode.wireName`).
+  TextColumn get reason => text()();
+
+  /// Момент отказа (epoch ms).
+  IntColumn get createdAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {jobId, unitId, elementId, contentHash};
 }
 
 /// Пользовательские настройки (SPEC A5: `app_settings`).

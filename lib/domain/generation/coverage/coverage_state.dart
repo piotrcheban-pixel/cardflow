@@ -116,6 +116,44 @@ final class CoverageState {
     );
   }
 
+  /// Восстановление сохранённого состояния (P7.1, ADR-068).
+  ///
+  /// Нужно после перезапуска прогона: элементы, статусы и `cardIds` берутся из
+  /// БД. [matchedTerms] — накопленные термы элемента (store пересчитывает их по
+  /// принятым карточкам, чтобы новая карточка после resume считалась по той же
+  /// базе); без карточек — пустые множества, как у [CoverageState.fromElements].
+  /// [rejections] — обратная связь `<coverage>` («hash — reason»), пережившая
+  /// перезапуск.
+  ///
+  /// Ключ [matchedTerms], которого нет среди элементов, — [ArgumentError]:
+  /// сохранённое состояние противоречиво, «примерно такое» не подставляется.
+  factory CoverageState.restored({
+    required List<CoverageElement> elements,
+    List<CoverageRejection> rejections = const <CoverageRejection>[],
+    Map<String, Set<String>> matchedTerms = const <String, Set<String>>{},
+  }) {
+    final Set<String> ids = <String>{
+      for (final CoverageElement element in elements) element.id,
+    };
+    for (final String id in matchedTerms.keys) {
+      if (!ids.contains(id)) {
+        throw ArgumentError.value(
+          id,
+          'matchedTerms',
+          'Термы элемента, которого нет в состоянии покрытия',
+        );
+      }
+    }
+    return CoverageState._(
+      List<CoverageElement>.unmodifiable(elements),
+      <String, Set<String>>{
+        for (final CoverageElement element in elements)
+          element.id: <String>{...?matchedTerms[element.id]},
+      },
+      List<CoverageRejection>.unmodifiable(rejections),
+    );
+  }
+
   /// Legacy P3: элементы из разделов парсера (`CoverageUnit`).
   ///
   /// Новый код (P3.1/P4) строит покрытие из смысловых юнитов через
