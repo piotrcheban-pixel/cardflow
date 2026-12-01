@@ -216,7 +216,8 @@ CardFlow — кроссплатформенное нативное Flutter-пр�
   v3 — пометки Dedup `card_drafts.is_duplicate_of` + `dedup_level` для L219;
   v4 — персистентный план P7: `generation_plan_units`, `generation_coverage_elements`,
   `generation_cards`, `generation_coverage_rejections`, владелец строк —
-  `generation_jobs`; resume-логика и UI «Продолжить» — P7.2, L269/L270);
+  `generation_jobs`; resume-логика — P7.2 (`GenerationRoundLoop.resume`,
+  ADR-068 §7), отмена — `markCancelled`, UI «Продолжить» — L270);
   `generation_jobs` — по-прежнему живое
   совместимое представление для UI (поля не удаляются и синхронизируются).
   Миграция 1 → 2 — `onUpgrade` в `app_database.dart` (`createTable` **и**

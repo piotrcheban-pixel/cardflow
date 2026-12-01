@@ -1,8 +1,8 @@
-# ADR-068 — Персистентный план прогона, покрытие и возобновление (P7.1)
+# ADR-068 — Персистентный план прогона, покрытие и возобновление (P7.1/P7.2)
 
-**Статус:** принято (2026-12-01, P7.1). P7.1 — данные, миграция, store, JSON-кодеки;
-resume-логика (интеграция с циклом P4), тесты п. 6 задания и UI «Продолжить» —
-P7.2 (L269/L270).
+**Статус:** принято (2026-12-01). P7.1 — данные, миграция, store, JSON-кодеки.
+P7.2 — resume-логика P4-цикла (`GenerationRoundLoop.resume`), тесты п. 6 и
+`<coverage>` после перезапуска (§7). UI «Продолжить» не подключён (L270).
 
 **Контекст.** P4 даёт цикл раундов и конвейер приёмки, P6 — семантического
 критика, но прогон живёт в памяти: закрытие приложения теряет план, покрытие и
@@ -88,7 +88,8 @@ generation_jobs.id`); P7 владеет `generation_jobs`, v3 продолжае
 - Повтор той же пары с **другим** содержимым — `StateError` (не «тихая» подмена
   сохранённого ответа); точное совпадение хешей — успешный no-op.
 - Попытки, не давшие карточек, в БД не пишутся: бюджет 4 попыток после
-  перезапуска начинается заново (P7.2).
+  перезапуска начинается заново (§7; попытки, давшие карточки, продолжаются с
+  `attempt + 1`).
 
 ### 4. `headingPath`, `cardIdsJson`, текст юнита (вопросы 4–6)
 
@@ -156,17 +157,112 @@ rejections)`. Store использует кодеки `Unit` (путь заго�
 `generated_card_json` v1 для карточек; остальные кодеки — версионированная
 граница resume-контракта (P7.2).
 
+### 7. P7.2: resume цикла P4 и `<coverage>` после перезапуска
+
+**API.** `GenerationRoundLoop.fromSnapshot(snapshot, generator, pipeline, critic)`
+— единый вход восстановления: квоты P2 (`Σ quotaTarget`) и тексты юнитов
+берутся из снимка, документ/парсер/планировщик не участвуют.
+`GenerationRoundLoop.resume(snapshot)` восстанавливает `_RunState` и продолжает
+план; `planUnitUpdates` отдаёт абсолютные `attempt/fewFactsStreak/topUpAttempts`
+для `DriftGenerationPlanStore.saveRound` (в P7.1 эти поля заполнять было некому).
+
+**Что восстанавливается.** `accepted`/`acceptedByUnit` — по `generation_cards`;
+`coverage` — из снимка (`CoverageState.restored`: статусы, `cardIds`,
+`matchedTerms` по карточкам, rejections); `ledger` — `QuotaLedger.restored`
+(`initial` = квоты P2, `remaining = quotaTarget − quotaDone`, `activeTarget =
+remaining`); `rejectedByReason` — счёт по восстановленным rejections;
+`fewFactsStreak`/`attempt`/`topUpAttempts` — из юнитов; `terminal` =
+`done/exhausted/failed`; `rounds = 0`, `segmentAccepted = 0`.
+
+**Правило плана нового раунда.** Завершённые юниты (`done`) не входят в план:
+их остаток 0. Терминальные (`exhausted/failed`) не запрашиваются, даже если
+квота формально не добита (снимок `failed` с остатком — честный shortfall,
+`exhaustedMaterial`). Запрашивается ровно остаток каждого открытого юнита;
+`<coverage>` каждого запроса собирается из восстановленного покрытия и потому
+содержит ранее закрытые элементы («покрыто: … ×N») и ранее отклонённые
+(«hash — reason» из `generation_coverage_rejections`).
+
+**Валидация до запуска** (`ArgumentError`, до первого запроса): отменённый
+прогон; чужой план (id + `quotaTarget` не совпали); `quotaDone` не равен числу
+принятых карточек; карточка/отказ/элемент покрытия неизвестного юнита; дубли
+юнитов. Восстановление не «домысливает» состояние.
+
+**Полностью закрытый план** — no-op: 0 вызовов генератора, `accepted` = снимок,
+`remaining = planned − accepted`, `stopReason = done | exhaustedMaterial`.
+Поэтому повторный запуск после коммита не создаёт ни запросов, ни дублей.
+
+**Учёт отрезка.** `accepted`, `acceptedByUnit`, `remaining`,
+`remainingQuotaByUnit`, `exhaustedUnits` — абсолютные за прогон (их пишет
+`saveRound`, и `accepted > quotaTarget` там запрещён). `requestedTotal`, `yHat`
+(`segmentAccepted / requestedTotal`), `rounds`, `roundYields`, доборы,
+`needsFixCards`, repair- и critic-счётчики — по возобновлённому отрезку: номера
+волн и счётчики в схеме не персистятся. `critic.reset()` в начале resume:
+`criticUnreliable` сбрасывается (вопрос 3).
+
+**Ответы на вопросы задания.**
+
+1. **Fix queue не персистится** (L271): `fix_hint` и оригинальная карточка не
+   пишутся, `generation_repair_queue` = v5 не вводится. После resume слот
+   непринятой карточки открыт (она не занимала квоту), и карточка заново
+   проходит детерминированные стадии и критика; цена — лишний раунд, не потеря
+   данных. `needsFixCards`/`repair*` — счётчики отрезка.
+2. **Бюджет 4 попыток после перезапуска начинается заново.** Попытки без
+   карточек в БД не пишутся (`attempt` растёт из `saveAccepted` и `saveRound`),
+   поэтому падение в середине шторма повторов не запирает часть. Ограничители —
+   `maxRounds`, лимит запросов, отмена (L272).
+3. **`criticUnreliable` сбрасывается** (`CriticStage.reset()` в начале resume):
+   каждый отрезок — свежая проверка; breaker — защита от плохой сессии, а не
+   разрешение принимать остаток плана без критика.
+4. **`attempt` продолжается с `snapshot.attempt + 1`, не сбрасывается.**
+   `UnitCardRequest.attempt` — монотонный номер **запроса юнита** (1-based,
+   initial → expanded → redistribution → repair); хранилище пишет его как
+   `generation_cards.attempt` (адаптер различает части через `partIndex`; P4
+   юнит не режет, `partIndex = 0`). Сброс на 1 сломал бы ключ
+   `(job, unit, part, attempt)`: повтор с тем же содержимым был бы принят за
+   успешный no-op и новые карточки молча потерялись бы, с другим — `StateError`.
+   `attempt ≠ раунды ≠ попытки части`: пропуски номеров (попытка без карточек)
+   безвредны, номер — только различитель. `fewFactsStreak` наоборот
+   восстанавливается: это факт о материале, а не о сессии.
+5. **Отмена**: `DriftGenerationPlanStore.markCancelled` — надёжная транзакция
+   `status = cancelled` + `cards_count`; `done/partial/error` не
+   перезаписываются, неизвестный job — `ArgumentError`, повтор идемпотентен.
+   Частичный результат остаётся в `generation_cards`; «черновик» предпросмотра —
+   `loadSnapshot(jobId).acceptedCards` при открытии экрана, отдельного поля нет.
+   `latestResumableRunId()` отменённый не находит; `resume` отменённого —
+   `ArgumentError` (отмена — решение пользователя, а не сбой).
+6. **Fake clock**: `test/helpers/fake_clock.dart` — `now` + `waits` + `delay`,
+   инжектируется в существующий `GenerationHttpClient.delay`; глобального
+   времени и `fake_async` нет (`RetryPolicy.jitter` и `parseRetryAfter(now:)`
+   уже инжектируются). Тест: 429 с `Retry-After: 7` × 4 попытки → паузы
+   `[7,7,7]`, виртуальное время +21 с, итог `rateLimited(retryAfter: 7)`.
+
+**Тесты.** `test/unit/domain/generation/acceptance/round_loop_resume_test.dart`
+(11: восстановление accepted/remaining/attempt, no-op после коммита, fewFacts,
+rejectedByReason/yHat, reset критика, отказы до запуска, правило плана,
+фактический `<coverage>`); `test/integration/generation_plan_resume_flow_test.dart`
+(3, реальная drift-БД: падение между юнитами → снимок консистентен → resume
+добирает, `<coverage>` из БД, no-op после коммита, отмена + черновик);
+`test/unit/api/http/retry_after_fake_clock_test.dart` (2) + `test/helpers/fake_clock.dart`.
+P4/P6/P7.1-тесты не менялись (`round_loop_test.dart` 22/22 без diff).
+
+**Границы P7.2.** Поток персистентности внутри цикла («принято →
+`saveAccepted`») не добавляется — это проводка P4 (L264); в интеграционном тесте
+роль адаптера играет тест. UI «Продолжить» не подключён (L270): данные
+`acceptedCount/plannedCards/remaining/isResumable` и `latestResumableRunId`
+покрыты тестом. Схема v4 не меняется. Байты картинок — P8.
+
 ## Границы
 
-- P7.1 **test-only**: в production-конвейер, провайдеры и UI не подключён
-  (P4 не в production — L264). Кнопки/экрана «Продолжить» нет (L270).
+- P7.1/P7.2 **test-only**: resume-логика реализована, но в production-конвейер,
+  провайдеры и UI не проведена (P4 не в production — L264/L269). Кнопки/экрана
+  «Продолжить» нет (L270).
 - Принятые P7-карточки **не импортируются в колоду**: импорт живёт в v3-пути
   (`DriftGenerationCardStore.importRunCards`); решение о едином импорте — при
   проводке P4 (L269).
 - Повторные попытки, не давшие карточек (429/5xx), не хранятся: бюджет 4 попыток
-  после перезапуска начинается заново (P7.2).
+  после перезапуска начинается заново (§7).
 - Rejections не атрибутированы элементу (`element_id = ''`): P4 отклоняет
-  карточку юнита; атрибуция к элементу — возможное расширение P7.2, PK таблицы
+  карточку юнита; атрибуция к элементу — возможное расширение (v5), PK таблицы
   её допускает.
 - Байты изображений не хранятся (P8); `generated_card_json` v1 не несёт
   `source_anchor_text/section` и `gateReasons` — как и у v3-черновиков.
@@ -190,6 +286,18 @@ rejections)`. Store использует кодеки `Unit` (путь заго�
   той же части, **атомарность** (триггер `RAISE(ABORT)` на запись покрытия /
   rejections откатывает карточки), `saveRejections` + `<coverage>`, `saveRound`
   (квоты/статусы/attempt/streak/задание), `latestResumableRunId`.
+- `test/unit/domain/generation/acceptance/round_loop_resume_test.dart`:
+  восстановление `_RunState` из снимка (accepted/remaining/attempt/fewFacts/
+  rejectedByReason/yHat), no-op после коммита по счётчику вызовов генератора,
+  reset критика, отказы до запуска, правило плана нового раунда и фактический
+  `<coverage>` запроса (закрытые элементы + «hash — reason»).
+- `test/integration/generation_plan_resume_flow_test.dart` (реальная drift-БД):
+  падение между юнитами → `loadSnapshot` консистентен → resume добирает остаток
+  и не дублирует карточки; `<coverage>` из БД; повторный запуск после коммита —
+  no-op; отмена (`markCancelled` + черновик = `acceptedCards`).
+- `test/unit/api/http/retry_after_fake_clock_test.dart` +
+  `test/helpers/fake_clock.dart`: 429 `Retry-After: 7` × 4 попытки на виртуальных
+  часах (паузы 7/7/7, +21 с), 400 без повторов и без движения времени.
 
 ## Альтернативы
 

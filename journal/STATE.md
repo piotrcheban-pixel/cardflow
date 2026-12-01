@@ -5,8 +5,92 @@
 target-семантика P3, provenance P4) устранил ответ в вопросе; детектор оставлен
 как regression safety net.** P6: семантический критик и раунд починки — в коде
 (`7c9c4d0`); CI — **9/9** на `4ac5b83` (run `46707099188`), **P6 принят
-полностью**. **P7.1** (данные, миграция 3 → 4, store, JSON-кодеки) — в коде;
-resume-логика и UI «Продолжить» — P7.2 (L269/L270).
+полностью**. **P7.1** (данные, миграция 3 → 4, store, JSON-кодеки) — в коде
+(`8524330`). **P7.2** (resume-логика P4-цикла, `<coverage>` после перезапуска,
+отмена) — в коде (`e5b5fc1`); UI «Продолжить» — L270, проводка P4 — L264/L269.
+
+## P7.2: resume-логика P4-цикла и `<coverage>` после перезапуска (2026-12-01)
+
+**Задача.** P7.1 сохранил план, покрытие и принятые карточки, но прогон нельзя
+было продолжить: `GenerationRoundLoop` жил только в памяти, а после перезапуска
+`<coverage>` терял закрытые элементы и отклонённые карточки. P7.2 — `resume`,
+правило плана нового раунда, тесты п. 6 (полный цикл, не store-level), FakeClock
+для Retry-After. Решения — ADR-068 §7; вопросы 1–6 подтверждены владельцем.
+
+**Факты старта:** ветка `main`, `HEAD = 6c38f65`, отслеживаемое дерево чистое;
+`round_loop_test.dart` — 22 теста, store — 21, полный baseline — 3762 passed +
+27 skipped. Проверено: `resume`/`fromSnapshot`/`markCancelled` в коде
+отсутствовали (grep — 0), частичной реализации P7.2 не было.
+
+**Решения владельца (Q1–Q6).**
+- **Q1:** фикс-очередь не персистится (L271): после resume слот непринятой
+  карточки открыт, модель получает остаток, карточки заново проходят стадии и
+  критика; v5 (`generation_repair_queue`) не вводится.
+- **Q2:** бюджет 4 попыток после перезапуска начинается заново — попытки без
+  карточек в БД не пишутся.
+- **Q3:** `criticUnreliable` сбрасывается (`CriticStage.reset()` в начале resume).
+- **Q4:** `attempt` продолжается с `snapshot.attempt + 1`; `UnitCardRequest.attempt`
+  — монотонный номер запроса юнита. **В P4 юнит не режется, `partIndex = 0`**;
+  если адаптер начнёт резать — `partIndex` нумерует части в ключе
+  `generation_cards`, `attempt` остаётся номером запроса (ключ не ломается).
+- **Q5:** `markCancelled` — надёжная транзакция `status = cancelled` +
+  `cards_count`; `done/partial/error` не перезаписываются; `resume` отменённого —
+  `ArgumentError`; черновик предпросмотра — чтение `generation_cards`.
+- **Q6:** тонкий `FakeClock` в инжектируемый `GenerationHttpClient.delay`, без
+  `fake_async`.
+
+**Сделано (TDD red → green).**
+- **Домен:** `GenerationRoundLoop.resume(snapshot)` + `fromSnapshot` (квоты и
+  тексты юнитов из снимка — документ/парсер не нужны); `QuotaLedger.restored`;
+  восстановление accepted/coverage/rejections/fewFacts/attempt; terminal-фильтр
+  (done/exhausted/failed не входят в план нового раунда, failed с остатком — не
+  перезапрашивается); запрашивается остаток открытых юнитов; `<coverage>`
+  запроса собирается из восстановленного покрытия; no-op для закрытого плана;
+  валидация снимка до запуска; `planUnitUpdates` для `saveRound`; учёт отрезка
+  (`segmentAccepted`, `yHat` по отрезку, абсолютные accepted/remaining);
+  `CriticStage.reset()`.
+- **Данные:** `DriftGenerationPlanStore.markCancelled` (транзакция, идемпотентно,
+  отказ для завершённых/неизвестных). Схема v4 не менялась.
+- **Тесты:** `round_loop_resume_test` (11), `generation_plan_resume_flow_test`
+  (3, реальная drift-БД), `retry_after_fake_clock_test` (2), `fake_clock.dart`.
+
+**Красные фазы (assertion-level, логи).**
+- `.dsh-p7.2-red-a.log` — 9 failed: `Expected: an object with length of <1>,
+  Actual: []`, `Expected: <2>, Actual: <0>`, `Expected: ['u'], Actual: []`,
+  `Expected: <3>, Actual: <0>`, `Expected: false, Actual: <true>`,
+  `Expected: throws ArgumentError, Actual: emitted <GenerationRoundResult>`.
+- `.dsh-p7.2-red-b.log` — 2 failed: `Expected: ['unit:ok'],
+  Actual: ['unit:f','unit:ok']`, `Expected: contains 'покрыто: definition ×1',
+  Actual: ''`.
+- `.dsh-p7.2-red-g.log` — 2 failed: `Expected: 'cancelled', Actual: 'running'`,
+  `Expected: throws ArgumentError, Actual: emitted <null>` (заглушка
+  `markCancelled`).
+- `.dsh-p7.2-verify-v.log` — группа «в» **зелёная by construction**: Retry-After
+  реализован в P6, здесь сверка + недостающие тесты (2/2).
+
+**Зелёные прогоны.** `.dsh-p7.2-green-a.log` — 9/9; `.dsh-p7.2-green-b.log` —
+11/11; `.dsh-p7.2-verify-v.log` — 2/2; `.dsh-p7.2-green-g.log` — 3/3.
+
+**Чем проверено.** `fvm flutter test --no-pub` — **3778 passed + 27 skipped,
+exit 0** (`.dsh-p7.2-full-test.log`; +16 к baseline P7.1); блокирующий gate P4:
+`round_loop_test.dart` — **22/22 без diff** (файл не менялся), critic — 6/6,
+store — 21/21, миграции/кодеки — 88/88 в общем прогоне; `fvm flutter analyze
+--no-pub` — **No issues found!**; `fvm dart format --set-exit-if-changed lib
+test` — **0 changed**.
+
+**Находки/ограничения.** Фикс-очередь не персистится (L271). Номера волн,
+`roundYields`, перераспределение квот и счётчики доборов/починки/критика не
+персистятся — после resume остаток юнита = `quotaTarget − quotaDone`, суммарный
+остаток и покрытие совпадают, распределение возвращается к плану P2; бюджеты
+`maxRounds` и 4 HTTP-попыток начинаются заново (L272). Поток «принято →
+`saveAccepted`» внутри цикла не добавлен — проводка P4 (L264), в интеграционном
+тесте роль адаптера играет тест. UI «Продолжить» не подключён (L270); данные
+`acceptedCount/plannedCards/remaining/isResumable` и `latestResumableRunId`
+покрыты тестом. Байты картинок — P8.
+
+**Коммиты.** `e5b5fc1` — `feat(generation): resume-логика P4-цикла и
+<coverage> после перезапуска (P7.2)` (код/тесты); docs — ADR-068 §7, STATE,
+L269–L272, AGENTS.
 
 ## P7.1: миграция 3 → 4, персистентный план, покрытие и rejections (2026-12-01)
 
