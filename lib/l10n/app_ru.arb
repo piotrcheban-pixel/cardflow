@@ -1400,6 +1400,58 @@
       }
     }
   },
+  "generationImageStageWithoutImage": "Без картинки: {count} ({reason})",
+  "@generationImageStageWithoutImage": {
+    "description": "P8: сколько карточек image_required=true осталось без картинки и почему.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "generationImageStageReasonNotFound": "нет подходящей",
+  "@generationImageStageReasonNotFound": {
+    "description": "P8: поиск не нашёл картинку."
+  },
+  "generationImageStageReasonGenerationUnavailable": "генерация недоступна",
+  "@generationImageStageReasonGenerationUnavailable": {
+    "description": "P8: провайдер не поддерживает генерацию изображений."
+  },
+  "generationImageStageReasonGenerationFailed": "генерация не удалась",
+  "@generationImageStageReasonGenerationFailed": {
+    "description": "P8: генератор не дал картинку."
+  },
+  "generationImageStageReasonGenerationRejected": "сгенерированная не прошла проверку",
+  "@generationImageStageReasonGenerationRejected": {
+    "description": "P8: сгенерированная картинка отклонена проверкой."
+  },
+  "generationImageStageReasonRejected": "не прошла проверку",
+  "@generationImageStageReasonRejected": {
+    "description": "P8: найденная картинка отклонена проверкой."
+  },
+  "generationImageStageReasonStoreFailed": "не удалось сохранить файл",
+  "@generationImageStageReasonStoreFailed": {
+    "description": "P8: локальная запись картинки не удалась."
+  },
+  "generationImageStageReasonBudgetExhausted": "бюджет поиска исчерпан",
+  "@generationImageStageReasonBudgetExhausted": {
+    "description": "P8: суммарный бюджет времени поиска закончился."
+  },
+  "generationImageStageReasonSearchFailed": "поиск недоступен",
+  "@generationImageStageReasonSearchFailed": {
+    "description": "P8: источник поиска вернул ошибку."
+  },
+  "generationImageStageReasonClassifierUnavailable": "классификатор недоступен",
+  "@generationImageStageReasonClassifierUnavailable": {
+    "description": "P8: LLM-классификатор image_required не ответил."
+  },
+  "generationImageStageReasonNoQuery": "модель не дала запрос",
+  "@generationImageStageReasonNoQuery": {
+    "description": "P8: классификатор сказал «нужна», но query пуст."
+  },
   "settingsGenerationPipelineV3Title": "Путь генерации",
   "@settingsGenerationPipelineV3Title": {
     "description": "Режим выбора пути генерации (авто / новый путь / прежний путь)."

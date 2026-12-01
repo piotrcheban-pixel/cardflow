@@ -16,6 +16,7 @@ import 'package:cardflow/domain/generation/generated_card.dart';
 import 'package:cardflow/domain/generation/generation_ledger.dart';
 import 'package:cardflow/domain/generation/generation_result.dart';
 import 'package:cardflow/domain/generation/generation_run.dart';
+import 'package:cardflow/domain/generation/images/image_stage_models.dart';
 import 'package:cardflow/domain/generation/outcome_counts.dart';
 import 'package:cardflow/domain/generation/replenish_stage.dart';
 
@@ -179,6 +180,7 @@ class GenerationReport {
     Map<ShortfallKind, int> shortfallReasons = const <ShortfallKind, int>{},
     List<String> understandingFailures = const <String>[],
     this.guards,
+    this.imageStage,
   }) : reasons = List<String>.unmodifiable(reasons),
        unitCoverage = List<UnitCoverage>.unmodifiable(unitCoverage),
        tokensByStage = Map<GenerationStage, TokenUsage>.unmodifiable(
@@ -224,6 +226,7 @@ class GenerationReport {
     int acceptedDuplicates = 0,
     int understandingRequests = 0,
     int crossUnitLeak = 0,
+    ImageStageReport? imageStage,
   }) {
     final List<String> reasons = <String>[];
     if (!outcome.isComplete) {
@@ -327,6 +330,7 @@ class GenerationReport {
       shortfallReasons: _shortfallReasonsOf(outcome),
       understandingFailures: understandingFailures,
       guards: outcome.guards,
+      imageStage: imageStage,
     );
   }
 
@@ -488,6 +492,11 @@ class GenerationReport {
   /// Список непустой не делает прогон исключением: карточки просто не
   /// появляются, а причина видна числом/кодом в отчёте и предпросмотре.
   final List<String> understandingFailures;
+
+  /// Отчёт стадии изображений (P8): покрытие, причины «без картинки».
+  ///
+  /// `null` — стадия не запускалась (legacy-путь/старый прогон).
+  final ImageStageReport? imageStage;
 
   /// true — заказ выполнен: этап [GenerationStage.ready], все слоты заполнены и
   /// принято не меньше запрошенного (недобор успехом не считается).

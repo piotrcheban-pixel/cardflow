@@ -24,6 +24,7 @@ import 'package:cardflow/domain/generation/generation_job.dart';
 import 'package:cardflow/domain/generation/generation_ledger.dart';
 import 'package:cardflow/domain/generation/completion_verdict.dart';
 import 'package:cardflow/domain/generation/generation_report.dart';
+import 'package:cardflow/domain/generation/images/image_stage_models.dart';
 import 'package:cardflow/domain/generation/generation_result.dart';
 import 'package:cardflow/domain/generation/generation_plan.dart';
 import 'package:cardflow/domain/generation/generation_run.dart';
@@ -1501,6 +1502,7 @@ class _RunReportSummary extends StatelessWidget {
                 ))
         : l10n.generationVerdictAuto(report.accepted);
     final int tokens = _tokensOf(report);
+    final ImageStageReport? imageStage = report.imageStage;
     return Column(
       key: const ValueKey<String>('generation-preview-report'),
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1566,8 +1568,55 @@ class _RunReportSummary extends StatelessWidget {
             text: l10n.generationReportTokens(tokens),
             color: scheme.onSurfaceVariant,
           ),
+        if (imageStage != null &&
+            imageStage.required > 0 &&
+            imageStage.withoutImage > 0)
+          _VerdictLine(
+            key: const ValueKey<String>('generation-preview-images'),
+            text: l10n.generationImageStageWithoutImage(
+              imageStage.withoutImage,
+              _imageStageReason(l10n, imageStage),
+            ),
+            color: scheme.onSurfaceVariant,
+          ),
       ],
     );
+  }
+
+  /// Главная причина «без картинки» для строки отчёта (P8).
+  static String _imageStageReason(
+    AppLocalizations l10n,
+    ImageStageReport report,
+  ) {
+    ImageStageReason? dominant;
+    var max = 0;
+    for (final MapEntry<ImageStageReason, int> entry
+        in report.reasons.entries) {
+      if (entry.value > max) {
+        max = entry.value;
+        dominant = entry.key;
+      }
+    }
+    return switch (dominant) {
+      ImageStageReason.classifierUnavailable =>
+        l10n.generationImageStageReasonClassifierUnavailable,
+      ImageStageReason.noQuery => l10n.generationImageStageReasonNoQuery,
+      ImageStageReason.rejected => l10n.generationImageStageReasonRejected,
+      ImageStageReason.generationUnavailable =>
+        l10n.generationImageStageReasonGenerationUnavailable,
+      ImageStageReason.generationFailed =>
+        l10n.generationImageStageReasonGenerationFailed,
+      ImageStageReason.generationRejected =>
+        l10n.generationImageStageReasonGenerationRejected,
+      ImageStageReason.storeFailed =>
+        l10n.generationImageStageReasonStoreFailed,
+      ImageStageReason.budgetExhausted =>
+        l10n.generationImageStageReasonBudgetExhausted,
+      ImageStageReason.searchFailed =>
+        l10n.generationImageStageReasonSearchFailed,
+      ImageStageReason.notFound ||
+      null => l10n.generationImageStageReasonNotFound,
+    };
   }
 
   /// Известная часть расхода: неизвестное слагаемое не превращается в ноль.

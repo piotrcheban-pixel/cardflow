@@ -1,0 +1,275 @@
+/// HTTP-реализация классификатора `image_required` (P8, шаг 4).
+///
+/// Отдельный LLM-вызов **до** поиска картинок, после приёмки карточек: промпт
+/// `image-stage-v1`, схема `imageStageResponseSchema`. Запрос строится тем же
+/// `buildRequest` адаптера и отправляется существующим [GenerationTransport]
+/// (таймауты, отмена, редактирование логов); ответ нормализуется
+/// [ProviderResponseNormalizer] и проверяется по схеме. Промпт карточек и
+/// конвейер приёмки не меняются.
+library;
+
+import 'package:json_schema/json_schema.dart';
+
+import 'package:cardflow/api/generation/cards_batch_engine.dart';
+import 'package:cardflow/api/generation/cards_json_extractor.dart';
+import 'package:cardflow/api/generation/image_query_normalizer.dart';
+import 'package:cardflow/api/generation/provider_result.dart';
+import 'package:cardflow/api/generation/provider_schema.dart';
+import 'package:cardflow/api/http/generation_http_client.dart';
+import 'package:cardflow/api/http/retry_policy.dart';
+import 'package:cardflow/api/prompts/image_stage_prompt.dart';
+import 'package:cardflow/api/providers/generation_adapters.dart';
+import 'package:cardflow/api/providers/generation_provider_adapter.dart';
+import 'package:cardflow/domain/generation/api_key_store.dart';
+import 'package:cardflow/domain/generation/card_image_kind.dart';
+import 'package:cardflow/domain/generation/generation_error.dart';
+import 'package:cardflow/domain/generation/generation_provider.dart';
+import 'package:cardflow/domain/generation/images/image_stage_models.dart';
+import 'package:cardflow/domain/generation/images/image_stage_ports.dart';
+import 'package:cardflow/domain/generation/provider_account.dart';
+import 'package:cardflow/domain/generation/provider_protocol.dart';
+import 'package:cardflow/domain/generation/schema_compat_profile.dart';
+
+/// Схема ответа классификатора под протокол аккаунта.
+Map<String, Object?> imageStageSchemaFor(ProviderSchemaFlavor flavor) =>
+    projectCardSchema(flavor, canonicalSchema: imageStageResponseSchema);
+
+/// Классификатор `image_required` поверх адаптеров и транспорта.
+class HttpImageRequirementClassifier implements ImageRequirementClassifier {
+  /// Создаёт классификатор.
+  HttpImageRequirementClassifier({
+    required this.transport,
+    required this.apiKeyStore,
+    this.adapters = generationAdapters,
+    this.normalizer = const ProviderResponseNormalizer(),
+    this.extractor = const CardsJsonExtractor(),
+    this.maxOutputTokens = 4096,
+    RetryPolicy? retryPolicy,
+    Future<void> Function(Duration duration)? delay,
+    SchemaCompatProfile? compat,
+  }) : retryPolicy = retryPolicy ?? RetryPolicy(),
+       delay = delay ?? Future<void>.delayed,
+       compat = compat ?? SchemaCompatProfile();
+
+  /// Транспорт запросов провайдера.
+  final GenerationTransport transport;
+
+  /// Хранилище ключей API по аккаунтам.
+  final ApiKeyStore apiKeyStore;
+
+  /// Адаптеры провайдеров.
+  final List<GenerationProviderAdapter> adapters;
+
+  /// Нормализация ответа адаптера.
+  final ProviderResponseNormalizer normalizer;
+
+  /// Извлекатель JSON из текста ответа.
+  final CardsJsonExtractor extractor;
+
+  /// Лимит вывода одного запроса классификатора.
+  final int maxOutputTokens;
+
+  /// Политика повторов (`Retry-After`, 5xx, таймаут).
+  final RetryPolicy retryPolicy;
+
+  /// Пауза перед повтором (инжектируется в тестах).
+  final Future<void> Function(Duration duration) delay;
+
+  /// Память о совместимости strict-схемы на прогон.
+  final SchemaCompatProfile compat;
+
+  @override
+  Future<List<ImageRequirement>> classify(
+    List<ImageClassifyCard> cards, {
+    required ProviderAccount account,
+  }) async {
+    if (cards.isEmpty) return const <ImageRequirement>[];
+    final GenerationProviderAdapter adapter = _adapterFor(account.protocol);
+    final String apiKey = await apiKeyStore.read(account.id) ?? '';
+    final bool tolerantFallback =
+        account.protocol == ProviderProtocol.openaiCompletions;
+    final bool strictKnownRejected =
+        tolerantFallback &&
+        compat.isRejected(
+          provider: account.protocol.name,
+          model: account.modelId,
+          schema: imageStagePromptVersion,
+          rung: SchemaCompatRung.strictSchema,
+        );
+    final List<({bool strictSchema, bool sendMaxTokens})> rungs =
+        <({bool strictSchema, bool sendMaxTokens})>[
+          if (!strictKnownRejected) (strictSchema: true, sendMaxTokens: true),
+          if (tolerantFallback) (strictSchema: false, sendMaxTokens: true),
+          if (tolerantFallback) (strictSchema: false, sendMaxTokens: false),
+        ];
+    GenerationException? lastError;
+    for (final ({bool strictSchema, bool sendMaxTokens}) rung in rungs) {
+      final ProviderRequest request = adapter.buildRequest(
+        apiKey: apiKey,
+        model: account.modelId,
+        systemPrompt: imageStageSystemPrompt,
+        userContent: buildImageStageUserContent(cards),
+        maxOutputTokens: maxOutputTokens,
+        baseUrl: account.baseUrl,
+        strictSchema: rung.strictSchema,
+        sendMaxTokens: rung.sendMaxTokens,
+        responseSchema: imageStageSchemaFor(_flavorOf(account.protocol)),
+      );
+      var retry = 1;
+      while (true) {
+        try {
+          final Map<String, Object?> json = await transport.postJson(request);
+          final ProviderResult result = normalizer.normalize(adapter, json);
+          if (result.isTruncated) {
+            throw const GenerationException(
+              GenerationErrorCode.truncated,
+              details: 'Ответ классификатора оборван по лимиту вывода',
+            );
+          }
+          if (result.isError) {
+            throw GenerationException(
+              result.rawError ?? GenerationErrorCode.invalidResponse,
+              details: result.detail,
+            );
+          }
+          return _parse(
+            result.content,
+            cards,
+            tolerant:
+                tolerantFallback &&
+                account.protocol == ProviderProtocol.openaiCompletions,
+          );
+        } on GenerationException catch (error) {
+          lastError = error;
+          if (error.code == GenerationErrorCode.cancelled) rethrow;
+          if (tolerantFallback &&
+              error.code == GenerationErrorCode.badRequest) {
+            if (rung.strictSchema) {
+              compat.rememberRejected(
+                provider: account.protocol.name,
+                model: account.modelId,
+                schema: imageStagePromptVersion,
+                rung: SchemaCompatRung.strictSchema,
+              );
+            }
+            break;
+          }
+          final RetryDecision decision = retryPolicy.decide(
+            attempt: retry,
+            statusCode: CardsBatchEngine.statusFor(error.code),
+            isTimeout: error.code == GenerationErrorCode.timeout,
+            isConnectionError: error.code == GenerationErrorCode.network,
+            retryAfter: error.retryAfter,
+          );
+          if (!decision.shouldRetry) rethrow;
+          await delay(decision.delay);
+          retry++;
+        }
+      }
+    }
+    throw lastError ??
+        const GenerationException(GenerationErrorCode.invalidResponse);
+  }
+
+  /// Разбирает и валидирует решения классификатора.
+  List<ImageRequirement> _parse(
+    String content,
+    List<ImageClassifyCard> cards, {
+    required bool tolerant,
+  }) {
+    final Object? decoded = extractor.decode(content, tolerant: tolerant);
+    final JsonSchema schema = JsonSchema.create(imageStageResponseSchema);
+    if (!schema.validate(decoded).isValid) {
+      throw const GenerationException(
+        GenerationErrorCode.invalidResponse,
+        details: 'Ответ классификатора не по схеме image-stage-v1',
+      );
+    }
+    final Map<String, Object?> root = decoded! as Map<String, Object?>;
+    final List<Object?> rawDecisions = root['decisions']! as List<Object?>;
+    if (rawDecisions.length != cards.length) {
+      throw GenerationException(
+        GenerationErrorCode.invalidResponse,
+        details:
+            'Классификатор вернул ${rawDecisions.length} решений '
+            'на ${cards.length} карточек',
+      );
+    }
+    final Map<int, Map<String, Object?>> byIndex =
+        <int, Map<String, Object?>>{};
+    for (final Object? raw in rawDecisions) {
+      final Map<String, Object?> item = raw! as Map<String, Object?>;
+      final int index = item['index']! as int;
+      if (index < 0 || index >= cards.length || byIndex.containsKey(index)) {
+        throw GenerationException(
+          GenerationErrorCode.invalidResponse,
+          details: 'Некорректный index решения классификатора: $index',
+        );
+      }
+      byIndex[index] = item;
+    }
+    if (byIndex.length != cards.length) {
+      throw const GenerationException(
+        GenerationErrorCode.invalidResponse,
+        details: 'Классификатор пропустил карточки',
+      );
+    }
+    return <ImageRequirement>[
+      for (var index = 0; index < cards.length; index++)
+        _requirementOf(byIndex[index]!, cards[index]),
+    ];
+  }
+
+  /// Решение по одной карточке с нормализацией запроса/вида.
+  ImageRequirement _requirementOf(
+    Map<String, Object?> raw,
+    ImageClassifyCard card,
+  ) {
+    final bool required = raw['image_needed'] == true;
+    final String? reason = raw['reason'] is String
+        ? (raw['reason']! as String).trim()
+        : null;
+    if (!required) {
+      return ImageRequirement.notRequired(reason: reason);
+    }
+    final GeneratedCardImageKind kind =
+        GeneratedCardImageKind.tryParse(raw['kind']) ??
+        GeneratedCardImageKind.photo;
+    final NormalizedImageSpec spec = normalizeImageSpec(
+      image: <String, Object?>{
+        'query': raw['query'],
+        'fallback_query': raw['fallback_query'],
+        'kind': kind.wireName,
+      },
+      front: card.front,
+      back: card.back,
+    );
+    return ImageRequirement(
+      imageRequired: true,
+      reason: reason,
+      query: spec.query,
+      fallbackQuery: spec.fallbackQuery,
+      kind: spec.kind,
+    );
+  }
+
+  GenerationProviderAdapter _adapterFor(ProviderProtocol protocol) {
+    final GenerationProvider provider = protocol.adapterProvider;
+    for (final GenerationProviderAdapter adapter in adapters) {
+      if (adapter.provider == provider) return adapter;
+    }
+    throw ArgumentError.value(
+      provider,
+      'protocol',
+      'Нет адаптера для протокола провайдера',
+    );
+  }
+
+  static ProviderSchemaFlavor _flavorOf(ProviderProtocol protocol) =>
+      switch (protocol) {
+        ProviderProtocol.openai ||
+        ProviderProtocol.openaiCompletions => ProviderSchemaFlavor.openAi,
+        ProviderProtocol.geminiGenerateContent => ProviderSchemaFlavor.gemini,
+        ProviderProtocol.anthropicMessages => ProviderSchemaFlavor.anthropic,
+      };
+}

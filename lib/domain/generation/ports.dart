@@ -58,6 +58,16 @@ abstract interface class CardSink {
   Future<void> save(GeneratedCard card, {required int batchIndex});
 }
 
+/// Порт обновления черновика **после** стадии изображений (P8).
+///
+/// Первый проход пишет принятое в [CardSink] до поиска картинок; после стадии
+/// черновик нужно переписать с локальными путями изображений, иначе импорт
+/// прочитает старую версию без картинок.
+abstract interface class CardImageSink {
+  /// Обновляет JSON черновика [card] (ключ — `run_id` + `content_hash`).
+  Future<void> updateImages(GeneratedCard card);
+}
+
 /// Порт прогресса прогона: этап и текущая бухгалтерия.
 ///
 /// Этапы не знают про UI: экран получает события через адаптер и сам решает,

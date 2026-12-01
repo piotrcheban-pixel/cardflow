@@ -18,6 +18,8 @@ import 'package:cardflow/api/images/image_search_service.dart';
 import 'package:cardflow/api/models/model_capability_service.dart';
 import 'package:cardflow/api/providers/generation_adapters.dart';
 import 'package:cardflow/api/parsers/file_parsing_service.dart';
+import 'package:cardflow/api/generation/http_image_requirement_classifier.dart';
+import 'package:cardflow/api/generation/image_stage_verifier.dart';
 import 'package:cardflow/api/parsers/parser_diagnostics.dart';
 import 'package:cardflow/data/cards/card_image_refresher.dart';
 import 'package:cardflow/data/cards/drift_card_media_repository.dart';
@@ -32,7 +34,9 @@ import 'package:cardflow/data/generation/drift_generation_job_repository.dart';
 import 'package:cardflow/data/generation/drift_generation_run_store.dart';
 import 'package:cardflow/data/generation/drift_generation_settings_store.dart';
 import 'package:cardflow/data/generation/drift_knowledge_map_cache.dart';
+import 'package:cardflow/data/generation/image_stage_store.dart';
 import 'package:cardflow/domain/generation/generation_path.dart';
+import 'package:cardflow/domain/generation/images/image_stage.dart';
 import 'package:cardflow/domain/generation/model_capability_cache.dart';
 import 'package:cardflow/domain/generation/token_calibration.dart';
 import 'package:cardflow/data/generation/drift_model_capability_cache.dart';
@@ -524,6 +528,18 @@ final generationUsesV3Provider = Provider<bool>((Ref ref) {
 /// (`GenerationPipeline.pipelineV3`).
 final generationV3PathProvider = Provider<GenerationV3Path>((ref) {
   final AppDatabase database = ref.watch(appDatabaseProvider);
+  // P8: стадия изображений после приёмки, до импорта. Классификатор —
+  // отдельный LLM-вызов `image-stage-v1`; генерация не подключена (нет
+  // провайдера с image-выходом) — причина честно попадает в отчёт.
+  final ImageStage imageStage = ImageStage(
+    classifier: HttpImageRequirementClassifier(
+      transport: ref.watch(generationHttpClientProvider),
+      apiKeyStore: ref.watch(apiKeyStoreProvider),
+    ),
+    finder: ref.watch(cardImageFinderProvider),
+    verifier: const StrictImageVerifier(),
+    store: DriftImageStageStore(ref.watch(mediaStoreProvider)),
+  );
   final GenerationV3PathRunner runner = GenerationV3PathRunner(
     apiKeyStore: ref.watch(apiKeyStoreProvider),
     transport: ref.watch(generationHttpClientProvider),
@@ -555,6 +571,7 @@ final generationV3PathProvider = Provider<GenerationV3Path>((ref) {
           );
       return result.importedCards;
     },
+    imageStage: imageStage,
   );
   return runner.run;
 });

@@ -1834,6 +1834,72 @@ abstract class AppLocalizations {
   /// **'Часть материала не удалось понять: фрагментов {count}'**
   String generationUnderstandingFailed(int count);
 
+  /// P8: сколько карточек image_required=true осталось без картинки и почему.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без картинки: {count} ({reason})'**
+  String generationImageStageWithoutImage(int count, String reason);
+
+  /// P8: поиск не нашёл картинку.
+  ///
+  /// In ru, this message translates to:
+  /// **'нет подходящей'**
+  String get generationImageStageReasonNotFound;
+
+  /// P8: провайдер не поддерживает генерацию изображений.
+  ///
+  /// In ru, this message translates to:
+  /// **'генерация недоступна'**
+  String get generationImageStageReasonGenerationUnavailable;
+
+  /// P8: генератор не дал картинку.
+  ///
+  /// In ru, this message translates to:
+  /// **'генерация не удалась'**
+  String get generationImageStageReasonGenerationFailed;
+
+  /// P8: сгенерированная картинка отклонена проверкой.
+  ///
+  /// In ru, this message translates to:
+  /// **'сгенерированная не прошла проверку'**
+  String get generationImageStageReasonGenerationRejected;
+
+  /// P8: найденная картинка отклонена проверкой.
+  ///
+  /// In ru, this message translates to:
+  /// **'не прошла проверку'**
+  String get generationImageStageReasonRejected;
+
+  /// P8: локальная запись картинки не удалась.
+  ///
+  /// In ru, this message translates to:
+  /// **'не удалось сохранить файл'**
+  String get generationImageStageReasonStoreFailed;
+
+  /// P8: суммарный бюджет времени поиска закончился.
+  ///
+  /// In ru, this message translates to:
+  /// **'бюджет поиска исчерпан'**
+  String get generationImageStageReasonBudgetExhausted;
+
+  /// P8: источник поиска вернул ошибку.
+  ///
+  /// In ru, this message translates to:
+  /// **'поиск недоступен'**
+  String get generationImageStageReasonSearchFailed;
+
+  /// P8: LLM-классификатор image_required не ответил.
+  ///
+  /// In ru, this message translates to:
+  /// **'классификатор недоступен'**
+  String get generationImageStageReasonClassifierUnavailable;
+
+  /// P8: классификатор сказал «нужна», но query пуст.
+  ///
+  /// In ru, this message translates to:
+  /// **'модель не дала запрос'**
+  String get generationImageStageReasonNoQuery;
+
   /// Режим выбора пути генерации (авто / новый путь / прежний путь).
   ///
   /// In ru, this message translates to:

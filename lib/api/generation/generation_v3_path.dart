@@ -48,6 +48,7 @@ import 'package:cardflow/domain/generation/generation_report.dart';
 import 'package:cardflow/domain/generation/dedup_mark.dart';
 import 'package:cardflow/domain/generation/generation_result.dart';
 import 'package:cardflow/domain/generation/generation_run.dart';
+import 'package:cardflow/domain/generation/images/image_stage.dart';
 import 'package:cardflow/domain/generation/model_profile.dart';
 import 'package:cardflow/domain/generation/ports.dart';
 import 'package:cardflow/domain/generation/provider_account.dart';
@@ -78,6 +79,7 @@ class GenerationV3PathRunner {
     this.mapOutputTokens = kDefaultMapOutputTokens,
     this.outputTokensPerCard = kDefaultOutputTokensPerCard,
     this.deckCards,
+    this.imageStage,
     this.promptVersions = const <String, String>{
       'understanding': understandingPromptVersion,
       'generating': cardsPromptVersion,
@@ -118,6 +120,9 @@ class GenerationV3PathRunner {
   /// Карточки целевой колоды для этапа Dedup (срез 13): пара «уже в колоде»
   /// ловится до импорта. `null` — сверка идёт только внутри прогона.
   final DeckCardsLoader? deckCards;
+
+  /// Стадия изображений (P8): после приёмки, до импорта.
+  final ImageStage? imageStage;
 
   /// Версии промптов по этапам (в журнал и отчёт).
   final Map<String, String> promptVersions;
@@ -210,6 +215,8 @@ class GenerationV3PathRunner {
         promptVersions: promptVersions,
         outputTokensPerCard: outputTokensPerCard,
         deckCards: deckCards,
+        imageStage: imageStage,
+        imageSink: sink,
       );
 
       final Document? document = documentOf(request);

@@ -9,6 +9,7 @@ import 'package:cardflow/domain/generation/generation_ledger.dart';
 import 'package:cardflow/domain/generation/generation_report.dart';
 import 'package:cardflow/domain/generation/generation_result.dart';
 import 'package:cardflow/domain/generation/generation_run.dart';
+import 'package:cardflow/domain/generation/images/image_stage_models.dart';
 import 'package:cardflow/domain/generation/replenish_stage.dart';
 import 'package:cardflow/domain/text/parsed_document.dart';
 import 'package:cardflow/ui/generation/generation_preview_screen.dart';
@@ -31,6 +32,7 @@ void main() {
   GenerationReport reportOf({
     List<String> understandingFailures = const <String>[],
     int? materialCapacity,
+    ImageStageReport? imageStage,
   }) => GenerationReport(
     requested: 8,
     accepted: 6,
@@ -57,6 +59,7 @@ void main() {
       ShortfallKind.exhaustedMaterial: 2,
     },
     understandingFailures: understandingFailures,
+    imageStage: imageStage,
   );
 
   GenerationRunResult resultWith({GenerationReport? report}) =>
@@ -140,6 +143,56 @@ void main() {
       find.byKey(const ValueKey<String>('generation-preview-verdict')),
       findsNothing,
       reason: 'с отчётом вердикт не источник чисел',
+    );
+  });
+
+  testWidgets('P8: «Без картинки: N (причина)» видно в отчёте', (tester) async {
+    await pumpPreview(
+      tester,
+      resultWith(
+        report: reportOf(
+          imageStage: ImageStageReport(
+            entries: const <ImageStageEntry>[
+              ImageStageEntry(
+                index: 0,
+                status: ImageStageStatus.ready,
+                required: true,
+                source: ImageStageImageSource.search,
+                hadImageBefore: false,
+              ),
+              ImageStageEntry(
+                index: 1,
+                status: ImageStageStatus.ready,
+                required: true,
+                source: ImageStageImageSource.generation,
+                hadImageBefore: false,
+              ),
+              ImageStageEntry(
+                index: 2,
+                status: ImageStageStatus.failed,
+                required: true,
+                reason: ImageStageReason.generationUnavailable,
+                hadImageBefore: false,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final l10n = l10nOf(tester);
+
+    expect(
+      find.byKey(const ValueKey<String>('generation-preview-images')),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        l10n.generationImageStageWithoutImage(
+          1,
+          l10n.generationImageStageReasonGenerationUnavailable,
+        ),
+      ),
+      findsOneWidget,
     );
   });
 

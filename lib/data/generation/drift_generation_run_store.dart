@@ -199,6 +199,35 @@ class DriftGenerationRunStore {
     }
   }
 
+  /// Обновляет JSON черновика после стадии изображений (P8).
+  ///
+  /// Ключ — (`runId`, `contentHash`): `front`/`back` не меняются, поэтому хеш
+  /// стабилен. Отсутствие строки — ошибка проводки (карточка должна быть
+  /// записана до стадии), а не «тихая» потеря картинки.
+  Future<void> updateDraftImages(String runId, GeneratedCard card) async {
+    try {
+      final String contentHash = draftContentHashOf(card);
+      final int updated =
+          await (database.update(database.cardDrafts)..where(
+                ($CardDraftsTable table) =>
+                    table.runId.equals(runId) &
+                    table.contentHash.equals(contentHash),
+              ))
+              .write(
+                CardDraftsCompanion(
+                  cardJson: Value<String>(
+                    jsonEncode(encodeGeneratedCardJson(card)),
+                  ),
+                ),
+              );
+      if (updated == 0) {
+        throw StateError('Черновик не найден: $runId/$contentHash');
+      }
+    } on Object catch (error) {
+      throw _storageError('update card draft images', error);
+    }
+  }
+
   /// Сохраняет колоду результата (после импорта).
   Future<void> saveDeckId(
     String runId,
@@ -500,7 +529,7 @@ class DriftGenerationRunStore {
 ///
 /// Сбой на любом батче не теряет предыдущие: каждая карточка записана своей
 /// строкой в момент принятия (`ARCH §3.5`), а не в память до конца прогона.
-class GenerationRunCardSink implements CardSink {
+class GenerationRunCardSink implements CardSink, CardImageSink {
   /// Создаёт приёмник принятых карточек прогона [runId].
   GenerationRunCardSink({
     required this.store,
@@ -520,5 +549,10 @@ class GenerationRunCardSink implements CardSink {
   @override
   Future<void> save(GeneratedCard card, {required int batchIndex}) {
     return store.saveDraft(runId, card, batchIndex: batchIndex, now: clock());
+  }
+
+  @override
+  Future<void> updateImages(GeneratedCard card) {
+    return store.updateDraftImages(runId, card);
   }
 }

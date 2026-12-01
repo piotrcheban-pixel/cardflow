@@ -1103,6 +1103,47 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String generationImageStageWithoutImage(int count, String reason) {
+    return 'Без картинки: $count ($reason)';
+  }
+
+  @override
+  String get generationImageStageReasonNotFound => 'нет подходящей';
+
+  @override
+  String get generationImageStageReasonGenerationUnavailable =>
+      'генерация недоступна';
+
+  @override
+  String get generationImageStageReasonGenerationFailed =>
+      'генерация не удалась';
+
+  @override
+  String get generationImageStageReasonGenerationRejected =>
+      'сгенерированная не прошла проверку';
+
+  @override
+  String get generationImageStageReasonRejected => 'не прошла проверку';
+
+  @override
+  String get generationImageStageReasonStoreFailed =>
+      'не удалось сохранить файл';
+
+  @override
+  String get generationImageStageReasonBudgetExhausted =>
+      'бюджет поиска исчерпан';
+
+  @override
+  String get generationImageStageReasonSearchFailed => 'поиск недоступен';
+
+  @override
+  String get generationImageStageReasonClassifierUnavailable =>
+      'классификатор недоступен';
+
+  @override
+  String get generationImageStageReasonNoQuery => 'модель не дала запрос';
+
+  @override
   String get settingsGenerationPipelineV3Title => 'Путь генерации';
 
   @override

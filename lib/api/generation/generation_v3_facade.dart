@@ -35,6 +35,8 @@ import 'package:cardflow/domain/generation/generated_card.dart';
 import 'package:cardflow/domain/generation/generation_report.dart';
 import 'package:cardflow/domain/generation/generation_result.dart';
 import 'package:cardflow/domain/generation/generation_run.dart';
+import 'package:cardflow/domain/generation/images/image_stage.dart';
+import 'package:cardflow/domain/generation/images/image_stage_models.dart';
 import 'package:cardflow/domain/generation/knowledge_map.dart';
 import 'package:cardflow/domain/generation/model_profile.dart';
 import 'package:cardflow/domain/generation/ports.dart';
@@ -114,6 +116,8 @@ class GenerationV3Facade {
     this.outputTokensPerCard = kDefaultOutputTokensPerCard,
     this.matcher = const SemanticMatcher(),
     this.deckCards,
+    this.imageStage,
+    this.imageSink,
   });
 
   /// Этап Generation (партии карточек поверх `LlmPort`).
@@ -149,6 +153,12 @@ class GenerationV3Facade {
   /// Карточки целевой колоды для сверки «уже в колоде» перед первым запросом;
   /// `null` — только внутрипрогонная сверка.
   final DeckCardsLoader? deckCards;
+
+  /// Стадия изображений (P8): после приёмки, до импорта; `null` — без картинок.
+  final ImageStage? imageStage;
+
+  /// Обновление черновиков путями картинок после стадии; `null` — не обновлять.
+  final CardImageSink? imageSink;
 
   /// Запускает прогон: материал или тема → карточки в колоде + отчёт.
   ///
@@ -211,6 +221,13 @@ class GenerationV3Facade {
         : (gated.generation?.acceptedCards.length ?? 0);
     await _persist(accepted.skip(alreadyWritten).toList(), _batchOfUnit(plan));
 
+    // P8: стадия изображений — после приёмки и записи черновиков, до импорта.
+    // Сбой стадии не отменяет импорт: карточки сохраняются без картинок, а
+    // причина видна в отчёте.
+    final ImageStageOutcome? images = await _runImageStage(runId, accepted);
+    final List<GeneratedCard> finalCards = images?.cards ?? accepted;
+    if (images != null) await _updateDraftImages(images.cards);
+
     final GenerationReport report = GenerationReport.fromReplenish(
       plan: plan,
       outcome: outcome,
@@ -222,13 +239,14 @@ class GenerationV3Facade {
       // Уровни отложенных дублей — из каскада, а не из пометок принятых:
       // помеченных дублей в принятом больше нет (срез 16).
       duplicatesByLevel: deduper.levels,
-      acceptedCards: accepted,
+      acceptedCards: finalCards,
       // Срез 15 (L230): заблокированные гейтом карточки несут `unit_id` и
       // входят в произведённое единицы — иначе знаменатель per-unit занижен.
       blockedCards: gated.blocked,
       duplicateMarked: 0,
       blocked: gated.blocked.length,
       understandingRequests: understood.requests,
+      imageStage: images?.report,
     );
     final int imported = importer == null ? 0 : await importer!(runId);
     return GenerationV3Run(
@@ -236,7 +254,7 @@ class GenerationV3Facade {
       map: map,
       plan: plan,
       report: report,
-      acceptedCards: List<GeneratedCard>.unmodifiable(accepted),
+      acceptedCards: List<GeneratedCard>.unmodifiable(finalCards),
       blockedCards: List<GeneratedCard>.unmodifiable(gated.blocked),
       imported: imported,
       dedup: DedupReport(pairs: deduper.pairs),
@@ -396,6 +414,55 @@ class GenerationV3Facade {
       }
     }
     return index;
+  }
+
+  /// Стадия изображений после приёмки: сбой не отменяет импорт.
+  ///
+  /// Возвращает `null`, если стадия не подключена или карточек нет. При
+  /// исключении стадии отчёт честно помечает все карточки `classifierUnavailable`
+  /// — карточки импортируются без картинок.
+  Future<ImageStageOutcome?> _runImageStage(
+    String runId,
+    List<GeneratedCard> cards,
+  ) async {
+    final ImageStage? stage = imageStage;
+    if (stage == null || cards.isEmpty) return null;
+    try {
+      return await stage.run(cards, runId: runId, account: engine.account);
+    } on Object {
+      return ImageStageOutcome(
+        cards: cards,
+        report: ImageStageReport(
+          entries: <ImageStageEntry>[
+            for (var index = 0; index < cards.length; index++)
+              ImageStageEntry(
+                index: index,
+                status: ImageStageStatus.failed,
+                classified: false,
+                reason: ImageStageReason.classifierUnavailable,
+                hadImageBefore: cards[index].hasImages,
+              ),
+          ],
+        ),
+      );
+    }
+  }
+
+  /// Переписывает черновики принятых карточек с локальными путями картинок.
+  ///
+  /// Сбой обновления не отменяет импорт: карточка сохранится без картинки
+  /// (черновик останется прежним), как и при любом сбое медиа (ADR-059).
+  Future<void> _updateDraftImages(List<GeneratedCard> cards) async {
+    final CardImageSink? target = imageSink;
+    if (target == null) return;
+    for (final GeneratedCard card in cards) {
+      try {
+        await target.updateImages(card);
+      } on Object {
+        // Черновик не обновился — импорт прочитает карточку без картинки.
+        // Это потеря иллюстрации, а не карточки (ADR-059).
+      }
+    }
   }
 
   Future<void> _persist(
