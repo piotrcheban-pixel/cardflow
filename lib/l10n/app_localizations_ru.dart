@@ -1111,16 +1111,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get generationImageStageReasonNotFound => 'нет подходящей';
 
   @override
-  String get generationImageStageReasonGenerationUnavailable =>
-      'генерация недоступна';
-
-  @override
-  String get generationImageStageReasonGenerationFailed =>
-      'генерация не удалась';
-
-  @override
-  String get generationImageStageReasonGenerationRejected =>
-      'сгенерированная не прошла проверку';
+  String get generationImageStageReasonNone => 'картинка не нужна';
 
   @override
   String get generationImageStageReasonRejected => 'не прошла проверку';

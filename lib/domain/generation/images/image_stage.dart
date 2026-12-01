@@ -1,14 +1,14 @@
-/// Стадия изображений P8: после приёмки карточек, до импорта.
+/// Стадия изображений P8.1: после приёмки карточек, до импорта.
 ///
-/// Цепочка: классификация `image_required` → объект и тип визуализации →
-/// поиск → проверка → генерация при провале (если провайдер умеет) → иначе
-/// карточка без картинки с причиной в отчёте. Стадия батчевая и best effort:
-/// сбой одной карточки/классификатора не отменяет импорт.
+/// Цепочка: стратегия `concrete | abstract | none` → объект и тип визуализации
+/// → поиск → проверка. `none` — нормальный результат: карточка без картинки.
+/// `concrete` ищет реальное фото/схему, `abstract` — любое релевантное
+/// изображение (диаграмма/метафора/иллюстрация); тип не ограничивается.
+/// Синтетических заглушек нет: не нашли — карточка без картинки.
 ///
-/// Арифметика п.6 задания проверяется `image_stage_test`: 10 карточек
-/// `image_required=true`, поиск даёт 6, 2 не проходят проверку → 4 проверенных,
-/// генерация закрывает 5 из оставшихся 6 → 9/10 = 0.90; без генерации —
-/// 4/10 = 0.40 (ожидаемый провал, а не успех).
+/// Стратегия может уже быть у карточки (`GeneratedCard.imageStrategy`), иначе
+/// её определяет классификатор батчами. Сбой одной карточки/батча не отменяет
+/// остальные и не блокирует импорт.
 library;
 
 import 'dart:math' as math;
@@ -18,6 +18,7 @@ import 'package:cardflow/domain/generation/generated_card.dart';
 import 'package:cardflow/domain/generation/generated_card_image.dart';
 import 'package:cardflow/domain/generation/images/image_stage_models.dart';
 import 'package:cardflow/domain/generation/images/image_stage_ports.dart';
+import 'package:cardflow/domain/generation/images/image_strategy.dart';
 import 'package:cardflow/domain/generation/provider_account.dart';
 
 /// Оркестратор стадии изображений.
@@ -28,13 +29,12 @@ class ImageStage {
     required this.finder,
     required this.verifier,
     required this.store,
-    this.generator,
     this.policy = const ImageStagePolicy(),
     DateTime Function()? now,
   }) : now = now ?? DateTime.now;
 
-  /// Классификатор `image_required` (production — LLM-вызов).
-  final ImageRequirementClassifier classifier;
+  /// Классификатор стратегии (production — LLM-вызов `image-stage-v1`).
+  final ImageStrategyClassifier classifier;
 
   /// Поиск иллюстрации (существующая цепочка провайдеров).
   final CardImageFinder finder;
@@ -44,9 +44,6 @@ class ImageStage {
 
   /// Локальное хранилище картинок (путь, не URL).
   final ImageStageStore store;
-
-  /// Генерация как fallback; `null` — провайдер не поддерживает.
-  final ImageGenerator? generator;
 
   /// Политика батчей/конкурентности/бюджета.
   final ImageStagePolicy policy;
@@ -63,15 +60,29 @@ class ImageStage {
     final List<GeneratedCard> updated = List<GeneratedCard>.of(cards);
     final Map<int, ImageStageEntry> entries = <int, ImageStageEntry>{};
 
-    // 1. Карточки, у которых картинка уже есть, не трогаем: стадия не должна
-    // дублировать/перезаписывать ручные изображения.
+    // 1. Карточки с готовой картинкой не трогаем; стратегии, уже заданные
+    // карточкой, не переспрашиваем у классификатора.
     final List<int> toClassify = <int>[];
+    final Map<int, ImageStrategyDecision> decisions =
+        <int, ImageStrategyDecision>{};
     for (var index = 0; index < cards.length; index++) {
-      if (cards[index].hasImages) {
+      final GeneratedCard card = cards[index];
+      if (card.hasImages) {
         entries[index] = ImageStageEntry(
           index: index,
           status: ImageStageStatus.alreadyHasImage,
           hadImageBefore: true,
+          strategy: card.imageStrategy,
+        );
+        continue;
+      }
+      final ImageStrategy? preset = card.imageStrategy;
+      if (preset != null) {
+        decisions[index] = ImageStrategyDecision(
+          strategy: preset,
+          query: card.imageQuery,
+          fallbackQuery: card.imageFallbackQuery,
+          kind: card.imageKind,
         );
       } else {
         toClassify.add(index);
@@ -79,7 +90,6 @@ class ImageStage {
     }
 
     // 2. Классификация батчами. Сбой батча не валит остальные.
-    final Map<int, ImageRequirement> decisions = <int, ImageRequirement>{};
     final int batchSize = math.max(1, policy.classifyBatchSize);
     for (var start = 0; start < toClassify.length; start += batchSize) {
       final int end = math.min(start + batchSize, toClassify.length);
@@ -95,7 +105,7 @@ class ImageStage {
           ),
       ];
       try {
-        final List<ImageRequirement> result = await classifier.classify(
+        final List<ImageStrategyDecision> result = await classifier.classify(
           batch,
           account: account,
         );
@@ -121,17 +131,23 @@ class ImageStage {
       }
     }
 
-    // 3. Решения «картинка не нужна» фиксируются сразу; «нужна» — в очередь
-    // поиска с проверкой, что запрос вообще есть.
+    // 3. `none` фиксируется сразу; `concrete`/`abstract` — в очередь поиска,
+    // только если классификатор дал запрос.
     final List<_ImageJob> jobs = <_ImageJob>[];
     for (final int index in decisions.keys) {
-      final ImageRequirement decision = decisions[index]!;
-      if (!decision.imageRequired) {
+      final ImageStrategyDecision decision = decisions[index]!;
+      // Стратегия — часть карточки (уходит в черновик v2), даже если картинки
+      // не будет.
+      updated[index] = updated[index].copyWith(
+        imageStrategy: decision.strategy,
+      );
+      if (decision.strategy == ImageStrategy.none) {
         entries[index] = ImageStageEntry(
           index: index,
-          status: ImageStageStatus.notRequired,
-          required: false,
-          hadImageBefore: cards[index].hasImages,
+          status: ImageStageStatus.noImageNeeded,
+          strategy: ImageStrategy.none,
+          reason: ImageStageReason.strategyNone,
+          hadImageBefore: false,
         );
         continue;
       }
@@ -140,18 +156,17 @@ class ImageStage {
         entries[index] = ImageStageEntry(
           index: index,
           status: ImageStageStatus.failed,
-          required: true,
+          strategy: decision.strategy,
           reason: ImageStageReason.noQuery,
           hadImageBefore: false,
         );
         continue;
       }
-      jobs.add(_ImageJob(index: index, requirement: decision, query: query));
+      jobs.add(_ImageJob(index: index, decision: decision, query: query));
     }
     jobs.sort((_ImageJob a, _ImageJob b) => a.index.compareTo(b.index));
 
-    // 4. Поиск/генерация: параллельно, с суммарным бюджетом времени поиска.
-    final bool generatorAvailable = generator?.isAvailableFor(account) ?? false;
+    // 4. Поиск: параллельно, с суммарным бюджетом времени.
     final int workers = math.max(
       1,
       math.min(math.max(1, policy.searchConcurrency), jobs.length),
@@ -166,100 +181,54 @@ class ImageStage {
         if (nextJob >= jobs.length) return;
         final _ImageJob job = jobs[nextJob++];
         final GeneratedCard card = updated[job.index];
-        final DateTime startedAt = now();
         if (!searchEnabled || spent >= policy.searchBudget) {
           entries[job.index] = _failed(job, ImageStageReason.budgetExhausted);
           continue;
         }
-
+        final DateTime startedAt = now();
         GeneratedCardImage? found;
         ImageStageReason reason = ImageStageReason.notFound;
         try {
           found = await finder.findImage(
             job.query,
-            fallbackQuery: job.requirement.fallbackQuery,
-            kind: job.requirement.kind,
+            fallbackQuery: job.decision.fallbackQuery,
+            kind: job.decision.kind,
           );
         } on Object {
           reason = ImageStageReason.searchFailed;
         } finally {
           spent += now().difference(startedAt);
         }
-
-        if (found != null) {
-          final ImageVerification verification = verifier.verify(card, found);
-          if (verification.accepted) {
-            final ImageStageEntry ready = await _storeAndAttach(
-              runId: runId,
-              job: job,
-              source: ImageStageImageSource.search,
-              image: found,
-              updated: updated,
-            );
-            if (ready.status == ImageStageStatus.ready) {
-              entries[job.index] = ready;
-              continue;
-            }
-            // Файл не записался: генерация не поможет (та же файловая
-            // система), карточка остаётся без картинки с точной причиной.
-            entries[job.index] = _failed(job, ImageStageReason.storeFailed);
-            continue;
-          } else {
-            reason = ImageStageReason.rejected;
-          }
-        }
-
-        // Fallback-генерация: только если провайдер её поддерживает.
-        if (!generatorAvailable) {
-          entries[job.index] = _failed(
-            job,
-            reason == ImageStageReason.searchFailed
-                ? reason
-                : ImageStageReason.generationUnavailable,
-          );
+        if (found == null) {
+          entries[job.index] = _failed(job, reason);
           continue;
         }
-
-        GeneratedCardImage? generated;
+        if (!verifier.verify(card, found).accepted) {
+          entries[job.index] = _failed(job, ImageStageReason.rejected);
+          continue;
+        }
+        final String path;
         try {
-          generated = await generator!.generate(
-            ImageGenerationRequest(
-              front: card.front,
-              back: card.back,
-              query: job.query,
-              kind: job.requirement.kind,
-              fallbackQuery: job.requirement.fallbackQuery,
-            ),
-            account: account,
-          );
+          path = await store.save(runId: runId, image: found);
         } on Object {
-          generated = null;
-        }
-        if (generated == null) {
-          entries[job.index] = _failed(job, ImageStageReason.generationFailed);
+          entries[job.index] = _failed(job, ImageStageReason.storeFailed);
           continue;
         }
-        final ImageVerification generationCheck = verifier.verify(
-          card,
-          generated,
+        final GeneratedCardImage stored = found.copyWith(localPath: path);
+        updated[job.index] = updated[job.index].copyWith(
+          imageStrategy: job.decision.strategy,
+          questionImages: List<GeneratedCardImage>.unmodifiable(
+            <GeneratedCardImage>[...updated[job.index].questionImages, stored],
+          ),
         );
-        if (!generationCheck.accepted) {
-          entries[job.index] = _failed(
-            job,
-            ImageStageReason.generationRejected,
-          );
-          continue;
-        }
-        final ImageStageEntry ready = await _storeAndAttach(
-          runId: runId,
-          job: job,
-          source: ImageStageImageSource.generation,
-          image: generated,
-          updated: updated,
+        entries[job.index] = ImageStageEntry(
+          index: job.index,
+          status: ImageStageStatus.ready,
+          strategy: job.decision.strategy,
+          query: job.query,
+          imagePath: path,
+          hadImageBefore: false,
         );
-        entries[job.index] = ready.status == ImageStageStatus.ready
-            ? ready
-            : _failed(job, ImageStageReason.storeFailed);
       }
     }
 
@@ -286,42 +255,11 @@ class ImageStage {
     );
   }
 
-  /// Записывает картинку в локальное хранилище и прикрепляет к карточке.
-  Future<ImageStageEntry> _storeAndAttach({
-    required String runId,
-    required _ImageJob job,
-    required ImageStageImageSource source,
-    required GeneratedCardImage image,
-    required List<GeneratedCard> updated,
-  }) async {
-    final String path;
-    try {
-      path = await store.save(runId: runId, image: image);
-    } on Object {
-      return _failed(job, ImageStageReason.storeFailed);
-    }
-    final GeneratedCardImage stored = image.copyWith(localPath: path);
-    updated[job.index] = updated[job.index].copyWith(
-      questionImages: List<GeneratedCardImage>.unmodifiable(
-        <GeneratedCardImage>[...updated[job.index].questionImages, stored],
-      ),
-    );
-    return ImageStageEntry(
-      index: job.index,
-      status: ImageStageStatus.ready,
-      required: true,
-      source: source,
-      query: job.query,
-      imagePath: path,
-      hadImageBefore: false,
-    );
-  }
-
   ImageStageEntry _failed(_ImageJob job, ImageStageReason reason) =>
       ImageStageEntry(
         index: job.index,
         status: ImageStageStatus.failed,
-        required: true,
+        strategy: job.decision.strategy,
         reason: reason,
         query: job.query,
         hadImageBefore: false,
@@ -332,11 +270,11 @@ class ImageStage {
 class _ImageJob {
   const _ImageJob({
     required this.index,
-    required this.requirement,
+    required this.decision,
     required this.query,
   });
 
   final int index;
-  final ImageRequirement requirement;
+  final ImageStrategyDecision decision;
   final String query;
 }

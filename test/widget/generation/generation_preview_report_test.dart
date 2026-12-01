@@ -10,6 +10,7 @@ import 'package:cardflow/domain/generation/generation_report.dart';
 import 'package:cardflow/domain/generation/generation_result.dart';
 import 'package:cardflow/domain/generation/generation_run.dart';
 import 'package:cardflow/domain/generation/images/image_stage_models.dart';
+import 'package:cardflow/domain/generation/images/image_strategy.dart';
 import 'package:cardflow/domain/generation/replenish_stage.dart';
 import 'package:cardflow/domain/text/parsed_document.dart';
 import 'package:cardflow/ui/generation/generation_preview_screen.dart';
@@ -156,22 +157,34 @@ void main() {
               ImageStageEntry(
                 index: 0,
                 status: ImageStageStatus.ready,
-                required: true,
-                source: ImageStageImageSource.search,
+                strategy: ImageStrategy.concrete,
                 hadImageBefore: false,
               ),
               ImageStageEntry(
                 index: 1,
                 status: ImageStageStatus.ready,
-                required: true,
-                source: ImageStageImageSource.generation,
+                strategy: ImageStrategy.abstract,
                 hadImageBefore: false,
               ),
               ImageStageEntry(
                 index: 2,
                 status: ImageStageStatus.failed,
-                required: true,
-                reason: ImageStageReason.generationUnavailable,
+                strategy: ImageStrategy.concrete,
+                reason: ImageStageReason.notFound,
+                hadImageBefore: false,
+              ),
+              ImageStageEntry(
+                index: 3,
+                status: ImageStageStatus.failed,
+                strategy: ImageStrategy.abstract,
+                reason: ImageStageReason.notFound,
+                hadImageBefore: false,
+              ),
+              ImageStageEntry(
+                index: 4,
+                status: ImageStageStatus.noImageNeeded,
+                strategy: ImageStrategy.none,
+                reason: ImageStageReason.strategyNone,
                 hadImageBefore: false,
               ),
             ],
@@ -188,8 +201,8 @@ void main() {
     expect(
       find.text(
         l10n.generationImageStageWithoutImage(
-          1,
-          l10n.generationImageStageReasonGenerationUnavailable,
+          3,
+          l10n.generationImageStageReasonNotFound,
         ),
       ),
       findsOneWidget,

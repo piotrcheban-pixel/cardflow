@@ -37,6 +37,7 @@ import 'package:cardflow/domain/generation/generation_run.dart';
 import 'package:cardflow/domain/generation/images/image_stage.dart';
 import 'package:cardflow/domain/generation/images/image_stage_models.dart';
 import 'package:cardflow/domain/generation/images/image_stage_ports.dart';
+import 'package:cardflow/domain/generation/images/image_strategy.dart';
 import 'package:cardflow/domain/generation/knowledge_map.dart';
 import 'package:cardflow/domain/generation/model_profile.dart';
 import 'package:cardflow/domain/generation/ports.dart';
@@ -165,7 +166,7 @@ void main() {
       sink: sink,
       imageSink: sink,
       imageStage: ImageStage(
-        classifier: _RequiredClassifier(),
+        classifier: _StrategyClassifier(),
         finder: _PngFinder(png),
         verifier: const StrictImageVerifier(),
         store: DriftImageStageStore(mediaStore),
@@ -189,9 +190,11 @@ void main() {
 
     expect(run.imported, 2);
     final ImageStageReport imageReport = run.report.imageStage!;
-    expect(imageReport.required, 2);
+    expect(imageReport.concrete, 1);
+    expect(imageReport.abstract, 1);
+    expect(imageReport.none, 0);
     expect(imageReport.withImage, 2);
-    expect(imageReport.coverage, 1);
+    expect(imageReport.withoutImage, 0);
 
     // Черновик v2 хранит путь (не URL и не байты) — и он существовал до импорта.
     final List<CardDraftRow> drafts = await db.select(db.cardDrafts).get();
@@ -200,6 +203,7 @@ void main() {
       final Map<String, Object?> json =
           jsonDecode(row.cardJson) as Map<String, Object?>;
       expect(json['version'], 2);
+      expect(json['image_strategy'], isNotNull);
       final List<Object?> images = json['question_images']! as List<Object?>;
       expect(images, hasLength(1));
       final Map<String, Object?> image = images.single! as Map<String, Object?>;
@@ -291,21 +295,30 @@ class _FakeLlmPort implements LlmPort {
   }
 }
 
-class _RequiredClassifier implements ImageRequirementClassifier {
+class _StrategyClassifier implements ImageStrategyClassifier {
   @override
-  Future<List<ImageRequirement>> classify(
+  Future<List<ImageStrategyDecision>> classify(
     List<ImageClassifyCard> cards, {
     required ProviderAccount account,
   }) async {
-    return <ImageRequirement>[
+    return <ImageStrategyDecision>[
       for (final ImageClassifyCard card in cards)
-        ImageRequirement(
-          imageRequired: true,
-          reason: 'технический объект',
-          query: 'query ${card.key}',
-          fallbackQuery: 'fallback ${card.key}',
-          kind: GeneratedCardImageKind.diagram,
-        ),
+        switch (card.key) {
+          '0' => ImageStrategyDecision(
+            strategy: ImageStrategy.concrete,
+            reason: 'конкретный объект',
+            query: 'query ${card.key}',
+            fallbackQuery: 'fallback ${card.key}',
+            kind: GeneratedCardImageKind.photo,
+          ),
+          _ => ImageStrategyDecision(
+            strategy: ImageStrategy.abstract,
+            reason: 'абстракция',
+            query: 'query ${card.key}',
+            fallbackQuery: 'fallback ${card.key}',
+            kind: GeneratedCardImageKind.diagram,
+          ),
+        },
     ];
   }
 }

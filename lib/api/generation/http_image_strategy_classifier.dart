@@ -1,4 +1,4 @@
-/// HTTP-реализация классификатора `image_required` (P8, шаг 4).
+/// HTTP-реализация классификатора стратегии иллюстрации (P8.1).
 ///
 /// Отдельный LLM-вызов **до** поиска картинок, после приёмки карточек: промпт
 /// `image-stage-v1`, схема `imageStageResponseSchema`. Запрос строится тем же
@@ -26,6 +26,7 @@ import 'package:cardflow/domain/generation/generation_error.dart';
 import 'package:cardflow/domain/generation/generation_provider.dart';
 import 'package:cardflow/domain/generation/images/image_stage_models.dart';
 import 'package:cardflow/domain/generation/images/image_stage_ports.dart';
+import 'package:cardflow/domain/generation/images/image_strategy.dart';
 import 'package:cardflow/domain/generation/provider_account.dart';
 import 'package:cardflow/domain/generation/provider_protocol.dart';
 import 'package:cardflow/domain/generation/schema_compat_profile.dart';
@@ -34,10 +35,10 @@ import 'package:cardflow/domain/generation/schema_compat_profile.dart';
 Map<String, Object?> imageStageSchemaFor(ProviderSchemaFlavor flavor) =>
     projectCardSchema(flavor, canonicalSchema: imageStageResponseSchema);
 
-/// Классификатор `image_required` поверх адаптеров и транспорта.
-class HttpImageRequirementClassifier implements ImageRequirementClassifier {
+/// Классификатор стратегии поверх адаптеров и транспорта.
+class HttpImageStrategyClassifier implements ImageStrategyClassifier {
   /// Создаёт классификатор.
-  HttpImageRequirementClassifier({
+  HttpImageStrategyClassifier({
     required this.transport,
     required this.apiKeyStore,
     this.adapters = generationAdapters,
@@ -79,11 +80,11 @@ class HttpImageRequirementClassifier implements ImageRequirementClassifier {
   final SchemaCompatProfile compat;
 
   @override
-  Future<List<ImageRequirement>> classify(
+  Future<List<ImageStrategyDecision>> classify(
     List<ImageClassifyCard> cards, {
     required ProviderAccount account,
   }) async {
-    if (cards.isEmpty) return const <ImageRequirement>[];
+    if (cards.isEmpty) return const <ImageStrategyDecision>[];
     final GenerationProviderAdapter adapter = _adapterFor(account.protocol);
     final String apiKey = await apiKeyStore.read(account.id) ?? '';
     final bool tolerantFallback =
@@ -132,13 +133,7 @@ class HttpImageRequirementClassifier implements ImageRequirementClassifier {
               details: result.detail,
             );
           }
-          return _parse(
-            result.content,
-            cards,
-            tolerant:
-                tolerantFallback &&
-                account.protocol == ProviderProtocol.openaiCompletions,
-          );
+          return _parse(result.content, cards, tolerant: tolerantFallback);
         } on GenerationException catch (error) {
           lastError = error;
           if (error.code == GenerationErrorCode.cancelled) rethrow;
@@ -172,7 +167,7 @@ class HttpImageRequirementClassifier implements ImageRequirementClassifier {
   }
 
   /// Разбирает и валидирует решения классификатора.
-  List<ImageRequirement> _parse(
+  List<ImageStrategyDecision> _parse(
     String content,
     List<ImageClassifyCard> cards, {
     required bool tolerant,
@@ -214,23 +209,29 @@ class HttpImageRequirementClassifier implements ImageRequirementClassifier {
         details: 'Классификатор пропустил карточки',
       );
     }
-    return <ImageRequirement>[
+    return <ImageStrategyDecision>[
       for (var index = 0; index < cards.length; index++)
-        _requirementOf(byIndex[index]!, cards[index]),
+        _decisionOf(byIndex[index]!, cards[index]),
     ];
   }
 
-  /// Решение по одной карточке с нормализацией запроса/вида.
-  ImageRequirement _requirementOf(
+  /// Решение по одной карточке с проверкой enum и нормализацией запроса.
+  ImageStrategyDecision _decisionOf(
     Map<String, Object?> raw,
     ImageClassifyCard card,
   ) {
-    final bool required = raw['image_needed'] == true;
+    final String rawStrategy = raw['image_strategy']! as String;
+    final ImageStrategy strategy =
+        ImageStrategy.tryParse(rawStrategy) ??
+        (throw GenerationException(
+          GenerationErrorCode.invalidResponse,
+          details: 'Неизвестная image_strategy: $rawStrategy',
+        ));
     final String? reason = raw['reason'] is String
         ? (raw['reason']! as String).trim()
         : null;
-    if (!required) {
-      return ImageRequirement.notRequired(reason: reason);
+    if (strategy == ImageStrategy.none) {
+      return ImageStrategyDecision.none(reason: reason);
     }
     final GeneratedCardImageKind kind =
         GeneratedCardImageKind.tryParse(raw['kind']) ??
@@ -244,8 +245,8 @@ class HttpImageRequirementClassifier implements ImageRequirementClassifier {
       front: card.front,
       back: card.back,
     );
-    return ImageRequirement(
-      imageRequired: true,
+    return ImageStrategyDecision(
+      strategy: strategy,
       reason: reason,
       query: spec.query,
       fallbackQuery: spec.fallbackQuery,

@@ -2,16 +2,16 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/http_image_requirement_classifier.dart';
-import 'package:cardflow/domain/generation/card_image_kind.dart';
+import 'package:cardflow/api/generation/http_image_strategy_classifier.dart';
 import 'package:cardflow/domain/generation/generation_error.dart';
 import 'package:cardflow/domain/generation/images/image_stage_models.dart';
+import 'package:cardflow/domain/generation/images/image_strategy.dart';
 import 'package:cardflow/domain/generation/provider_account.dart';
 import 'package:cardflow/domain/generation/provider_protocol.dart';
 
 import '../../../helpers/generation_fakes.dart';
 
-/// P8, шаг 4: HTTP-классификатор `image_required` на существующих адаптерах.
+/// P8.1: HTTP-классификатор стратегий `concrete | abstract | none`.
 void main() {
   const ProviderAccount account = ProviderAccount(
     id: 'acc-1',
@@ -36,6 +36,13 @@ void main() {
       tags: <String>['термины'],
       cardType: 'basic',
     ),
+    const ImageClassifyCard(
+      key: '2',
+      front: 'В каком году вышел стандарт?',
+      back: 'В 2012 году.',
+      tags: <String>['даты'],
+      cardType: 'basic',
+    ),
   ];
 
   Map<String, Object?> providerPayload(Object? decisions) => <String, Object?>{
@@ -55,20 +62,20 @@ void main() {
     },
   };
 
-  HttpImageRequirementClassifier classifierWith(Map<String, Object?> response) {
-    return HttpImageRequirementClassifier(
+  HttpImageStrategyClassifier classifierWith(Map<String, Object?> response) {
+    return HttpImageStrategyClassifier(
       transport: FakeGenerationTransport(response: response),
       apiKeyStore: FakeApiKeyStore(<String, String>{'acc-1': 'test-key'}),
     );
   }
 
-  test('разбирает решения: true с запросом, false без запроса', () async {
-    final List<ImageRequirement> result = await classifierWith(
+  test('concrete/abstract/none: стратегии и запросы', () async {
+    final List<ImageStrategyDecision> result = await classifierWith(
       providerPayload(<String, Object?>{
         'decisions': <Object?>[
           <String, Object?>{
             'index': 0,
-            'image_needed': true,
+            'image_strategy': 'concrete',
             'reason': 'Прибор узнаваем по внешнему виду.',
             'query': 'vernier caliper measuring instrument',
             'fallback_query': 'vernier caliper',
@@ -76,8 +83,16 @@ void main() {
           },
           <String, Object?>{
             'index': 1,
-            'image_needed': false,
-            'reason': 'Абстрактный термин.',
+            'image_strategy': 'abstract',
+            'reason': 'Схема помогает запомнить смысл.',
+            'query': 'interleaving study diagram',
+            'fallback_query': 'interleaving learning',
+            'kind': 'illustration',
+          },
+          <String, Object?>{
+            'index': 2,
+            'image_strategy': 'none',
+            'reason': 'Простая дата, картинка отвлекает.',
             'query': null,
             'fallback_query': null,
             'kind': 'photo',
@@ -86,13 +101,49 @@ void main() {
       }),
     ).classify(cards, account: account);
 
-    expect(result, hasLength(2));
-    expect(result[0].imageRequired, isTrue);
+    expect(result, hasLength(3));
+    expect(result[0].strategy, ImageStrategy.concrete);
     expect(result[0].query, 'vernier caliper measuring instrument');
-    expect(result[0].fallbackQuery, 'vernier caliper');
-    expect(result[0].kind, GeneratedCardImageKind.photo);
-    expect(result[1].imageRequired, isFalse);
-    expect(result[1].query, isNull);
+    expect(result[1].strategy, ImageStrategy.abstract);
+    expect(result[1].kind.wireName, 'illustration');
+    expect(result[2].strategy, ImageStrategy.none);
+    expect(result[2].query, isNull);
+  });
+
+  test('неизвестная стратегия — invalidResponse (валидатор enum)', () async {
+    expect(
+      () => classifierWith(
+        providerPayload(<String, Object?>{
+          'decisions': <Object?>[
+            <String, Object?>{
+              'index': 0,
+              'image_strategy': 'maybe',
+              'reason': null,
+              'query': null,
+              'fallback_query': null,
+              'kind': 'photo',
+            },
+            <String, Object?>{
+              'index': 1,
+              'image_strategy': 'none',
+              'reason': null,
+              'query': null,
+              'fallback_query': null,
+              'kind': 'photo',
+            },
+            <String, Object?>{
+              'index': 2,
+              'image_strategy': 'none',
+              'reason': null,
+              'query': null,
+              'fallback_query': null,
+              'kind': 'photo',
+            },
+          ],
+        }),
+      ).classify(cards, account: account),
+      throwsA(isA<GenerationException>()),
+    );
   });
 
   test('неверное число решений — invalidResponse', () async {
@@ -102,7 +153,7 @@ void main() {
           'decisions': <Object?>[
             <String, Object?>{
               'index': 0,
-              'image_needed': false,
+              'image_strategy': 'none',
               'reason': null,
               'query': null,
               'fallback_query': null,
@@ -118,33 +169,6 @@ void main() {
           GenerationErrorCode.invalidResponse,
         ),
       ),
-    );
-  });
-
-  test('не по схеме (нет kind) — invalidResponse', () async {
-    expect(
-      () => classifierWith(
-        providerPayload(<String, Object?>{
-          'decisions': <Object?>[
-            <String, Object?>{
-              'index': 0,
-              'image_needed': false,
-              'reason': null,
-              'query': null,
-              'fallback_query': null,
-            },
-            <String, Object?>{
-              'index': 1,
-              'image_needed': false,
-              'reason': null,
-              'query': null,
-              'fallback_query': null,
-              'kind': 'photo',
-            },
-          ],
-        }),
-      ).classify(cards, account: account),
-      throwsA(isA<GenerationException>()),
     );
   });
 }

@@ -3,6 +3,7 @@ import 'package:cardflow/domain/generation/card_image_kind.dart';
 import 'package:cardflow/domain/generation/card_reason_code.dart';
 import 'package:cardflow/domain/generation/generated_card_image.dart';
 import 'package:cardflow/domain/generation/generated_card_image_side.dart';
+import 'package:cardflow/domain/generation/images/image_strategy.dart';
 
 /// Пометки качества сгенерированной карточки (SPEC A8.4).
 ///
@@ -114,6 +115,7 @@ class GeneratedCard {
     this.sourceAnchorText,
     this.sourceAnchorSection,
     this.gateReasons = const <CardReasonCode>[],
+    this.imageStrategy,
   });
 
   /// Лицевая сторона (вопрос).
@@ -176,6 +178,13 @@ class GeneratedCard {
   /// передачу в `ReplenishStage`, предпросмотр и отчёт; в БД/экспорт не
   /// пишется — это представление прогона, а не свойство карточки колоды.
   final List<CardReasonCode> gateReasons;
+
+  /// Стратегия иллюстрации (P8.1): `concrete | abstract | none`.
+  ///
+  /// `null` — стратегия ещё не определена (стадия классифицирует карточку).
+  /// Заменяет бинарный `image_required`; поле приходит из классификатора
+  /// `image-stage-v1` или из карточки, если стратегия уже задана.
+  final ImageStrategy? imageStrategy;
 
   /// Краткий поисковый запрос на английском (`image.query`, v9).
   final String? imageQuery;
@@ -250,6 +259,7 @@ class GeneratedCard {
     String? sourceAnchorText,
     String? sourceAnchorSection,
     List<CardReasonCode>? gateReasons,
+    ImageStrategy? imageStrategy,
   }) {
     return GeneratedCard(
       front: front ?? this.front,
@@ -277,6 +287,7 @@ class GeneratedCard {
       sourceAnchorText: sourceAnchorText ?? this.sourceAnchorText,
       sourceAnchorSection: sourceAnchorSection ?? this.sourceAnchorSection,
       gateReasons: gateReasons ?? this.gateReasons,
+      imageStrategy: imageStrategy ?? this.imageStrategy,
     );
   }
 
@@ -328,6 +339,7 @@ class GeneratedCard {
         other.quoteRef == quoteRef &&
         other.sourceAnchorText == sourceAnchorText &&
         other.sourceAnchorSection == sourceAnchorSection &&
+        other.imageStrategy == imageStrategy &&
         _listEquals(other.gateReasons, gateReasons);
   }
 
@@ -356,6 +368,7 @@ class GeneratedCard {
       sourceAnchorText,
       sourceAnchorSection,
       Object.hashAll(gateReasons),
+      imageStrategy,
     ),
   );
 

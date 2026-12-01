@@ -8,7 +8,6 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'data/cards/media_garbage_collector.dart';
-import 'data/cards/placeholder_media_purger.dart';
 import 'data/db/app_database.dart';
 import 'data/db/database_opener.dart';
 import 'data/transfer/media_store.dart';
@@ -63,16 +62,6 @@ Future<void> main() async {
       mediaStoreProvider.overrideWithValue(mediaStore),
     ],
   );
-
-  // Итерация 7.19 (ADR-041): существующие нарисованные заглушки удаляются до
-  // первого кадра, чтобы UI не показывал их как иллюстрации. Ошибка пуржа не
-  // должна блокировать запуск — GC ниже перенесёт сирот в карантин (ADR-069),
-  // а не удалит их.
-  try {
-    await PlaceholderMediaPurger(database, mediaStore).purge();
-  } on Object {
-    // Пурж повторяется при следующем запуске.
-  }
 
   unawaited(
     MediaGarbageCollector(database, mediaStore).collect().catchError((_) => 0),

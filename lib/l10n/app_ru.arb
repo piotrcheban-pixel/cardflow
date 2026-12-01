@@ -1402,7 +1402,7 @@
   },
   "generationImageStageWithoutImage": "Без картинки: {count} ({reason})",
   "@generationImageStageWithoutImage": {
-    "description": "P8: сколько карточек image_required=true осталось без картинки и почему.",
+    "description": "P8.1: сколько карточек осталось без картинки и почему (стратегии concrete/abstract/none).",
     "placeholders": {
       "count": {
         "type": "int"
@@ -1414,19 +1414,11 @@
   },
   "generationImageStageReasonNotFound": "нет подходящей",
   "@generationImageStageReasonNotFound": {
-    "description": "P8: поиск не нашёл картинку."
+    "description": "P8.1: поиск не нашёл картинку."
   },
-  "generationImageStageReasonGenerationUnavailable": "генерация недоступна",
-  "@generationImageStageReasonGenerationUnavailable": {
-    "description": "P8: провайдер не поддерживает генерацию изображений."
-  },
-  "generationImageStageReasonGenerationFailed": "генерация не удалась",
-  "@generationImageStageReasonGenerationFailed": {
-    "description": "P8: генератор не дал картинку."
-  },
-  "generationImageStageReasonGenerationRejected": "сгенерированная не прошла проверку",
-  "@generationImageStageReasonGenerationRejected": {
-    "description": "P8: сгенерированная картинка отклонена проверкой."
+  "generationImageStageReasonNone": "картинка не нужна",
+  "@generationImageStageReasonNone": {
+    "description": "P8.1: карточке картинка не нужна по стратегии."
   },
   "generationImageStageReasonRejected": "не прошла проверку",
   "@generationImageStageReasonRejected": {
@@ -1446,11 +1438,11 @@
   },
   "generationImageStageReasonClassifierUnavailable": "классификатор недоступен",
   "@generationImageStageReasonClassifierUnavailable": {
-    "description": "P8: LLM-классификатор image_required не ответил."
+    "description": "P8.1: LLM-классификатор стратегии не ответил."
   },
   "generationImageStageReasonNoQuery": "модель не дала запрос",
   "@generationImageStageReasonNoQuery": {
-    "description": "P8: классификатор сказал «нужна», но query пуст."
+    "description": "P8.1: стратегия concrete/abstract без query."
   },
   "settingsGenerationPipelineV3Title": "Путь генерации",
   "@settingsGenerationPipelineV3Title": {

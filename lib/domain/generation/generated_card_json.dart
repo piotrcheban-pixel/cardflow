@@ -21,6 +21,7 @@ import 'package:cardflow/domain/generation/generated_card.dart';
 import 'package:cardflow/domain/generation/generated_card_image.dart';
 import 'package:cardflow/domain/generation/generated_card_image_side.dart';
 import 'package:cardflow/domain/generation/generation_attachment.dart';
+import 'package:cardflow/domain/generation/images/image_strategy.dart';
 
 /// Версия формата JSON черновика карточки.
 const int generatedCardJsonVersion = 2;
@@ -46,6 +47,7 @@ Map<String, Object?> encodeGeneratedCardJson(GeneratedCard card) {
     'image_fallback_query': card.imageFallbackQuery,
     'image_kind': card.imageKind.wireName,
     'image_side': card.imageSide.wireName,
+    'image_strategy': card.imageStrategy?.wireName,
     'question_image_ids': card.questionImageIds,
     'answer_image_ids': card.answerImageIds,
     'question_images': <Object?>[
@@ -109,6 +111,7 @@ GeneratedCard decodeGeneratedCardJson(Map<String, Object?> json) {
         GeneratedCardImageKind.tryParse(json['image_kind']) ??
         GeneratedCardImageKind.photo,
     imageSide: GeneratedCardImageSide.parseOrDefault(json['image_side']),
+    imageStrategy: ImageStrategy.tryParse(json['image_strategy']),
     questionImageIds: questionImageIds,
     answerImageIds: answerImageIds,
     questionImages: v2

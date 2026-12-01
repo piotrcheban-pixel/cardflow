@@ -1,21 +1,21 @@
-/// Модели стадии изображений P8.
+/// Модели стадии изображений P8.1.
 ///
-/// Стадия выполняется **после** приёмки карточек и до импорта: классифицирует
-/// карточку (`image_required`), получает объект и тип визуализации, ищет
-/// картинку, проверяет её и при провале пробует генерацию (если провайдер её
-/// поддерживает). Провал стадии не отменяет импорт: карточка сохраняется без
-/// картинки, причина уходит в отчёт.
+/// Стадия выполняется **после** приёмки карточек и до импорта: определяет
+/// [ImageStrategy] (`concrete | abstract | none`), получает объект и тип
+/// визуализации, ищет картинку и проверяет её. `none` — нормальный результат:
+/// карточка без картинки. Заглушек и синтетических изображений нет.
 ///
 /// Домен не зависит от Flutter и HTTP: порты — в `image_stage_ports.dart`.
 library;
 
 import 'package:cardflow/domain/generation/card_image_kind.dart';
 import 'package:cardflow/domain/generation/generated_card.dart';
+import 'package:cardflow/domain/generation/images/image_strategy.dart';
 
 /// Карточка, отправляемая классификатору.
 ///
-/// Передаётся только текст: модель решает, нужна ли иллюстрация, по вопросу,
-/// ответу, тегам и типу карточки.
+/// Передаётся только текст: модель выбирает стратегию по вопросу, ответу,
+/// тегам и типу карточки.
 class ImageClassifyCard {
   /// Создаёт карточку для классификации.
   const ImageClassifyCard({
@@ -43,10 +43,10 @@ class ImageClassifyCard {
 }
 
 /// Решение классификатора по одной карточке.
-class ImageRequirement {
+class ImageStrategyDecision {
   /// Создаёт решение.
-  const ImageRequirement({
-    required this.imageRequired,
+  const ImageStrategyDecision({
+    required this.strategy,
     this.reason,
     this.query,
     this.fallbackQuery,
@@ -54,19 +54,19 @@ class ImageRequirement {
   });
 
   /// Карточке картинка не нужна.
-  const ImageRequirement.notRequired({this.reason})
-    : imageRequired = false,
+  const ImageStrategyDecision.none({this.reason})
+    : strategy = ImageStrategy.none,
       query = null,
       fallbackQuery = null,
       kind = GeneratedCardImageKind.photo;
 
-  /// Нужна ли карточке иллюстрация.
-  final bool imageRequired;
+  /// Стратегия иллюстрации.
+  final ImageStrategy strategy;
 
-  /// Краткое обоснование решения (для отчёта и диагностики).
+  /// Краткое обоснование решения (для отчёта/диагностики).
   final String? reason;
 
-  /// Поисковый запрос на английском; `null` — классификатор не дал запрос.
+  /// Поисковый запрос на английском; `null` — не задан.
   final String? query;
 
   /// Более общий запасной запрос; `null` — не задан.
@@ -76,34 +76,7 @@ class ImageRequirement {
   final GeneratedCardImageKind kind;
 }
 
-/// Запрос на генерацию иллюстрации (fallback после неудачного поиска).
-class ImageGenerationRequest {
-  /// Создаёт запрос.
-  const ImageGenerationRequest({
-    required this.front,
-    required this.back,
-    required this.query,
-    required this.kind,
-    this.fallbackQuery,
-  });
-
-  /// Вопрос карточки.
-  final String front;
-
-  /// Ответ карточки.
-  final String back;
-
-  /// Поисковый запрос/описание объекта.
-  final String query;
-
-  /// Вид визуализации.
-  final GeneratedCardImageKind kind;
-
-  /// Запасной запрос; `null` — не задан.
-  final String? fallbackQuery;
-}
-
-/// Результат проверки найденной/сгенерированной картинки.
+/// Результат проверки найденной картинки.
 class ImageVerification {
   const ImageVerification._({required this.accepted, this.reason});
 
@@ -147,8 +120,8 @@ enum ImageStageStatus {
   /// Картинка получена и проверена.
   ready,
 
-  /// Картинке картинка не нужна.
-  notRequired,
+  /// Стратегия `none`: карточка без картинки (нормальный результат).
+  noImageNeeded,
 
   /// У карточки уже была картинка до стадии.
   alreadyHasImage,
@@ -157,21 +130,15 @@ enum ImageStageStatus {
   failed,
 }
 
-/// Источник полученной картинки.
-enum ImageStageImageSource {
-  /// Внешний поиск по запросу классификатора.
-  search,
-
-  /// Генерация провайдером (fallback).
-  generation,
-}
-
-/// Причина, по которой карточка осталась без картинки.
+/// Причина отсутствия картинки или сбоя стадии.
 enum ImageStageReason {
+  /// Стратегия `none` — карточке картинка не нужна.
+  strategyNone,
+
   /// Классификатор не ответил для этой карточки.
   classifierUnavailable,
 
-  /// Классификатор сказал «нужна», но не дал запрос.
+  /// Нужна картинка, но классификатор не дал запрос.
   noQuery,
 
   /// Поиск не нашёл подходящего кандидата.
@@ -179,15 +146,6 @@ enum ImageStageReason {
 
   /// Найденная картинка не прошла проверку.
   rejected,
-
-  /// Генерация недоступна у провайдера (нет реализации).
-  generationUnavailable,
-
-  /// Генерация доступна, но не дала картинку.
-  generationFailed,
-
-  /// Сгенерированная картинка не прошла проверку.
-  generationRejected,
 
   /// Файл не удалось записать в локальное хранилище.
   storeFailed,
@@ -207,9 +165,8 @@ class ImageStageEntry {
     required this.status,
     required this.hadImageBefore,
     this.classified = true,
-    this.required = false,
+    this.strategy,
     this.reason,
-    this.source,
     this.query,
     this.imagePath,
   });
@@ -220,19 +177,16 @@ class ImageStageEntry {
   /// Итоговый статус.
   final ImageStageStatus status;
 
-  /// Классификатор дал решение по карточке.
+  /// Классификатор (или карточка) дал стратегию.
   final bool classified;
 
-  /// Классификатор сказал «картинка нужна» (имеет смысл при [classified]).
-  final bool required;
+  /// Выбранная стратегия; `null` — не определена.
+  final ImageStrategy? strategy;
 
-  /// Причина отсутствия картинки.
+  /// Причина отсутствия картинки/сбоя.
   final ImageStageReason? reason;
 
-  /// Источник полученной картинки.
-  final ImageStageImageSource? source;
-
-  /// Запрос, по которому искали/генерировали.
+  /// Запрос, по которому искали.
   final String? query;
 
   /// Относительный путь локального файла (не URL).
@@ -245,7 +199,7 @@ class ImageStageEntry {
   bool get isReady => status == ImageStageStatus.ready;
 }
 
-/// Отчёт стадии: числа для метрик 4а/4б и причины отсутствия картинок.
+/// Отчёт стадии: счётчики по стратегиям и причины отсутствия картинок.
 class ImageStageReport {
   /// Создаёт отчёт.
   ImageStageReport({required List<ImageStageEntry> entries})
@@ -257,57 +211,58 @@ class ImageStageReport {
   /// Записи по карточкам в порядке входного списка.
   final List<ImageStageEntry> entries;
 
-  /// Карточек, по которым классификатор дал решение.
+  /// Карточек, по которым известна стратегия.
   int get classified => entries.where((entry) => entry.classified).length;
 
-  /// Карточек с `image_required = true` (знаменатель метрики 4а).
-  int get required =>
-      entries.where((entry) => entry.classified && entry.required).length;
+  /// Стратегия `concrete`.
+  int get concrete => _count(ImageStrategy.concrete);
 
-  /// Проверенных картинок из поиска.
-  int get verified => entries
+  /// Стратегия `abstract`.
+  int get abstract => _count(ImageStrategy.abstract);
+
+  /// Стратегия `none`.
+  int get none => _count(ImageStrategy.none);
+
+  /// Карточек с картинкой (созданной стадией или уже бывшей).
+  int get withImage => entries
       .where(
         (entry) =>
-            entry.isReady && entry.source == ImageStageImageSource.search,
+            entry.isReady || entry.status == ImageStageStatus.alreadyHasImage,
       )
       .length;
 
-  /// Картинок, полученных генерацией.
-  int get generated => entries
+  /// Из них `concrete`.
+  int get withImageConcrete => entries
       .where(
         (entry) =>
-            entry.isReady && entry.source == ImageStageImageSource.generation,
+            (entry.isReady ||
+                entry.status == ImageStageStatus.alreadyHasImage) &&
+            entry.strategy == ImageStrategy.concrete,
       )
       .length;
 
-  /// Карточек с картинкой (поиск + генерация).
-  int get withImage => verified + generated;
-
-  /// Карточек `image_required = true` без картинки.
-  int get withoutImage => required - withImage;
-
-  /// Карточек с `image_required = false`.
-  int get notRequired =>
-      entries.where((entry) => entry.classified && !entry.required).length;
-
-  /// Карточек `image_required = false`, у которых картинка всё же есть
-  /// (числитель обратной метрики 4б).
-  int get notRequiredWithImage => entries
+  /// Из них `abstract`.
+  int get withImageAbstract => entries
       .where(
-        (entry) => entry.classified && !entry.required && entry.hadImageBefore,
+        (entry) =>
+            (entry.isReady ||
+                entry.status == ImageStageStatus.alreadyHasImage) &&
+            entry.strategy == ImageStrategy.abstract,
       )
       .length;
 
-  /// Обратная метрика 4б: доля карточек с картинкой при `image_required=false`.
-  ///
-  /// `0`, если карточек с `image_required=false` нет (метрика не применима).
-  double get reverseCoverage =>
-      notRequired == 0 ? 0 : notRequiredWithImage / notRequired;
+  /// Карточек без картинки: `none` + не нашли/проверка/сбой.
+  int get withoutImage => entries
+      .where(
+        (entry) =>
+            entry.status == ImageStageStatus.noImageNeeded ||
+            entry.status == ImageStageStatus.failed,
+      )
+      .length;
 
-  /// Покрытие 4а: `|required и картинка| / |required|`.
-  ///
-  /// `1`, если `image_required=true` карточек нет: пустое множество покрыто.
-  double get coverage => required == 0 ? 1 : withImage / required;
+  /// Карточек, для которых классификатор не ответил.
+  int get classifierFailures =>
+      entries.where((entry) => !entry.classified).length;
 
   /// Счётчики причин отсутствия картинки.
   Map<ImageStageReason, int> get reasons {
@@ -320,15 +275,13 @@ class ImageStageReport {
     return Map<ImageStageReason, int>.unmodifiable(counts);
   }
 
-  /// Число карточек, для которых классификатор не ответил.
-  int get classifierFailures =>
-      entries.where((entry) => !entry.classified).length;
+  int _count(ImageStrategy strategy) =>
+      entries.where((entry) => entry.strategy == strategy).length;
 
   @override
   String toString() =>
-      'ImageStageReport(required: $required, withImage: $withImage, '
-      'coverage: ${coverage.toStringAsFixed(2)}, '
-      'classifierFailures: $classifierFailures)';
+      'ImageStageReport(concrete: $concrete, abstract: $abstract, '
+      'none: $none, withImage: $withImage, withoutImage: $withoutImage)';
 }
 
 /// Итог стадии: карточки (с картинками и путями) и отчёт.
@@ -340,7 +293,7 @@ class ImageStageOutcome {
   /// Карточки после стадии (изображения в памяти + `localPath`).
   final List<GeneratedCard> cards;
 
-  /// Отчёт для метрик и UI.
+  /// Отчёт для UI.
   final ImageStageReport report;
 
   /// Пустой итог без изменений (стадия не запускалась).

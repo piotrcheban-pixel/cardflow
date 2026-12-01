@@ -5,12 +5,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cardflow/api/prompts/image_stage_prompt.dart';
 import 'package:cardflow/domain/generation/images/image_stage_models.dart';
 
-/// P8, шаг 4: промпт `image-stage-v1` — отдельный вызов стадии изображений.
+/// P8.1: промпт `image-stage-v1` — три стратегии вместо `image_required`.
 void main() {
   test('версия закреплена, текст не содержит шаблонных подстановок', () {
     expect(imageStagePromptVersion, 'image-stage-v1');
     expect(imageStageSystemPrompt.trim(), isNotEmpty);
     expect(imageStageSystemPrompt, isNot(contains(r'${')));
+    expect(imageStageSystemPrompt, contains('concrete'));
+    expect(imageStageSystemPrompt, contains('abstract'));
+    expect(imageStageSystemPrompt, contains('none'));
+    expect(imageStageSystemPrompt, isNot(contains('image_needed')));
   });
 
   test('константа совпадает с docs/prompts/image-stage-v1.txt байт в байт', () {
@@ -23,19 +27,24 @@ void main() {
     );
   });
 
-  test('схема ответа: decisions с обязательными полями', () {
+  test('схема ответа: image_strategy — enum из трёх стратегий', () {
     final Map<String, Object?> properties =
         imageStageResponseSchema['properties']! as Map<String, Object?>;
     final Map<String, Object?> decisions =
         properties['decisions']! as Map<String, Object?>;
     final Map<String, Object?> item =
         decisions['items']! as Map<String, Object?>;
+    final Map<String, Object?> itemProperties =
+        item['properties']! as Map<String, Object?>;
+    final Map<String, Object?> strategy =
+        itemProperties['image_strategy']! as Map<String, Object?>;
+    expect(strategy['enum'], <Object?>['concrete', 'abstract', 'none']);
     final List<Object?> required = item['required']! as List<Object?>;
     expect(
       required,
       containsAll(<String>[
         'index',
-        'image_needed',
+        'image_strategy',
         'reason',
         'query',
         'fallback_query',

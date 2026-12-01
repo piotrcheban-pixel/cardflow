@@ -1834,35 +1834,23 @@ abstract class AppLocalizations {
   /// **'Часть материала не удалось понять: фрагментов {count}'**
   String generationUnderstandingFailed(int count);
 
-  /// P8: сколько карточек image_required=true осталось без картинки и почему.
+  /// P8.1: сколько карточек осталось без картинки и почему (стратегии concrete/abstract/none).
   ///
   /// In ru, this message translates to:
   /// **'Без картинки: {count} ({reason})'**
   String generationImageStageWithoutImage(int count, String reason);
 
-  /// P8: поиск не нашёл картинку.
+  /// P8.1: поиск не нашёл картинку.
   ///
   /// In ru, this message translates to:
   /// **'нет подходящей'**
   String get generationImageStageReasonNotFound;
 
-  /// P8: провайдер не поддерживает генерацию изображений.
+  /// P8.1: карточке картинка не нужна по стратегии.
   ///
   /// In ru, this message translates to:
-  /// **'генерация недоступна'**
-  String get generationImageStageReasonGenerationUnavailable;
-
-  /// P8: генератор не дал картинку.
-  ///
-  /// In ru, this message translates to:
-  /// **'генерация не удалась'**
-  String get generationImageStageReasonGenerationFailed;
-
-  /// P8: сгенерированная картинка отклонена проверкой.
-  ///
-  /// In ru, this message translates to:
-  /// **'сгенерированная не прошла проверку'**
-  String get generationImageStageReasonGenerationRejected;
+  /// **'картинка не нужна'**
+  String get generationImageStageReasonNone;
 
   /// P8: найденная картинка отклонена проверкой.
   ///
@@ -1888,13 +1876,13 @@ abstract class AppLocalizations {
   /// **'поиск недоступен'**
   String get generationImageStageReasonSearchFailed;
 
-  /// P8: LLM-классификатор image_required не ответил.
+  /// P8.1: LLM-классификатор стратегии не ответил.
   ///
   /// In ru, this message translates to:
   /// **'классификатор недоступен'**
   String get generationImageStageReasonClassifierUnavailable;
 
-  /// P8: классификатор сказал «нужна», но query пуст.
+  /// P8.1: стратегия concrete/abstract без query.
   ///
   /// In ru, this message translates to:
   /// **'модель не дала запрос'**

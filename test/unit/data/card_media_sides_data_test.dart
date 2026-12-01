@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cardflow/data/cards/drift_card_repository.dart';
 import 'package:cardflow/data/cards/media_garbage_collector.dart';
-import 'package:cardflow/data/cards/placeholder_media_purger.dart';
 import 'package:cardflow/data/db/app_database.dart';
 import 'package:cardflow/data/generation/drift_generation_card_store.dart';
 import 'package:cardflow/data/generation/drift_generation_job_repository.dart';
@@ -18,7 +17,6 @@ import 'package:cardflow/domain/cards/card.dart';
 import 'package:cardflow/domain/cards/card_draft.dart';
 import 'package:cardflow/domain/cards/card_repository.dart';
 import 'package:cardflow/domain/cards/card_media.dart';
-import 'package:cardflow/domain/cards/media_metadata.dart';
 import 'package:cardflow/domain/generation/generated_card.dart';
 import 'package:cardflow/domain/generation/generated_card_image.dart';
 import 'package:cardflow/domain/generation/generation_attachment.dart';
@@ -279,102 +277,6 @@ void main() {
         expect((await db.select(db.media).get()), hasLength(2));
       },
     );
-  });
-
-  group('PlaceholderMediaPurger', () {
-    test('удаляет заглушки обеих сторон и не трогает настоящие', () async {
-      await insertCardRow(
-        db,
-        id: 'card-1',
-        deckId: 'deck-1',
-        mediaJson: '{"version":2,"question":["real","ph"],"answer":["ph2"]}',
-        createdAt: 1,
-        updatedAt: 1,
-      );
-      final Map<String, bool> flags = <String, bool>{
-        'real': false,
-        'ph': true,
-        'ph2': true,
-      };
-      for (final MapEntry<String, bool> entry in flags.entries) {
-        final String id = entry.key;
-        final String path = 'media/$id.png';
-        await store.writeMedia(relativePath: path, bytes: png);
-        await store.writeMetadata(
-          relativePath: path,
-          metadata: MediaMetadata(
-            provider: entry.value ? 'placeholder' : 'wikimedia',
-            isPlaceholder: entry.value,
-            query: 'q',
-          ),
-        );
-        await db
-            .into(db.media)
-            .insert(
-              MediaCompanion.insert(
-                id: id,
-                cardId: 'card-1',
-                path: path,
-                mimeType: 'image/png',
-                size: png.length,
-              ),
-            );
-      }
-
-      final int purged = await PlaceholderMediaPurger(db, store).purge();
-
-      expect(purged, 2);
-      expect(
-        (await db.select(db.media).get()).map((MediaRow row) => row.id),
-        <String>['real'],
-      );
-      final CardRow row = (await db.select(db.cards).get()).single;
-      final Map<String, Object?> sides = sidesOf(row.mediaJson);
-      expect(sides['question'], <Object?>['real']);
-      expect(sides['answer'], isEmpty);
-      expect(File('${root.path}/media/ph.png').existsSync(), isFalse);
-      expect(File('${root.path}/media/real.png').existsSync(), isTrue);
-    });
-
-    test('старый формат: заглушка убирается из массива', () async {
-      await insertCardRow(
-        db,
-        id: 'card-1',
-        deckId: 'deck-1',
-        mediaJson: '["ph","real"]',
-        createdAt: 1,
-        updatedAt: 1,
-      );
-      for (final String id in <String>['ph', 'real']) {
-        final String path = 'media/$id.png';
-        await store.writeMedia(relativePath: path, bytes: png);
-        await store.writeMetadata(
-          relativePath: path,
-          metadata: MediaMetadata(
-            provider: id == 'ph' ? 'placeholder' : 'file',
-            isPlaceholder: id == 'ph',
-          ),
-        );
-        await db
-            .into(db.media)
-            .insert(
-              MediaCompanion.insert(
-                id: id,
-                cardId: 'card-1',
-                path: path,
-                mimeType: 'image/png',
-                size: png.length,
-              ),
-            );
-      }
-      await PlaceholderMediaPurger(db, store).purge();
-      final CardRow row = (await db.select(db.cards).get()).single;
-      final Map<String, Object?> sides = sidesOf(row.mediaJson);
-      // Legacy-массив переписывается в v2 по безопасной политике:
-      // настоящее изображение basic-карточки — сторона ответа.
-      expect(sides['question'], isEmpty);
-      expect(sides['answer'], <Object?>['real']);
-    });
   });
 
   group('Экспорт/импорт и перезапуск', () {

@@ -18,7 +18,7 @@ import 'package:cardflow/api/images/image_search_service.dart';
 import 'package:cardflow/api/models/model_capability_service.dart';
 import 'package:cardflow/api/providers/generation_adapters.dart';
 import 'package:cardflow/api/parsers/file_parsing_service.dart';
-import 'package:cardflow/api/generation/http_image_requirement_classifier.dart';
+import 'package:cardflow/api/generation/http_image_strategy_classifier.dart';
 import 'package:cardflow/api/generation/image_stage_verifier.dart';
 import 'package:cardflow/api/parsers/parser_diagnostics.dart';
 import 'package:cardflow/data/cards/card_image_refresher.dart';
@@ -532,7 +532,7 @@ final generationV3PathProvider = Provider<GenerationV3Path>((ref) {
   // отдельный LLM-вызов `image-stage-v1`; генерация не подключена (нет
   // провайдера с image-выходом) — причина честно попадает в отчёт.
   final ImageStage imageStage = ImageStage(
-    classifier: HttpImageRequirementClassifier(
+    classifier: HttpImageStrategyClassifier(
       transport: ref.watch(generationHttpClientProvider),
       apiKeyStore: ref.watch(apiKeyStoreProvider),
     ),

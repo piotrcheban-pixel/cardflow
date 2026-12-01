@@ -1568,9 +1568,7 @@ class _RunReportSummary extends StatelessWidget {
             text: l10n.generationReportTokens(tokens),
             color: scheme.onSurfaceVariant,
           ),
-        if (imageStage != null &&
-            imageStage.required > 0 &&
-            imageStage.withoutImage > 0)
+        if (imageStage != null && imageStage.withoutImage > 0)
           _VerdictLine(
             key: const ValueKey<String>('generation-preview-images'),
             text: l10n.generationImageStageWithoutImage(
@@ -1602,12 +1600,6 @@ class _RunReportSummary extends StatelessWidget {
         l10n.generationImageStageReasonClassifierUnavailable,
       ImageStageReason.noQuery => l10n.generationImageStageReasonNoQuery,
       ImageStageReason.rejected => l10n.generationImageStageReasonRejected,
-      ImageStageReason.generationUnavailable =>
-        l10n.generationImageStageReasonGenerationUnavailable,
-      ImageStageReason.generationFailed =>
-        l10n.generationImageStageReasonGenerationFailed,
-      ImageStageReason.generationRejected =>
-        l10n.generationImageStageReasonGenerationRejected,
       ImageStageReason.storeFailed =>
         l10n.generationImageStageReasonStoreFailed,
       ImageStageReason.budgetExhausted =>
@@ -1616,6 +1608,7 @@ class _RunReportSummary extends StatelessWidget {
         l10n.generationImageStageReasonSearchFailed,
       ImageStageReason.notFound ||
       null => l10n.generationImageStageReasonNotFound,
+      ImageStageReason.strategyNone => l10n.generationImageStageReasonNone,
     };
   }
 
