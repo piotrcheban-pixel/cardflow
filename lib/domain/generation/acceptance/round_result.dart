@@ -25,6 +25,7 @@ final class RoundYield {
     required this.round,
     required this.requestedCards,
     required this.acceptedCards,
+    required this.deterministicAcceptedCards,
     required this.generatorCalls,
     required this.httpCalls,
   });
@@ -38,6 +39,13 @@ final class RoundYield {
   /// Принято после всех стадий.
   final int acceptedCards;
 
+  /// Прошло детерминированные стадии (до семантического критика).
+  ///
+  /// Модельная урожайность: семантический отказ — не сбой модели, поэтому
+  /// добор следующего раунда считается по [modelRate], а не по
+  /// [acceptanceRate].
+  final int deterministicAcceptedCards;
+
   /// Вызовов порта генерации.
   final int generatorCalls;
 
@@ -47,6 +55,14 @@ final class RoundYield {
   /// Фактическая урожайность волны; 0 — запросов не было.
   double get acceptanceRate =>
       requestedCards == 0 ? 0 : acceptedCards / requestedCards;
+
+  /// Модельная урожайность волны (до семантического критика), 0..1.
+  double get modelRate {
+    if (requestedCards == 0) return 0;
+    return (deterministicAcceptedCards / requestedCards)
+        .clamp(0.0, 1.0)
+        .toDouble();
+  }
 }
 
 /// Результат исполнения плана.
@@ -74,6 +90,17 @@ final class GenerationRoundResult {
     required this.redistributedCards,
     required Map<String, int> remainingQuotaByUnit,
     required Map<String, int> acceptedByUnit,
+    this.criticRequests = 0,
+    this.criticPromptTokens = 0,
+    this.criticCompletionTokens = 0,
+    this.criticRestored = 0,
+    this.criticDropped = 0,
+    this.criticFixes = 0,
+    this.criticUnreliable = false,
+    this.repairRequests = 0,
+    this.repairCards = 0,
+    this.repairAccepted = 0,
+    this.repairDropped = 0,
   }) : rejectedByReason = Map<CardReasonCode, int>.unmodifiable(
          rejectedByReason,
        ),
@@ -147,4 +174,38 @@ final class GenerationRoundResult {
 
   /// Принято по юнитам.
   final Map<String, int> acceptedByUnit;
+
+  /// Вызовов семантического критика (первый проход + перепроверки).
+  final int criticRequests;
+
+  /// Токенов входа критика за прогон (по данным адаптера).
+  final int criticPromptTokens;
+
+  /// Токенов выхода критика за прогон (по данным адаптера).
+  final int criticCompletionTokens;
+
+  /// Карточек восстановлено после перепроверки.
+  final int criticRestored;
+
+  /// Карточек отклонено подтверждённым drop.
+  final int criticDropped;
+
+  /// Карточек отправлено в раунд починки (fix).
+  final int criticFixes;
+
+  /// true — критик признан ненадёжным (circuit breaker), его решения
+  /// не применялись; работали только детерминированные стадии.
+  final bool criticUnreliable;
+
+  /// Запросов раунда починки.
+  final int repairRequests;
+
+  /// Карточек в запросах починки.
+  final int repairCards;
+
+  /// Карточек, принятых после починки.
+  final int repairAccepted;
+
+  /// Карточек, отброшенных после починки (повторный fix/drop/нет ответа).
+  final int repairDropped;
 }

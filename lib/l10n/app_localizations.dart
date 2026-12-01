@@ -1978,6 +1978,12 @@ abstract class AppLocalizations {
   /// **'Возможный смысловой дубль: карточка похожа на другую'**
   String get generationReasonPossibleDuplicate;
 
+  /// Код причины P6: семантический критик подтвердил drop (critic_rejected).
+  ///
+  /// In ru, this message translates to:
+  /// **'Карточка отклонена смысловой проверкой'**
+  String get generationReasonCriticRejected;
+
   /// Код причины: карточка о номере работы/странице/названии документа отброшена (organizational_trivia).
   ///
   /// In ru, this message translates to:

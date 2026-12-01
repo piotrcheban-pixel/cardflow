@@ -10,6 +10,7 @@ import 'dart:convert';
 import 'dart:developer' as developer;
 
 import 'package:cardflow/api/http/log_redaction.dart';
+import 'package:cardflow/domain/generation/acceptance/round_result.dart';
 import 'package:cardflow/domain/generation/generation_error.dart';
 import 'package:cardflow/domain/generation/token_accounting.dart';
 
@@ -303,6 +304,24 @@ class GenerationDiagnostics {
       'Генерация: сбой локального хранилища ('
       '${redactedDiagnosticText(action, maxLength: 120)}): '
       '${redactedDiagnosticText(details)}',
+    );
+  }
+
+  /// Стоимость раунда семантического критика P6: токены входа/выхода.
+  ///
+  /// Только числа и итоги: текстов карточек, материалов и ключей здесь нет.
+  /// В release/выключенной диагностике — no-op.
+  void criticRound(GenerationRoundResult result) {
+    if (!enabled) return;
+    _write(
+      'Генерация: критик: запросов=${result.criticRequests}, '
+      'вход=${result.criticPromptTokens}, '
+      'выход=${result.criticCompletionTokens}, '
+      'восстановлено=${result.criticRestored}, '
+      'подтверждено=${result.criticDropped}, '
+      'починок=${result.repairRequests}, '
+      'отклонено починкой=${result.repairDropped}, '
+      'breaker=${result.criticUnreliable ? 'да' : 'нет'}',
     );
   }
 

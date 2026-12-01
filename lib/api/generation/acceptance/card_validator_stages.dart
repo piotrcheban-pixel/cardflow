@@ -72,16 +72,20 @@ final class StructuralCardStage implements CardAcceptanceStage {
 /// Стандартный production-конвейер: schema → structural → answerInFront.
 ///
 /// `answerInFront` — детерминированное правило P5; `extraStages` (например,
-/// provenance с unit-контекстом) добавляются после него.
+/// provenance с unit-контекстом) добавляются после него. `batchStages` —
+/// пакетные стадии (P6, семантический критик): вызываются после per-card
+/// стадий и получают только их выживших.
 CardAcceptancePipeline buildStandardAcceptancePipeline({
   CardResponseSchema? schema,
   CardValidator validator = const CardValidator(),
   List<CardAcceptanceStage> extraStages = const <CardAcceptanceStage>[],
+  List<CardBatchAcceptanceStage> batchStages =
+      const <CardBatchAcceptanceStage>[],
 }) {
   return CardAcceptancePipeline(<CardAcceptanceStage>[
     SchemaCardStage(schema: schema),
     StructuralCardStage(validator: validator),
     const AnswerInFrontStage(),
     ...extraStages,
-  ]);
+  ], batchStages: batchStages);
 }

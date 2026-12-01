@@ -2,7 +2,54 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cardflow/api/generation/generation_diagnostics.dart';
 import 'package:cardflow/api/http/log_redaction.dart';
+import 'package:cardflow/domain/generation/acceptance/round_result.dart';
+import 'package:cardflow/domain/generation/card_reason_code.dart';
 import 'package:cardflow/domain/generation/token_accounting.dart';
+
+GenerationRoundResult _roundResult({
+  int criticRequests = 1,
+  int promptTokens = 180,
+  int completionTokens = 54,
+  int restored = 7,
+  int dropped = 4,
+  int fixes = 2,
+  bool unreliable = false,
+  int repairRequests = 1,
+  int repairDropped = 1,
+}) {
+  return GenerationRoundResult(
+    planned: 18,
+    accepted: 11,
+    requestedTotal: 18,
+    generatorCalls: 2,
+    httpCalls: 2,
+    yHat: 11 / 18,
+    rounds: 1,
+    remaining: 7,
+    rejectedByReason: const <CardReasonCode, int>{},
+    shortfall: 7,
+    exhaustedUnits: const <String>[],
+    stretchUnits: const <String>[],
+    stopReason: RoundStopReason.maxRounds,
+    roundYields: const <RoundYield>[],
+    needsFixCards: 0,
+    expandedRetryUnits: 0,
+    expandedRetryCards: 0,
+    redistributionRequests: 0,
+    redistributedCards: 0,
+    remainingQuotaByUnit: const <String, int>{'u': 7},
+    acceptedByUnit: const <String, int>{'u': 11},
+    criticRequests: criticRequests,
+    criticPromptTokens: promptTokens,
+    criticCompletionTokens: completionTokens,
+    criticRestored: restored,
+    criticDropped: dropped,
+    criticFixes: fixes,
+    criticUnreliable: unreliable,
+    repairRequests: repairRequests,
+    repairDropped: repairDropped,
+  );
+}
 
 /// TASK 04: диагностика ответов провайдера не выносит секреты и материалы.
 ///
@@ -117,6 +164,41 @@ void main() {
       expect(messages.single, contains('фрагмент 1'));
       expect(messages.single, contains('факт 250'));
       expect(messages.single, isNot(contains('карточк')));
+    });
+
+    test('criticRound пишет стоимость раунда: токены входа/выхода', () {
+      final List<String> messages = <String>[];
+      final GenerationDiagnostics diagnostics = GenerationDiagnostics(
+        enabled: true,
+        sink: messages.add,
+      );
+
+      diagnostics.criticRound(_roundResult());
+
+      expect(messages, hasLength(1));
+      expect(messages.single, contains('критик'));
+      expect(messages.single, contains('запросов=1'));
+      expect(messages.single, contains('вход=180'));
+      expect(messages.single, contains('выход=54'));
+      expect(messages.single, contains('восстановлено=7'));
+      expect(messages.single, contains('подтверждено=4'));
+      expect(messages.single, contains('breaker=нет'));
+    });
+
+    test('criticRound помечает breaker и при выключенной — no-op', () {
+      final List<String> messages = <String>[];
+      GenerationDiagnostics(
+        enabled: true,
+        sink: messages.add,
+      ).criticRound(_roundResult(unreliable: true));
+      expect(messages.single, contains('breaker=да'));
+
+      final List<String> disabled = <String>[];
+      GenerationDiagnostics(
+        enabled: false,
+        sink: disabled.add,
+      ).criticRound(_roundResult());
+      expect(disabled, isEmpty, reason: 'в release/выключенной — no-op');
     });
   });
 }

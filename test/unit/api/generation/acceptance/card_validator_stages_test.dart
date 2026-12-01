@@ -20,6 +20,16 @@ AcceptanceCard _card({
   });
 }
 
+final class _NoopBatchStage implements CardBatchAcceptanceStage {
+  @override
+  Future<List<CardVerdict>> evaluateBatch(
+    List<AcceptanceCard> cards,
+    CardBatchContext context,
+  ) async {
+    return List<CardVerdict>.filled(cards.length, const CardVerdict.accepted());
+  }
+}
+
 void main() {
   final CardValidator validator = CardValidator(
     latexChecker: (String _) => true,
@@ -137,5 +147,16 @@ void main() {
     expect(pipeline.stages[0], isA<SchemaCardStage>());
     expect(pipeline.stages[1], isA<StructuralCardStage>());
     expect(pipeline.stages[2], isA<AnswerInFrontStage>());
+    expect(pipeline.batchStages, isEmpty);
+  });
+
+  test('стандартный конвейер принимает батч-стадию (критик P6)', () {
+    final _NoopBatchStage batch = _NoopBatchStage();
+    final CardAcceptancePipeline pipeline = buildStandardAcceptancePipeline(
+      validator: validator,
+      batchStages: <CardBatchAcceptanceStage>[batch],
+    );
+    expect(pipeline.stages, hasLength(3));
+    expect(pipeline.batchStages.single, same(batch));
   });
 }

@@ -1493,6 +1493,10 @@
     "description": "Код причины среза 12: unit_id вне партии (unit_unknown)."
   },
   "generationReasonPossibleDuplicate": "Возможный смысловой дубль: карточка похожа на другую",
+  "generationReasonCriticRejected": "Карточка отклонена смысловой проверкой",
+  "@generationReasonCriticRejected": {
+    "description": "Код причины P6: семантический критик подтвердил drop (critic_rejected)."
+  },
   "generationReasonOrganizationalTrivia": "Служебный вопрос без образовательной ценности: не идёт в колоду",
   "@generationReasonOrganizationalTrivia": {
     "description": "Код причины: карточка о номере работы/странице/названии документа отброшена (organizational_trivia)."

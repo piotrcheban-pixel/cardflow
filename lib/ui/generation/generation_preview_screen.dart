@@ -1369,6 +1369,7 @@ String reasonLabel(AppLocalizations l10n, CardReasonCode reason) {
     CardReasonCode.sectionUnknown => l10n.generationReasonSectionUnknown,
     CardReasonCode.unitUnknown => l10n.generationReasonUnitUnknown,
     CardReasonCode.possibleDuplicate => l10n.generationReasonPossibleDuplicate,
+    CardReasonCode.criticRejected => l10n.generationReasonCriticRejected,
     CardReasonCode.organizationalTrivia =>
       l10n.generationReasonOrganizationalTrivia,
   };

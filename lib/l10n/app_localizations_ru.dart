@@ -1187,6 +1187,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Возможный смысловой дубль: карточка похожа на другую';
 
   @override
+  String get generationReasonCriticRejected =>
+      'Карточка отклонена смысловой проверкой';
+
+  @override
   String get generationReasonOrganizationalTrivia =>
       'Служебный вопрос без образовательной ценности: не идёт в колоду';
 

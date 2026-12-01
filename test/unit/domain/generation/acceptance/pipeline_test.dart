@@ -17,6 +17,36 @@ final class _RecordingStage implements CardAcceptanceStage {
   }
 }
 
+final class _RejectMarkerStage implements CardAcceptanceStage {
+  _RejectMarkerStage(this.calls);
+
+  final List<String> calls;
+
+  @override
+  Future<CardVerdict> evaluate(AcceptanceCard card) async {
+    calls.add('per-card:${card.front}');
+    if (card.front.contains('плохая')) {
+      return const CardVerdict.rejected(CardReasonCode.notAtomic);
+    }
+    return const CardVerdict.accepted();
+  }
+}
+
+final class _RecordingBatchStage implements CardBatchAcceptanceStage {
+  _RecordingBatchStage(this.seen);
+
+  final List<List<String>> seen;
+
+  @override
+  Future<List<CardVerdict>> evaluateBatch(
+    List<AcceptanceCard> cards,
+    CardBatchContext context,
+  ) async {
+    seen.add(<String>[for (final AcceptanceCard card in cards) card.front]);
+    return List<CardVerdict>.filled(cards.length, const CardVerdict.accepted());
+  }
+}
+
 AcceptanceCard _card() => const AcceptanceCard(<String, Object?>{
   'front': 'Что такое импульс?',
   'back': 'Произведение массы на скорость.',
@@ -117,4 +147,51 @@ void main() {
     expect(broken.back, '');
     expect(broken.cardType, isNull);
   });
+
+  test(
+    'per-card стадии раньше батч-стадии; батч получает только выживших',
+    () async {
+      final List<String> calls = <String>[];
+      final List<List<String>> seen = <List<String>>[];
+      final CardAcceptancePipeline pipeline = CardAcceptancePipeline(
+        <CardAcceptanceStage>[_RejectMarkerStage(calls)],
+        batchStages: <CardBatchAcceptanceStage>[_RecordingBatchStage(seen)],
+      );
+      const List<AcceptanceCard> cards = <AcceptanceCard>[
+        AcceptanceCard(<String, Object?>{
+          'front': 'хорошая',
+          'back': 'ответ',
+          'card_type': 'basic',
+        }),
+        AcceptanceCard(<String, Object?>{
+          'front': 'плохая',
+          'back': 'ответ',
+          'card_type': 'basic',
+        }),
+      ];
+
+      final List<CardEvaluation> evaluations = await pipeline.evaluateAll(
+        cards,
+        const CardBatchContext(
+          unitId: 'u',
+          unitText: 'текст юнита',
+          coverageBlock: 'покрытие',
+        ),
+      );
+
+      expect(calls, <String>[
+        'per-card:хорошая',
+        'per-card:плохая',
+      ], reason: 'per-card стадии вызваны до батч-стадии');
+      expect(seen, <List<String>>[
+        <String>['хорошая'],
+      ], reason: 'батч-стадия получает только выживших после per-card стадий');
+      expect(evaluations, hasLength(2));
+      expect(evaluations.first.deterministic.isAccepted, isTrue);
+      expect(evaluations.first.verdict.isAccepted, isTrue);
+      expect(evaluations.last.deterministic.isRejected, isTrue);
+      expect(evaluations.last.verdict.isRejected, isTrue);
+      expect(evaluations.last.verdict.reason, CardReasonCode.notAtomic);
+    },
+  );
 }

@@ -107,7 +107,14 @@ enum CardReasonCode {
   ///
   /// Жёсткий дефект: такая карточка не идёт в колоду, а её место занимает
   /// добор. Причина — `lib/domain/generation/card_trivia.dart`.
-  organizationalTrivia('organizational_trivia');
+  organizationalTrivia('organizational_trivia'),
+
+  /// Семантический критик P6 подтвердил `drop` вторым проходом.
+  ///
+  /// Не детерминированная причина: карточка структурно валидна, но критик
+  /// нашёл её нерелевантной/необоснованной/необразовательной. Слот
+  /// возвращается в квоту, недостачу закрывает добор.
+  criticRejected('critic_rejected');
 
   const CardReasonCode(this.wireName);
 
@@ -121,7 +128,8 @@ enum CardReasonCode {
     emptyFront ||
     answerInFront ||
     excerptNotInUnit ||
-    excerptFromOtherUnit => true,
+    excerptFromOtherUnit ||
+    criticRejected => true,
     _ => false,
   };
 
@@ -139,7 +147,8 @@ enum CardReasonCode {
     excerptFromOtherUnit ||
     wrongLanguage ||
     emptyAfterNormalization ||
-    unparseableLatex => true,
+    unparseableLatex ||
+    criticRejected => true,
     _ => false,
   };
 }
