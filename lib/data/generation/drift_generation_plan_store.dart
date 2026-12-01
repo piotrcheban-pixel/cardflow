@@ -471,6 +471,58 @@ class DriftGenerationPlanStore {
     );
   }
 
+  /// Фиксирует отмену прогона пользователем (P7.2, ADR-068 §7).
+  ///
+  /// Надёжная запись, не best-effort: `status = cancelled` и `cards_count`
+  /// (сколько карточек уже принято) — одной транзакцией. Частичный результат
+  /// остаётся в `generation_cards`: «черновик» предпросмотра читается как
+  /// `loadSnapshot(jobId).acceptedCards` при открытии экрана — отдельного поля
+  /// или таблицы `draft` нет (вопрос 5).
+  ///
+  /// Идемпотентно. Завершённое задание (`done/partial/error`) не
+  /// перезаписывается, неизвестный job — [ArgumentError]: отмена не маскирует
+  /// итог прогона.
+  Future<void> markCancelled({required String jobId}) async {
+    if (jobId.isEmpty) {
+      throw ArgumentError.value(jobId, 'jobId', 'Пустой id прогона');
+    }
+    try {
+      await database.transaction(() async {
+        final GenerationJobRow? job = await (database.select(
+          database.generationJobs,
+        )..where((table) => table.id.equals(jobId))).getSingleOrNull();
+        if (job == null) {
+          throw ArgumentError.value(
+            jobId,
+            'jobId',
+            'Задания нет в generation_jobs',
+          );
+        }
+        if (job.status == GenerationJobStatus.cancelled.wireName) return;
+        if (job.status != GenerationJobStatus.running.wireName) {
+          throw ArgumentError.value(
+            job.status,
+            'jobId',
+            'Задание уже завершено — отмена не перезаписывает итог',
+          );
+        }
+        final int cards = await _acceptedCount(jobId);
+        await (database.update(
+          database.generationJobs,
+        )..where((table) => table.id.equals(jobId))).write(
+          GenerationJobsCompanion(
+            status: Value<String>(GenerationJobStatus.cancelled.wireName),
+            cardsCount: Value<int?>(cards),
+          ),
+        );
+      });
+    } on ArgumentError {
+      rethrow;
+    } on Object catch (error) {
+      throw _storageError('cancel generation plan', error);
+    }
+  }
+
   /// Снимок сохранённого плана; `null` — такого прогона нет.
   ///
   /// Повреждённая строка (неизвестный статус/вид, битый JSON карточки,

@@ -17,6 +17,9 @@ import 'package:cardflow/domain/generation/acceptance/round_result.dart';
 import 'package:cardflow/domain/generation/card_reason_code.dart';
 import 'package:cardflow/domain/generation/coverage/coverage_prompt.dart';
 import 'package:cardflow/domain/generation/coverage/coverage_state.dart';
+import 'package:cardflow/domain/generation/generation_job.dart';
+import 'package:cardflow/domain/generation/persistence/generation_plan_snapshot.dart';
+import 'package:cardflow/domain/generation/persistence/plan_unit_round_update.dart';
 
 /// Вид запроса к генератору.
 enum RoundRequestKind {
@@ -66,9 +69,11 @@ final class UnitCardRequest {
     required this.unitId,
     required this.requested,
     required this.coverageBlock,
+    this.attempt = 1,
     this.expanded = false,
     List<CardRepairItem> repairItems = const <CardRepairItem>[],
-  }) : repairItems = List<CardRepairItem>.unmodifiable(repairItems);
+  }) : assert(attempt >= 1, 'Номер запроса юнита начинается с 1'),
+       repairItems = List<CardRepairItem>.unmodifiable(repairItems);
 
   /// Юнит.
   final String unitId;
@@ -78,6 +83,14 @@ final class UnitCardRequest {
 
   /// Готовый `<coverage>` для этого юнита.
   final String coverageBlock;
+
+  /// Номер запроса юнита в прогоне (1-based, монотонный).
+  ///
+  /// Растёт на каждый запрос юнита (initial → expanded → redistribution →
+  /// repair); после resume продолжается со `snapshot.attempt + 1`, не
+  /// сбрасывается — иначе ключ идемпотентности `(job, unit, part, attempt)`
+  /// совпал бы с уже закоммиченными карточками (ADR-068 §7).
+  final int attempt;
 
   /// true — расширенная стратегия (другие якоря/аспекты), без изменения
   /// статусов элементов материала.
@@ -169,9 +182,41 @@ final class GenerationRoundLoop {
     required this.quotas,
     required this.generator,
     required this.pipeline,
-    this.unitTexts = const <String, String>{},
+    Map<String, String> unitTexts = const <String, String>{},
     this.critic,
-  });
+  }) : _unitTexts = Map<String, String>.of(unitTexts);
+
+  /// Восстанавливает цикл по снимку плана (P7.2, ADR-068 §7).
+  ///
+  /// Квоты P2 и тексты юнитов берутся из снимка: документ, парсер и повторный
+  /// план не нужны. [unitTexts] перекрывает сохранённые тексты (диагностика).
+  /// Дальше — [resume] с тем же снимком.
+  factory GenerationRoundLoop.fromSnapshot({
+    required GenerationPlanSnapshot snapshot,
+    required GenerationRoundGenerator generator,
+    required CardAcceptancePipeline pipeline,
+    CriticStage? critic,
+    Map<String, String> unitTexts = const <String, String>{},
+  }) {
+    return GenerationRoundLoop(
+      quotas: GenerationQuotas(
+        plannedCards: snapshot.plannedCards,
+        units: <UnitQuota>[
+          for (final PlanUnitState unit in snapshot.units)
+            if (unit.quotaTarget > 0)
+              UnitQuota(id: unit.unitId, quota: unit.quotaTarget),
+        ],
+        coverage: snapshot.coverage,
+      ),
+      generator: generator,
+      pipeline: pipeline,
+      unitTexts: <String, String>{
+        for (final PlanUnitState unit in snapshot.units) unit.unitId: unit.text,
+        ...unitTexts,
+      },
+      critic: critic,
+    );
+  }
 
   /// Предел внешних волн.
   static const int maxRounds = 2;
@@ -200,11 +245,21 @@ final class GenerationRoundLoop {
   /// Тексты юнитов по id — материал для семантического критика (P6).
   ///
   /// Контракт квот P2 не меняется: карту передаёт вызывающий слой из
-  /// `plan.units`.
-  final Map<String, String> unitTexts;
+  /// `plan.units`. [resume] дополняет недостающие тексты из снимка плана —
+  /// документ для этого не нужен (P7.2).
+  Map<String, String> get unitTexts =>
+      Map<String, String>.unmodifiable(_unitTexts);
+
+  final Map<String, String> _unitTexts;
+
+  /// Текст юнита по id; пустая строка — текста нет.
+  String _unitText(String unitId) => _unitTexts[unitId] ?? '';
 
   /// Семантический критик (P6); `null` — только детерминированные стадии.
   final CriticStage? critic;
+
+  /// Состояние последнего [run]/[resume] — источник [planUnitUpdates].
+  _RunState? _lastState;
 
   /// `topUpPerRoundCap(N) = max(20, ceil(0.8·N))`.
   static int topUpPerRoundCapFor(int plannedCards) =>
@@ -231,11 +286,66 @@ final class GenerationRoundLoop {
   }
 
   /// Исполняет план.
-  Future<GenerationRoundResult> run() async {
-    final _RunState state = _RunState(
-      ledger: QuotaLedger.fromQuotas(quotas),
-      coverage: quotas.coverage,
+  Future<GenerationRoundResult> run() {
+    return _execute(
+      _RunState(
+        ledger: QuotaLedger.fromQuotas(quotas),
+        coverage: quotas.coverage,
+      ),
     );
+  }
+
+  /// Продолжает сохранённый прогон по снимку плана (P7.2, ADR-068 §7).
+  ///
+  /// Вход — только [GenerationPlanSnapshot] (загружен через
+  /// `DriftGenerationPlanStore.loadSnapshot`): документ и парсер не нужны.
+  /// Восстанавливает принятые карточки, покрытие, остаток квот, серию
+  /// `fewFacts` и глубину запросов; завершённые юниты в план нового раунда не
+  /// входят. Бюджеты отрезка (`maxRounds`, HTTP-попытки) начинаются заново —
+  /// номера волн не персистятся (v4; см. ADR-068 §7).
+  ///
+  /// Отменённый прогон не возобновляется ([ArgumentError]); полностью
+  /// закрытый план даёт no-op результат без вызовов генератора.
+  Future<GenerationRoundResult> resume(GenerationPlanSnapshot snapshot) async {
+    _validateResume(snapshot);
+    critic?.reset();
+    for (final PlanUnitState unit in snapshot.units) {
+      _unitTexts.putIfAbsent(unit.unitId, () => unit.text);
+    }
+    final _RunState state = _stateFromSnapshot(snapshot);
+    if (!_hasWork(state)) {
+      final int remaining = quotas.plannedCards - state.accepted;
+      _lastState = state;
+      return _buildResult(
+        state,
+        remaining <= 0
+            ? RoundStopReason.done
+            : RoundStopReason.exhaustedMaterial,
+      );
+    }
+    return _execute(state);
+  }
+
+  /// Абсолютные значения плана после [run]/[resume] (P7.2).
+  ///
+  /// `GenerationRoundResult` не несёт `fewFacts`-серию и глубину запросов —
+  /// они живут во внутреннем состоянии цикла; эти записи передаются в
+  /// `DriftGenerationPlanStore.saveRound` (P7.1).
+  List<PlanUnitRoundUpdate> get planUnitUpdates {
+    final _RunState? state = _lastState;
+    if (state == null) return const <PlanUnitRoundUpdate>[];
+    return <PlanUnitRoundUpdate>[
+      for (final UnitQuota unit in quotas.units)
+        PlanUnitRoundUpdate(
+          unitId: unit.id,
+          attempt: state.attemptByUnit[unit.id] ?? 0,
+          fewFactsStreak: state.fewFactsStreak[unit.id] ?? 0,
+          topUpAttempts: state.topUpAttempts[unit.id] ?? 0,
+        ),
+    ];
+  }
+
+  Future<GenerationRoundResult> _execute(_RunState state) async {
     var stop = RoundStopReason.done;
 
     while (true) {
@@ -245,7 +355,7 @@ final class GenerationRoundLoop {
         break;
       }
       final List<UnitQuota> active = _activeUnits(state);
-      if (active.isEmpty) {
+      if (_requestableUnits(state).isEmpty) {
         stop = RoundStopReason.exhaustedMaterial;
         break;
       }
@@ -284,12 +394,190 @@ final class GenerationRoundLoop {
       state.rounds++;
     }
 
+    _lastState = state;
     return _buildResult(state, stop);
+  }
+
+  /// true — остаток плана есть и найдётся юнит, который можно запросить.
+  bool _hasWork(_RunState state) {
+    if (state.accepted >= quotas.plannedCards) return false;
+    return _requestableUnits(state).isNotEmpty;
+  }
+
+  _RunState _stateFromSnapshot(GenerationPlanSnapshot snapshot) {
+    final Map<String, PlanUnitState> unitsById = <String, PlanUnitState>{
+      for (final PlanUnitState unit in snapshot.units) unit.unitId: unit,
+    };
+    final Map<String, int> initial = <String, int>{
+      for (final UnitQuota unit in quotas.units) unit.id: unit.quota,
+    };
+    final Map<String, int> remaining = <String, int>{
+      for (final UnitQuota unit in quotas.units)
+        unit.id: _savedRemaining(unitsById[unit.id]),
+    };
+    final _RunState state = _RunState(
+      ledger: QuotaLedger.restored(
+        initialQuotaByUnit: initial,
+        remainingByUnit: remaining,
+        // План нового раунда — ровно остаток: квоты снимка уже учитывают
+        // принятое, перераспределение между юнитами не персистится (L272).
+        activeTargetByUnit: remaining,
+      ),
+      coverage: snapshot.coverage,
+    );
+    for (final PlanUnitState unit in snapshot.units) {
+      if (unit.status.isTerminal) {
+        // Закрытый/проваленный юнит не входит в план нового раунда — даже
+        // если квота формально не добита (failed с остатком не перезапрашиваем).
+        state.terminal.add(unit.unitId);
+      }
+      if (unit.fewFactsStreak > 0) {
+        state.fewFactsStreak[unit.unitId] = unit.fewFactsStreak;
+      }
+      if (unit.attempt > 0) {
+        state.attemptByUnit[unit.unitId] = unit.attempt;
+      }
+      if (unit.topUpAttempts > 0) {
+        state.topUpAttempts[unit.unitId] = unit.topUpAttempts;
+      }
+    }
+    state.accepted = snapshot.acceptedCount;
+    for (final PlanAcceptedCard card in snapshot.acceptedCards) {
+      state.acceptedByUnit[card.unitId] =
+          (state.acceptedByUnit[card.unitId] ?? 0) + 1;
+    }
+    for (final CoverageRejection rejection in snapshot.coverage.rejections) {
+      state.rejectedByReason[rejection.reason] =
+          (state.rejectedByReason[rejection.reason] ?? 0) + 1;
+    }
+    return state;
+  }
+
+  /// Остаток квоты сохранённого юнита (не отрицательный).
+  static int _savedRemaining(PlanUnitState? unit) {
+    if (unit == null) return 0;
+    final int left = unit.quotaTarget - unit.quotaDone;
+    return left > 0 ? left : 0;
+  }
+
+  /// Проверяет, что снимок относится к этому плану и не противоречив.
+  ///
+  /// Восстановление не «домысливает» состояние: чужой план, битые счётчики или
+  /// отменённый прогон — [ArgumentError] до первого запроса.
+  void _validateResume(GenerationPlanSnapshot snapshot) {
+    if (snapshot.status == GenerationJobStatus.cancelled) {
+      throw ArgumentError.value(
+        snapshot.status.wireName,
+        'snapshot',
+        'Отменённый прогон не возобновляется: отмена — решение пользователя, '
+            'а не сбой',
+      );
+    }
+    final Map<String, PlanUnitState> unitsById = <String, PlanUnitState>{};
+    for (final PlanUnitState unit in snapshot.units) {
+      if (unitsById.containsKey(unit.unitId)) {
+        throw ArgumentError.value(
+          unit.unitId,
+          'snapshot',
+          'Дубль юнита в снимке плана',
+        );
+      }
+      unitsById[unit.unitId] = unit;
+    }
+    final Map<String, UnitQuota> quotasById = <String, UnitQuota>{
+      for (final UnitQuota unit in quotas.units) unit.id: unit,
+    };
+    for (final UnitQuota quota in quotas.units) {
+      final PlanUnitState? saved = unitsById[quota.id];
+      if (saved == null) {
+        throw ArgumentError.value(
+          quota.id,
+          'snapshot',
+          'Юнита плана нет в снимке',
+        );
+      }
+      if (saved.quotaTarget != quota.quota) {
+        throw ArgumentError.value(
+          saved.quotaTarget,
+          'snapshot',
+          'Квота юнита ${quota.id} не совпала: план ${quota.quota}, '
+              'снимок ${saved.quotaTarget}',
+        );
+      }
+    }
+    for (final PlanUnitState unit in snapshot.units) {
+      if (unit.quotaTarget > 0 && !quotasById.containsKey(unit.unitId)) {
+        throw ArgumentError.value(
+          unit.unitId,
+          'snapshot',
+          'Юнита снимка нет в плане квот',
+        );
+      }
+      if (unit.quotaDone > unit.quotaTarget) {
+        throw ArgumentError.value(
+          unit.quotaDone,
+          'snapshot',
+          'Принято больше квоты юнита ${unit.unitId}',
+        );
+      }
+      final int cards = snapshot.acceptedForUnit(unit.unitId).length;
+      if (cards != unit.quotaDone) {
+        throw ArgumentError.value(
+          cards,
+          'snapshot',
+          'quotaDone юнита ${unit.unitId} (${unit.quotaDone}) не равен числу '
+              'принятых карточек ($cards)',
+        );
+      }
+    }
+    for (final PlanAcceptedCard card in snapshot.acceptedCards) {
+      if (!unitsById.containsKey(card.unitId)) {
+        throw ArgumentError.value(
+          card.unitId,
+          'snapshot',
+          'Карточка принята для юнита, которого нет в плане',
+        );
+      }
+    }
+    for (final CoverageRejection rejection in snapshot.coverage.rejections) {
+      if (!unitsById.containsKey(rejection.unitId)) {
+        throw ArgumentError.value(
+          rejection.unitId,
+          'snapshot',
+          'Отказ относится к юниту, которого нет в плане',
+        );
+      }
+    }
+    for (final element in snapshot.coverage.elements) {
+      if (!unitsById.containsKey(element.unitId)) {
+        throw ArgumentError.value(
+          element.unitId,
+          'snapshot',
+          'Элемент покрытия относится к юниту, которого нет в плане',
+        );
+      }
+    }
   }
 
   List<UnitQuota> _activeUnits(_RunState state) => <UnitQuota>[
     for (final UnitQuota unit in quotas.units)
-      if ((state.ledger.activeTargetByUnit[unit.id] ?? 0) > 0) unit,
+      if (!state.terminal.contains(unit.id) &&
+          (state.ledger.activeTargetByUnit[unit.id] ?? 0) > 0)
+        unit,
+  ];
+
+  /// Юниты, которые реально могут принять карточки: остаток > 0, не терминален.
+  ///
+  /// Отличается от [_activeUnits] нулевым остатком: квота юнита может быть
+  /// формально активной, но уже добитой. Остаток плана при этом может
+  /// оставаться у терминального юнита (failed) — такой план не запрашивается,
+  /// а честно завершается `exhaustedMaterial` (ADR-068 §7).
+  List<UnitQuota> _requestableUnits(_RunState state) => <UnitQuota>[
+    for (final UnitQuota unit in quotas.units)
+      if (!state.terminal.contains(unit.id) &&
+          !state.exhausted.contains(unit.id) &&
+          (state.ledger.remainingByUnit[unit.id] ?? 0) > 0)
+        unit,
   ];
 
   Map<String, int> _initialAllocation(_RunState state, List<UnitQuota> active) {
@@ -317,7 +605,9 @@ final class GenerationRoundLoop {
   ) {
     final Map<String, int> allocation = <String, int>{};
     for (final String unitId in unitIds) {
-      if (state.exhausted.contains(unitId)) continue;
+      if (state.terminal.contains(unitId) || state.exhausted.contains(unitId)) {
+        continue;
+      }
       final int remaining = state.ledger.remainingByUnit[unitId] ?? 0;
       if (remaining > 0) {
         allocation[unitId] = remaining;
@@ -457,6 +747,7 @@ final class GenerationRoundLoop {
         UnitCardRequest(
           unitId: entry.key,
           requested: entry.value,
+          attempt: _nextAttempt(state, entry.key),
           coverageBlock: buildPromptContextBlocks(
             coverage: state.coverage,
             unitId: entry.key,
@@ -464,6 +755,14 @@ final class GenerationRoundLoop {
           expanded: expanded,
         ),
     ];
+    for (final UnitCardRequest unit in units) {
+      state.attemptByUnit[unit.unitId] = unit.attempt;
+      if (kind == RoundRequestKind.topUp ||
+          kind == RoundRequestKind.redistribution) {
+        state.topUpAttempts[unit.unitId] =
+            (state.topUpAttempts[unit.unitId] ?? 0) + 1;
+      }
+    }
     final RoundRequest request = RoundRequest(
       round: state.rounds + 1,
       kind: kind,
@@ -475,6 +774,10 @@ final class GenerationRoundLoop {
     state.requestedTotal += request.requestedCards;
     return reply;
   }
+
+  /// Следующий номер запроса юнита (1-based, монотонный; ADR-068 §7).
+  static int _nextAttempt(_RunState state, String unitId) =>
+      (state.attemptByUnit[unitId] ?? 0) + 1;
 
   Future<Map<String, int>> _processReply(
     _RunState state,
@@ -502,7 +805,7 @@ final class GenerationRoundLoop {
       ];
       final CardBatchContext context = CardBatchContext(
         unitId: unitId,
-        unitText: unitTexts[unitId] ?? '',
+        unitText: _unitText(unitId),
         coverageBlock: buildPromptContextBlocks(
           coverage: state.coverage,
           unitId: unitId,
@@ -583,6 +886,7 @@ final class GenerationRoundLoop {
   }) {
     state.ledger = state.ledger.recordAccepted(unitId);
     state.accepted++;
+    state.segmentAccepted++;
     state.acceptedByUnit[unitId] = (state.acceptedByUnit[unitId] ?? 0) + 1;
     state.coverage = state.coverage.acceptCard(
       cardId: 'accepted#${state.accepted}',
@@ -615,6 +919,7 @@ final class GenerationRoundLoop {
           UnitCardRequest(
             unitId: unit.key,
             requested: 0,
+            attempt: _nextAttempt(state, unit.key),
             coverageBlock: buildPromptContextBlocks(
               coverage: state.coverage,
               unitId: unit.key,
@@ -631,6 +936,9 @@ final class GenerationRoundLoop {
           ),
       ],
     );
+    for (final UnitCardRequest unit in request.units) {
+      state.attemptByUnit[unit.unitId] = unit.attempt;
+    }
 
     state.generatorCalls++;
     state.repairRequests++;
@@ -653,7 +961,7 @@ final class GenerationRoundLoop {
       if (repaired.isNotEmpty) {
         final CardBatchContext context = CardBatchContext(
           unitId: unitId,
-          unitText: unitTexts[unitId] ?? '',
+          unitText: _unitText(unitId),
           coverageBlock: buildPromptContextBlocks(
             coverage: state.coverage,
             unitId: unitId,
@@ -776,7 +1084,7 @@ final class GenerationRoundLoop {
     final int remaining = quotas.plannedCards - state.accepted;
     final double yHat = state.requestedTotal == 0
         ? 1.0
-        : state.accepted / state.requestedTotal;
+        : state.segmentAccepted / state.requestedTotal;
     final List<String> exhaustedUnits = <String>[
       for (final UnitQuota unit in quotas.units)
         if (state.exhausted.contains(unit.id)) unit.id,
@@ -855,6 +1163,10 @@ final class _RunState {
   QuotaLedger ledger;
   CoverageState coverage;
   int accepted = 0;
+
+  /// Принято в текущем отрезке (после resume — не считая восстановленное):
+  /// `yHat` считается по запросам отрезка, иначе он превысил бы 1.
+  int segmentAccepted = 0;
   int deterministicAccepted = 0;
   int requestedTotal = 0;
   int generatorCalls = 0;
@@ -873,6 +1185,15 @@ final class _RunState {
   final List<_FixEntry> fixQueue = <_FixEntry>[];
   final Map<CardReasonCode, int> rejectedByReason = <CardReasonCode, int>{};
   final Map<String, int> fewFactsStreak = <String, int>{};
+
+  /// Номер последнего запроса юнита (1-based) для `generation_plan_units.attempt`.
+  final Map<String, int> attemptByUnit = <String, int>{};
+
+  /// Сколько доборов (topUp/redistribution) пришлось на юнит.
+  final Map<String, int> topUpAttempts = <String, int>{};
+
+  /// Терминальные юниты снимка (done/exhausted/failed): больше не запрашиваются.
+  final Set<String> terminal = <String>{};
   final Set<String> exhausted = <String>{};
   final Map<String, int> acceptedByUnit = <String, int>{};
   final List<RoundYield> roundYields = <RoundYield>[];

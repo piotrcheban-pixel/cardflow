@@ -36,6 +36,67 @@ final class QuotaLedger {
     );
   }
 
+  /// Журнал из сохранённого состояния (P7.2, resume после перезапуска).
+  ///
+  /// [initialQuotaByUnit] — квоты плана P2 (не меняются), [remainingByUnit] —
+  /// остаток по юнитам из снимка (`quotaTarget − quotaDone`), [activeTargetByUnit]
+  /// — текущая квота с учётом перераспределений; по умолчанию равен остатку:
+  /// после resume план нового раунда — ровно остаток плана.
+  ///
+  /// Ключи трёх карт обязаны совпадать, значения неотрицательны; иначе
+  /// [ArgumentError]: «примерно такое» состояние не подставляется.
+  factory QuotaLedger.restored({
+    required Map<String, int> initialQuotaByUnit,
+    required Map<String, int> remainingByUnit,
+    Map<String, int>? activeTargetByUnit,
+  }) {
+    final Map<String, int> initial = Map<String, int>.of(initialQuotaByUnit);
+    final Map<String, int> remaining = Map<String, int>.of(remainingByUnit);
+    final Map<String, int> targets = activeTargetByUnit == null
+        ? Map<String, int>.of(remainingByUnit)
+        : Map<String, int>.of(activeTargetByUnit);
+    _requireSameKeys(initial, remaining, 'remainingByUnit');
+    _requireSameKeys(initial, targets, 'activeTargetByUnit');
+    for (final MapEntry<String, int> entry in <String, int>{
+      ...initial,
+      ...remaining,
+      ...targets,
+    }.entries) {
+      if (entry.value < 0) {
+        throw ArgumentError.value(
+          entry.value,
+          'quotas',
+          'Отрицательное значение квоты у юнита ${entry.key}',
+        );
+      }
+    }
+    return QuotaLedger._(
+      Map<String, int>.unmodifiable(initial),
+      Map<String, int>.unmodifiable(targets),
+      Map<String, int>.unmodifiable(remaining),
+    );
+  }
+
+  /// Ключи [values] совпадают с ключами [base]; иначе [ArgumentError].
+  static void _requireSameKeys(
+    Map<String, int> base,
+    Map<String, int> values,
+    String name,
+  ) {
+    if (base.length != values.length) {
+      throw ArgumentError.value(
+        name,
+        name,
+        'Набор юнитов не совпадает с исходными квотами',
+      );
+    }
+    for (final String unitId in base.keys) {
+      if (!values.containsKey(unitId)) {
+        throw ArgumentError.value(unitId, name, 'Нет значения для юнита');
+      }
+    }
+  }
+
   /// Исходные квоты; не меняются.
   final Map<String, int> initialQuotaByUnit;
 

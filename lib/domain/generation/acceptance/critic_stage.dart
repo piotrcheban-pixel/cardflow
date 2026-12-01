@@ -287,6 +287,23 @@ final class CriticStage implements CardBatchAcceptanceStage {
   /// true — критик отключён для прогона (circuit breaker).
   bool get criticUnreliable => _unreliable;
 
+  /// Сбрасывает счётчики и circuit breaker — новый отрезок прогона (P7.2).
+  ///
+  /// После перезапуска приложения критик обязан проверять заново: breaker —
+  /// защита от плохой сессии, а не разрешение принимать остаток плана без
+  /// проверки (ADR-068 §7, вопрос 3).
+  void reset() {
+    _requests = 0;
+    _promptTokens = 0;
+    _completionTokens = 0;
+    _restoredCards = 0;
+    _confirmedDrops = 0;
+    _repairDrops = 0;
+    _fixes = 0;
+    _skippedAfterBreaker = 0;
+    _unreliable = false;
+  }
+
   @override
   Future<List<CardVerdict>> evaluateBatch(
     List<AcceptanceCard> cards,
