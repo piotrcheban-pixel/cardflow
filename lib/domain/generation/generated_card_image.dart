@@ -27,6 +27,7 @@ class GeneratedCardImage {
     this.provider,
     this.author,
     this.license,
+    this.localPath,
   });
 
   /// Содержимое изображения (JPEG/PNG/WebP).
@@ -59,6 +60,10 @@ class GeneratedCardImage {
   /// Лицензия изображения (CC BY-SA 4.0, CC0, Public domain, …).
   final String? license;
 
+  /// Относительный путь локального файла (P8): карточка/черновик хранит путь,
+  /// а не URL. `null` — байты живут только в памяти (legacy-путь до импорта).
+  final String? localPath;
+
   /// MIME-тип строкой (`image/jpeg`, `image/png`, `image/webp`).
   String get mimeType => mediaType.mimeType;
 
@@ -82,6 +87,7 @@ class GeneratedCardImage {
     String? provider,
     String? author,
     String? license,
+    String? localPath,
   }) {
     return GeneratedCardImage(
       bytes: bytes ?? this.bytes,
@@ -94,6 +100,7 @@ class GeneratedCardImage {
       provider: provider ?? this.provider,
       author: author ?? this.author,
       license: license ?? this.license,
+      localPath: localPath ?? this.localPath,
     );
   }
 
