@@ -2,24 +2,33 @@
 ///
 /// Черновик хранится в БД в момент принятия (`card_drafts.card_json`), поэтому
 /// структура карточки должна пережить перезапуск приложения. Байты изображений
-/// **не** сериализуются: файл-хранилище не дублируется в БД, а картинка
-/// разрешается при импорте в колоду; в JSON остаются только идентификаторы
-/// каталога `<images>` и запросы внешнего поиска.
+/// **не** сериализуются: файл-хранилище не дублируется в БД. Начиная с версии 2
+/// (P8) карточка хранит **относительный путь** локального файла, а не URL:
+/// URL ротируется, локальный файл — нет. По пути импорт читает байты и пишет их
+/// в `media/` уже при создании карточки в колоде.
 ///
-/// Формат (версия 1) — плоский объект с `version`; неизвестный тип карточки или
+/// Формат (версия 2) — плоский объект с `version`; версия 1 (без изображений)
+/// читается для уже сохранённых черновиков. Неизвестный тип карточки или
 /// версия — [FormatException]: черновик, который нельзя понять, не подменяется
 /// «примерно такой» карточкой.
 library;
 
+import 'dart:typed_data';
+
 import 'package:cardflow/domain/cards/card.dart';
 import 'package:cardflow/domain/generation/card_image_kind.dart';
 import 'package:cardflow/domain/generation/generated_card.dart';
+import 'package:cardflow/domain/generation/generated_card_image.dart';
 import 'package:cardflow/domain/generation/generated_card_image_side.dart';
+import 'package:cardflow/domain/generation/generation_attachment.dart';
 
 /// Версия формата JSON черновика карточки.
-const int generatedCardJsonVersion = 1;
+const int generatedCardJsonVersion = 2;
 
-/// Кодирует [card] в JSON-объект формата v1 (без байтов изображений).
+/// Первая версия черновика (без изображений); читается, но не пишется.
+const int generatedCardJsonLegacyVersion = 1;
+
+/// Кодирует [card] в JSON-объект формата v2 (без байтов изображений).
 Map<String, Object?> encodeGeneratedCardJson(GeneratedCard card) {
   return <String, Object?>{
     'version': generatedCardJsonVersion,
@@ -39,6 +48,14 @@ Map<String, Object?> encodeGeneratedCardJson(GeneratedCard card) {
     'image_side': card.imageSide.wireName,
     'question_image_ids': card.questionImageIds,
     'answer_image_ids': card.answerImageIds,
+    'question_images': <Object?>[
+      for (final GeneratedCardImage image in card.questionImages)
+        if (image.localPath != null) _encodeImage(image),
+    ],
+    'answer_images': <Object?>[
+      for (final GeneratedCardImage image in card.answerImages)
+        if (image.localPath != null) _encodeImage(image),
+    ],
     'is_occlusion': card.isOcclusion,
     'occlusion_json': card.occlusionJson,
     'section_id': card.sectionId,
@@ -48,10 +65,11 @@ Map<String, Object?> encodeGeneratedCardJson(GeneratedCard card) {
   };
 }
 
-/// Декодирует карточку из JSON-объекта формата v1.
+/// Декодирует карточку из JSON-объекта формата v1/v2.
 GeneratedCard decodeGeneratedCardJson(Map<String, Object?> json) {
   final Object? version = json['version'];
-  if (version != generatedCardJsonVersion) {
+  if (version != generatedCardJsonLegacyVersion &&
+      version != generatedCardJsonVersion) {
     throw FormatException('Неизвестная версия черновика карточки: $version');
   }
   final Object? rawFront = json['front'];
@@ -75,6 +93,7 @@ GeneratedCard decodeGeneratedCardJson(Map<String, Object?> json) {
       }
     }
   }
+  final bool v2 = version == generatedCardJsonVersion;
   return GeneratedCard(
     front: rawFront,
     back: rawBack,
@@ -92,6 +111,12 @@ GeneratedCard decodeGeneratedCardJson(Map<String, Object?> json) {
     imageSide: GeneratedCardImageSide.parseOrDefault(json['image_side']),
     questionImageIds: questionImageIds,
     answerImageIds: answerImageIds,
+    questionImages: v2
+        ? _decodeImages(json['question_images'])
+        : const <GeneratedCardImage>[],
+    answerImages: v2
+        ? _decodeImages(json['answer_images'])
+        : const <GeneratedCardImage>[],
     isOcclusion: json['is_occlusion'] == true,
     occlusionJson: _stringOrNull(json['occlusion_json']),
     sectionId: _stringOrNull(json['section_id']),
@@ -99,6 +124,73 @@ GeneratedCard decodeGeneratedCardJson(Map<String, Object?> json) {
     angle: _stringOrNull(json['angle']),
     quoteRef: _stringOrNull(json['quote_ref']),
   );
+}
+
+/// Изображение → JSON: путь и метаданные, без URL и байтов.
+Map<String, Object?> _encodeImage(GeneratedCardImage image) {
+  final String? query = image.query.trim().isEmpty ? null : image.query;
+  return <String, Object?>{
+    'path': image.localPath,
+    'mime_type': image.mimeType,
+    'kind': image.kind.wireName,
+    'query': query,
+    'fallback_query': image.fallbackQuery,
+    'attribution': image.attribution,
+    'provider': image.provider,
+    'author': image.author,
+    'license': image.license,
+  };
+}
+
+/// Разбор изображений стороны; битое описание — [FormatException].
+List<GeneratedCardImage> _decodeImages(Object? raw) {
+  if (raw == null) return const <GeneratedCardImage>[];
+  if (raw is! List<Object?>) {
+    throw const FormatException('question_images/answer_images — не массив');
+  }
+  return <GeneratedCardImage>[
+    for (final Object? item in raw) _decodeImage(item),
+  ];
+}
+
+/// Одно изображение из JSON черновика.
+GeneratedCardImage _decodeImage(Object? raw) {
+  if (raw is! Map<String, Object?>) {
+    throw const FormatException('Изображение черновика — не объект');
+  }
+  final Object? rawPath = raw['path'];
+  if (rawPath is! String || rawPath.trim().isEmpty) {
+    throw const FormatException('У изображения черновика нет path');
+  }
+  final Object? rawMime = raw['mime_type'];
+  if (rawMime is! String) {
+    throw const FormatException('У изображения черновика нет mime_type');
+  }
+  final AttachmentMediaType mediaType = _mediaTypeOf(rawMime);
+  final Object? rawKind = raw['kind'];
+  final GeneratedCardImageKind kind =
+      GeneratedCardImageKind.tryParse(rawKind) ??
+      (throw FormatException('Неизвестный вид изображения: $rawKind'));
+  return GeneratedCardImage(
+    bytes: Uint8List(0),
+    mediaType: mediaType,
+    query: _stringOrNull(raw['query']) ?? '',
+    kind: kind,
+    fallbackQuery: _stringOrNull(raw['fallback_query']),
+    attribution: _stringOrNull(raw['attribution']),
+    provider: _stringOrNull(raw['provider']),
+    author: _stringOrNull(raw['author']),
+    license: _stringOrNull(raw['license']),
+    localPath: rawPath,
+  );
+}
+
+/// MIME → тип вложения; неизвестный MIME — [FormatException].
+AttachmentMediaType _mediaTypeOf(String mime) {
+  for (final AttachmentMediaType type in AttachmentMediaType.values) {
+    if (type.mimeType == mime) return type;
+  }
+  throw FormatException('Неизвестный MIME изображения: $mime');
 }
 
 List<String> _strings(Object? raw) {

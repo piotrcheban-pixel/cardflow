@@ -87,9 +87,11 @@ class DriftGenerationCardStore implements GenerationCardStore {
     final int epochNow = toEpochMs(utcNow);
 
     final List<String> writtenPaths = <String>[];
+    final List<String> consumedStaging = <String>[];
     var failedImages = 0;
     try {
-      return await database.transaction<GenerationImportResult>(() async {
+      final GenerationImportResult
+      result = await database.transaction<GenerationImportResult>(() async {
         final String resolvedDeckId = await _resolveDeck(
           deckId: deckId,
           trimmedName: trimmedName,
@@ -118,6 +120,7 @@ class DriftGenerationCardStore implements GenerationCardStore {
               image,
               writtenPaths,
               onStorageFailure: () => failedImages++,
+              consumedStaging: consumedStaging,
             );
             if (prepared != null) questionImages.add(prepared);
           }
@@ -127,6 +130,7 @@ class DriftGenerationCardStore implements GenerationCardStore {
               image,
               writtenPaths,
               onStorageFailure: () => failedImages++,
+              consumedStaging: consumedStaging,
             );
             if (prepared != null) answerImages.add(prepared);
           }
@@ -158,6 +162,8 @@ class DriftGenerationCardStore implements GenerationCardStore {
           failedImages: failedImages,
         );
       });
+      await _deleteStaging(consumedStaging);
+      return result;
     } on Object catch (error) {
       await _deleteFiles(writtenPaths);
       throw _importFailure(error);
@@ -190,110 +196,116 @@ class DriftGenerationCardStore implements GenerationCardStore {
     final int epochNow = toEpochMs(utcNow);
 
     final List<String> writtenPaths = <String>[];
+    final List<String> consumedStaging = <String>[];
     var failedImages = 0;
     try {
-      return await database.transaction<GenerationImportResult>(() async {
-        final List<CardDraftRow> pendingRows =
-            await (database.select(database.cardDrafts)..where(
-                  (table) =>
-                      table.runId.equals(runId) & table.importedAt.isNull(),
-                ))
-                .get();
-        final GenerationRunRow? run = await (database.select(
-          database.generationRuns,
-        )..where((table) => table.id.equals(runId))).getSingleOrNull();
-        if (run == null) {
-          throw StateError('Прогон не найден: $runId');
-        }
-        // Порядок — порядок принятия карточек: стабилен между вызовами.
-        pendingRows.sort((CardDraftRow a, CardDraftRow b) {
-          final int byTime = a.createdAt.compareTo(b.createdAt);
-          return byTime != 0 ? byTime : a.id.compareTo(b.id);
-        });
+      final GenerationImportResult result = await database
+          .transaction<GenerationImportResult>(() async {
+            final List<CardDraftRow> pendingRows =
+                await (database.select(database.cardDrafts)..where(
+                      (table) =>
+                          table.runId.equals(runId) & table.importedAt.isNull(),
+                    ))
+                    .get();
+            final GenerationRunRow? run = await (database.select(
+              database.generationRuns,
+            )..where((table) => table.id.equals(runId))).getSingleOrNull();
+            if (run == null) {
+              throw StateError('Прогон не найден: $runId');
+            }
+            // Порядок — порядок принятия карточек: стабилен между вызовами.
+            pendingRows.sort((CardDraftRow a, CardDraftRow b) {
+              final int byTime = a.createdAt.compareTo(b.createdAt);
+              return byTime != 0 ? byTime : a.id.compareTo(b.id);
+            });
 
-        final String resolvedDeckId = await _resolveDeck(
-          deckId: deckId,
-          trimmedName: trimmedName,
-          epochNow: epochNow,
-        );
-        final Set<String> existing = await existingContentHashes(
-          resolvedDeckId,
-        );
-        final List<CardDraftRow> accepted = <CardDraftRow>[];
-        var skippedDuplicates = 0;
-        for (final CardDraftRow row in pendingRows) {
-          final GeneratedCard card = _decodeDraft(row);
-          if (_isDuplicate(card, existing)) {
-            skippedDuplicates++;
-            continue;
-          }
-          accepted.add(row);
-        }
-
-        for (final CardDraftRow row in accepted) {
-          final GeneratedCard card = _decodeDraft(row);
-          final List<_PreparedImage> questionImages = <_PreparedImage>[];
-          for (final GeneratedCardImage image in card.questionImages) {
-            final _PreparedImage? prepared = await _writeImage(
-              image,
-              writtenPaths,
-              onStorageFailure: () => failedImages++,
+            final String resolvedDeckId = await _resolveDeck(
+              deckId: deckId,
+              trimmedName: trimmedName,
+              epochNow: epochNow,
             );
-            if (prepared != null) questionImages.add(prepared);
-          }
-          final List<_PreparedImage> answerImages = <_PreparedImage>[];
-          for (final GeneratedCardImage image in card.answerImages) {
-            final _PreparedImage? prepared = await _writeImage(
-              image,
-              writtenPaths,
-              onStorageFailure: () => failedImages++,
+            final Set<String> existing = await existingContentHashes(
+              resolvedDeckId,
             );
-            if (prepared != null) answerImages.add(prepared);
-          }
-          final String cardId = await _insertCard(
-            card: card,
-            deckId: resolvedDeckId,
-            epochNow: epochNow,
-            questionMediaIds: <String>[
-              for (final _PreparedImage image in questionImages) image.id,
-            ],
-            answerMediaIds: <String>[
-              for (final _PreparedImage image in answerImages) image.id,
-            ],
-          );
-          for (final _PreparedImage image in questionImages) {
-            await _insertMedia(image, cardId);
-          }
-          for (final _PreparedImage image in answerImages) {
-            await _insertMedia(image, cardId);
-          }
-          await (database.update(
-            database.cardDrafts,
-          )..where((table) => table.id.equals(row.id))).write(
-            CardDraftsCompanion(
-              importedCardId: Value<String>(cardId),
-              importedAt: Value<int>(epochNow),
-            ),
-          );
-        }
+            final List<CardDraftRow> accepted = <CardDraftRow>[];
+            var skippedDuplicates = 0;
+            for (final CardDraftRow row in pendingRows) {
+              final GeneratedCard card = _decodeDraft(row);
+              if (_isDuplicate(card, existing)) {
+                skippedDuplicates++;
+                continue;
+              }
+              accepted.add(row);
+            }
 
-        await (database.update(
-          database.generationRuns,
-        )..where((table) => table.id.equals(runId))).write(
-          GenerationRunsCompanion(
-            deckId: Value<String>(resolvedDeckId),
-            updatedAt: Value<int>(epochNow),
-          ),
-        );
-        await _markJobResultDeck(runId, resolvedDeckId);
+            for (final CardDraftRow row in accepted) {
+              final GeneratedCard card = _decodeDraft(row);
+              final List<_PreparedImage> questionImages = <_PreparedImage>[];
+              for (final GeneratedCardImage image in card.questionImages) {
+                final _PreparedImage? prepared = await _writeImage(
+                  image,
+                  writtenPaths,
+                  onStorageFailure: () => failedImages++,
+                  consumedStaging: consumedStaging,
+                );
+                if (prepared != null) questionImages.add(prepared);
+              }
+              final List<_PreparedImage> answerImages = <_PreparedImage>[];
+              for (final GeneratedCardImage image in card.answerImages) {
+                final _PreparedImage? prepared = await _writeImage(
+                  image,
+                  writtenPaths,
+                  onStorageFailure: () => failedImages++,
+                  consumedStaging: consumedStaging,
+                );
+                if (prepared != null) answerImages.add(prepared);
+              }
+              final String cardId = await _insertCard(
+                card: card,
+                deckId: resolvedDeckId,
+                epochNow: epochNow,
+                questionMediaIds: <String>[
+                  for (final _PreparedImage image in questionImages) image.id,
+                ],
+                answerMediaIds: <String>[
+                  for (final _PreparedImage image in answerImages) image.id,
+                ],
+              );
+              for (final _PreparedImage image in questionImages) {
+                await _insertMedia(image, cardId);
+              }
+              for (final _PreparedImage image in answerImages) {
+                await _insertMedia(image, cardId);
+              }
+              await (database.update(
+                database.cardDrafts,
+              )..where((table) => table.id.equals(row.id))).write(
+                CardDraftsCompanion(
+                  importedCardId: Value<String>(cardId),
+                  importedAt: Value<int>(epochNow),
+                ),
+              );
+            }
 
-        return GenerationImportResult(
-          deckId: resolvedDeckId,
-          importedCards: accepted.length,
-          skippedDuplicates: skippedDuplicates,
-          failedImages: failedImages,
-        );
-      });
+            await (database.update(
+              database.generationRuns,
+            )..where((table) => table.id.equals(runId))).write(
+              GenerationRunsCompanion(
+                deckId: Value<String>(resolvedDeckId),
+                updatedAt: Value<int>(epochNow),
+              ),
+            );
+            await _markJobResultDeck(runId, resolvedDeckId);
+
+            return GenerationImportResult(
+              deckId: resolvedDeckId,
+              importedCards: accepted.length,
+              skippedDuplicates: skippedDuplicates,
+              failedImages: failedImages,
+            );
+          });
+      await _deleteStaging(consumedStaging);
+      return result;
     } on Object catch (error) {
       await _deleteFiles(writtenPaths);
       throw _importFailure(error);
@@ -384,15 +396,39 @@ class DriftGenerationCardStore implements GenerationCardStore {
     GeneratedCardImage? image,
     List<String> writtenPaths, {
     void Function()? onStorageFailure,
+    List<String>? consumedStaging,
   }) async {
     if (image == null) return null;
+    final MediaStore? store = mediaStore;
+    final String? stagingPath = image.localPath;
+    // v2-черновик хранит путь, а не байты: читаем файл из staging. Пропавший
+    // файл — потеря картинки, но не карточки (ADR-059).
+    var bytes = image.bytes;
+    MediaMetadata? stagedMetadata;
+    if (bytes.isEmpty && stagingPath != null) {
+      if (store == null) {
+        onStorageFailure?.call();
+        return null;
+      }
+      try {
+        final List<int>? read = await store.readMedia(stagingPath);
+        if (read == null) {
+          onStorageFailure?.call();
+          return null;
+        }
+        bytes = Uint8List.fromList(read);
+        stagedMetadata = await store.readMetadata(stagingPath);
+      } on Object {
+        onStorageFailure?.call();
+        return null;
+      }
+    }
     // Пустые/повреждённые байты или MIME, не совпадающий с сигнатурой, — не
     // изображение: не пишем файл и не создаём строку `media` (7.19).
-    if (!isSupportedImageBytes(image.bytes) ||
-        !imageBytesMatchMediaType(image.bytes, image.mediaType)) {
+    if (!isSupportedImageBytes(bytes) ||
+        !imageBytesMatchMediaType(bytes, image.mediaType)) {
       return null;
     }
-    final MediaStore? store = mediaStore;
     if (store == null) {
       // Отсутствие MediaStore — ошибка проводки, но карточка важнее картинки:
       // фиксируем потерю числом, а не отменой всей транзакции.
@@ -402,21 +438,24 @@ class DriftGenerationCardStore implements GenerationCardStore {
     final String id = _uuid.v4();
     final String path = 'media/$id.${image.fileExtension}';
     try {
-      await store.writeMedia(relativePath: path, bytes: image.bytes);
+      await store.writeMedia(relativePath: path, bytes: bytes);
     } on Object {
       onStorageFailure?.call();
       return null;
     }
     writtenPaths.add(path);
+    if (stagingPath != null) consumedStaging?.add(stagingPath);
     try {
       await store.writeMetadata(
         relativePath: path,
         metadata: MediaMetadata(
           provider: image.provider,
-          sourceUrl: image.sourceUrl,
+          sourceUrl: stagedMetadata?.sourceUrl ?? image.sourceUrl,
           author: image.author,
           license: image.license,
-          query: image.query.trim().isEmpty ? null : image.query.trim(),
+          query: image.query.trim().isEmpty
+              ? stagedMetadata?.query
+              : image.query.trim(),
           fallbackQuery: image.fallbackQuery,
           kind: image.kind,
         ),
@@ -428,7 +467,7 @@ class DriftGenerationCardStore implements GenerationCardStore {
       id: id,
       path: path,
       mimeType: image.mimeType,
-      size: image.bytes.length,
+      size: bytes.length,
     );
   }
 
@@ -456,6 +495,22 @@ class DriftGenerationCardStore implements GenerationCardStore {
         await store.deleteMedia(path);
       } on Object {
         // Файл-сирота будет удалён консервативным GC при следующем старте.
+      }
+    }
+  }
+
+  /// Удаляет staging-файлы, перенесённые в `media/` после успешного импорта.
+  ///
+  /// Сбой удаления не откатывает импорт: файл-сирота в `image-staging/` не
+  /// является медиа карточки и не влияет на показ.
+  Future<void> _deleteStaging(Iterable<String> paths) async {
+    final MediaStore? store = mediaStore;
+    if (store == null) return;
+    for (final String path in paths) {
+      try {
+        await store.deleteMedia(path);
+      } on Object {
+        // Staging-сирота не критична: импорт уже зафиксирован.
       }
     }
   }
