@@ -1,9 +1,106 @@
 # STATE — текущее состояние CardFlow
 
-**2026-12-01:** P1–P4.1 и P5-код в HEAD (`1e8c7a5`); корпус — `428229a`.
+**2026-12-01:** P1–P4.1, P5 и P6-код в HEAD (`7c9c4d0`); корпус — `428229a`.
 **П.5 не применим в исходной формулировке: архитектурный фикс (промпт v13,
 target-семантика P3, provenance P4) устранил ответ в вопросе; детектор оставлен
-как regression safety net.** P6 не начиналась.
+как regression safety net.** P6: семантический критик и раунд починки — в коде
+(`7c9c4d0`); CI — после push (ниже). P7 не начиналась.
+
+## P6: семантический критик как стадия приёмки и раунд починки (2026-12-01)
+
+**Задача.** Детерминированные стадии P5 не ловят «поверхностное»: структура
+верна, `excerpt` найден, ответа в вопросе нет, а карточка плохая
+(«Для чего предназначена установка?» → «Для исследования зависимости…»).
+Критик — **стадия существующего конвейера P4**, а не отдельный проход после
+цикла; отклонённая карточка не принята, слот возвращается в квоту и уходит в
+добор следующего раунда. Решения — `docs/decisions/ADR-067-semantic-critic-stage.md`.
+
+**Факты старта:** ветка `main`, `HEAD = 6b79569`, отслеживаемое дерево чистое;
+полный baseline P5 — **3677 passed + 27 skipped**, analyze 0, `schemaVersion = 3`.
+P4/P5 в коде, в production не подключены (L264); отчёт P5 прочитан из этого
+журнала (раздел «P5», строки 8–120).
+
+**Сделано (TDD red → green, один кодовый коммит):**
+- **`lib/domain/generation/acceptance/critic_stage.dart`** — `CriticStage`
+  реализует `CardBatchAcceptanceStage`; `CardAcceptancePipeline.evaluateAll`
+  сначала выполняет per-card стадии, затем пакетные **только на выживших**
+  (`CardEvaluation.deterministic`/`verdict`). Порядок закреплён тестом
+  `pipeline_test.dart`: per-card стадии → `['хорошая']` в батч-стадии.
+- **Протокол.** Порция до 20 карточек + текст юнита + `<coverage>` → один
+  запрос; ответ `{id, relevance, grounding, educational, question, answer,
+  clarity, verdict ∈ ok|fix|drop, reason ∈ enum, fix_hint ≤ 80}`; `fix_hint`
+  обрезается, свободного текста нет. Включение — на уровне прогона:
+  `plannedCards >= 15` или `CriticSettings.forceSmallRuns`; внутри включённого
+  прогона порции по 20 (остаток меньше — тоже проверяется), малый прогон 10 —
+  **0 вызовов**.
+- **Антифлаки.** Доля `≠ ok` > 40 % → подозрителен: перепроверяются **все**
+  отклонённые (drop, при подозрении и fix), 11 → суб-батчи 6+5, не более
+  **2** дополнительных запросов; второй проход `ok` → восстановлена,
+  `drop` → подтверждён, слот возвращён; отсутствие вердикта не восстанавливает.
+  Второй проход снова > 40 % не-ok → `criticUnreliable = true`, решения по
+  порции не применяются, все детерминированно принятые принимаются, третьего
+  прохода нет. **Отклонение от 5–8:** при > 16 отклонённых два суб-батча
+  получаются больше восьми (9+9 и т. п.) — жёсткий предел 2 запросов важнее
+  диапазона (ADR-067, п. 3).
+- **Подтверждение drop.** Второй проход **или** дешёвая детерминированная
+  причина: `notEducational` → `detectCardTrivia`, `answerInQuestion` →
+  `answerInFrontOverlap ≥ 0,6`; список не расширялся (условие Lead).
+- **Fix и починка.** `fix` не выбрасывает карточку: слот остаётся, после волны
+  — один `RoundRequestKind.repair` с `fix_hint` (`CardRepairItem`), ответ
+  проходит детерминированные стадии и критика в режиме `force`; повторный
+  `fix`/`drop`/нет ответа → drop, слот возвращается. Раунд починки один, не
+  более одного repair-запроса на волну; `requestedTotal` и `modelRate` от
+  починки не меняются.
+- **`modelRate` для добора.** `RoundYield.deterministicAcceptedCards`/`modelRate`
+  (детерминированно принятые / запрошенные) управляют `requestNextFor`;
+  `acceptanceRate`/`yHat` остаются пост-критик. Тест: 8 drop при
+  `modelRate = 1,0` → добор просит 8, фейк снова отдаёт 50, принято только 8,
+  итог 50 (`round_loop_critic_test.dart`, зелёный).
+- **Стоимость.** `GenerationRoundResult` несёт `criticRequests/criticPromptTokens/
+  criticCompletionTokens/criticRestored/criticDropped/criticFixes/criticUnreliable/
+  repair*`; `GenerationDiagnostics.criticRound` (debug-only) пишет
+  `запросов/вход/выход/восстановлено/подтверждено/починок/отклонено починкой/
+  breaker`, без материалов и ключей. Тест «помечает breaker и при выключенной —
+  no-op» зелёный.
+- **Вынужденная правка вне домена:** `CardReasonCode.criticRejected` + ARB
+  `generationReasonCriticRejected` + строка в `reasonLabel` (исчерпывающий
+  switch иначе не компилируется); l10n сгенерированы `fvm flutter gen-l10n`.
+
+**Красная фаза (assertion-level, не compile-level).** `.dsh-p6-red-1.log`:
+**29 passed / 18 failed**; примеры: `Expected: an object with length of <3>,
+Actual: []` (критик не вызывался), `Expected: <true> Actual: <false>`
+(`criticUnreliable`), `Expected: [18, 4], Actual: [18]` (слоты не вернулись),
+`Expected: has length of <1>, Actual: []` (`criticRound` не писал). После
+реализации целевые acceptance/diagnostics — **96 passed**
+(`.dsh-p6-green-targeted-all.log`).
+
+**Регресс P4 — блокирующий gate.** `git diff --stat
+test/unit/domain/generation/acceptance/round_loop_test.dart` — **пусто**;
+файл прогнан отдельно: **22/22 passed**, exit 0 (`.dsh-p6-p4-regression.log`).
+**Существующие тесты P4 не правились** (в файле 22 test-кейса; в постановке
+упомянуто 20 — расхождение только в счёте, файл и ожидания не менялись).
+
+**Чем проверено.** `fvm flutter test --no-pub` полный — **3699 passed +
+27 skipped, exit 0** (`.dsh-p6-full-test.log`, +22 к baseline P5);
+`fvm flutter analyze --no-pub` — **No issues found!** (`.dsh-p6-analyze-2.log`);
+`fvm dart format --set-exit-if-changed lib test` — **0 changed** (818 файлов,
+`.dsh-p6-format-check.log`); `fvm flutter gen-l10n` — применился. Живой
+прогон API не проводился (бюджета нет; L268).
+
+**Находки/ограничения.**
+- **P4/P6 не в production** (L264): реальный HTTP-адаптер критика не писан,
+  в unit-тестах только детерминированный фейк; стоимость известна по фейку.
+- **Порция > 16 отклонённых** делится на два запроса больше 5–8 — осознанный
+  компромисс в пользу жёсткого предела (ADR-067, п. 3).
+- **Текст юнита** приходит из `GenerationRoundLoop.unitTexts`; при проводке
+  P4 собирается из `plan.units`. Контракт квот P2 не менялся.
+- **ARB/UI** тронуты вынужденно: новый код причины требует строки в
+  исчерпывающем switch; функциональной UI-настройки критика нет (P4 не в
+  production — мёртвых кнопок не добавляли).
+
+**Коммиты.** `7c9c4d0` — `feat(generation): семантический критик как стадия
+приёмки и раунд починки` (код + тесты + ADR-067); docs — этот отчёт и L268.
+**CI:** после push (ниже).
 
 ## P5: детерминированный шлюз качества и происхождение (2026-12-01)
 
