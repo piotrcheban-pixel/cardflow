@@ -140,21 +140,26 @@ CardFlow — кроссплатформенное нативное Flutter-пр�
   v3 передаёт пожелания в `UnderstandingService.build(document, wishes:)`,
   включает их в ключ кэша карты и фильтрует единицы до Allocation
   (`api/generation/knowledge_map_scope.dart`). Предпросмотр показывает
-  «Учтено пожелание: … разделов K из N». **P8 (ADR-069):** в v3 появилась
+  «Учтено пожелание: … разделов K из N». **P8.1 (ADR-069):** в v3 появилась
   отдельная стадия изображений **после приёмки, до импорта** —
-  `ImageStage` (`lib/domain/generation/images/`): классификатор `image_required`
-  отдельным LLM-вызовом `image-stage-v1` (`lib/api/prompts/image_stage_prompt.dart`,
-  HTTP — `http_image_requirement_classifier.dart`) → объект/kind → поиск
-  (`CardImageFinder`) → проверка (`StrictImageVerifier`) → генерация-fallback,
-  если провайдер умеет (сейчас не умеет: «генерация недоступна» в отчёте);
-  батчами, бюджет 180 с и конкурентность 3, сбой не блокирует импорт.
-  Черновик `card_drafts.card_json` **v2** хранит **локальный путь**
+  `ImageStage` (`lib/domain/generation/images/`): классификатор `image-stage-v1`
+  (`lib/api/prompts/image_stage_prompt.dart`, HTTP —
+  `http_image_strategy_classifier.dart`) определяет стратегию
+  `concrete | abstract | none`: `concrete` — реальное фото/схема конкретного
+  объекта, `abstract` — любое релевантное изображение (тип не ограничен),
+  `none` — без картинки (нормальный результат). Затем объект/kind → поиск
+  (`CardImageFinder`) → проверка (`StrictImageVerifier`); батчами, бюджет 180 с
+  и конкурентность 3, сбой не блокирует импорт. **Заглушек нет:** не нашли —
+  карточка без картинки; `PlaceholderMediaPurger` удалён.
+  `GeneratedCard.imageStrategy` (null — не определена) и черновик
+  `card_drafts.card_json` **v2** хранят стратегию и **локальный путь**
   (`image-staging/<run>/<uuid>.<ext>`), не URL и не байты; импорт переносит
   файл в `media/`, пишет строку `media` и `media_json` v2, staging удаляет
   (`CardImageSink.updateImages` обновляет черновик после стадии). Отчёт —
-  `GenerationReport.imageStage` (coverage/reverseCoverage/причины) + строка
-  «Без картинки: N (причина)» в предпросмотре. Правило `image` в
-  `gen-ru-v13` и конвейер приёмки не менялись.
+  `GenerationReport.imageStage` (счётчики по стратегиям и причины) + строка
+  «Без картинки: N (причина)» в предпросмотре. `image_required`/`image_needed`
+  удалены; правило `image` в `gen-ru-v13` и конвейер приёмки не менялись
+  (`image_strategy` — поле классификатора; толкование — Q32).
   **Планирование (ADR-039/040, итерация 7.18):** характеристики модели —
   `Sourced<T>` (`lib/domain/generation/sourced.dart`), `ModelLimits`, слоистый
   `resolveModelLimits` (пользователь > API > каталог > допущение > неизвестно);
@@ -248,7 +253,8 @@ CardFlow — кроссплатформенное нативное Flutter-пр�
   перезапрашиваются, без единиц карты → `understanding`); кэш карты знаний —
   `DriftKnowledgeMapCache`. Форматы хранения — `knowledge_map_json.dart` и
   `generated_card_json.dart` (v1 — без изображений; v2 — локальные пути
-  изображений `image-staging/…`, строгий разбор; байты изображений в БД не
+  изображений `image-staging/…` и `image_strategy`, строгий разбор; байты
+  изображений в БД не
   пишутся). К конвейеру/UI не подключено до S9.
   **Prompt-only и диагностика (ADR-024, TASK 02B-FINAL):** файлы необязательны — без вложений, но с темой
   план строит `PromptOnlyPlanner` (`ChunkKind.promptOnly`, `GenerationMode.promptOnly`) без фиктивных
