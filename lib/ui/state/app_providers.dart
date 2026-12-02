@@ -535,6 +535,10 @@ final generationV3PathProvider = Provider<GenerationV3Path>((ref) {
     classifier: HttpImageStrategyClassifier(
       transport: ref.watch(generationHttpClientProvider),
       apiKeyStore: ref.watch(apiKeyStoreProvider),
+      // Рассуждающая модель тратит часть вывода до первого символа ответа:
+      // на батч 20 карточек 4096 токенов давали пустой `content`
+      // (`classifierUnavailable` на всём прогоне — найдено живым прогоном P9).
+      maxOutputTokens: 16384,
     ),
     finder: ref.watch(cardImageFinderProvider),
     verifier: const StrictImageVerifier(),
@@ -543,6 +547,9 @@ final generationV3PathProvider = Provider<GenerationV3Path>((ref) {
   final GenerationV3PathRunner runner = GenerationV3PathRunner(
     apiKeyStore: ref.watch(apiKeyStoreProvider),
     transport: ref.watch(generationHttpClientProvider),
+    // P-пайплайн (P1/P2 → P4/P5 → P8) вызывает модель тем же production-
+    // сервисом, что и legacy-путь: промпт gen-ru-v13, канон A8.4, диагностика.
+    caller: ref.watch(cardGenerationServiceProvider),
     runStore: DriftGenerationRunStore(database),
     knowledgeMapCache: DriftKnowledgeMapCache(database),
     // Этап Dedup (срез 13) сверяет принятые карточки с целевой колодой **до**

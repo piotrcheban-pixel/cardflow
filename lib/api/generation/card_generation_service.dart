@@ -18,6 +18,7 @@ import 'package:cardflow/api/generation/generation_diagnostics.dart';
 import 'package:cardflow/api/generation/generation_images.dart';
 import 'package:cardflow/api/generation/generation_prompt.dart';
 import 'package:cardflow/api/generation/generation_request_estimator.dart';
+import 'package:cardflow/api/generation/payload_card_caller.dart';
 import 'package:cardflow/api/generation/system_prompt.dart';
 import 'package:cardflow/api/http/generation_http_client.dart';
 import 'package:cardflow/api/providers/generation_provider_adapter.dart';
@@ -40,7 +41,7 @@ import 'package:cardflow/domain/generation/shortfall_reason.dart';
 import 'package:cardflow/domain/text/text_sanitizer.dart';
 
 /// Вызов модели и локальная валидация ответа (SPEC A8.2, A8.4–A8.6).
-class CardGenerationService implements GenerationCaller {
+class CardGenerationService implements GenerationCaller, PayloadCardCaller {
   /// Создаёт сервис.
   CardGenerationService({
     required this.adapters,
@@ -83,6 +84,7 @@ class CardGenerationService implements GenerationCaller {
   final String systemPrompt;
 
   /// Версия системного промпта для `generation_jobs`.
+  @override
   final String promptVersion;
 
   /// Верхняя граница ответа модели (Anthropic требует `max_tokens`).
@@ -120,12 +122,18 @@ class CardGenerationService implements GenerationCaller {
 
   /// Генерирует карточки для одного фрагмента материалов.
   ///
+  /// [payloadSink] — необязательный приёмник **сырых** карточек, прошедших
+  /// схему, но ещё не конвейер приёмки: P4 проверяет `source_excerpt` и прочие
+  /// правила исходного payload, а не нормализованную `GeneratedCard` (иначе
+  /// проверка происхождения видит уже обнулённую цитату).
+  ///
   /// Бросает [GenerationException] с кодом из `lib/domain/generation/generation_error.dart`;
   /// сырые исключения провайдеров и ключи наружу не попадают.
   @override
   Future<GenerationResult> generate(
     GenerationRequest request, {
     CancelToken? cancelToken,
+    CardPayloadSink? payloadSink,
   }) async {
     final ProviderAccount account = request.account;
     if (!account.isConfigured) {
@@ -278,6 +286,10 @@ class CardGenerationService implements GenerationCaller {
     // v13: `fewFacts` — материал исчерпан. Legacy `source_exhausted` остаётся
     // для ответов прежних промптов и старых сохранённых прогонов.
     final ShortfallReason? shortfallReason = payload.shortfallReason;
+    // Сырые карточки — конвейеру приёмки P4: `GeneratedCard` ниже обнуляет
+    // неподтверждённую цитату, и проверка происхождения не смогла бы отличить
+    // «цитаты нет» от «цитата из чужого юнита».
+    payloadSink?.call(payload.cards, shortfallReason);
     final bool sourceExhausted =
         shortfallReason == ShortfallReason.fewFacts ||
         (decoded is Map && decoded['source_exhausted'] == true);

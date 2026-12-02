@@ -110,6 +110,54 @@ void main() {
     expect(result[2].query, isNull);
   });
 
+  test('батч не с нуля: index ответа совпадает с ключом входа', () async {
+    // P8-стадия режет 50 карточек на батчи по 20: второй батч несёт ключи
+    // 20..39, и модель обязана вернуть эти же index (промпт: «index совпадает
+    // с index во входе»). Парсер не должен считать их выходом за границы.
+    final List<ImageClassifyCard> secondBatch = <ImageClassifyCard>[
+      const ImageClassifyCard(
+        key: '20',
+        front: 'Вопрос двадцать?',
+        back: 'Ответ.',
+        tags: <String>['тест'],
+        cardType: 'basic',
+      ),
+      const ImageClassifyCard(
+        key: '21',
+        front: 'Вопрос двадцать один?',
+        back: 'Ответ.',
+        tags: <String>['тест'],
+        cardType: 'basic',
+      ),
+    ];
+    final List<ImageStrategyDecision> result = await classifierWith(
+      providerPayload(<String, Object?>{
+        'decisions': <Object?>[
+          <String, Object?>{
+            'index': 20,
+            'image_strategy': 'concrete',
+            'reason': 'Объект.',
+            'query': 'study lamp device',
+            'fallback_query': 'study lamp',
+            'kind': 'photo',
+          },
+          <String, Object?>{
+            'index': 21,
+            'image_strategy': 'none',
+            'reason': 'Простой факт.',
+            'query': null,
+            'fallback_query': null,
+            'kind': 'photo',
+          },
+        ],
+      }),
+    ).classify(secondBatch, account: account);
+
+    expect(result, hasLength(2));
+    expect(result[0].strategy, ImageStrategy.concrete);
+    expect(result[1].strategy, ImageStrategy.none);
+  });
+
   test('неизвестная стратегия — invalidResponse (валидатор enum)', () async {
     expect(
       () => classifierWith(

@@ -24,18 +24,25 @@
 /// теряют `source_file` карточки (имя колоды и разделы сохраняются).
 library;
 
+import 'package:cardflow/api/generation/card_content_validator.dart';
 import 'package:cardflow/api/generation/cards_batch_engine.dart';
 import 'package:cardflow/api/generation/cards_batch_port.dart';
+import 'package:cardflow/api/generation/card_generation_service.dart';
 import 'package:cardflow/api/generation/content_model.dart';
 import 'package:cardflow/api/generation/content_model_builder.dart';
 import 'package:cardflow/api/generation/generation_cancellation.dart';
+import 'package:cardflow/api/generation/generation_p_path.dart';
+import 'package:cardflow/api/generation/generation_plan_builder.dart';
 import 'package:cardflow/api/generation/generation_plan_entry.dart';
 import 'package:cardflow/api/generation/generation_v3_facade.dart';
 import 'package:cardflow/api/generation/http_knowledge_map_caller.dart';
 import 'package:cardflow/api/generation/understanding_service.dart';
+import 'package:cardflow/api/generation/unit_cards_generator.dart';
+import 'package:cardflow/api/generation/validation/card_validator.dart';
 import 'package:cardflow/api/http/generation_http_client.dart';
 import 'package:cardflow/api/prompts/cards_prompt.dart';
 import 'package:cardflow/api/prompts/understanding_prompt.dart';
+import 'package:cardflow/api/providers/generation_adapters.dart';
 import 'package:cardflow/data/generation/drift_generation_run_store.dart';
 import 'package:cardflow/data/generation/drift_knowledge_map_cache.dart';
 import 'package:cardflow/domain/generation/allocation.dart';
@@ -80,6 +87,11 @@ class GenerationV3PathRunner {
     this.outputTokensPerCard = kDefaultOutputTokensPerCard,
     this.deckCards,
     this.imageStage,
+    this.caller,
+    this.pPlanBuilder = const GenerationPlanBuilder(),
+    this.pValidator = const CardValidator(),
+    this.pContentValidator = const CardContentValidator(),
+    this.pOutputTokensPerCard = kRoundDefaultOutputTokensPerCard,
     this.promptVersions = const <String, String>{
       'understanding': understandingPromptVersion,
       'generating': cardsPromptVersion,
@@ -124,6 +136,44 @@ class GenerationV3PathRunner {
   /// Стадия изображений (P8): после приёмки, до импорта.
   final ImageStage? imageStage;
 
+  /// Production-сервис вызова модели; `null` — собрать из транспорта и ключей
+  /// (та же конфигурация, что у `cardGenerationServiceProvider`).
+  final CardGenerationService? caller;
+
+  /// Сборщик плана P1/P2 (единая точка с предпросмотром).
+  final GenerationPlanBuilder pPlanBuilder;
+
+  /// Структурный валидатор приёмки P4.
+  final CardValidator pValidator;
+
+  /// Контентные пометки при переносе payload → `GeneratedCard`.
+  final CardContentValidator pContentValidator;
+
+  /// Оценка вывода карточки для `max_tokens` запроса P4.
+  final int pOutputTokensPerCard;
+
+  /// Сервис вызова модели для P-пайплайна.
+  late final CardGenerationService _caller =
+      caller ??
+      CardGenerationService(
+        adapters: generationAdapters,
+        apiKeyStore: apiKeyStore,
+        httpClient: transport,
+      );
+
+  /// P-пайплайн материалов (P1/P2 → P4/P5 → P8 → черновики/импорт).
+  late final GenerationPPathRunner _pPath = GenerationPPathRunner(
+    caller: _caller,
+    runStore: runStore,
+    importer: importer,
+    imageStage: imageStage,
+    clock: clock,
+    planBuilder: pPlanBuilder,
+    validator: pValidator,
+    contentValidator: pContentValidator,
+    outputTokensPerCard: pOutputTokensPerCard,
+  );
+
   /// Версии промптов по этапам (в журнал и отчёт).
   final Map<String, String> promptVersions;
 
@@ -166,6 +216,12 @@ class GenerationV3PathRunner {
           details: 'wishes scope not found: ${scoped.scope.phrase ?? ''}',
           failureReason: GenerationFailureReason.scopeNotFound,
         );
+      }
+      // Материал с текстом — P-пайплайн (P1/P2 → P4/P5 → P8). Старый
+      // Understanding/Allocation-путь остаётся только для prompt-only и
+      // сканов без текстового слоя (там нет смысловых единиц).
+      if (request.documents.isNotEmpty) {
+        return await _pPath.run(request, runId: runId, onProgress: onProgress);
       }
       // Профиль совместимости схемы — один на прогон (срез 13, часть 2):
       // первая 400 на strict-схему запоминается, Understanding 12 разделов

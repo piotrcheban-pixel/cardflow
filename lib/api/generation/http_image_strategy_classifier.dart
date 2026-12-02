@@ -192,16 +192,27 @@ class HttpImageStrategyClassifier implements ImageStrategyClassifier {
     }
     final Map<int, Map<String, Object?>> byIndex =
         <int, Map<String, Object?>>{};
+    // Ключ карточки в батче — не обязательно 0..N−1: стадия режет 50 карточек
+    // на батчи по 20, и второй батч несёт ключи 20..39 (промпт: «index
+    // совпадает с index во входе»). Поэтому index ответа разрешается по ключу
+    // входной карточки; локальный 0-based индекс принимается как совместимость.
+    final Map<String, int> positionByKey = <String, int>{
+      for (var position = 0; position < cards.length; position++)
+        cards[position].key: position,
+    };
     for (final Object? raw in rawDecisions) {
       final Map<String, Object?> item = raw! as Map<String, Object?>;
       final int index = item['index']! as int;
-      if (index < 0 || index >= cards.length || byIndex.containsKey(index)) {
+      final int? byKey = positionByKey['$index'];
+      final int position =
+          byKey ?? (index >= 0 && index < cards.length ? index : -1);
+      if (position < 0 || byIndex.containsKey(position)) {
         throw GenerationException(
           GenerationErrorCode.invalidResponse,
           details: 'Некорректный index решения классификатора: $index',
         );
       }
-      byIndex[index] = item;
+      byIndex[position] = item;
     }
     if (byIndex.length != cards.length) {
       throw const GenerationException(

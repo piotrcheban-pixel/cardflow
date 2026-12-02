@@ -25,20 +25,22 @@ void main() {
     }
   });
 
-  test('авто по данным S17 — legacy: порог не определён (п. 10 TASK)', () {
-    expect(kGenerationPathV3MinUnits, isNull, reason: 'данные не дают разрыва');
+  test('авто без порога — v3: P-пайплайн production-путь по умолчанию', () {
+    expect(
+      kGenerationPathV3MinUnits,
+      isNull,
+      reason: 'числового порога данные не дают',
+    );
     for (final int units in <int>[0, 10, 33, 1000]) {
       final GenerationPathDecision decision = selectGenerationPath(
         mode: GenerationPathMode.auto,
         materialUnits: units,
       );
-      expect(decision.path, GenerationPath.legacy);
+      expect(decision.path, GenerationPath.v3);
       expect(
         decision.boundaryNotDetermined,
         isTrue,
-        reason:
-            'граница выбора не определена данными — это видно, а не '
-            'спрятано в комментарии',
+        reason: 'граница не определена данными — это по-прежнему видно',
       );
       expect(decision.thresholdUnits, isNull);
     }

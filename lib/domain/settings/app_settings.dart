@@ -69,7 +69,7 @@ class AppSettings {
     this.learningSteps = defaultLearningSteps,
     this.dailyNewLimit = 20,
     this.dailyReviewLimit = 200,
-    this.generationPathMode = GenerationPathMode.auto,
+    this.generationPathMode = GenerationPathMode.v3,
   });
 
   /// Версия контракта JSON.
@@ -141,12 +141,13 @@ class AppSettings {
   /// Дневной лимит повторных карточек (0 — без лимита).
   final int dailyReviewLimit;
 
-  /// Режим выбора пути генерации (TASK «Срез 17», часть 2, п. 11, ADR-054).
+  /// Режим выбора пути генерации (TASK «Срез 17», часть 2, п. 11, ADR-054;
+  /// финальная интеграция P-пайплайна — 2026-12-02).
   ///
-  /// Срез 16 и раньше здесь был булев флаг `generationPipelineV3`: он
-  /// перекладывал инженерное решение на пользователя. Теперь путь — функция от
-  /// материала ([selectGenerationPath]): `auto` решает по порогу N*, а `v3`/
-  /// `legacy` — ручное переопределение. Старый JSON с
+  /// Здесь был булев флаг `generationPipelineV3`: он перекладывал инженерное
+  /// решение на пользователя. Теперь путь — режим ([selectGenerationPath]):
+  /// production-путь по умолчанию — **P-пайплайн** (`v3`); `legacy` — ручной
+  /// откат; `auto` при неопределённом пороге N* тоже даёт v3. Старый JSON с
   /// `generation_pipeline_v3` читается как соответствующий режим (см. [fromJson]).
   final GenerationPathMode generationPathMode;
 
@@ -225,7 +226,8 @@ class AppSettings {
   /// 1. Новый ключ `generation_path_mode` — если он есть и валиден;
   /// 2. иначе старый `generation_pipeline_v3`: `true` → [GenerationPathMode.v3],
   ///    `false` → [GenerationPathMode.legacy] (ровно то поведение, что было);
-  /// 3. иначе — [GenerationPathMode.auto] (значение по умолчанию).
+  /// 3. иначе — [GenerationPathMode.auto] (обратная совместимость: при
+  ///    неопределённом пороге `auto` тоже даёт P-пайплайн).
   static GenerationPathMode _generationPathMode(Map<String, Object?> json) {
     final Object? wire = json['generation_path_mode'];
     if (wire is String) {

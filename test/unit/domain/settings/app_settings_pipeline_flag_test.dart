@@ -11,15 +11,23 @@ import 'package:cardflow/domain/settings/app_settings.dart';
 /// Тест фиксирует **значение по умолчанию** и совместимость со старым JSON:
 /// смена дефолта обязана быть видна в диффе, а не проходить молча.
 void main() {
-  test('по умолчанию авто, и авто по данным S17 = legacy', () {
-    expect(AppSettings.defaults.generationPathMode, GenerationPathMode.auto);
-    expect(const AppSettings().generationPathMode, GenerationPathMode.auto);
+  test('по умолчанию v3 (P-пайплайн), авто без порога тоже v3', () {
+    expect(AppSettings.defaults.generationPathMode, GenerationPathMode.v3);
+    expect(const AppSettings().generationPathMode, GenerationPathMode.v3);
     expect(
       selectGenerationPath(
         mode: AppSettings.defaults.generationPathMode,
         materialUnits: 33,
       ).path,
-      GenerationPath.legacy,
+      GenerationPath.v3,
+    );
+    expect(
+      selectGenerationPath(
+        mode: GenerationPathMode.auto,
+        materialUnits: 33,
+      ).path,
+      GenerationPath.v3,
+      reason: 'авто при неопределённом пороге — production-путь',
     );
   });
 
@@ -58,15 +66,19 @@ void main() {
     );
   });
 
-  test('старый JSON без обоих ключей читается как авто', () {
-    final Map<String, Object?> legacy = AppSettings.defaults.toJson()
-      ..remove('generation_path_mode')
-      ..remove('generation_pipeline_v3');
-    expect(
-      AppSettings.fromJson(legacy).generationPathMode,
-      GenerationPathMode.auto,
-    );
-  });
+  test(
+    'старый JSON без обоих ключей получает production-путь по умолчанию',
+    () {
+      final Map<String, Object?> legacy = AppSettings.defaults.toJson()
+        ..remove('generation_path_mode')
+        ..remove('generation_pipeline_v3');
+      expect(
+        AppSettings.fromJson(legacy).generationPathMode,
+        GenerationPathMode.v3,
+        reason: 'финальная интеграция: P-пайплайн включён по умолчанию',
+      );
+    },
+  );
 
   test('copyWith без режима его не меняет', () {
     final AppSettings v3 = AppSettings.defaults.copyWith(

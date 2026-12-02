@@ -543,6 +543,17 @@ List<int>? _sectionsToKeep(ParsedDocument document, WishesScope scope) {
       }
       return keep.isEmpty ? null : keep;
     }
+    if (work) {
+      // Работы без номеров (озаглавленные цитатой) нумеруются по порядку:
+      // реальная методичка потеряла строки «Лабораторная работа №N», и
+      // «только работа №5» иначе снова не сузит материал (P1.1).
+      final List<int>? byOrdinal = _worksByOrdinal(
+        sections,
+        scope,
+        pageAllowed: pageAllowed,
+      );
+      if (byOrdinal != null) return byOrdinal.isEmpty ? null : byOrdinal;
+    }
     final List<int> keep = <int>[
       for (var index = 0; index < sections.length; index++)
         if (pageAllowed(index) &&
@@ -566,6 +577,36 @@ List<int>? _sectionsToKeep(ParsedDocument document, WishesScope scope) {
         index,
   ];
   return keep.isEmpty ? null : keep;
+}
+
+/// Работы без номеров нумеруются по порядку следования.
+///
+/// Условие применения: ни один раздел документа не несёт маркера работы
+/// (иначе номер берётся из заголовка) и **каждый** раздел озаглавлен. Тогда
+/// «работа №5» — пятый озаглавленный раздел (реальная методичка озаглавливает
+/// работы цитатой и теряет строку «Лабораторная работа №N»). Если разделы без
+/// заголовков, правило не применяется: `null` — дальше работает прежнее
+/// совпадение по тексту, а не догадка о номере.
+///
+/// Номер за пределами числа работ совпадений не даёт (`keep` пуст → не найдено).
+List<int>? _worksByOrdinal(
+  List<ParsedSection> sections,
+  WishesScope scope, {
+  required bool Function(int index) pageAllowed,
+}) {
+  if (sections.isEmpty) return null;
+  for (final ParsedSection section in sections) {
+    if (section.title == null || section.title!.trim().isEmpty) return null;
+  }
+  final List<int> keep = <int>[];
+  for (var index = 0; index < sections.length; index++) {
+    final int number = index + 1;
+    final bool matches =
+        scope.numbers.contains(number) || scope.labels.contains('$number');
+    if (!matches) continue;
+    if (pageAllowed(index)) keep.add(index);
+  }
+  return keep;
 }
 
 bool _inScope(String marker, WishesScope scope) {

@@ -7,7 +7,7 @@ import 'package:cardflow/api/generation/generation_cancellation.dart';
 import 'package:cardflow/api/generation/generation_v3_path.dart';
 import 'package:cardflow/api/generation/generation_v3_facade.dart';
 import 'package:cardflow/api/http/generation_http_client.dart';
-import 'package:cardflow/api/prompts/cards_prompt.dart';
+import 'package:cardflow/api/prompts/system_prompt.dart';
 import 'package:cardflow/api/prompts/understanding_prompt.dart';
 import 'package:cardflow/api/providers/generation_provider_adapter.dart';
 import 'package:cardflow/data/db/app_database.dart';
@@ -131,7 +131,7 @@ void main() {
   });
 
   test(
-    'второй прогон не платит за Understanding, отчёт в результате',
+    'материал идёт P-пайплайном: без Understanding, отчёт в результате',
     () async {
       final GenerationV3PathRunner path = runner();
 
@@ -141,18 +141,28 @@ void main() {
         cancellation: GenerationCancellation(),
       );
 
-      expect(transport.mapCalls, 1, reason: 'первый прогон понимает материал');
-      expect(transport.cardCalls, 1);
+      expect(
+        transport.mapCalls,
+        0,
+        reason: 'P1 строит юниты детерминированно: Understanding не нужен',
+      );
+      expect(transport.cardCalls, 1, reason: 'один запрос на юнит плана');
       expect(first.report, isNotNull, reason: 'отчёт доезжает до результата');
       expect(first.report!.requested, 1);
       expect(first.report!.accepted, 1);
       expect(first.report!.isComplete, isTrue);
       expect(first.cards, hasLength(1));
       expect(
-        first.report!.tokensByStage.keys,
-        contains(GenerationStage.understanding),
-        reason: 'usage Understanding в отчёте',
+        first.cards.single.unitId,
+        isNotNull,
+        reason: 'источник карточки назначает приложение (P5)',
       );
+      expect(
+        first.report!.tokensByStage.keys,
+        contains(GenerationStage.generating),
+        reason: 'расход генерации в отчёте',
+      );
+      expect(first.crossUnitLeak, 0);
 
       final GenerationRunResult second = await path.run(
         requestOf(),
@@ -160,11 +170,7 @@ void main() {
         cancellation: GenerationCancellation(),
       );
 
-      expect(
-        transport.mapCalls,
-        1,
-        reason: 'повторный материал берёт карту из кэша БД',
-      );
+      expect(transport.mapCalls, 0, reason: 'Understanding в пути P нет');
       expect(transport.cardCalls, 2, reason: 'генерация снова просит карточки');
       expect(second.report, isNotNull);
       expect(second.report!.accepted, 1);
@@ -190,7 +196,7 @@ class _RoutingTransport implements GenerationTransport {
       return _openAiResponse(_mapJson(messages));
     }
     cardCalls++;
-    expect(system, cardsSystemPromptGenCardsV4);
+    expect(system, systemPromptGenRuV13);
     return _openAiResponse(_cardsJson(messages));
   }
 
@@ -209,7 +215,7 @@ class _RoutingTransport implements GenerationTransport {
         },
       };
 
-  /// Карта: одна единица на первый блок раздела.
+  /// Карта: одна единица на первый блок раздела (P-путь её не запрашивает).
   static String _mapJson(List<Object?> messages) {
     final String user =
         (messages[1]! as Map<String, Object?>)['content']! as String;
@@ -235,26 +241,33 @@ class _RoutingTransport implements GenerationTransport {
     });
   }
 
-  /// Карточки: по одной на каждую строку `<card unit_id="…" angle="…"/>`.
+  /// Карточка по канону A8.4: цитата — первая содержательная строка юнита.
   static String _cardsJson(List<Object?> messages) {
     final String user =
         (messages[1]! as Map<String, Object?>)['content']! as String;
-    final RegExpMatch statement = RegExp('<statement>([^<]+)</statement>')
-        .firstMatch(user)!;
-    final List<Map<String, Object?>> cards = <Map<String, Object?>>[
-      for (final RegExpMatch card in RegExp(
-        '<card unit_id="([^"]+)" angle="([^"]+)"',
-      ).allMatches(user))
+    final String materials = RegExp('<materials>([\\s\\S]*?)</materials>')
+        .firstMatch(user)!
+        .group(1)!;
+    final String excerpt = materials
+        .split('\n')
+        .map((String line) => line.trim())
+        .firstWhere(
+          (String line) =>
+              line.isNotEmpty &&
+              !line.startsWith('#') &&
+              !line.startsWith('Файл:'),
+        );
+    return jsonEncode(<String, Object?>{
+      'cards': <Map<String, Object?>>[
         <String, Object?>{
-          'front': 'Вопрос по утверждению: что известно?',
-          'back': statement.group(1),
+          'front': 'Что равен момент силы?',
+          'back': 'Произведению силы на плечо.',
           'card_type': 'basic',
-          'unit_id': card.group(1),
-          'angle': card.group(2),
-          'quote_ref': statement.group(1),
+          'source_excerpt': excerpt,
+          'tags': <String>['механика'],
         },
-    ];
-    return jsonEncode(<String, Object?>{'cards': cards});
+      ],
+    });
   }
 }
 

@@ -51,14 +51,12 @@ enum GenerationPath {
 /// Порог N*, с которого авто выбирает v3.
 ///
 /// Данные среза 17 (пересчёт `live-s16/cells/*.json`, два материала — 10 и 33
-/// единицы) **разрыва не дают**: v3 проигрывает legacy по объёму чистых
-/// карточек на обоих объёмах, а по доле дублей — сильнее на большем
-/// (`matrix-s17.md`). Поэтому порог не определён (`null`), и авто честно
-/// остаётся на legacy — с явной пометкой [GenerationPathDecision.boundaryNotDetermined],
-/// а не с выдуманным числом.
-///
-/// Когда появятся данные с разрывом, значение задаётся здесь (и ADR), а не
-/// флагом в настройках: правило уже реализовано и покрыто тестами с порогом.
+/// единицы) **разрыва не дают**, поэтому числовой порог не определён (`null`).
+/// С финальной интеграцией P-пайплайна (2026-12-02) `auto` больше не откатывается
+/// в legacy при неопределённом пороге: production-путь по умолчанию — P-пайплайн
+/// (`v3`), а legacy остаётся **ручным** переключением (владелец). Порог
+/// сохраняется для тестов/будущих данных: если он задан явно, правило «объём ≥
+/// N* → v3» продолжает действовать (см. [selectGenerationPath]).
 const int? kGenerationPathV3MinUnits = null;
 
 /// Решение о пути: что выбрано, по какому режиму и при каком объёме.
@@ -83,8 +81,11 @@ final class GenerationPathDecision {
   /// Порог N*, действовавший при решении; `null` — не определён данными.
   final int? thresholdUnits;
 
-  /// true — режим авто, но граница не определена данными: выбор legacy по
-  /// консервативному умолчанию, а не потому, что правило доказало паритет.
+  /// true — режим авто, но порог не определён данными.
+  ///
+  /// Это диагностика, а не «выбор legacy»: с финальной интеграцией P-пайплайна
+  /// при неопределённом пороге авто идёт путём v3 (production-путь по
+  /// умолчанию), legacy — только ручное переключение.
   bool get boundaryNotDetermined =>
       mode == GenerationPathMode.auto && thresholdUnits == null;
 
@@ -96,11 +97,12 @@ final class GenerationPathDecision {
 
 /// Выбирает путь по режиму и порогу.
 ///
-/// [materialUnits] — число единиц материала, известное до первого запроса
-/// (на входе v3 карты ещё нет, поэтому 0 = «неизвестен»; при неопределённом
-/// пороге значение на решение не влияет — так и должно быть).
+/// [materialUnits] — число единиц материала, известное до первого запроса.
 /// [thresholdUnits] — параметр для тестов и будущих ADR; по умолчанию —
-/// [kGenerationPathV3MinUnits].
+/// [kGenerationPathV3MinUnits]. Неопределённый порог означает **v3**: P-пайплайн
+/// — production-путь по умолчанию (владелец, финальная интеграция 2026-12-02),
+/// legacy — явное ручное переключение. Если порог задан, действует правило
+/// «объём ≥ N* → v3, иначе legacy».
 GenerationPathDecision selectGenerationPath({
   required GenerationPathMode mode,
   int materialUnits = 0,
@@ -110,7 +112,7 @@ GenerationPathDecision selectGenerationPath({
     GenerationPathMode.v3 => GenerationPath.v3,
     GenerationPathMode.legacy => GenerationPath.legacy,
     GenerationPathMode.auto =>
-      thresholdUnits != null && materialUnits >= thresholdUnits
+      materialUnits >= (thresholdUnits ?? 0)
           ? GenerationPath.v3
           : GenerationPath.legacy,
   };

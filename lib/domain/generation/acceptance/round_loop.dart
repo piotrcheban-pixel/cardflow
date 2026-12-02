@@ -175,6 +175,18 @@ abstract interface class GenerationRoundGenerator {
   Future<RoundReply> generate(RoundRequest request);
 }
 
+/// Приёмник принятых карточек (P4 → persistence, инвариант ARCH §3.5).
+///
+/// Вызывается в момент принятия, а не после цикла: падение процесса на
+/// следующей волне не должно терять уже принятое. [unitId] — unit, для
+/// которого отправлен запрос; карточка — сырой payload, прошедший все стадии.
+/// Запись асинхронна (черновик на диск/в БД), поэтому цикл ждёт её: без этого
+/// «принято» в отчёте опережало бы фактическую запись.
+typedef RoundAcceptedSink = Future<void> Function(
+  String unitId,
+  AcceptanceCard card,
+);
+
 /// Исполнитель плана квот.
 final class GenerationRoundLoop {
   /// Создаёт цикл.
@@ -184,6 +196,7 @@ final class GenerationRoundLoop {
     required this.pipeline,
     Map<String, String> unitTexts = const <String, String>{},
     this.critic,
+    this.onAccepted,
   }) : _unitTexts = Map<String, String>.of(unitTexts);
 
   /// Восстанавливает цикл по снимку плана (P7.2, ADR-068 §7).
@@ -197,6 +210,7 @@ final class GenerationRoundLoop {
     required CardAcceptancePipeline pipeline,
     CriticStage? critic,
     Map<String, String> unitTexts = const <String, String>{},
+    RoundAcceptedSink? onAccepted,
   }) {
     return GenerationRoundLoop(
       quotas: GenerationQuotas(
@@ -215,6 +229,7 @@ final class GenerationRoundLoop {
         ...unitTexts,
       },
       critic: critic,
+      onAccepted: onAccepted,
     );
   }
 
@@ -257,6 +272,12 @@ final class GenerationRoundLoop {
 
   /// Семантический критик (P6); `null` — только детерминированные стадии.
   final CriticStage? critic;
+
+  /// Приёмник принятых карточек; `null` — карточки остаются в памяти цикла.
+  ///
+  /// Нужен production-проводке (P4 → `CardSink`): принятое пишется по ходу, а
+  /// не после цикла. На `resume` не вызывается — принятое уже в снимке.
+  final RoundAcceptedSink? onAccepted;
 
   /// Состояние последнего [run]/[resume] — источник [planUnitUpdates].
   _RunState? _lastState;
@@ -847,7 +868,7 @@ final class GenerationRoundLoop {
         state.deterministicAccepted++;
         final CardVerdict verdict = evaluation.verdict;
         if (verdict.isAccepted) {
-          _acceptCard(state, unitId: unitId, card: card);
+          await _acceptCard(state, unitId: unitId, card: card);
           acceptedHere++;
           continue;
         }
@@ -879,11 +900,11 @@ final class GenerationRoundLoop {
     return acceptedByUnit;
   }
 
-  void _acceptCard(
+  Future<void> _acceptCard(
     _RunState state, {
     required String unitId,
     required AcceptanceCard card,
-  }) {
+  }) async {
     state.ledger = state.ledger.recordAccepted(unitId);
     state.accepted++;
     state.segmentAccepted++;
@@ -893,6 +914,7 @@ final class GenerationRoundLoop {
       front: card.front,
       back: card.back,
     );
+    await onAccepted?.call(unitId, card);
   }
 
   /// Раунд починки: не более одного запроса за волну (P6).
@@ -997,7 +1019,7 @@ final class GenerationRoundLoop {
             state.repairDropped++;
             continue;
           }
-          _acceptCard(state, unitId: unitId, card: fix.card);
+          await _acceptCard(state, unitId: unitId, card: fix.card);
           state.repairAccepted++;
         }
       }
