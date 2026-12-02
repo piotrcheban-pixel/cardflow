@@ -164,6 +164,14 @@ class GenerationPlanBuilder {
     required ModelCapabilities capabilities,
     List<GenerationAttachment> attachments = const <GenerationAttachment>[],
     List<DocumentImage> documentImages = const <DocumentImage>[],
+
+    /// Выбранные юниты (P1); `null` — построить из [documents] прежним путём.
+    ///
+    /// P-путь передаёт сюда результат LLM-роутера/legacy-фильтра: квоты и
+    /// `<outline>` обязаны считаться по тем же юнитам, которые увидит модель.
+    /// Повторный `UnitBuilder` здесь не вызывается, иначе id юнитов разошлись
+    /// бы с выбранными.
+    SelectedUnits? units,
     String? wishes,
     int? requestedCards,
     String systemPrompt = systemPromptGenRuV13,
@@ -179,12 +187,11 @@ class GenerationPlanBuilder {
       documentImages: documentImages,
       imageTokenModel: capabilities.imageTokens,
     );
-    // P1: смысловые юниты — источник текста и `<outline>` нового пути. Они
-    // строятся из тех же документов, что и план, и не меняют старую раскладку:
-    // привязка квот к юнитам — P2.
-    final SelectedUnits units = SelectedUnits(
-      units: const UnitBuilder().build(documents),
-    );
+    // P1: смысловые юниты — источник текста и `<outline>` нового пути. Если
+    // вызывающий слой уже выбрал юниты (LLM-роутер/legacy-фильтр), повторно
+    // документ не разбираем: id обязаны совпасть с выбранными.
+    final SelectedUnits selectedUnits =
+        units ?? SelectedUnits(units: const UnitBuilder().build(documents));
     final GenerationOverheadTokens fixed =
         overhead ??
         GenerationOverheadTokens(
@@ -198,7 +205,11 @@ class GenerationPlanBuilder {
               imagesCatalog: '',
             ),
           ),
-          outlineTokens: estimator.estimateText(_outlineOf(documents)),
+          outlineTokens: estimator.estimateText(
+            units == null
+                ? _outlineOf(documents)
+                : selectedUnits.renderOutline(),
+          ),
           taskTailTokens: estimator.estimateText(_taskTailTemplate),
           fixedBytes: _fixedBytes(
             systemPrompt: systemPrompt,
@@ -215,7 +226,7 @@ class GenerationPlanBuilder {
     // добирает до N, если пригодный материал есть (capPlanning — предпочтение).
     final int quotaTarget = requestedCards ?? requestedCardCount(wishes) ?? 0;
     final PlanResult quotaResult = planQuotas(
-      units: units.units,
+      units: selectedUnits.units,
       requestedCards: quotaTarget,
     );
     if (quotaResult is QuotaPlan && quotaResult.stretchCount > 0) {
@@ -240,7 +251,7 @@ class GenerationPlanBuilder {
           nativeCount: nativeCount,
           inputTokenSource: inputTokenSource ?? nativeCount?.source,
         )
-        .withPlanData(units: units, quotas: quotaResult);
+        .withPlanData(units: selectedUnits, quotas: quotaResult);
   }
 
   /// Строит план генерации без материалов (prompt-only, ADR-024).

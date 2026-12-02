@@ -251,6 +251,7 @@ class _ThrowingAdapter implements GenerationProviderAdapter {
     bool sendMaxTokens = true,
     List<GenerationAttachment> images = const <GenerationAttachment>[],
     Map<String, Object?>? responseSchema,
+    double? temperature,
   }) => throw UnimplementedError();
 
   @override

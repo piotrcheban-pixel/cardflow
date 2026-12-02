@@ -72,6 +72,7 @@ void main() {
         GenerationErrorCode.storageUnavailable,
         GenerationErrorCode.wishesScopeNotFound,
         GenerationErrorCode.scanScopeUnsupported,
+        GenerationErrorCode.wishesAmbiguous,
       });
     });
 

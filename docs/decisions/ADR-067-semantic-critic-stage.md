@@ -118,6 +118,20 @@
 - `generation_diagnostics_test.dart`: `criticRound` пишет токены входа/выхода,
   breaker; выключенная диагностика — no-op.
 
+## Production-проводка (ADR-072, 2026-12-02)
+
+P6 подключён к P-пути материалов: `HttpCardCritic` (промпт `critic-v1`,
+`temperature: 0`, тот же аккаунт/ключ) через фабрику аккаунта в
+`GenerationPPathRunner`; одна и та же `CriticStage` передаётся в
+`buildStandardAcceptancePipeline(batchStages:)` и в `GenerationRoundLoop(critic:)`.
+Production работает в **drop-only** (`repairEnabled: false`): `fix` возвращает
+слот, пока `UnitCardsGenerator` не умеет протокол правки. Сбой адаптера —
+fail-open: карточки принимаются, критик отключается до конца прогона
+(`criticUnreliable`), детерминированные стадии P5 продолжают работать.
+Отчёт несёт `criticRejected`/`criticUnreliable`; предпросмотр показывает
+строку о смысловой проверке. Живой замер стоимости/качества — по-прежнему
+не проводился (бюджета нет).
+
 ## Альтернативы
 
 - **Отдельный проход после цикла.** Отклонено: карточка уже принята и слот

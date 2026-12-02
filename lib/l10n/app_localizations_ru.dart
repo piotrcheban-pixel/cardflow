@@ -917,6 +917,16 @@ class AppLocalizationsRu extends AppLocalizations {
       'В материале не найден раздел, указанный в пожеланиях («только по работе №5», «только раздел 3»). Уточните номер или формулировку — или уберите ограничение';
 
   @override
+  String get generationErrorWishesAmbiguous =>
+      'Не удалось точно понять пожелание. Пожалуйста, уточните, какие именно разделы нужны.';
+
+  @override
+  String get generationWishesAmbiguousTitle => 'Уточните пожелание';
+
+  @override
+  String get generationWishesAmbiguousRefine => 'Уточнить пожелание';
+
+  @override
   String get generationNoCardsFound =>
       'Модель не нашла фактов для карточек. Проверьте текст файлов или уточните тему; если материал есть — смените модель';
 
@@ -1723,6 +1733,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String generationPreviewTriviaFiltered(int count) {
     return 'Исключено служебных карточек (номера работ, страницы, оформление): $count. Вместо них добор просит вопросы по существу.';
   }
+
+  @override
+  String generationPreviewCriticRejected(int count) {
+    return 'Смысловая проверка отклонила карточек: $count. Вместо них добор запросил другие вопросы.';
+  }
+
+  @override
+  String get generationPreviewCriticUnavailable =>
+      'Смысловая проверка была недоступна: карточки проверены только структурными правилами.';
 
   @override
   String generationPreviewScopeNote(String phrase, int kept, int total) {

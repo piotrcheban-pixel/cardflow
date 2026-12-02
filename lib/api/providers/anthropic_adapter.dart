@@ -47,6 +47,7 @@ class AnthropicAdapter implements GenerationProviderAdapter {
     bool sendMaxTokens = true,
     List<GenerationAttachment> images = const <GenerationAttachment>[],
     Map<String, Object?>? responseSchema,
+    double? temperature,
   }) {
     final ProviderEndpoint endpoint = ProviderEndpoint.parse(
       protocol: ProviderProtocol.anthropicMessages,
@@ -77,6 +78,7 @@ class AnthropicAdapter implements GenerationProviderAdapter {
         'model': model,
         // Anthropic требует явный лимит ответа (SPEC A8.2).
         'max_tokens': maxOutputTokens,
+        'temperature': ?temperature,
         'system': systemPrompt,
         'messages': <Object?>[
           <String, Object?>{

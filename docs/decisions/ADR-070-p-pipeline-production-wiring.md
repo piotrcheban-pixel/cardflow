@@ -68,9 +68,11 @@ abstract 29, none 13), 14 запросов, 137 200 вх. / 46 208 вых. то�
 
 ## Границы (честно, не заглушками)
 
-- **P6-критик** не подключён: production-адаптера `CardCritic` нет; раунд
+- ~~**P6-критик** не подключён: production-адаптера `CardCritic` нет; раунд
   починки в `UnitCardsGenerator` бросает `UnsupportedError`, а не молча
-  объявляет материал исчерпанным (L268).
+  объявляет материал исчерпанным (L268).~~ **Закрыто ADR-072 (2026-12-02):**
+  `HttpCardCritic` + `CriticStage` в production, drop-only без repair; сбой
+  критика — fail-open.
 - **P7-снимок плана и «Продолжить»** в production-P-путь не подключены:
   `GenerationPPathRunner` пишет черновики и стадию прогона, но
   `DriftGenerationPlanStore`/`resume` не задействованы (L269).

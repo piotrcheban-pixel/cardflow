@@ -18,7 +18,9 @@ import 'package:cardflow/api/images/image_search_service.dart';
 import 'package:cardflow/api/models/model_capability_service.dart';
 import 'package:cardflow/api/providers/generation_adapters.dart';
 import 'package:cardflow/api/parsers/file_parsing_service.dart';
+import 'package:cardflow/api/generation/http_card_critic.dart';
 import 'package:cardflow/api/generation/http_image_strategy_classifier.dart';
+import 'package:cardflow/api/generation/http_intent_resolver.dart';
 import 'package:cardflow/api/generation/image_stage_verifier.dart';
 import 'package:cardflow/api/parsers/parser_diagnostics.dart';
 import 'package:cardflow/data/cards/card_image_refresher.dart';
@@ -528,13 +530,15 @@ final generationUsesV3Provider = Provider<bool>((Ref ref) {
 /// (`GenerationPipeline.pipelineV3`).
 final generationV3PathProvider = Provider<GenerationV3Path>((ref) {
   final AppDatabase database = ref.watch(appDatabaseProvider);
+  final GenerationTransport transport = ref.watch(generationHttpClientProvider);
+  final ApiKeyStore keyStore = ref.watch(apiKeyStoreProvider);
   // P8: стадия изображений после приёмки, до импорта. Классификатор —
   // отдельный LLM-вызов `image-stage-v1`; генерация не подключена (нет
   // провайдера с image-выходом) — причина честно попадает в отчёт.
   final ImageStage imageStage = ImageStage(
     classifier: HttpImageStrategyClassifier(
-      transport: ref.watch(generationHttpClientProvider),
-      apiKeyStore: ref.watch(apiKeyStoreProvider),
+      transport: transport,
+      apiKeyStore: keyStore,
       // Рассуждающая модель тратит часть вывода до первого символа ответа:
       // на батч 20 карточек 4096 токенов давали пустой `content`
       // (`classifierUnavailable` на всём прогоне — найдено живым прогоном P9).
@@ -579,6 +583,21 @@ final generationV3PathProvider = Provider<GenerationV3Path>((ref) {
       return result.importedCards;
     },
     imageStage: imageStage,
+    // LLM-роутер пожеланий: один короткий запрос перед планом. При сбое
+    // P-путь сам уходит в regex fallback — приложение работает без сети.
+    intentResolverFor: (ProviderAccount account) => HttpIntentResolver(
+      transport: transport,
+      apiKeyStore: keyStore,
+      account: account,
+    ),
+    // P6: семантический критик тем же аккаунтом/ключом. Production — без
+    // repair (генератор не умеет править), fix возвращает слот.
+    criticFor: (ProviderAccount account) => HttpCardCritic(
+      transport: transport,
+      apiKeyStore: keyStore,
+      account: account,
+    ),
+    diagnostics: ref.watch(generationDiagnosticsProvider),
   );
   return runner.run;
 });

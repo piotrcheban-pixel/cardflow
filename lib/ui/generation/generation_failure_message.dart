@@ -38,5 +38,7 @@ String generationFailureReasonMessage(
       l10n.generationErrorWishesScopeNotFound,
     GenerationFailureReason.scanScopeUnsupported =>
       l10n.generationErrorScanScopeUnsupported,
+    GenerationFailureReason.wishesAmbiguous =>
+      l10n.generationErrorWishesAmbiguous,
   };
 }

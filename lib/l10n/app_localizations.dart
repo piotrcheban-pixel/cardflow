@@ -1534,6 +1534,24 @@ abstract class AppLocalizations {
   /// **'В материале не найден раздел, указанный в пожеланиях («только по работе №5», «только раздел 3»). Уточните номер или формулировку — или уберите ограничение'**
   String get generationErrorWishesScopeNotFound;
 
+  /// Генерация: LLM-роутер не понял пожелание однозначно (ADR-072). Генерация не запускается, UI просит уточнить разделы.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось точно понять пожелание. Пожалуйста, уточните, какие именно разделы нужны.'**
+  String get generationErrorWishesAmbiguous;
+
+  /// Заголовок диалога, когда LLM-роутер не смог однозначно выбрать разделы (ADR-072).
+  ///
+  /// In ru, this message translates to:
+  /// **'Уточните пожелание'**
+  String get generationWishesAmbiguousTitle;
+
+  /// Действие диалога: закрыть его и вернуть фокус в поле пожеланий (ADR-072).
+  ///
+  /// In ru, this message translates to:
+  /// **'Уточнить пожелание'**
+  String get generationWishesAmbiguousRefine;
+
   /// Генерация: модель вернула валидный пустой массив cards (правило 13 промпта) — это не ошибка ответа, а материал/тема без фактов (ADR-021, ADR-024).
   ///
   /// In ru, this message translates to:
@@ -2721,6 +2739,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Исключено служебных карточек (номера работ, страницы, оформление): {count}. Вместо них добор просит вопросы по существу.'**
   String generationPreviewTriviaFiltered(int count);
+
+  /// P6: строка о карточках, отклонённых семантическим критиком; слот вернулся и добор запросил другие (ADR-072).
+  ///
+  /// In ru, this message translates to:
+  /// **'Смысловая проверка отклонила карточек: {count}. Вместо них добор запросил другие вопросы.'**
+  String generationPreviewCriticRejected(int count);
+
+  /// P6: критик отключён на прогоне из-за breaker/сбоя адаптера (fail-open, ADR-072).
+  ///
+  /// In ru, this message translates to:
+  /// **'Смысловая проверка была недоступна: карточки проверены только структурными правилами.'**
+  String get generationPreviewCriticUnavailable;
 
   /// Строка о применённом ограничении материала пожеланиями (ШАГ 1 «Строгой фильтрации»).
   ///

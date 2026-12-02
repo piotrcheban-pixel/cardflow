@@ -30,6 +30,7 @@ import 'package:cardflow/domain/generation/acceptance/pipeline.dart';
 import 'package:cardflow/domain/generation/answer_in_front.dart';
 import 'package:cardflow/domain/generation/card_reason_code.dart';
 import 'package:cardflow/domain/generation/card_trivia.dart';
+import 'package:cardflow/domain/generation/generation_error.dart';
 
 /// Вердикт критика по одной карточке (wire-формат ответа модели).
 enum CriticVerdict {
@@ -212,6 +213,7 @@ final class CriticSettings {
     this.nonOkShareThreshold = 0.4,
     this.maxRecheckRequests = 2,
     this.maxFixHintLength = 80,
+    this.repairEnabled = true,
   });
 
   /// Порог включения по плану прогона: `plannedCards >= minRunCards`.
@@ -232,6 +234,14 @@ final class CriticSettings {
   /// Предел длины `fix_hint` (символы).
   final int maxFixHintLength;
 
+  /// true — `fix` уходит в раунд починки.
+  ///
+  /// false — production-режим без протокола исправления: `fix` возвращает слот
+  /// (`drop`), и добор запрашивает следующую карточку. Так P6 можно включить,
+  /// не роняя прогон на `UnsupportedError` в генераторе, пока полноценный
+  /// repair не реализован отдельным срезом (ADR-072).
+  final bool repairEnabled;
+
   /// true — критик включён для прогона на `plannedCards` карточек.
   bool isEnabledFor(int plannedCards) =>
       forceSmallRuns || plannedCards >= minRunCards;
@@ -239,7 +249,9 @@ final class CriticSettings {
 
 /// Стадия семантического критика (P6).
 ///
-/// ЗАГЛУШКА КРАСНОЙ ФАЗЫ: контракт объявлен, протокол ещё не реализован.
+/// В production подключена через `HttpCardCritic` (ADR-072); `repairEnabled:
+/// false` — drop-only, пока в генераторе нет протокола правки. Сбой адаптера
+/// обрабатывается fail-open: порция принимается, критик отключается.
 final class CriticStage implements CardBatchAcceptanceStage {
   /// Создаёт стадию.
   CriticStage({required this.critic, this.settings = const CriticSettings()});
@@ -328,9 +340,19 @@ final class CriticStage implements CardBatchAcceptanceStage {
           ? offset + settings.maxCardsPerBatch
           : cards.length;
       final List<AcceptanceCard> chunk = cards.sublist(offset, end);
-      final List<CardVerdict> chunkVerdicts = context.force
-          ? await _evaluateRepairChunk(chunk, context, firstId: offset)
-          : await _evaluateChunk(chunk, context, firstId: offset);
+      late final List<CardVerdict> chunkVerdicts;
+      try {
+        chunkVerdicts = context.force
+            ? await _evaluateRepairChunk(chunk, context, firstId: offset)
+            : await _evaluateChunk(chunk, context, firstId: offset);
+      } on GenerationException catch (error) {
+        // Критик — улучшение качества, а не условие прогона: сетевой сбой или
+        // невалидный ответ не должны отменять уже полученные карточки.
+        // Fail-open: порция принимается, критик отключается до конца прогона.
+        if (error.code == GenerationErrorCode.cancelled) rethrow;
+        _unreliable = true;
+        chunkVerdicts = _allAccepted(chunk.length);
+      }
       verdicts.addAll(chunkVerdicts);
       if (_unreliable) {
         final int rest = cards.length - end;
@@ -454,6 +476,12 @@ final class CriticStage implements CardBatchAcceptanceStage {
     }
 
     if (first.verdict == CriticVerdict.fix) {
+      if (!settings.repairEnabled) {
+        // Production без протокола правки: fix не занимает слот, добор берёт
+        // следующую карточку. До этой ветки прогон падал бы на repair.
+        _confirmedDrops++;
+        return const CardVerdict.rejected(CardReasonCode.criticRejected);
+      }
       if (second != null) {
         if (second.verdict == CriticVerdict.ok) {
           _restoredCards++;
@@ -485,6 +513,10 @@ final class CriticStage implements CardBatchAcceptanceStage {
       return const CardVerdict.accepted();
     }
     if (second.verdict == CriticVerdict.fix) {
+      if (!settings.repairEnabled) {
+        _confirmedDrops++;
+        return const CardVerdict.rejected(CardReasonCode.criticRejected);
+      }
       _fixes++;
       return CardVerdict.needsFix(_hint(second));
     }

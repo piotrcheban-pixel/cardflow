@@ -98,9 +98,10 @@ class UnitCardsGenerator implements GenerationRoundGenerator {
     var httpCalls = 0;
     for (final UnitCardRequest unitRequest in request.units) {
       if (unitRequest.repairItems.isNotEmpty) {
-        // P6: раунд починки требует протокола правки (адаптер критика в
-        // production не подключён — L268). Молча вернуть пустоту значило бы
-        // объявить материал исчерпанным вместо ошибки конфигурации.
+        // P6: раунд починки требует протокола правки, которого в генераторе
+        // юнитов нет (production работает drop-only, ADR-072/L271). Молча
+        // вернуть пустоту значило бы объявить материал исчерпанным вместо
+        // ошибки конфигурации.
         throw UnsupportedError(
           'Раунд починки P6 требует адаптера критика: в генераторе юнитов '
           'протокола правки нет',

@@ -103,6 +103,13 @@ enum GenerationErrorCode {
   /// пользователь получает отдельное сообщение с двумя выходами — снять
   /// ограничение или загрузить PDF с текстовым слоем.
   scanScopeUnsupported,
+
+  /// LLM-роутер не смог однозначно понять пожелание (ADR-072).
+  ///
+  /// Генерация не запускается: UI обязан попросить уточнить разделы. Это не
+  /// fallback и не «сгенерировать весь документ» — иначе вернулась бы ошибка,
+  /// ради которой вводится роутер.
+  wishesAmbiguous,
 }
 
 /// Исключение слоя генерации.
@@ -146,4 +153,19 @@ class GenerationException implements Exception {
       'GenerationException(${code.name}'
       '${reason == GenerationFailureReason.forErrorCode(code) ? '' : '/${reason.code}'}'
       '${details == null ? '' : ': $details'})';
+}
+
+/// Пожелание понято неоднозначно: генерацию запускать нельзя.
+///
+/// Отдельный тип нужен UI, чтобы показать диалог «уточните разделы» вместо
+/// общей строки ошибки и не открывать предпросмотр. Наследует
+/// [GenerationException], поэтому код ошибки штатно попадает в
+/// `generation_jobs.error_code` и в общий маппинг ARB.
+class AmbiguousWishesException extends GenerationException {
+  /// Создаёт исключение; [details] — пояснение модели для debug-логов.
+  const AmbiguousWishesException({super.details})
+    : super(
+        GenerationErrorCode.wishesAmbiguous,
+        failureReason: GenerationFailureReason.wishesAmbiguous,
+      );
 }

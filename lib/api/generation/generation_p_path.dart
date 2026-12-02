@@ -4,8 +4,9 @@
 /// Заменяет для материалов старый путь v3 (`Understanding → Allocation →
 /// Batches → Replenish`): материал больше не «понимается» моделью — смысловые
 /// единицы P1 (`UnitBuilder`) и квоты P2 (`planQuotas`) строятся
-/// детерминированно из того же документа, ограничение `<wishes>` применено к
-/// документу до плана (одна точка — `scopeDocumentsForRun`).
+/// детерминированно. Какие именно единицы попадут в план, решает LLM-роутер
+/// (`IntentResolver`, ADR-072) с regex-fallback до плана: «50 карточек по
+/// работе 5» больше не пропускает весь документ.
 ///
 /// Что здесь есть:
 /// 1. **P1/P2** — план `GenerationPlanBuilder` с `plan.units` и `plan.quotas`;
@@ -16,28 +17,34 @@
 /// 3. **P5** — `buildStandardAcceptancePipeline`: схема → структура →
 ///    `answerInFront` → происхождение (`SourceProvenanceStage`, цитата в
 ///    своём unit; `crossUnitLeak` — прямое доказательство утечки охвата);
-/// 4. **P8** — `ImageStage` после приёмки, до импорта; сбой стадии не отменяет
+/// 4. **P6** — `CriticStage` в том же конвейере (drop-only в production):
+///    семантический отказ возвращает слот, добор берёт следующую карточку;
+/// 5. **P8** — `ImageStage` после приёмки, до импорта; сбой стадии не отменяет
 ///    импорт (карточки без картинок);
-/// 5. **Persistence** — принятая карточка пишется в черновик прогона **в
+/// 6. **Persistence** — принятая карточка пишется в черновик прогона **в
 ///    момент принятия** (`RoundAcceptedSink`), импорт — существующий
 ///    `importRunCards`.
 ///
-/// Чего здесь нет (честно, а не заглушками): P6-критик (нет production-адаптера
-/// критика — L268) и P7-снимок плана для «Продолжить» (L269); отмена — только
-/// до/после прогона, между HTTP-запросами P4 её не проверяет (как и прежний
-/// v3-путь).
+/// Чего здесь нет (честно, а не заглушками): P7-снимок плана для «Продолжить»
+/// (L269) и полный repair P6 (production работает drop-only, L271); отмена —
+/// только до/после прогона, между HTTP-запросами P4 её не проверяет (как и
+/// прежний v3-путь).
 library;
 
 import 'dart:math' as math;
 
 import 'package:cardflow/api/generation/acceptance/card_validator_stages.dart';
 import 'package:cardflow/api/generation/card_content_validator.dart';
+import 'package:cardflow/api/generation/generation_diagnostics.dart';
 import 'package:cardflow/api/generation/generation_plan_builder.dart';
 import 'package:cardflow/api/generation/generation_plan_entry.dart';
 import 'package:cardflow/api/generation/payload_card_caller.dart';
 import 'package:cardflow/api/generation/unit_cards_generator.dart';
 import 'package:cardflow/api/generation/validation/card_validator.dart';
+import 'package:cardflow/api/prompts/critic_prompt.dart';
+import 'package:cardflow/api/prompts/intent_router_prompt.dart';
 import 'package:cardflow/data/generation/drift_generation_run_store.dart';
+import 'package:cardflow/domain/generation/acceptance/critic_stage.dart';
 import 'package:cardflow/domain/generation/acceptance/pipeline.dart';
 import 'package:cardflow/domain/generation/acceptance/provenance_stage.dart';
 import 'package:cardflow/domain/generation/acceptance/quota_contract.dart';
@@ -56,15 +63,18 @@ import 'package:cardflow/domain/generation/generation_run.dart';
 import 'package:cardflow/domain/generation/generation_ledger.dart';
 import 'package:cardflow/domain/generation/images/image_stage.dart';
 import 'package:cardflow/domain/generation/images/image_stage_models.dart';
+import 'package:cardflow/domain/generation/intent_resolver.dart';
 import 'package:cardflow/domain/generation/model_capabilities.dart';
 import 'package:cardflow/domain/generation/plan/quota_planner.dart';
 import 'package:cardflow/domain/generation/plan/selected_units.dart';
 import 'package:cardflow/domain/generation/plan/unit.dart';
 import 'package:cardflow/domain/generation/plan/unit_builder.dart';
+import 'package:cardflow/domain/generation/plan/unit_documents.dart';
 import 'package:cardflow/domain/generation/ports.dart';
 import 'package:cardflow/domain/generation/provider_account.dart';
 import 'package:cardflow/domain/generation/replenish_stage.dart';
 import 'package:cardflow/domain/generation/wishes_scope.dart';
+import 'package:cardflow/domain/text/parsed_document.dart';
 
 /// Импорт черновиков прогона в колоду: `(runId, deckId, deckName) → сколько`.
 typedef PRunCardsImport = Future<int> Function(
@@ -72,6 +82,14 @@ typedef PRunCardsImport = Future<int> Function(
   String? deckId,
   String deckName,
 );
+
+/// Фабрика LLM-роутера под аккаунт прогона (ключ/провайдер — свои у аккаунта).
+typedef IntentResolverFactory = IntentResolver Function(
+  ProviderAccount account,
+);
+
+/// Фабрика HTTP-критика P6 под аккаунт прогона.
+typedef CardCriticFactory = CardCritic Function(ProviderAccount account);
 
 /// Исполнитель P-пайплайна для материалов.
 class GenerationPPathRunner {
@@ -86,6 +104,10 @@ class GenerationPPathRunner {
     this.validator = const CardValidator(),
     this.contentValidator = const CardContentValidator(),
     this.outputTokensPerCard = kRoundDefaultOutputTokensPerCard,
+    this.intentResolverFor,
+    this.criticFor,
+    this.criticSettings = const CriticSettings(repairEnabled: false),
+    this.diagnostics = const GenerationDiagnostics(),
   });
 
   /// Production-сервис вызова модели (gen-ru-v13, канон A8.4).
@@ -115,6 +137,23 @@ class GenerationPPathRunner {
   /// Оценка вывода карточки для `max_tokens` запроса.
   final int outputTokensPerCard;
 
+  /// Фабрика LLM-роутера пожеланий; `null` — сразу legacy-regex fallback.
+  ///
+  /// Production-проводка (`app_providers`) передаёт `HttpIntentResolver`; тесты
+  /// — детерминированный фейк или `null` для старого поведения.
+  final IntentResolverFactory? intentResolverFor;
+
+  /// Фабрика семантического критика P6; `null` — только детерминированные
+  /// стадии (старое поведение/тесты).
+  final CardCriticFactory? criticFor;
+
+  /// Настройки критика. Production — без repair: `fix` возвращает слот, пока
+  /// в генераторе нет протокола правки.
+  final CriticSettings criticSettings;
+
+  /// Debug-диагностика (ADR-024): исход роутера и стоимость критика.
+  final GenerationDiagnostics diagnostics;
+
   /// Выполняет прогон для материалов запроса.
   ///
   /// [runId] — уже открытый прогон (`generation_jobs`): открывает вызывающий
@@ -127,40 +166,42 @@ class GenerationPPathRunner {
     final DateTime startedAt = clock.now();
     // Прогон регистрируется идемпотентно: вызывающий слой (production-раннер)
     // уже открыл его, но прямая проводка P-пути не должна падать на FK черновика.
+    final Map<String, String> promptVersions = _promptVersions();
     await runStore.openRun(
       runId: runId,
       stage: GenerationStage.planned,
       now: startedAt,
       provider: request.account.id,
       model: request.account.modelId,
-      promptVersions: <String, String>{'generating': caller.promptVersion},
+      promptVersions: promptVersions,
     );
-    // Ограничение `<wishes>` — до плана: модель и квоты видят только выбранную
-    // работу, а не «весь документ, но с просьбой».
-    final ScopedDocuments scoped = scopeDocumentsForRun(request);
-    if (request.documents.isNotEmpty &&
-        scoped.scope.isActive &&
-        !scoped.matched) {
-      throw GenerationException(
-        GenerationErrorCode.wishesScopeNotFound,
-        details: 'wishes scope not found: ${scoped.scope.phrase ?? ''}',
-        failureReason: GenerationFailureReason.scopeNotFound,
+    // Выбор материала — до плана: LLM-роутер (или regex fallback) решает,
+    // какие юниты увидят модель и квоты. Раньше здесь стоял только regex,
+    // который понимал исключительно «только …» и пропускал весь документ на
+    // «50 карточек по работе 5».
+    final _SelectedMaterial material = await _selectUnits(request);
+    final List<Unit> selectedUnits = material.units;
+    if (selectedUnits.isEmpty) {
+      throw const GenerationException(
+        GenerationErrorCode.noMaterials,
+        details: 'После выбора пожеланий не осталось смысловых единиц',
       );
     }
     final ModelCapabilities capabilities = resolveModelCapabilities(
       request.account,
     );
-    // Число карточек: явный заказ → из пожеланий → по одной на юнит.
-    final List<Unit> allUnits = const UnitBuilder().build(scoped.documents);
+    // Число карточек: явный заказ → из пожеланий → по одной на выбранный юнит.
     int requested =
         request.requestedCards ??
         requestedCardCount(request.wishes) ??
-        math.max(1, allUnits.length);
+        math.max(1, selectedUnits.length);
     if (requested < 1) requested = 1;
 
-    // P1/P2: план строится тем же builder-ом, что и предпросмотр.
+    // P1/P2: план строится тем же builder-ом, что и предпросмотр, но по
+    // выбранным юнитам: повторного UnitBuilder и чтения всего документа нет.
     final GenerationPlan plan = planBuilder.build(
-      documents: scoped.documents,
+      documents: material.documents,
+      units: SelectedUnits(units: selectedUnits),
       capabilities: capabilities,
       wishes: request.wishes,
       requestedCards: requested,
@@ -221,11 +262,19 @@ class GenerationPPathRunner {
     final SourceProvenanceStage provenance = SourceProvenanceStage(
       unitTexts: unitTexts,
     );
+    // P6: HTTP-критик создаётся на прогон через фабрику аккаунта. Одна и та же
+    // стадия передаётся в конвейер (решения) и в цикл (флаг enabled/force):
+    // иначе batch-стадия либо не вызывается, либо игнорирует своё решение.
+    final CardCritic? criticClient = criticFor?.call(request.account);
+    final CriticStage? critic = criticClient == null
+        ? null
+        : CriticStage(critic: criticClient, settings: criticSettings);
     // P5: стандартный конвейер (схема → структура → answerInFront) + проверка
-    // происхождения по тексту своего юнита.
+    // происхождения по тексту своего юнита; P6 — пакетная семантическая стадия.
     final CardAcceptancePipeline pipeline = buildStandardAcceptancePipeline(
       validator: validator,
       extraStages: <CardAcceptanceStage>[provenance],
+      batchStages: <CardBatchAcceptanceStage>[?critic],
     );
     final UnitCardsGenerator generator = UnitCardsGenerator(
       caller: caller,
@@ -246,6 +295,7 @@ class GenerationPPathRunner {
       generator: generator,
       pipeline: pipeline,
       unitTexts: unitTexts,
+      critic: critic,
       // P4 → persistence: принятое пишется в момент принятия, а не после цикла.
       onAccepted: (String unitId, AcceptanceCard card) async {
         final Unit? unit = unitsById[unitId];
@@ -259,6 +309,7 @@ class GenerationPPathRunner {
       },
     );
     final GenerationRoundResult result = await loop.run();
+    diagnostics.criticRound(result);
 
     // P8: изображения — после приёмки, до импорта; сбой не отменяет импорт.
     final ImageStageOutcome? images = await _runImageStage(
@@ -314,6 +365,109 @@ class GenerationPPathRunner {
       verdict: verdict,
       report: report,
     );
+  }
+
+  /// Версии промптов прогона: генерация и включённые вспомогательные шаги.
+  Map<String, String> _promptVersions() {
+    final Map<String, String> versions = <String, String>{
+      'generating': caller.promptVersion,
+    };
+    if (intentResolverFor != null) {
+      versions['resolving'] = intentRouterPromptVersion;
+    }
+    if (criticFor != null) versions['critic'] = cardCriticPromptVersion;
+    return versions;
+  }
+
+  /// Выбирает материал прогона: LLM-роутер → legacy-regex fallback.
+  ///
+  /// Пустые пожелания не тратят запрос. Любая ошибка роутера (сеть, таймаут,
+  /// невалидный ответ) уходит в старый `WishesScope`: приложение обязано
+  /// работать без интернета. `ambiguous` — не fallback, а явный отказ: иначе
+  /// «не понял» снова превратилось бы в генерацию по всему документу.
+  Future<_SelectedMaterial> _selectUnits(GenerationRunRequest request) async {
+    final List<Unit> allUnits = const UnitBuilder().build(request.documents);
+    final String wishes = request.wishes?.trim() ?? '';
+    if (wishes.isEmpty) {
+      return _SelectedMaterial(units: allUnits, documents: request.documents);
+    }
+    final IntentResolver? resolver = intentResolverFor?.call(request.account);
+    if (resolver == null) return _legacyScope(request, allUnits);
+
+    IntentResolution? resolution;
+    try {
+      resolution = await resolver.resolve(wishes: wishes, units: allUnits);
+    } on AmbiguousWishesException {
+      rethrow;
+    } on Object catch (error) {
+      diagnostics.wishesScope(
+        outcome:
+            'LLM-роутер недоступен (${error.runtimeType}); '
+            'fallback на WishesScope',
+      );
+      return _legacyScope(request, allUnits);
+    }
+
+    switch (resolution.status) {
+      case IntentResolutionStatus.all:
+        diagnostics.wishesScope(
+          outcome: 'LLM: ограничения нет, юнитов ${allUnits.length}',
+        );
+        return _SelectedMaterial(units: allUnits, documents: request.documents);
+      case IntentResolutionStatus.ambiguous:
+        throw AmbiguousWishesException(details: resolution.explanation);
+      case IntentResolutionStatus.resolved:
+        final Set<String> selectedIds = resolution.selectedUnitIds.toSet();
+        final List<Unit> selected = <Unit>[
+          for (final Unit unit in allUnits)
+            if (selectedIds.contains(unit.id)) unit,
+        ];
+        if (selected.isEmpty) {
+          // Контракт роутера нарушен (модель выдумала id). Весь документ молча
+          // не генерируем: просим пользователя уточнить.
+          throw AmbiguousWishesException(
+            details:
+                'LLM-роутер вернул ${selectedIds.length} неизвестных id '
+                '(юнитов в материале: ${allUnits.length})',
+          );
+        }
+        diagnostics.wishesScope(
+          outcome:
+              'LLM: выбрано ${selected.length} из ${allUnits.length} юнитов',
+        );
+        final List<ParsedDocument> documents =
+            selected.length == allUnits.length
+            ? request.documents
+            : documentsFromUnits(
+                units: selected,
+                sourceDocuments: request.documents,
+              );
+        return _SelectedMaterial(units: selected, documents: documents);
+    }
+  }
+
+  /// Старый regex-путь: только как fallback при недоступности роутера.
+  _SelectedMaterial _legacyScope(
+    GenerationRunRequest request,
+    List<Unit> allUnits,
+  ) {
+    final ScopedDocuments scoped = scopeDocumentsForRun(request);
+    if (request.documents.isNotEmpty &&
+        scoped.scope.isActive &&
+        !scoped.matched) {
+      throw GenerationException(
+        GenerationErrorCode.wishesScopeNotFound,
+        details: 'wishes scope not found: ${scoped.scope.phrase ?? ''}',
+        failureReason: GenerationFailureReason.scopeNotFound,
+      );
+    }
+    if (!scoped.scope.isActive) {
+      diagnostics.wishesScope(outcome: 'fallback: ограничения нет');
+      return _SelectedMaterial(units: allUnits, documents: request.documents);
+    }
+    diagnostics.wishesScope(outcome: 'fallback: ${scoped.diagnosticsLabel()}');
+    final List<Unit> scopedUnits = const UnitBuilder().build(scoped.documents);
+    return _SelectedMaterial(units: scopedUnits, documents: scoped.documents);
   }
 
   /// Карточка payload → доменная модель (нормализация, пометки качества).
@@ -433,7 +587,7 @@ class GenerationPPathRunner {
       tokensByStage: <GenerationStage, TokenUsage>{
         GenerationStage.generating: generator.usage ?? const TokenUsage(),
       },
-      promptVersions: <String, String>{'generating': caller.promptVersion},
+      promptVersions: _promptVersions(),
       duration: clock.now().difference(startedAt),
       passes: result.rounds,
       requests: result.httpCalls,
@@ -441,6 +595,9 @@ class GenerationPPathRunner {
       invalid: invalid,
       crossUnitLeak: provenance.crossUnitLeak,
       shortfallReasons: shortfall,
+      criticRejected:
+          result.rejectedByReason[CardReasonCode.criticRejected] ?? 0,
+      criticUnreliable: result.criticUnreliable,
       imageStage: images,
     );
   }
@@ -461,4 +618,12 @@ class GenerationPPathRunner {
       RoundStopReason.nothingToRequest => ReplenishStopReason.exhaustedMaterial,
     };
   }
+}
+
+/// Выбранный материал прогона: юниты и документы для оценки плана.
+final class _SelectedMaterial {
+  const _SelectedMaterial({required this.units, required this.documents});
+
+  final List<Unit> units;
+  final List<ParsedDocument> documents;
 }

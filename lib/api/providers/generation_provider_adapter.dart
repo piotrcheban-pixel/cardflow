@@ -89,6 +89,10 @@ abstract interface class GenerationProviderAdapter {
   /// канона A8.4. Срез 5 передаёт расширение `gen-cards-v3`
   /// (`unit_id`/`angle`/`quote_ref`), уже спроецированное под протокол: адаптер
   /// не смешивает два набора правил и не меняет логику запроса.
+  ///
+  /// [temperature] — температура генерации; `null` — не передавать (поведение
+  /// провайдера по умолчанию). Роутер пожеланий и семантический критик просят
+  /// `0` для детерминированного машинного ответа.
   ProviderRequest buildRequest({
     required String apiKey,
     required String model,
@@ -100,6 +104,7 @@ abstract interface class GenerationProviderAdapter {
     bool sendMaxTokens = true,
     List<GenerationAttachment> images = const <GenerationAttachment>[],
     Map<String, Object?>? responseSchema,
+    double? temperature,
   });
 
   /// Разбирает ответ провайдера; причины остановки/отказы → `GenerationException`.

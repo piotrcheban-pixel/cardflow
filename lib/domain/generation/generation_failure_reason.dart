@@ -66,7 +66,10 @@ enum GenerationFailureReason {
 
   /// Ограничение раздела нельзя применить к скану без текста
   /// (итерация «Скептический прогон»).
-  scanScopeUnsupported('scan_scope_unsupported');
+  scanScopeUnsupported('scan_scope_unsupported'),
+
+  /// LLM-роутер не понял пожелание однозначно (ADR-072).
+  wishesAmbiguous('wishes_ambiguous');
 
   const GenerationFailureReason(this.code);
 
@@ -100,6 +103,7 @@ enum GenerationFailureReason {
       GenerationErrorCode.storageUnavailable => storage,
       GenerationErrorCode.wishesScopeNotFound => scopeNotFound,
       GenerationErrorCode.scanScopeUnsupported => scanScopeUnsupported,
+      GenerationErrorCode.wishesAmbiguous => wishesAmbiguous,
     };
   }
 

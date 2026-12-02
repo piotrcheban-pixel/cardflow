@@ -2015,6 +2015,7 @@ class GenerationPipeline implements GenerationRunner {
       case GenerationErrorCode.storageUnavailable:
       case GenerationErrorCode.wishesScopeNotFound:
       case GenerationErrorCode.scanScopeUnsupported:
+      case GenerationErrorCode.wishesAmbiguous:
         return null;
     }
   }
@@ -2170,6 +2171,7 @@ class GenerationPipeline implements GenerationRunner {
       GenerationErrorCode.storageUnavailable ||
       GenerationErrorCode.wishesScopeNotFound ||
       GenerationErrorCode.scanScopeUnsupported ||
+      GenerationErrorCode.wishesAmbiguous ||
       GenerationErrorCode.refused ||
       GenerationErrorCode.contextOverflow ||
       GenerationErrorCode.payloadTooLarge => false,

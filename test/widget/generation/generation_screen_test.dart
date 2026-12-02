@@ -1662,6 +1662,42 @@ void main() {
       expect(find.text(l10n.generationPreviewTitle), findsOneWidget);
     });
   });
+
+  testWidgets('ambiguous: диалог уточнения, предпросмотр не открыт', (
+    WidgetTester tester,
+  ) async {
+    await pumpScreen(tester);
+    await attachTextFile(tester);
+    runner.error = const AmbiguousWishesException();
+    final l10n = l10nOf(tester);
+
+    await tester.tap(find.byKey(const ValueKey<String>('generation-start')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey<String>('generation-wishes-ambiguous-message')),
+      findsOneWidget,
+    );
+    expect(find.text(l10n.generationErrorWishesAmbiguous), findsOneWidget);
+    expect(
+      find.text(l10n.generationPreviewTitle),
+      findsNothing,
+      reason: 'весь документ молча не генерируется',
+    );
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('generation-wishes-ambiguous-refine')),
+    );
+    await tester.pumpAndSettle();
+    final TextField wishes = tester.widget<TextField>(
+      find.byKey(const ValueKey<String>('generation-wishes')),
+    );
+    expect(
+      wishes.focusNode?.hasFocus,
+      isTrue,
+      reason: 'диалог возвращает фокус в поле пожеланий',
+    );
+  });
 }
 
 /// Парсер PDF, который всегда сообщает «скан» (проводка UI, итерация 7.8).

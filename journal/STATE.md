@@ -1,5 +1,25 @@
 # STATE — текущее состояние CardFlow
 
+**2026-12-02 (LLM-роутер пожеланий и P6 в production, ADR-072):** жёсткий
+regex-«турникет» `WishesScope` перестал быть основным путём. `GenerationPPathRunner`
+строит **все** юниты, спрашивает `IntentResolver` (`HttpIntentResolver`,
+`temperature: 0`, strict JSON, дедлайн 20 с) и берёт только `selectedUnitIds`;
+`ambiguous` → `AmbiguousWishesException` + диалог «Уточните пожелание»;
+сеть/JSON/таймаут → старый regex fallback. `GenerationPlanBuilder` принимает
+`SelectedUnits` + документы из `documentsFromUnits`, поэтому квоты/план/бюджет
+считаются по выбранным юнитам, а не по всему документу. P6 подключён:
+`HttpCardCritic` (`critic-v1`, `temperature: 0`) + `CriticStage` в
+`buildStandardAcceptancePipeline` и `GenerationRoundLoop`; production —
+**drop-only** (`repairEnabled: false`), `fix` возвращает слот; сбой критика —
+fail-open (`criticUnreliable`). Отчёт/предпросмотр показывают
+`criticRejected`/`criticUnreliable`. ADR-072; L268/L280 закрыты, repair — L271,
+картинки «из Б» — L282, per-unit батч — L283, pre-run preview — L284.
+Гейты итерации: полный `fvm flutter test --no-pub` — **3850 passed + 29
+skipped, exit 0**; `fvm flutter analyze --no-pub` — **No issues found!**;
+`fvm dart format --set-exit-if-changed lib test` — **0 changed** (877 файлов);
+покрытие рукописного кода — **90,8 % (32 289/35 578)**, порог 80 % пройден
+(`tool/coverage_check.dart --min=80`).
+
 **2026-12-02 (финальная интеграция P0–P9):** P-пайплайн проведён в production
 для материалов. `GenerationV3PathRunner` при наличии документов вызывает
 `GenerationPPathRunner`: `scopeDocumentsForRun` → `GenerationPlanBuilder`

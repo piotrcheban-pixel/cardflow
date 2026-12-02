@@ -31,6 +31,7 @@ import 'package:cardflow/api/generation/card_generation_service.dart';
 import 'package:cardflow/api/generation/content_model.dart';
 import 'package:cardflow/api/generation/content_model_builder.dart';
 import 'package:cardflow/api/generation/generation_cancellation.dart';
+import 'package:cardflow/api/generation/generation_diagnostics.dart';
 import 'package:cardflow/api/generation/generation_p_path.dart';
 import 'package:cardflow/api/generation/generation_plan_builder.dart';
 import 'package:cardflow/api/generation/generation_plan_entry.dart';
@@ -47,10 +48,9 @@ import 'package:cardflow/data/generation/drift_generation_run_store.dart';
 import 'package:cardflow/data/generation/drift_knowledge_map_cache.dart';
 import 'package:cardflow/domain/generation/allocation.dart';
 import 'package:cardflow/domain/generation/api_key_store.dart';
+import 'package:cardflow/domain/generation/acceptance/critic_stage.dart';
 import 'package:cardflow/domain/generation/completion_verdict.dart';
 import 'package:cardflow/domain/generation/generation_card_limit.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_failure_reason.dart';
 import 'package:cardflow/domain/generation/generation_report.dart';
 import 'package:cardflow/domain/generation/dedup_mark.dart';
 import 'package:cardflow/domain/generation/generation_result.dart';
@@ -61,7 +61,6 @@ import 'package:cardflow/domain/generation/ports.dart';
 import 'package:cardflow/domain/generation/provider_account.dart';
 import 'package:cardflow/domain/generation/replenish_stage.dart';
 import 'package:cardflow/domain/generation/schema_compat_profile.dart';
-import 'package:cardflow/domain/generation/wishes_scope.dart';
 import 'package:cardflow/domain/text/parsed_document.dart';
 
 /// Импорт черновиков прогона в колоду: `(runId, deckId, deckName) → сколько`.
@@ -92,6 +91,10 @@ class GenerationV3PathRunner {
     this.pValidator = const CardValidator(),
     this.pContentValidator = const CardContentValidator(),
     this.pOutputTokensPerCard = kRoundDefaultOutputTokensPerCard,
+    this.intentResolverFor,
+    this.criticFor,
+    this.criticSettings = const CriticSettings(repairEnabled: false),
+    this.diagnostics = const GenerationDiagnostics(),
     this.promptVersions = const <String, String>{
       'understanding': understandingPromptVersion,
       'generating': cardsPromptVersion,
@@ -152,6 +155,18 @@ class GenerationV3PathRunner {
   /// Оценка вывода карточки для `max_tokens` запроса P4.
   final int pOutputTokensPerCard;
 
+  /// Фабрика LLM-роутера пожеланий (production — `HttpIntentResolver`).
+  final IntentResolverFactory? intentResolverFor;
+
+  /// Фабрика семантического критика P6 (production — `HttpCardCritic`).
+  final CardCriticFactory? criticFor;
+
+  /// Настройки критика P6; production — без repair.
+  final CriticSettings criticSettings;
+
+  /// Debug-диагностика P-пути (роутер/критик).
+  final GenerationDiagnostics diagnostics;
+
   /// Сервис вызова модели для P-пайплайна.
   late final CardGenerationService _caller =
       caller ??
@@ -172,6 +187,10 @@ class GenerationV3PathRunner {
     validator: pValidator,
     contentValidator: pContentValidator,
     outputTokensPerCard: pOutputTokensPerCard,
+    intentResolverFor: intentResolverFor,
+    criticFor: criticFor,
+    criticSettings: criticSettings,
+    diagnostics: diagnostics,
   );
 
   /// Версии промптов по этапам (в журнал и отчёт).
@@ -199,27 +218,9 @@ class GenerationV3PathRunner {
     );
 
     try {
-      // Строгая фильтрация (ШАГ 1): пожелание назвало раздел, которого в
-      // материале нет — прогон не тратит токены на Understanding по всему
-      // документу и не подменяет тему; пользователь видит явную ошибку.
-      final ScopedDocuments scoped = scopeDocumentsForRun(request);
-      if (request.documents.isNotEmpty &&
-          scoped.scope.isActive &&
-          !scoped.matched) {
-        await runStore.saveStage(
-          runId,
-          GenerationStage.failed,
-          now: clock.now(),
-        );
-        throw GenerationException(
-          GenerationErrorCode.wishesScopeNotFound,
-          details: 'wishes scope not found: ${scoped.scope.phrase ?? ''}',
-          failureReason: GenerationFailureReason.scopeNotFound,
-        );
-      }
-      // Материал с текстом — P-пайплайн (P1/P2 → P4/P5 → P8). Старый
-      // Understanding/Allocation-путь остаётся только для prompt-only и
-      // сканов без текстового слоя (там нет смысловых единиц).
+      // Материал с текстом — P-пайплайн (P1/P2 → P4/P5 → P8). Ограничение
+      // пожеланий внутри: LLM-роутер с regex-fallback, поэтому здесь второй
+      // regex-проверки нет — иначе она блокировала бы умный выбор.
       if (request.documents.isNotEmpty) {
         return await _pPath.run(request, runId: runId, onProgress: onProgress);
       }

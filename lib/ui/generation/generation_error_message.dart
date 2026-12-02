@@ -64,6 +64,7 @@ String generationErrorCodeMessage(
       l10n.generationErrorWishesScopeNotFound,
     GenerationErrorCode.scanScopeUnsupported =>
       l10n.generationErrorScanScopeUnsupported,
+    GenerationErrorCode.wishesAmbiguous => l10n.generationErrorWishesAmbiguous,
   };
 }
 

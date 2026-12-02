@@ -190,6 +190,7 @@ class RecordedBuildArgs {
     this.strictSchema = true,
     this.sendMaxTokens = true,
     this.images = const <GenerationAttachment>[],
+    this.temperature,
   });
 
   /// Переданный ключ.
@@ -218,6 +219,9 @@ class RecordedBuildArgs {
 
   /// Переданные вложения (итерация 7.8).
   final List<GenerationAttachment> images;
+
+  /// Переданная температура (`null` — не передавалась).
+  final double? temperature;
 }
 
 /// Фейковый адаптер провайдера: запоминает аргументы и отдаёт заданный ответ.
@@ -267,6 +271,7 @@ class FakeProviderAdapter implements GenerationProviderAdapter {
     bool sendMaxTokens = true,
     List<GenerationAttachment> images = const <GenerationAttachment>[],
     Map<String, Object?>? responseSchema,
+    double? temperature,
   }) {
     buildCalls++;
     buildArgs = RecordedBuildArgs(
@@ -279,6 +284,7 @@ class FakeProviderAdapter implements GenerationProviderAdapter {
       strictSchema: strictSchema,
       sendMaxTokens: sendMaxTokens,
       images: images,
+      temperature: temperature,
     );
     return request ??
         ProviderRequest(

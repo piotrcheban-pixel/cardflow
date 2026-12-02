@@ -499,6 +499,23 @@ class _GenerationPreviewScreenState
       );
     }
 
+    // P6: смысловая проверка. Отклонённые критиком карточки не занимают слот,
+    // поэтому пользователь видит, что добор запросил другие, а не «модель
+    // почему-то сделала меньше».
+    if (_result.report case final GenerationReport report
+        when report.criticRejected > 0) {
+      add(
+        l10n.generationPreviewCriticRejected(report.criticRejected),
+        const ValueKey<String>('generation-preview-critic-rejected'),
+      );
+    }
+    if (_result.report?.criticUnreliable ?? false) {
+      add(
+        l10n.generationPreviewCriticUnavailable,
+        const ValueKey<String>('generation-preview-critic-unavailable'),
+      );
+    }
+
     final GenerationPlan? plan = _result.plan;
     if (plan != null && plan.images.isNotEmpty) {
       add(

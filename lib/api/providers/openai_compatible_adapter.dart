@@ -46,6 +46,7 @@ class OpenAiCompatibleAdapter implements GenerationProviderAdapter {
     bool sendMaxTokens = true,
     List<GenerationAttachment> images = const <GenerationAttachment>[],
     Map<String, Object?>? responseSchema,
+    double? temperature,
   }) {
     for (final GenerationAttachment image in images) {
       if (image.isPdf) {
@@ -74,6 +75,7 @@ class OpenAiCompatibleAdapter implements GenerationProviderAdapter {
 
     final body = <String, Object?>{
       'model': model,
+      'temperature': ?temperature,
       'messages': <Object?>[
         <String, Object?>{'role': 'system', 'content': systemPrompt},
         <String, Object?>{

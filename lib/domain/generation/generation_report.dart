@@ -170,6 +170,8 @@ class GenerationReport {
     this.acceptedDuplicates = 0,
     this.blocked = 0,
     this.crossUnitLeak = 0,
+    this.criticRejected = 0,
+    this.criticUnreliable = false,
     Map<String, int> warningCodes = const <String, int>{},
     Map<DedupLevel, int> duplicatesByLevel = const <DedupLevel, int>{},
     int? duplicateMarked,
@@ -441,6 +443,17 @@ class GenerationReport {
   /// Счётчик заполняет вызывающий слой, когда provenance-стадия подключена;
   /// 0 — проверки не было.
   final int crossUnitLeak;
+
+  /// Сколько карточек отклонил семантический критик P6.
+  ///
+  /// Это не ошибка валидации: карточка структурно годна, но не прошла
+  /// смысловую проверку; слот вернулся в квоту, недостачу закрыл добор.
+  final int criticRejected;
+
+  /// true — критик отключён на прогоне (breaker или сбой адаптера).
+  ///
+  /// Решения критика не применяются; работают только детерминированные стадии.
+  final bool criticUnreliable;
 
   /// Коды пометок принятых карточек с числами (`not_atomic`: 2, …).
   ///

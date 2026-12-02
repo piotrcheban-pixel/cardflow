@@ -1120,6 +1120,18 @@
   "@generationErrorWishesScopeNotFound": {
     "description": "Генерация: пожелания ограничили раздел, а в материале его нет (итерация «Строгая фильтрация», ШАГ 1). Явная ошибка вместо молчаливых карточек по всему документу."
   },
+  "generationErrorWishesAmbiguous": "Не удалось точно понять пожелание. Пожалуйста, уточните, какие именно разделы нужны.",
+  "@generationErrorWishesAmbiguous": {
+    "description": "Генерация: LLM-роутер не понял пожелание однозначно (ADR-072). Генерация не запускается, UI просит уточнить разделы."
+  },
+  "generationWishesAmbiguousTitle": "Уточните пожелание",
+  "@generationWishesAmbiguousTitle": {
+    "description": "Заголовок диалога, когда LLM-роутер не смог однозначно выбрать разделы (ADR-072)."
+  },
+  "generationWishesAmbiguousRefine": "Уточнить пожелание",
+  "@generationWishesAmbiguousRefine": {
+    "description": "Действие диалога: закрыть его и вернуть фокус в поле пожеланий (ADR-072)."
+  },
   "generationNoCardsFound": "Модель не нашла фактов для карточек. Проверьте текст файлов или уточните тему; если материал есть — смените модель",
   "@generationNoCardsFound": {
     "description": "Генерация: модель вернула валидный пустой массив cards (правило 13 промпта) — это не ошибка ответа, а материал/тема без фактов (ADR-021, ADR-024)."
@@ -2105,7 +2117,20 @@
         "type": "int"
       }
     }
-  },"generationPreviewScopeNote": "Учтено пожелание: {phrase}. Материал взят по ограничению — разделов {kept} из {total}.",
+  },"generationPreviewCriticRejected": "Смысловая проверка отклонила карточек: {count}. Вместо них добор запросил другие вопросы.",
+  "@generationPreviewCriticRejected": {
+    "description": "P6: строка о карточках, отклонённых семантическим критиком; слот вернулся и добор запросил другие (ADR-072).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "generationPreviewCriticUnavailable": "Смысловая проверка была недоступна: карточки проверены только структурными правилами.",
+  "@generationPreviewCriticUnavailable": {
+    "description": "P6: критик отключён на прогоне из-за breaker/сбоя адаптера (fail-open, ADR-072)."
+  },
+  "generationPreviewScopeNote": "Учтено пожелание: {phrase}. Материал взят по ограничению — разделов {kept} из {total}.",
   "@generationPreviewScopeNote": {
     "description": "Строка о применённом ограничении материала пожеланиями (ШАГ 1 «Строгой фильтрации»).",
     "placeholders": {

@@ -48,6 +48,7 @@ class GeminiAdapter implements GenerationProviderAdapter {
     bool sendMaxTokens = true,
     List<GenerationAttachment> images = const <GenerationAttachment>[],
     Map<String, Object?>? responseSchema,
+    double? temperature,
   }) {
     final ProviderEndpoint endpoint = ProviderEndpoint.parse(
       protocol: ProviderProtocol.geminiGenerateContent,
@@ -84,6 +85,7 @@ class GeminiAdapter implements GenerationProviderAdapter {
           'responseMimeType': 'application/json',
           'responseSchema': responseSchema ?? geminiCardSchema(),
           'maxOutputTokens': maxOutputTokens,
+          'temperature': ?temperature,
         },
       },
     );

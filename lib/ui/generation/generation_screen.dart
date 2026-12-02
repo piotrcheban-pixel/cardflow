@@ -119,6 +119,9 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
   final TextEditingController _wishesController = TextEditingController();
   final TextEditingController _deckNameController = TextEditingController();
 
+  /// Фокус поля пожеланий: диалог «уточните» возвращает пользователя туда.
+  final FocusNode _wishesFocus = FocusNode();
+
   /// Числовое поле количества карточек (TASK 03, L132).
   final TextEditingController _cardCountController = TextEditingController();
 
@@ -170,6 +173,7 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
       ..removeListener(_onWishesChanged)
       ..dispose();
     _deckNameController.dispose();
+    _wishesFocus.dispose();
     super.dispose();
   }
 
@@ -841,6 +845,12 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
         showAppMessage(context, l10n.generationJournalUnavailable);
       }
       await _openPreview(request, result);
+    } on AmbiguousWishesException {
+      // LLM-роутер не понял пожелание однозначно: генерацию не запускаем и
+      // весь документ молча не подставляем. Пользователь уточняет разделы.
+      if (!mounted) return;
+      setState(() => _generating = false);
+      await _showAmbiguousWishesDialog();
     } on GenerationException catch (error) {
       if (!mounted) return;
       setState(() => _generating = false);
@@ -873,6 +883,41 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
           _cancellation = null;
         });
       }
+    }
+  }
+
+  /// Диалог «пожелание не понято»: единственный выход — уточнить формулировку.
+  ///
+  /// Сгенерировать весь материал «по умолчанию» здесь нельзя: это вернуло бы
+  /// ошибку, ради которой вводился LLM-роутер (ADR-072).
+  Future<void> _showAmbiguousWishesDialog() async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final bool? refine = await showAppDialog<bool>(
+      context: context,
+      title: l10n.generationWishesAmbiguousTitle,
+      bodyBuilder: (BuildContext dialogContext) => Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.sm),
+        child: Text(
+          l10n.generationErrorWishesAmbiguous,
+          key: const ValueKey<String>('generation-wishes-ambiguous-message'),
+          style: Theme.of(dialogContext).textTheme.bodyMedium,
+        ),
+      ),
+      actionsBuilder: (BuildContext dialogContext) => <Widget>[
+        TextButton(
+          key: const ValueKey<String>('generation-wishes-ambiguous-close'),
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          key: const ValueKey<String>('generation-wishes-ambiguous-refine'),
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: Text(l10n.generationWishesAmbiguousRefine),
+        ),
+      ],
+    );
+    if (refine == true && mounted) {
+      _wishesFocus.requestFocus();
     }
   }
 
@@ -1481,6 +1526,7 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
           TextField(
             key: const ValueKey<String>('generation-wishes'),
             controller: _wishesController,
+            focusNode: _wishesFocus,
             minLines: 3,
             maxLines: 6,
             enabled: !_generating,
