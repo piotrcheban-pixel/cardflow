@@ -113,3 +113,24 @@ P — 50 из 50 при одном заказе; факт измерен, при
 - P6-критик и P7-«Продолжить» в production не подключены (L268/L269) —
   раунд починки в P-генераторе честно бросает `UnsupportedError`, а не
   имитирует успех.
+
+## Сборка релиза 1.0.6+7
+
+| Артефакт | Путь | Размер |
+|---|---|---|
+| Windows (ZIP всего Release-каталога) | `build/release-p-final/cardflow-1.0.6-windows.zip` | 23 003 321 Б |
+| Android APK (release, debug-подпись) | `build/release-p-final/cardflow-1.0.6-android.apk` | 109 241 686 Б |
+
+`cardflow.exe` — 91 648 Б, версия приложения `1.0.6` (`pubspec` `1.0.6+7`).
+
+Гейты на финальном дереве: `fvm flutter test --no-pub` — **3828 passed +
+29 skipped**; `fvm flutter analyze --no-pub lib test tool` — **No issues
+found!**; `fvm dart format --set-exit-if-changed lib test` — **0 changed**
+(864 файла); покрытие рукописного кода — **90,8 %** (`tool/coverage_check.dart
+--min=80`).
+
+CI GitHub Actions на коммите `ef0a9fe` — **9/9 success**
+([run 46816642412](https://github.com/piotrcheban-pixel/cardflow/actions/runs/46816642412)):
+`format + analyze`, `test` (ubuntu/windows/macos), `build`
+(linux/windows/macos/android/ios). Android-артефакт CI —
+`cardflow-android-release-apk` (51 375 515 Б в zip).

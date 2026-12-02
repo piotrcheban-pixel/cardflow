@@ -16,11 +16,17 @@ GC сохранил 26 файлов, сирота ушла в карантин �
 **Найдено и исправлено живым прогоном:** нумерация работ-цитат (ADR-071),
 `index` второго батча классификатора P8, `max_tokens` классификатора 4096 →
 16 384, дробление квоты юнита по 15 карточек и повтор обрыва с 32 768.
-Гейты: `fvm flutter test --no-pub` — **3828 passed + 28 skipped, exit 0**;
+Гейты: `fvm flutter test --no-pub` — **3828 passed + 29 skipped, exit 0**;
 `fvm flutter analyze --no-pub lib test tool` — **No issues found!**;
 `fvm dart format --set-exit-if-changed lib test` — **0 changed** (864 файла).
-ADR-070 (проводка/флаги), ADR-071 (нумерация); L264/L275 закрыты, P6/P7
-остаются (L268/L269).
+Покрытие рукописного кода — **90,8 %** (порог 80 %). ADR-070 (проводка/флаги),
+ADR-071 (нумерация); L264/L275 закрыты, P6/P7 остаются (L268/L269).
+**Релиз `1.0.6+7`:** Windows ZIP
+`build/release-p-final/cardflow-1.0.6-windows.zip` (23,0 МБ), Android APK
+`build/release-p-final/cardflow-1.0.6-android.apk` (104,2 МБ); CI на `ef0a9fe`
+— **9/9 success**
+([run 46816642412](https://github.com/piotrcheban-pixel/cardflow/actions/runs/46816642412)),
+артефакт `cardflow-android-release-apk`.
 
 **2026-12-01:** P1–P4.1, P5 и P6-код в HEAD (`7c9c4d0`); корпус — `428229a`.
 **П.5 не применим в исходной формулировке: архитектурный фикс (промпт v13,
