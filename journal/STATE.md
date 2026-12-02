@@ -1,5 +1,27 @@
 # STATE — текущее состояние CardFlow
 
+**2026-12-02 (финальная интеграция P0–P9):** P-пайплайн проведён в production
+для материалов. `GenerationV3PathRunner` при наличии документов вызывает
+`GenerationPPathRunner`: `scopeDocumentsForRun` → `GenerationPlanBuilder`
+(P1 `plan.units`, P2 `plan.quotas`) → `CoverageState.fromUnits` (P3) →
+`GenerationRoundLoop` (P4) + `buildStandardAcceptancePipeline` и
+`SourceProvenanceStage` (P5) → `ImageStage` (P8) → черновики по ходу и
+`importRunCards`. Материал запроса — только `SelectedUnits([unit])`; старый
+`Understanding/Allocation`-путь остался для prompt-only и сканов без текста.
+Дефолт настроек — `GenerationPathMode.v3`; `auto` без порога тоже v3; legacy —
+ручной fallback. **Живой прогон** (50 карточек «Только Работа №5» на
+`lab_works_extract.txt`): **50/50**, `crossUnitLeak = 0`, 26/50 с картинкой
+(concrete 8 / abstract 29 / none 13), 14 запросов, $0,0966 при лимите $1,00;
+GC сохранил 26 файлов, сирота ушла в карантин — `journal/p9/live-run.md`.
+**Найдено и исправлено живым прогоном:** нумерация работ-цитат (ADR-071),
+`index` второго батча классификатора P8, `max_tokens` классификатора 4096 →
+16 384, дробление квоты юнита по 15 карточек и повтор обрыва с 32 768.
+Гейты: `fvm flutter test --no-pub` — **3828 passed + 28 skipped, exit 0**;
+`fvm flutter analyze --no-pub lib test tool` — **No issues found!**;
+`fvm dart format --set-exit-if-changed lib test` — **0 changed** (864 файла).
+ADR-070 (проводка/флаги), ADR-071 (нумерация); L264/L275 закрыты, P6/P7
+остаются (L268/L269).
+
 **2026-12-01:** P1–P4.1, P5 и P6-код в HEAD (`7c9c4d0`); корпус — `428229a`.
 **П.5 не применим в исходной формулировке: архитектурный фикс (промпт v13,
 target-семантика P3, provenance P4) устранил ответ в вопросе; детектор оставлен
