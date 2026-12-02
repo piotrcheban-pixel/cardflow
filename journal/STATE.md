@@ -1,5 +1,25 @@
 # STATE — текущее состояние CardFlow
 
+**2026-12-02 (видимая диагностика роутера, ADR-073):** после release-сборки с
+LLM-роутером запрос «50 карточек по работе 5» снова дал ~580 376 входных
+токенов; причина была не видна, потому что `GenerationDiagnostics` — debug-only.
+Добавлен всегда-включённый `GenerationAuditLog`: экран «Диагностика генерации»
+(иконка в шапке экрана генерации), файл
+`<application support>/generation-diagnostics.log`, события `path/run/provider/
+router/plan/critic`. Логируются: вызов роутера (или причина, почему не вызван),
+каждая попытка `strictSchema/max_tokens`, ошибка провайдера с `code/details/
+providerReason`, сырой ответ LLM, `status/selectedUnitIds/explanation`, число
+юнитов до выбора и сколько попало в `GenerationPlanBuilder`, fallback
+`WishesScope`. Секреты редактируются; тела запросов/ключи не пишутся.
+Диагностический билд: `build/release-diagnostics/cardflow-1.0.6-diagnostics.apk`
+(109,5 МБ) и `cardflow-1.0.6-windows-diagnostics.zip` (23,0 МБ, внутри
+`cardflow.exe` и инструкция). Гейты: полный `fvm flutter test --no-pub` —
+**3857 passed + 29 skipped, exit 0**; `fvm flutter analyze --no-pub` — **No
+issues found!**; `fvm dart format --set-exit-if-changed lib test` — **0 changed**
+(882 файла); покрытие — **90,7 % (32 508/35 848)**, порог 80 % пройден.
+Поведение выбора материала **не менялось** — только прозрачность; инструкция —
+`docs/diagnostics-user-guide.md`.
+
 **2026-12-02 (LLM-роутер пожеланий и P6 в production, ADR-072):** жёсткий
 regex-«турникет» `WishesScope` перестал быть основным путём. `GenerationPPathRunner`
 строит **все** юниты, спрашивает `IntentResolver` (`HttpIntentResolver`,

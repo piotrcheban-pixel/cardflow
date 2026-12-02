@@ -1698,6 +1698,20 @@ void main() {
       reason: 'диалог возвращает фокус в поле пожеланий',
     );
   });
+
+  testWidgets('кнопка диагностики открывает журнал генерации', (
+    WidgetTester tester,
+  ) async {
+    await pumpScreen(tester);
+    final l10n = l10nOf(tester);
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('generation-diagnostics')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.generationDiagnosticsTitle), findsOneWidget);
+  });
 }
 
 /// Парсер PDF, который всегда сообщает «скан» (проводка UI, итерация 7.8).

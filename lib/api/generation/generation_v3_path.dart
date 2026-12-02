@@ -30,6 +30,7 @@ import 'package:cardflow/api/generation/cards_batch_port.dart';
 import 'package:cardflow/api/generation/card_generation_service.dart';
 import 'package:cardflow/api/generation/content_model.dart';
 import 'package:cardflow/api/generation/content_model_builder.dart';
+import 'package:cardflow/api/generation/generation_audit.dart';
 import 'package:cardflow/api/generation/generation_cancellation.dart';
 import 'package:cardflow/api/generation/generation_diagnostics.dart';
 import 'package:cardflow/api/generation/generation_p_path.dart';
@@ -95,6 +96,7 @@ class GenerationV3PathRunner {
     this.criticFor,
     this.criticSettings = const CriticSettings(repairEnabled: false),
     this.diagnostics = const GenerationDiagnostics(),
+    this.audit,
     this.promptVersions = const <String, String>{
       'understanding': understandingPromptVersion,
       'generating': cardsPromptVersion,
@@ -167,6 +169,9 @@ class GenerationV3PathRunner {
   /// Debug-диагностика P-пути (роутер/критик).
   final GenerationDiagnostics diagnostics;
 
+  /// Видимый журнал диагностики (ADR-073); работает в release.
+  final GenerationAuditLog? audit;
+
   /// Сервис вызова модели для P-пайплайна.
   late final CardGenerationService _caller =
       caller ??
@@ -191,6 +196,7 @@ class GenerationV3PathRunner {
     criticFor: criticFor,
     criticSettings: criticSettings,
     diagnostics: diagnostics,
+    audit: audit,
   );
 
   /// Версии промптов по этапам (в журнал и отчёт).
@@ -218,6 +224,12 @@ class GenerationV3PathRunner {
     );
 
     try {
+      audit?.add(
+        stage: 'path',
+        message: request.documents.isNotEmpty
+            ? 'v3: материал идёт P-путём, документов=${request.documents.length}'
+            : 'v3: документов нет — prompt-only/сканы, P-роутер не используется',
+      );
       // Материал с текстом — P-пайплайн (P1/P2 → P4/P5 → P8). Ограничение
       // пожеланий внутри: LLM-роутер с regex-fallback, поэтому здесь второй
       // regex-проверки нет — иначе она блокировала бы умный выбор.

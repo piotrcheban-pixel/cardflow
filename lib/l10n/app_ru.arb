@@ -1132,6 +1132,43 @@
   "@generationWishesAmbiguousRefine": {
     "description": "Действие диалога: закрыть его и вернуть фокус в поле пожеланий (ADR-072)."
   },
+  "generationDiagnosticsTitle": "Диагностика генерации",
+  "@generationDiagnosticsTitle": {
+    "description": "Заголовок экрана видимого журнала диагностики генерации (ADR-073)."
+  },
+  "generationDiagnosticsTooltip": "Диагностика генерации",
+  "@generationDiagnosticsTooltip": {
+    "description": "Подсказка кнопки журнала на экране генерации (ADR-073)."
+  },
+  "generationDiagnosticsHint": "Журнал работает и в релизной сборке. Нажмите «Сгенерировать» и вернитесь сюда: строки с этапом «роутер» покажут, вызвался ли выбор разделов, ошибку провайдера и сырой ответ.",
+  "@generationDiagnosticsHint": {
+    "description": "Пояснение на экране диагностики: как читать журнал (ADR-073)."
+  },
+  "generationDiagnosticsEmpty": "Записей пока нет. Запустите генерацию — сюда попадут события роутера, провайдера и плана.",
+  "@generationDiagnosticsEmpty": {
+    "description": "Пустое состояние экрана диагностики генерации (ADR-073)."
+  },
+  "generationDiagnosticsClear": "Очистить журнал",
+  "@generationDiagnosticsClear": {
+    "description": "Кнопка очистки журнала диагностики (ADR-073)."
+  },
+  "generationDiagnosticsCopy": "Скопировать журнал",
+  "@generationDiagnosticsCopy": {
+    "description": "Кнопка копирования журнала диагностики (ADR-073)."
+  },
+  "generationDiagnosticsCopied": "Журнал скопирован",
+  "@generationDiagnosticsCopied": {
+    "description": "Подтверждение копирования журнала диагностики (ADR-073)."
+  },
+  "generationDiagnosticsFilePath": "Файл журнала: {path}",
+  "@generationDiagnosticsFilePath": {
+    "description": "Путь к файлу журнала диагностики (ADR-073).",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "generationNoCardsFound": "Модель не нашла фактов для карточек. Проверьте текст файлов или уточните тему; если материал есть — смените модель",
   "@generationNoCardsFound": {
     "description": "Генерация: модель вернула валидный пустой массив cards (правило 13 промпта) — это не ошибка ответа, а материал/тема без фактов (ADR-021, ADR-024)."

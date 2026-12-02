@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cardflow/api/generation/generation_audit.dart';
 import 'package:cardflow/api/generation/generation_p_path.dart';
 import 'package:cardflow/api/generation/payload_card_caller.dart';
 import 'package:cardflow/api/parsers/txt_parser.dart';
@@ -59,6 +60,7 @@ void main() {
   GenerationPPathRunner runnerFor({
     required _FakeResolver resolver,
     required _FakeUnitCaller caller,
+    GenerationAuditLog? audit,
   }) {
     return GenerationPPathRunner(
       caller: caller,
@@ -66,6 +68,7 @@ void main() {
       importer: (String runId, String? deckId, String deckName) async => 0,
       clock: const _FixedClock(),
       intentResolverFor: (_) => resolver,
+      audit: audit,
     );
   }
 
@@ -109,9 +112,14 @@ void main() {
         );
       });
       final _FakeUnitCaller caller = _FakeUnitCaller();
+      final List<String> auditLines = <String>[];
+      final GenerationAuditLog audit = GenerationAuditLog(
+        onLine: auditLines.add,
+      );
       final GenerationPPathRunner runner = runnerFor(
         resolver: resolver,
         caller: caller,
+        audit: audit,
       );
 
       final GenerationRunResult result = await runner.run(
@@ -156,6 +164,26 @@ void main() {
           expect(sent.materialsText, isNot(contains(foreign)));
         }
       }
+      final String auditText = auditLines.join('\n');
+      expect(
+        auditText,
+        contains('юнитов до выбора=${allUnits.length}'),
+        reason: 'видно, сколько юнитов было до фильтра',
+      );
+      expect(auditText, contains('IntentResolver вызван'));
+      expect(
+        auditText,
+        contains('выбрано ${expectedIds.length} из ${allUnits.length}'),
+      );
+      expect(
+        auditText,
+        contains('в GenerationPlanBuilder уйдёт ${expectedIds.length}'),
+      );
+      expect(
+        auditText,
+        contains('GenerationPlanBuilder: юнитов=${expectedIds.length}'),
+      );
+      audit.dispose();
     },
   );
 
@@ -231,6 +259,45 @@ void main() {
       expect(expectedIds, contains(unit!.group(1)));
     }
   });
+
+  test(
+    'аудит: сбой роутера виден с кодом и указывает regex fallback',
+    () async {
+      final ParsedDocument document = await fixture();
+      final _FakeUnitCaller caller = _FakeUnitCaller();
+      final _FakeResolver resolver = _FakeResolver(
+        (String wishes, List<Unit> units) async =>
+            throw const GenerationException(GenerationErrorCode.network),
+      );
+      final List<String> auditLines = <String>[];
+      final GenerationAuditLog audit = GenerationAuditLog(
+        onLine: auditLines.add,
+      );
+      final GenerationPPathRunner runner = runnerFor(
+        resolver: resolver,
+        caller: caller,
+        audit: audit,
+      );
+
+      await runner.run(
+        GenerationRunRequest(
+          documents: <ParsedDocument>[document],
+          account: testProviderAccount(modelId: 'deepseek-chat'),
+          deckName: 'Аудит fallback',
+          wishes: 'Только работа №5',
+          requestedCards: 10,
+        ),
+        runId: 'run-intent-audit-fallback',
+      );
+
+      final String text = auditLines.join('\n');
+      expect(text, contains('IntentResolver упал'));
+      expect(text, contains('code=network'));
+      expect(text, contains('fallback на WishesScope'));
+      expect(text, contains('fallback WishesScope'));
+      audit.dispose();
+    },
+  );
 
   test('пустые пожелания: роутер не вызывается, материал целиком', () async {
     final ParsedDocument document = await fixture();

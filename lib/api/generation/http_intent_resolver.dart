@@ -16,6 +16,9 @@ import 'package:dio/dio.dart';
 import 'package:json_schema/json_schema.dart';
 
 import 'package:cardflow/api/generation/cards_json_extractor.dart';
+import 'package:cardflow/api/generation/generation_audit.dart';
+import 'package:cardflow/api/generation/generation_diagnostics.dart'
+    show redactedDiagnosticText;
 import 'package:cardflow/api/generation/provider_result.dart';
 import 'package:cardflow/api/generation/provider_schema.dart';
 import 'package:cardflow/api/http/generation_http_client.dart';
@@ -47,6 +50,7 @@ class HttpIntentResolver implements IntentResolver {
     this.extractor = const CardsJsonExtractor(),
     this.maxOutputTokens = 4096,
     this.deadline = const Duration(seconds: 20),
+    this.audit,
     SchemaCompatProfile? compat,
   }) : compat = compat ?? SchemaCompatProfile();
 
@@ -77,12 +81,27 @@ class HttpIntentResolver implements IntentResolver {
   /// Память о совместимости strict-схемы (лестница ADR-021).
   final SchemaCompatProfile compat;
 
+  /// Видимый журнал диагностики (ADR-073); `null` в чистых unit-тестах.
+  final GenerationAuditLog? audit;
+
   @override
   Future<IntentResolution> resolve({
     required String wishes,
     required List<Unit> units,
   }) async {
+    audit?.add(
+      stage: 'router',
+      message:
+          'HTTP-роутер вызван: provider=${account.protocol.name}, '
+          'model=${account.modelId}, baseUrl=${account.baseUrl}, '
+          'юнитов=${units.length}, '
+          'пожелания="${redactedDiagnosticText(wishes, maxLength: 240)}"',
+    );
     if (units.isEmpty) {
+      audit?.add(
+        stage: 'router',
+        message: 'юнитов нет — status=all без запроса к провайдеру',
+      );
       return IntentResolution.all(explanation: 'В материале нет юнитов');
     }
     final GenerationProviderAdapter adapter = _adapterFor(account.protocol);
@@ -111,7 +130,15 @@ class HttpIntentResolver implements IntentResolver {
       _flavorOf(account.protocol),
     );
     GenerationException? lastError;
-    for (final ({bool strictSchema, bool sendMaxTokens}) rung in rungs) {
+    for (var attempt = 1; attempt <= rungs.length; attempt++) {
+      final ({bool strictSchema, bool sendMaxTokens}) rung = rungs[attempt - 1];
+      audit?.add(
+        stage: 'router',
+        message:
+            'попытка $attempt/${rungs.length}: protocol='
+            '${account.protocol.name}, strictSchema=${rung.strictSchema}, '
+            'max_tokens=${rung.sendMaxTokens}',
+      );
       final ProviderRequest request = adapter.buildRequest(
         apiKey: apiKey,
         model: account.modelId,
@@ -127,29 +154,80 @@ class HttpIntentResolver implements IntentResolver {
       try {
         final Map<String, Object?> json = await _post(request);
         final ProviderResult result = normalizer.normalize(adapter, json);
+        if (result.content.trim().isNotEmpty) {
+          audit?.add(
+            stage: 'router',
+            message: 'сырой ответ LLM (попытка $attempt)',
+            details: result.content,
+          );
+        }
         if (result.isTruncated) {
+          audit?.add(
+            stage: 'router',
+            message: 'ответ роутера оборван по лимиту вывода',
+            level: GenerationAuditLevel.error,
+          );
           throw const GenerationException(
             GenerationErrorCode.truncated,
             details: 'Ответ роутера оборван по лимиту вывода',
           );
         }
         if (result.isError) {
+          audit?.add(
+            stage: 'router',
+            message:
+                'провайдер вернул ошибку: code='
+                '${result.rawError?.name ?? 'unknown'}, '
+                'detail=${result.detail ?? '—'}',
+            level: GenerationAuditLevel.error,
+          );
           throw GenerationException(
             result.rawError ?? GenerationErrorCode.invalidResponse,
             details: result.detail,
           );
         }
-        return _parse(result.content, tolerant: tolerantFallback);
+        final IntentResolution resolution = _parse(
+          result.content,
+          tolerant: tolerantFallback,
+        );
+        audit?.add(
+          stage: 'router',
+          message:
+              'ответ LLM: status=${resolution.status.name}, '
+              'ids=${resolution.selectedUnitIds.length}, '
+              'explanation="${resolution.explanation}"',
+        );
+        return resolution;
       } on GenerationException catch (error) {
         lastError = error;
+        audit?.add(
+          stage: 'router',
+          message: 'ошибка попытки $attempt: ${_describeError(error)}',
+          level: GenerationAuditLevel.error,
+        );
         if (error.code == GenerationErrorCode.cancelled) rethrow;
         if (tolerantFallback && error.code == GenerationErrorCode.badRequest) {
           if (rung.strictSchema) {
+            audit?.add(
+              stage: 'router',
+              message:
+                  'strict JSON-схема отвергнута провайдером (400); '
+                  'переход на следующую ступень без response_format',
+              level: GenerationAuditLevel.warning,
+            );
             compat.rememberRejected(
               provider: account.protocol.name,
               model: account.modelId,
               schema: intentRouterPromptVersion,
               rung: SchemaCompatRung.strictSchema,
+            );
+          } else {
+            audit?.add(
+              stage: 'router',
+              message:
+                  'провайдер отверг запрос без strict-схемы (400); '
+                  'следующая ступень без max_tokens',
+              level: GenerationAuditLevel.warning,
             );
           }
           continue;
@@ -159,15 +237,45 @@ class HttpIntentResolver implements IntentResolver {
         rethrow;
       }
     }
+    audit?.add(
+      stage: 'router',
+      message: 'все попытки запроса исчерпаны: ${_describeError(lastError)}',
+      level: GenerationAuditLevel.error,
+    );
     throw lastError ??
         const GenerationException(GenerationErrorCode.invalidResponse);
+  }
+
+  /// Текст ошибки для журнала: код, детали, причина провайдера, Retry-After.
+  String _describeError(GenerationException? error) {
+    if (error == null) return 'unknown';
+    final StringBuffer buffer = StringBuffer('code=${error.code.name}');
+    if (error.details != null) {
+      buffer.write('; details=${error.details}');
+    }
+    if (error.providerReason != null) {
+      buffer.write('; provider=${error.providerReason}');
+    }
+    if (error.retryAfter != null) {
+      buffer.write('; retryAfter=${error.retryAfter!.inSeconds}s');
+    }
+    return buffer.toString();
   }
 
   /// Отправляет запрос с дедлайном; по истечении отменяет HTTP-вызов.
   Future<Map<String, Object?>> _post(ProviderRequest request) async {
     final CancelToken token = CancelToken();
     final Timer timer = Timer(deadline, () {
-      if (!token.isCancelled) token.cancel('intent resolver deadline');
+      if (!token.isCancelled) {
+        audit?.add(
+          stage: 'router',
+          message:
+              'дедлайн ${deadline.inSeconds} с истёк — запрос к провайдеру '
+              'отменён (timeout)',
+          level: GenerationAuditLevel.error,
+        );
+        token.cancel('intent resolver deadline');
+      }
     });
     try {
       return await transport.postJson(request, cancelToken: token);

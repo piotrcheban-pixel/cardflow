@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cardflow/api/generation/generation_audit.dart';
 import 'package:cardflow/api/generation/http_intent_resolver.dart';
 import 'package:cardflow/api/generation/provider_schema.dart';
 import 'package:cardflow/domain/generation/generation_error.dart';
@@ -166,5 +167,74 @@ void main() {
       final Map<String, Object?> schema = intentRouterSchemaFor(flavor);
       expect(schema['type'], isNotNull);
     }
+  });
+
+  test('аудит: вызов, попытка, сырой JSON и статус', () async {
+    final List<String> lines = <String>[];
+    final GenerationAuditLog audit = GenerationAuditLog(
+      onLine: lines.add,
+      clock: () => DateTime.utc(2026, 12, 2, 17, 20, 0),
+    );
+    final FakeGenerationTransport transport = FakeGenerationTransport(
+      response: openAiResponse(
+        jsonEncode(<String, Object?>{
+          'status': 'resolved',
+          'selectedUnitIds': <String>['unit:a'],
+          'explanation': 'Пользователь просит работу 5.',
+        }),
+      ),
+    );
+    final HttpIntentResolver resolver = HttpIntentResolver(
+      transport: transport,
+      apiKeyStore: FakeApiKeyStore(<String, String>{'openai': 'sk-test'}),
+      account: testProviderAccount(presetId: 'openai', modelId: 'gpt-4o-mini'),
+      audit: audit,
+    );
+
+    await resolver.resolve(
+      wishes: '50 карточек по работе 5',
+      units: <Unit>[unitOf('unit:a')],
+    );
+
+    final String text = lines.join('\n');
+    expect(text, contains('HTTP-роутер вызван'));
+    expect(text, contains('попытка 1/1'));
+    expect(text, contains('сырой ответ LLM'));
+    expect(text, contains('"status":"resolved"'));
+    expect(text, contains('ответ LLM: status=resolved'));
+    audit.dispose();
+  });
+
+  test('аудит: ошибка провайдера с кодом и причиной', () async {
+    final List<String> lines = <String>[];
+    final GenerationAuditLog audit = GenerationAuditLog(onLine: lines.add);
+    final FakeGenerationTransport transport = FakeGenerationTransport(
+      error: const GenerationException(
+        GenerationErrorCode.badRequest,
+        details: 'HTTP 400',
+        providerReason: 'response_format is unsupported',
+      ),
+    );
+    final HttpIntentResolver resolver = HttpIntentResolver(
+      transport: transport,
+      apiKeyStore: FakeApiKeyStore(<String, String>{'openai': 'sk-test'}),
+      account: testProviderAccount(presetId: 'openai', modelId: 'gpt-4o-mini'),
+      audit: audit,
+    );
+
+    await expectLater(
+      resolver.resolve(
+        wishes: '50 карточек по работе 5',
+        units: <Unit>[unitOf('unit:a')],
+      ),
+      throwsA(isA<GenerationException>()),
+    );
+
+    final String text = lines.join('\n');
+    expect(text, contains('ошибка попытки 1'));
+    expect(text, contains('code=badRequest'));
+    expect(text, contains('details=HTTP 400'));
+    expect(text, contains('response_format is unsupported'));
+    audit.dispose();
   });
 }

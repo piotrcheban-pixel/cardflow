@@ -5,6 +5,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'package:cardflow/api/generation/api_key_verifier.dart';
 import 'package:cardflow/api/generation/card_generation_service.dart';
+import 'package:cardflow/api/generation/generation_audit.dart';
 import 'package:cardflow/api/generation/generation_diagnostics.dart';
 import 'package:cardflow/api/generation/generation_pipeline.dart';
 import 'package:cardflow/api/generation/generation_v3_path.dart';
@@ -34,6 +35,7 @@ import 'package:cardflow/data/decks/drift_deck_repository.dart';
 import 'package:cardflow/data/generation/drift_generation_card_store.dart';
 import 'package:cardflow/data/generation/drift_generation_job_repository.dart';
 import 'package:cardflow/data/generation/drift_generation_run_store.dart';
+import 'package:cardflow/data/generation/generation_audit_file.dart';
 import 'package:cardflow/data/generation/drift_generation_settings_store.dart';
 import 'package:cardflow/data/generation/drift_knowledge_map_cache.dart';
 import 'package:cardflow/data/generation/image_stage_store.dart';
@@ -369,6 +371,22 @@ final generationDioProvider = Provider<Dio>((ref) {
   return dio;
 });
 
+/// Видимый журнал диагностики генерации (ADR-073): экран + файл.
+///
+/// Работает и в release (в отличие от debug-only [GenerationDiagnostics]).
+/// Файл пишется последовательно и не отменяет генерацию при ошибке записи.
+final generationAuditLogProvider = Provider<GenerationAuditLog>((ref) {
+  final GenerationAuditFileSink sink = GenerationAuditFileSink();
+  final GenerationAuditLog log = GenerationAuditLog(
+    onLine: (String line) {
+      sink.write(line);
+      if (kDebugMode) debugPrint(line);
+    },
+  );
+  ref.onDispose(log.dispose);
+  return log;
+});
+
 /// Debug-диагностика ответов провайдеров (ADR-024, итерация 7.10).
 ///
 /// В release-сборке методы — no-op; sink инжектируется в тестах. В debug
@@ -532,6 +550,7 @@ final generationV3PathProvider = Provider<GenerationV3Path>((ref) {
   final AppDatabase database = ref.watch(appDatabaseProvider);
   final GenerationTransport transport = ref.watch(generationHttpClientProvider);
   final ApiKeyStore keyStore = ref.watch(apiKeyStoreProvider);
+  final GenerationAuditLog audit = ref.watch(generationAuditLogProvider);
   // P8: стадия изображений после приёмки, до импорта. Классификатор —
   // отдельный LLM-вызов `image-stage-v1`; генерация не подключена (нет
   // провайдера с image-выходом) — причина честно попадает в отчёт.
@@ -589,6 +608,7 @@ final generationV3PathProvider = Provider<GenerationV3Path>((ref) {
       transport: transport,
       apiKeyStore: keyStore,
       account: account,
+      audit: audit,
     ),
     // P6: семантический критик тем же аккаунтом/ключом. Production — без
     // repair (генератор не умеет править), fix возвращает слот.
@@ -596,7 +616,9 @@ final generationV3PathProvider = Provider<GenerationV3Path>((ref) {
       transport: transport,
       apiKeyStore: keyStore,
       account: account,
+      audit: audit,
     ),
+    audit: audit,
     diagnostics: ref.watch(generationDiagnosticsProvider),
   );
   return runner.run;

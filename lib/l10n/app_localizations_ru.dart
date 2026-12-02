@@ -927,6 +927,34 @@ class AppLocalizationsRu extends AppLocalizations {
   String get generationWishesAmbiguousRefine => 'Уточнить пожелание';
 
   @override
+  String get generationDiagnosticsTitle => 'Диагностика генерации';
+
+  @override
+  String get generationDiagnosticsTooltip => 'Диагностика генерации';
+
+  @override
+  String get generationDiagnosticsHint =>
+      'Журнал работает и в релизной сборке. Нажмите «Сгенерировать» и вернитесь сюда: строки с этапом «роутер» покажут, вызвался ли выбор разделов, ошибку провайдера и сырой ответ.';
+
+  @override
+  String get generationDiagnosticsEmpty =>
+      'Записей пока нет. Запустите генерацию — сюда попадут события роутера, провайдера и плана.';
+
+  @override
+  String get generationDiagnosticsClear => 'Очистить журнал';
+
+  @override
+  String get generationDiagnosticsCopy => 'Скопировать журнал';
+
+  @override
+  String get generationDiagnosticsCopied => 'Журнал скопирован';
+
+  @override
+  String generationDiagnosticsFilePath(String path) {
+    return 'Файл журнала: $path';
+  }
+
+  @override
   String get generationNoCardsFound =>
       'Модель не нашла фактов для карточек. Проверьте текст файлов или уточните тему; если материал есть — смените модель';
 

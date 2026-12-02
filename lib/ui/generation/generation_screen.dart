@@ -15,7 +15,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
+import 'package:cardflow/api/generation/generation_audit.dart';
 import 'package:cardflow/api/generation/generation_cancellation.dart';
+import 'package:cardflow/api/generation/generation_diagnostics.dart'
+    show redactedDiagnosticText;
 import 'package:cardflow/api/generation/generation_pipeline.dart';
 import 'package:cardflow/api/generation/generation_plan_builder.dart';
 import 'package:cardflow/api/generation/generation_plan_entry.dart';
@@ -56,6 +59,7 @@ import 'package:cardflow/ui/components/app_surfaces.dart';
 import 'package:cardflow/ui/decks/deck_actions.dart' show showAppMessage;
 import 'package:cardflow/ui/settings/provider_labels.dart';
 import 'package:cardflow/ui/generation/generation_error_message.dart';
+import 'package:cardflow/ui/generation/generation_diagnostics_screen.dart';
 import 'package:cardflow/ui/generation/generation_preview_screen.dart';
 import 'package:cardflow/ui/generation/generation_v3_progress.dart';
 import 'package:cardflow/ui/generation/parser_error_message.dart';
@@ -777,6 +781,26 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
     );
 
     final GenerationRunner runner = ref.read(generationRunnerProvider);
+    final GenerationAuditLog audit = ref.read(generationAuditLogProvider);
+    final ModelCapabilities auditCapabilities = resolveModelCapabilities(
+      account,
+    );
+    audit.add(
+      stage: 'run',
+      message:
+          'Старт генерации: путь='
+          '${ref.read(generationUsesV3Provider) ? 'v3 (P-пайплайн)' : 'legacy'}, '
+          'файлов=${documents.length}, пожелания="'
+          '${redactedDiagnosticText(wishes, maxLength: 240)}"',
+    );
+    audit.add(
+      stage: 'provider',
+      message:
+          'провайдер=${account.protocol.name}, model=${account.modelId}, '
+          'baseUrl=${account.baseUrl}, '
+          'strictJsonSchema='
+          '${auditCapabilities.supportsStrictJsonSchema?.toString() ?? 'неизвестно'}',
+    );
     final GenerationCancellation cancellation = GenerationCancellation();
     setState(() {
       _generating = true;
@@ -800,6 +824,12 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
         _progress = null;
         _actualTokens = result.tokensUsed;
       });
+      audit.add(
+        stage: 'run',
+        message:
+            'Итог: карточек=${result.cards.length}, '
+            'токенов=${result.tokensUsed}, статус=${result.status.name}',
+      );
       if (result.cancelled && result.cards.isEmpty) {
         showAppMessage(context, l10n.generationCancelled);
         return;
@@ -845,13 +875,27 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
         showAppMessage(context, l10n.generationJournalUnavailable);
       }
       await _openPreview(request, result);
-    } on AmbiguousWishesException {
+    } on AmbiguousWishesException catch (error) {
       // LLM-роутер не понял пожелание однозначно: генерацию не запускаем и
       // весь документ молча не подставляем. Пользователь уточняет разделы.
+      audit.add(
+        stage: 'run',
+        message:
+            'AmbiguousWishesException: ${error.details ?? 'без пояснения'}',
+        level: GenerationAuditLevel.error,
+      );
       if (!mounted) return;
       setState(() => _generating = false);
       await _showAmbiguousWishesDialog();
     } on GenerationException catch (error) {
+      audit.add(
+        stage: 'run',
+        message:
+            'Ошибка генерации: code=${error.code.name}'
+            '${error.details == null ? '' : '; details=${error.details}'}'
+            '${error.providerReason == null ? '' : '; provider=${error.providerReason}'}',
+        level: GenerationAuditLevel.error,
+      );
       if (!mounted) return;
       setState(() => _generating = false);
       showAppMessage(
@@ -864,6 +908,11 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
         ),
       );
     } on Object catch (error) {
+      audit.add(
+        stage: 'run',
+        message: 'Непредвиденная ошибка: ${error.runtimeType}: $error',
+        level: GenerationAuditLevel.error,
+      );
       // Непредвиденный сбой вне модели: в debug-лог — только тип (ADR-024),
       // пользователю — причина из доменного кода (например, недоступное
       // хранилище), общая строка остаётся последним резервом.
@@ -1116,6 +1165,21 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
             onPressed: _confirmExit,
           ),
           title: Text(l10n.navAi),
+          actions: <Widget>[
+            IconButton(
+              key: const ValueKey<String>('generation-diagnostics'),
+              tooltip: l10n.generationDiagnosticsTooltip,
+              icon: const Icon(Icons.receipt_long),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (BuildContext context) =>
+                        const GenerationDiagnosticsScreen(),
+                  ),
+                );
+              },
+            ),
+          ],
         ),
         body: SafeArea(
           bottom: false,

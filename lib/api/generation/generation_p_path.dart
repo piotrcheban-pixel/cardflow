@@ -35,6 +35,7 @@ import 'dart:math' as math;
 
 import 'package:cardflow/api/generation/acceptance/card_validator_stages.dart';
 import 'package:cardflow/api/generation/card_content_validator.dart';
+import 'package:cardflow/api/generation/generation_audit.dart';
 import 'package:cardflow/api/generation/generation_diagnostics.dart';
 import 'package:cardflow/api/generation/generation_plan_builder.dart';
 import 'package:cardflow/api/generation/generation_plan_entry.dart';
@@ -108,6 +109,7 @@ class GenerationPPathRunner {
     this.criticFor,
     this.criticSettings = const CriticSettings(repairEnabled: false),
     this.diagnostics = const GenerationDiagnostics(),
+    this.audit,
   });
 
   /// Production-сервис вызова модели (gen-ru-v13, канон A8.4).
@@ -154,6 +156,9 @@ class GenerationPPathRunner {
   /// Debug-диагностика (ADR-024): исход роутера и стоимость критика.
   final GenerationDiagnostics diagnostics;
 
+  /// Видимый журнал диагностики (ADR-073): экран/файл, работает в release.
+  final GenerationAuditLog? audit;
+
   /// Выполняет прогон для материалов запроса.
   ///
   /// [runId] — уже открытый прогон (`generation_jobs`): открывает вызывающий
@@ -179,6 +184,11 @@ class GenerationPPathRunner {
     // какие юниты увидят модель и квоты. Раньше здесь стоял только regex,
     // который понимал исключительно «только …» и пропускал весь документ на
     // «50 карточек по работе 5».
+    _audit(
+      'run',
+      'P-проводка: документов=${request.documents.length}, '
+          'пожелания="${redactedDiagnosticText(request.wishes ?? '', maxLength: 240)}"',
+    );
     final _SelectedMaterial material = await _selectUnits(request);
     final List<Unit> selectedUnits = material.units;
     if (selectedUnits.isEmpty) {
@@ -207,6 +217,14 @@ class GenerationPPathRunner {
       requestedCards: requested,
     );
     final SelectedUnits units = plan.units ?? SelectedUnits.empty;
+    final int quotaCount = plan.quotas is QuotaPlan
+        ? (plan.quotas as QuotaPlan).entries.length
+        : 0;
+    _audit(
+      'plan',
+      'GenerationPlanBuilder: юнитов=${units.units.length}, '
+          'заказ=$requested, квот=$quotaCount',
+    );
     if (units.isEmpty) {
       throw const GenerationException(
         GenerationErrorCode.noMaterials,
@@ -367,6 +385,31 @@ class GenerationPPathRunner {
     );
   }
 
+  /// Записывает событие в видимый журнал (release-диагностика, ADR-073).
+  void _audit(
+    String stage,
+    String message, {
+    GenerationAuditLevel level = GenerationAuditLevel.info,
+  }) {
+    audit?.add(stage: stage, message: message, level: level);
+  }
+
+  /// Короткое описание исключения для журнала: код/детали/провайдер.
+  String _describeError(Object error) {
+    if (error is GenerationException) {
+      final StringBuffer buffer = StringBuffer('code=${error.code.name}');
+      if (error.details != null) buffer.write('; details=${error.details}');
+      if (error.providerReason != null) {
+        buffer.write('; provider=${error.providerReason}');
+      }
+      if (error.retryAfter != null) {
+        buffer.write('; retryAfter=${error.retryAfter!.inSeconds}s');
+      }
+      return buffer.toString();
+    }
+    return '${error.runtimeType}: $error';
+  }
+
   /// Версии промптов прогона: генерация и включённые вспомогательные шаги.
   Map<String, String> _promptVersions() {
     final Map<String, String> versions = <String, String>{
@@ -387,12 +430,31 @@ class GenerationPPathRunner {
   /// «не понял» снова превратилось бы в генерацию по всему документу.
   Future<_SelectedMaterial> _selectUnits(GenerationRunRequest request) async {
     final List<Unit> allUnits = const UnitBuilder().build(request.documents);
+    _audit('router', 'юнитов до выбора=${allUnits.length}');
     final String wishes = request.wishes?.trim() ?? '';
     if (wishes.isEmpty) {
+      _audit(
+        'router',
+        'IntentResolver не вызывался: пожелания пустые; '
+            'в план пойдут все юниты (${allUnits.length})',
+      );
       return _SelectedMaterial(units: allUnits, documents: request.documents);
     }
     final IntentResolver? resolver = intentResolverFor?.call(request.account);
-    if (resolver == null) return _legacyScope(request, allUnits);
+    if (resolver == null) {
+      _audit(
+        'router',
+        'IntentResolver не вызывался: фабрика не подключена '
+            '(тест/старая проводка); fallback на WishesScope',
+        level: GenerationAuditLevel.warning,
+      );
+      return _legacyScope(request, allUnits);
+    }
+    _audit(
+      'router',
+      'IntentResolver вызван: юнитов=${allUnits.length}, '
+          'пожелания="${redactedDiagnosticText(wishes, maxLength: 240)}"',
+    );
 
     IntentResolution? resolution;
     try {
@@ -400,21 +462,30 @@ class GenerationPPathRunner {
     } on AmbiguousWishesException {
       rethrow;
     } on Object catch (error) {
-      diagnostics.wishesScope(
-        outcome:
-            'LLM-роутер недоступен (${error.runtimeType}); '
-            'fallback на WishesScope',
+      _audit(
+        'router',
+        'IntentResolver упал: ${_describeError(error)}; '
+            'fallback на WishesScope (regex)',
+        level: GenerationAuditLevel.error,
       );
       return _legacyScope(request, allUnits);
     }
 
     switch (resolution.status) {
       case IntentResolutionStatus.all:
-        diagnostics.wishesScope(
-          outcome: 'LLM: ограничения нет, юнитов ${allUnits.length}',
+        _audit(
+          'router',
+          'ответ: status=all (ограничения нет), юнитов=${allUnits.length}; '
+              'explanation="${resolution.explanation}"',
         );
         return _SelectedMaterial(units: allUnits, documents: request.documents);
       case IntentResolutionStatus.ambiguous:
+        _audit(
+          'router',
+          'ответ: status=ambiguous, ids=0; генерация остановлена; '
+              'explanation="${resolution.explanation}"',
+          level: GenerationAuditLevel.warning,
+        );
         throw AmbiguousWishesException(details: resolution.explanation);
       case IntentResolutionStatus.resolved:
         final Set<String> selectedIds = resolution.selectedUnitIds.toSet();
@@ -423,6 +494,13 @@ class GenerationPPathRunner {
             if (selectedIds.contains(unit.id)) unit,
         ];
         if (selected.isEmpty) {
+          _audit(
+            'router',
+            'ответ: status=resolved, но ни один из '
+                '${selectedIds.length} id не найден среди ${allUnits.length} юнитов; '
+                'генерация остановлена (не весь документ)',
+            level: GenerationAuditLevel.error,
+          );
           // Контракт роутера нарушен (модель выдумала id). Весь документ молча
           // не генерируем: просим пользователя уточнить.
           throw AmbiguousWishesException(
@@ -431,9 +509,16 @@ class GenerationPPathRunner {
                 '(юнитов в материале: ${allUnits.length})',
           );
         }
-        diagnostics.wishesScope(
-          outcome:
-              'LLM: выбрано ${selected.length} из ${allUnits.length} юнитов',
+        _audit(
+          'router',
+          'ответ: status=resolved, ids=${resolution.selectedUnitIds.length}, '
+              'найдено=${selected.length} из ${allUnits.length}, '
+              'explanation="${resolution.explanation}"',
+        );
+        _audit(
+          'router',
+          'выбрано ${selected.length} из ${allUnits.length} юнитов; '
+              'в GenerationPlanBuilder уйдёт ${selected.length}',
         );
         final List<ParsedDocument> documents =
             selected.length == allUnits.length
@@ -463,10 +548,22 @@ class GenerationPPathRunner {
     }
     if (!scoped.scope.isActive) {
       diagnostics.wishesScope(outcome: 'fallback: ограничения нет');
+      _audit(
+        'router',
+        'fallback WishesScope: ограничение не активно; '
+            'в план пойдут все юниты (${allUnits.length})',
+        level: GenerationAuditLevel.warning,
+      );
       return _SelectedMaterial(units: allUnits, documents: request.documents);
     }
     diagnostics.wishesScope(outcome: 'fallback: ${scoped.diagnosticsLabel()}');
     final List<Unit> scopedUnits = const UnitBuilder().build(scoped.documents);
+    _audit(
+      'router',
+      'fallback WishesScope: ${scoped.diagnosticsLabel()}; '
+          'юнитов после regex=${scopedUnits.length}',
+      level: GenerationAuditLevel.warning,
+    );
     return _SelectedMaterial(units: scopedUnits, documents: scoped.documents);
   }
 

@@ -13,6 +13,7 @@ library;
 import 'package:json_schema/json_schema.dart';
 
 import 'package:cardflow/api/generation/cards_json_extractor.dart';
+import 'package:cardflow/api/generation/generation_audit.dart';
 import 'package:cardflow/api/generation/provider_result.dart';
 import 'package:cardflow/api/generation/provider_schema.dart';
 import 'package:cardflow/api/http/generation_http_client.dart';
@@ -43,6 +44,7 @@ class HttpCardCritic implements CardCritic {
     this.normalizer = const ProviderResponseNormalizer(),
     this.extractor = const CardsJsonExtractor(),
     this.maxOutputTokens = 8192,
+    this.audit,
     SchemaCompatProfile? compat,
   }) : compat = compat ?? SchemaCompatProfile();
 
@@ -70,11 +72,21 @@ class HttpCardCritic implements CardCritic {
   /// Память о совместимости strict-схемы (лестница ADR-021).
   final SchemaCompatProfile compat;
 
+  /// Видимый журнал диагностики (ADR-073); `null` в чистых unit-тестах.
+  final GenerationAuditLog? audit;
+
   @override
   Future<CriticBatchResult> evaluate(CriticBatchRequest request) async {
     if (request.cards.isEmpty) {
       return const CriticBatchResult(items: <CriticVerdictItem>[]);
     }
+    audit?.add(
+      stage: 'critic',
+      message:
+          'HTTP-критик вызван: provider=${account.protocol.name}, '
+          'model=${account.modelId}, карточек=${request.cards.length}, '
+          'stricter=${request.stricter}, repair=${request.repair}',
+    );
     final GenerationProviderAdapter adapter = _adapterFor(account.protocol);
     final String apiKey = await apiKeyStore.read(account.id) ?? '';
     final bool tolerantFallback =
@@ -128,14 +140,31 @@ class HttpCardCritic implements CardCritic {
             details: result.detail,
           );
         }
-        return _parse(
+        final CriticBatchResult parsed = _parse(
           result.content,
           request,
           tolerant: tolerantFallback,
           usage: result.usage,
         );
+        audit?.add(
+          stage: 'critic',
+          message:
+              'ответ критика: карточек=${parsed.items.length}, '
+              'вход=${parsed.promptTokens}, выход=${parsed.completionTokens}, '
+              'drop=${parsed.items.where((CriticVerdictItem i) => i.verdict == CriticVerdict.drop).length}, '
+              'fix=${parsed.items.where((CriticVerdictItem i) => i.verdict == CriticVerdict.fix).length}',
+        );
+        return parsed;
       } on GenerationException catch (error) {
         lastError = error;
+        audit?.add(
+          stage: 'critic',
+          message:
+              'ошибка критика: code=${error.code.name}'
+              '${error.details == null ? '' : '; details=${error.details}'}'
+              '${error.providerReason == null ? '' : '; provider=${error.providerReason}'}',
+          level: GenerationAuditLevel.error,
+        );
         if (error.code == GenerationErrorCode.cancelled) rethrow;
         if (tolerantFallback && error.code == GenerationErrorCode.badRequest) {
           if (rung.strictSchema) {

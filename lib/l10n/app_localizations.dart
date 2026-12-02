@@ -1552,6 +1552,54 @@ abstract class AppLocalizations {
   /// **'Уточнить пожелание'**
   String get generationWishesAmbiguousRefine;
 
+  /// Заголовок экрана видимого журнала диагностики генерации (ADR-073).
+  ///
+  /// In ru, this message translates to:
+  /// **'Диагностика генерации'**
+  String get generationDiagnosticsTitle;
+
+  /// Подсказка кнопки журнала на экране генерации (ADR-073).
+  ///
+  /// In ru, this message translates to:
+  /// **'Диагностика генерации'**
+  String get generationDiagnosticsTooltip;
+
+  /// Пояснение на экране диагностики: как читать журнал (ADR-073).
+  ///
+  /// In ru, this message translates to:
+  /// **'Журнал работает и в релизной сборке. Нажмите «Сгенерировать» и вернитесь сюда: строки с этапом «роутер» покажут, вызвался ли выбор разделов, ошибку провайдера и сырой ответ.'**
+  String get generationDiagnosticsHint;
+
+  /// Пустое состояние экрана диагностики генерации (ADR-073).
+  ///
+  /// In ru, this message translates to:
+  /// **'Записей пока нет. Запустите генерацию — сюда попадут события роутера, провайдера и плана.'**
+  String get generationDiagnosticsEmpty;
+
+  /// Кнопка очистки журнала диагностики (ADR-073).
+  ///
+  /// In ru, this message translates to:
+  /// **'Очистить журнал'**
+  String get generationDiagnosticsClear;
+
+  /// Кнопка копирования журнала диагностики (ADR-073).
+  ///
+  /// In ru, this message translates to:
+  /// **'Скопировать журнал'**
+  String get generationDiagnosticsCopy;
+
+  /// Подтверждение копирования журнала диагностики (ADR-073).
+  ///
+  /// In ru, this message translates to:
+  /// **'Журнал скопирован'**
+  String get generationDiagnosticsCopied;
+
+  /// Путь к файлу журнала диагностики (ADR-073).
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл журнала: {path}'**
+  String generationDiagnosticsFilePath(String path);
+
   /// Генерация: модель вернула валидный пустой массив cards (правило 13 промпта) — это не ошибка ответа, а материал/тема без фактов (ADR-021, ADR-024).
   ///
   /// In ru, this message translates to:
