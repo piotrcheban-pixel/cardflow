@@ -38,6 +38,7 @@ import 'package:cardflow/ui/components/app_dialogs.dart';
 import 'package:cardflow/ui/components/app_surfaces.dart';
 import 'package:cardflow/ui/decks/deck_actions.dart' show showAppMessage;
 import 'package:cardflow/ui/generation/generation_error_message.dart';
+import 'package:cardflow/ui/generation/generation_diagnostics_screen.dart';
 import 'package:cardflow/ui/generation/generation_failure_message.dart';
 import 'package:cardflow/ui/generation/generation_result_summary.dart';
 import 'package:cardflow/ui/state/app_providers.dart';
@@ -605,7 +606,24 @@ class _GenerationPreviewScreenState
         .where((cov) => cov.produced == 0 && cov.allocated > 0)
         .length;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.generationPreviewTitle)),
+      appBar: AppBar(
+        title: Text(l10n.generationPreviewTitle),
+        actions: <Widget>[
+          IconButton(
+            key: const ValueKey<String>('generation-preview-diagnostics'),
+            tooltip: l10n.generationDiagnosticsTooltip,
+            icon: const Icon(Icons.receipt_long),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (BuildContext context) =>
+                      const GenerationDiagnosticsScreen(),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: AppSizes.formWidth(context)),
@@ -1573,6 +1591,7 @@ class _RunReportSummary extends StatelessWidget {
         l10n.generationImageStageReasonClassifierUnavailable,
       ImageStageReason.noQuery => l10n.generationImageStageReasonNoQuery,
       ImageStageReason.rejected => l10n.generationImageStageReasonRejected,
+      ImageStageReason.duplicate => l10n.generationImageStageReasonDuplicate,
       ImageStageReason.storeFailed =>
         l10n.generationImageStageReasonStoreFailed,
       ImageStageReason.budgetExhausted =>

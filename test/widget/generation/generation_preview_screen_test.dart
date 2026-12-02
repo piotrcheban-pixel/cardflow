@@ -136,6 +136,17 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('в шапке предпросмотра есть кнопка диагностики', (
+    WidgetTester tester,
+  ) async {
+    await pumpPreview(tester, resultWith());
+    expect(
+      find.byKey(const ValueKey<String>('generation-preview-diagnostics')),
+      findsOneWidget,
+      reason: 'журнал доступен и после генерации, не только на форме',
+    );
+  });
+
   testWidgets('план: заказ больше достижимого — предупреждение видно', (
     tester,
   ) async {

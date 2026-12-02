@@ -1924,6 +1924,12 @@ abstract class AppLocalizations {
   /// **'не прошла проверку'**
   String get generationImageStageReasonRejected;
 
+  /// P8: поисковик вернул картинку, уже занятую другой карточкой (URL/байты).
+  ///
+  /// In ru, this message translates to:
+  /// **'дубль изображения'**
+  String get generationImageStageReasonDuplicate;
+
   /// P8: локальная запись картинки не удалась.
   ///
   /// In ru, this message translates to:
@@ -3422,6 +3428,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Статистика'**
   String get navStatistics;
+
+  /// Пункт оболочки: журнал диагностики генерации (ADR-073).
+  ///
+  /// In ru, this message translates to:
+  /// **'Диагностика'**
+  String get navDiagnostics;
 
   /// Пункт оболочки: настройки (SPEC A6.1).
   ///

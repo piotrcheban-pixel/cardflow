@@ -1473,6 +1473,10 @@
   "@generationImageStageReasonRejected": {
     "description": "P8: найденная картинка отклонена проверкой."
   },
+  "generationImageStageReasonDuplicate": "дубль изображения",
+  "@generationImageStageReasonDuplicate": {
+    "description": "P8: поисковик вернул картинку, уже занятую другой карточкой (URL/байты)."
+  },
   "generationImageStageReasonStoreFailed": "не удалось сохранить файл",
   "@generationImageStageReasonStoreFailed": {
     "description": "P8: локальная запись картинки не удалась."
@@ -2746,6 +2750,10 @@
   "navStatistics": "Статистика",
   "@navStatistics": {
     "description": "Пункт оболочки: статистика (SPEC A6.1)."
+  },
+  "navDiagnostics": "Диагностика",
+  "@navDiagnostics": {
+    "description": "Пункт оболочки: журнал диагностики генерации (ADR-073)."
   },
   "navSettings": "Настройки",
   "@navSettings": {

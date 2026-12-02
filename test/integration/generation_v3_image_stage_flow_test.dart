@@ -214,9 +214,22 @@ void main() {
     // Импорт: файлы в media/, строки media, media_json v2 на карточках.
     final List<MediaRow> mediaRows = await db.select(db.media).get();
     expect(mediaRows, hasLength(2));
-    for (final MediaRow row in mediaRows) {
-      expect(await mediaStore.readMedia(row.path), png);
-    }
+    final List<Uint8List> storedImages = <Uint8List>[
+      for (final MediaRow row in mediaRows)
+        (await mediaStore.readMedia(row.path))!,
+    ];
+    expect(storedImages, hasLength(2));
+    expect(
+      storedImages.map(base64Encode).toSet(),
+      hasLength(2),
+      reason: 'второй кадр уникален по байтам (ADR-074), дубль не прикреплён',
+    );
+    expect(
+      storedImages.any(
+        (Uint8List bytes) => base64Encode(bytes) == base64Encode(png),
+      ),
+      isTrue,
+    );
     final List<CardRow> cards = await db.select(db.cards).get();
     expect(cards, hasLength(2));
     for (final CardRow card in cards) {
@@ -244,9 +257,8 @@ void main() {
       mediaStore,
     ).readMedia(mediaIds);
     expect(afterRestart, hasLength(2));
-    for (final Uint8List bytes in afterRestart.values) {
-      expect(bytes, png);
-    }
+    expect(afterRestart.values.map(base64Encode).toSet(), hasLength(2));
+    expect(afterRestart.values.map(base64Encode), contains(base64Encode(png)));
 
     // Второй «прогон» без сети: GC не удаляет, байты не меняются.
     await MediaGarbageCollector(db, mediaStore).collect();
@@ -255,9 +267,10 @@ void main() {
       mediaStore,
     ).readMedia(mediaIds);
     expect(afterOffline, hasLength(2));
-    for (final Uint8List bytes in afterOffline.values) {
-      expect(bytes, png);
-    }
+    expect(
+      afterOffline.values.map(base64Encode).toSet(),
+      afterRestart.values.map(base64Encode).toSet(),
+    );
   });
 }
 
@@ -327,6 +340,13 @@ class _PngFinder implements CardImageFinder {
   _PngFinder(this.bytes);
 
   final Uint8List bytes;
+  int _calls = 0;
+
+  /// Второй кадр уникален по байтам: P8 не должен прикреплять один файл
+  /// к двум карточкам (ADR-074).
+  late final Uint8List _second = Uint8List.fromList(
+    img.encodePng(img.Image(width: 520, height: 420)),
+  );
 
   @override
   Future<GeneratedCardImage?> findImage(
@@ -334,13 +354,16 @@ class _PngFinder implements CardImageFinder {
     String? fallbackQuery,
     GeneratedCardImageKind kind = GeneratedCardImageKind.photo,
     Set<String>? excludedSourceUrls,
-  }) async => GeneratedCardImage(
-    bytes: bytes,
-    mediaType: AttachmentMediaType.png,
-    query: query,
-    kind: kind,
-    provider: 'fake',
-  );
+  }) async {
+    final Uint8List selected = _calls++ == 0 ? bytes : _second;
+    return GeneratedCardImage(
+      bytes: selected,
+      mediaType: AttachmentMediaType.png,
+      query: query,
+      kind: kind,
+      provider: 'fake',
+    );
+  }
 }
 
 class _FixedClock implements Clock {

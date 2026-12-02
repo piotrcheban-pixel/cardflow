@@ -96,6 +96,12 @@ class AppSidebar extends ConsumerWidget {
         route: AppRoutes.constructorPath,
       ),
       _SidebarDestination(
+        label: l10n.navDiagnostics,
+        icon: Icons.receipt_long_outlined,
+        selectedIcon: Icons.receipt_long,
+        route: AppRoutes.diagnosticsPath,
+      ),
+      _SidebarDestination(
         label: l10n.navStatistics,
         icon: Icons.insights_outlined,
         selectedIcon: Icons.insights,
@@ -454,6 +460,12 @@ class AppNavRail extends StatelessWidget {
         icon: Icons.tune_outlined,
         selectedIcon: Icons.tune,
         route: AppRoutes.constructorPath,
+      ),
+      _SidebarDestination(
+        label: l10n.navDiagnostics,
+        icon: Icons.receipt_long_outlined,
+        selectedIcon: Icons.receipt_long,
+        route: AppRoutes.diagnosticsPath,
       ),
       _SidebarDestination(
         label: l10n.navStatistics,

@@ -6,6 +6,7 @@ import 'package:cardflow/ui/cards/card_form_screen.dart';
 import 'package:cardflow/ui/decks/archive_screen.dart';
 import 'package:cardflow/ui/decks/deck_screen.dart';
 import 'package:cardflow/ui/decks/decks_screen.dart';
+import 'package:cardflow/ui/generation/generation_diagnostics_screen.dart';
 import 'package:cardflow/ui/generation/generation_screen.dart';
 import 'package:cardflow/ui/review/feed_session_screen.dart';
 import 'package:cardflow/ui/review/practice_session_screen.dart';
@@ -75,6 +76,9 @@ abstract final class AppRoutes {
 
   /// Экран «Архив» архивированных колод (итерация «Экран Архива»).
   static const String archive = 'archive';
+
+  /// Диагностика генерации (ADR-073).
+  static const String diagnostics = 'diagnostics';
 
   /// Экран генерации карточек с созданием новой колоды (A6.8).
   static const String generation = 'generation';
@@ -156,6 +160,9 @@ abstract final class AppRoutes {
   /// Путь экрана «Архив» архивированных колод.
   static const String archivePath = '/archive';
 
+  /// Путь экрана «Диагностика генерации» (ADR-073).
+  static const String diagnosticsPath = '/diagnostics';
+
   /// Путь экрана генерации карточек (новая колода).
   static const String generationPath = '/generate';
 
@@ -235,6 +242,13 @@ GoRouter createAppRouter({
         path: AppRoutes.archivePath,
         name: AppRoutes.archive,
         builder: (context, state) => const ArchiveScreen(),
+      ),
+      // Диагностика генерации — раздел верхнего уровня: доступен из оболочки,
+      // с экрана генерации и из предпросмотра, всегда (в том числе в release).
+      GoRoute(
+        path: AppRoutes.diagnosticsPath,
+        name: AppRoutes.diagnostics,
+        builder: (context, state) => const GenerationDiagnosticsScreen(),
       ),
       GoRoute(
         path: '/decks/:deckId/study',

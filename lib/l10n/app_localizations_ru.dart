@@ -1155,6 +1155,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get generationImageStageReasonRejected => 'не прошла проверку';
 
   @override
+  String get generationImageStageReasonDuplicate => 'дубль изображения';
+
+  @override
   String get generationImageStageReasonStoreFailed =>
       'не удалось сохранить файл';
 
@@ -2206,6 +2209,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get navStatistics => 'Статистика';
+
+  @override
+  String get navDiagnostics => 'Диагностика';
 
   @override
   String get navSettings => 'Настройки';

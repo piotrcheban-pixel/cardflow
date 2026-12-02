@@ -13,6 +13,8 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:crypto/crypto.dart';
+
 import 'package:cardflow/domain/generation/card_image_finder.dart';
 import 'package:cardflow/domain/generation/generated_card.dart';
 import 'package:cardflow/domain/generation/generated_card_image.dart';
@@ -59,6 +61,24 @@ class ImageStage {
   }) async {
     final List<GeneratedCard> updated = List<GeneratedCard>.of(cards);
     final Map<int, ImageStageEntry> entries = <int, ImageStageEntry>{};
+
+    // Одна и та же картинка не должна прикрепляться к разным карточкам.
+    // Резервируем URL и хэш байтов уже имеющихся изображений, затем добавляем
+    // найденные. Хэш нужен потому, что провайдеры отдают один файл по разным
+    // URL (зеркала/ресайзы), а URL — потому что байты могут отличаться
+    // заголовками при одном источнике.
+    final Set<String> usedSourceUrls = <String>{};
+    final Set<String> usedImageHashes = <String>{};
+    for (final GeneratedCard card in cards) {
+      for (final GeneratedCardImage image in <GeneratedCardImage>[
+        ...card.questionImages,
+        ...card.answerImages,
+      ]) {
+        final String? url = image.sourceUrl?.trim();
+        if (url != null && url.isNotEmpty) usedSourceUrls.add(url);
+        if (image.bytes.isNotEmpty) usedImageHashes.add(_digest(image.bytes));
+      }
+    }
 
     // 1. Карточки с готовой картинкой не трогаем; стратегии, уже заданные
     // карточкой, не переспрашиваем у классификатора.
@@ -188,29 +208,64 @@ class ImageStage {
         final DateTime startedAt = now();
         GeneratedCardImage? found;
         ImageStageReason reason = ImageStageReason.notFound;
+        var duplicate = false;
         try {
-          found = await finder.findImage(
-            job.query,
-            fallbackQuery: job.decision.fallbackQuery,
-            kind: job.decision.kind,
-          );
+          // Два прохода: если провайдер вернул уже занятый URL/байты, просим
+          // следующий результат с расширенным списком исключений. Нет
+          // следующего — карточка остаётся без картинки (лучше, чем дубль).
+          for (var attempt = 0; attempt < _maxUniqueAttempts; attempt++) {
+            found = await finder.findImage(
+              job.query,
+              fallbackQuery: job.decision.fallbackQuery,
+              kind: job.decision.kind,
+              excludedSourceUrls: <String>{...usedSourceUrls},
+            );
+            if (found == null) break;
+            final String? url = found.sourceUrl?.trim();
+            final String? hash = found.bytes.isEmpty
+                ? null
+                : _digest(found.bytes);
+            final bool urlUsed =
+                url != null && url.isNotEmpty && usedSourceUrls.contains(url);
+            final bool hashUsed =
+                hash != null && usedImageHashes.contains(hash);
+            if (!urlUsed && !hashUsed) {
+              duplicate = false;
+              break;
+            }
+            duplicate = true;
+            if (url != null && url.isNotEmpty) usedSourceUrls.add(url);
+          }
         } on Object {
           reason = ImageStageReason.searchFailed;
+          found = null;
         } finally {
           spent += now().difference(startedAt);
         }
         if (found == null) {
-          entries[job.index] = _failed(job, reason);
+          entries[job.index] = _failed(
+            job,
+            reason == ImageStageReason.searchFailed
+                ? reason
+                : duplicate
+                ? ImageStageReason.duplicate
+                : reason,
+          );
           continue;
         }
         if (!verifier.verify(card, found).accepted) {
           entries[job.index] = _failed(job, ImageStageReason.rejected);
           continue;
         }
+        if (!_claim(found, usedSourceUrls, usedImageHashes)) {
+          entries[job.index] = _failed(job, ImageStageReason.duplicate);
+          continue;
+        }
         final String path;
         try {
           path = await store.save(runId: runId, image: found);
         } on Object {
+          _release(found, usedSourceUrls, usedImageHashes);
           entries[job.index] = _failed(job, ImageStageReason.storeFailed);
           continue;
         }
@@ -253,6 +308,38 @@ class ImageStage {
       cards: updated,
       report: ImageStageReport(entries: ordered),
     );
+  }
+
+  /// Максимум поисковых попыток на карточку: дубль → ещё один кандидат.
+  static const int _maxUniqueAttempts = 2;
+
+  /// Хэш байтов: один файл под разными URL — тоже дубль.
+  static String _digest(List<int> bytes) => sha256.convert(bytes).toString();
+
+  /// Резервирует URL/хэш; `false` — изображение уже занято в прогоне.
+  static bool _claim(
+    GeneratedCardImage image,
+    Set<String> usedUrls,
+    Set<String> usedHashes,
+  ) {
+    final String? url = image.sourceUrl?.trim();
+    final String? hash = image.bytes.isEmpty ? null : _digest(image.bytes);
+    if (url != null && url.isNotEmpty && usedUrls.contains(url)) return false;
+    if (hash != null && usedHashes.contains(hash)) return false;
+    if (url != null && url.isNotEmpty) usedUrls.add(url);
+    if (hash != null) usedHashes.add(hash);
+    return true;
+  }
+
+  /// Снимает резерв, если файл не удалось сохранить.
+  static void _release(
+    GeneratedCardImage image,
+    Set<String> usedUrls,
+    Set<String> usedHashes,
+  ) {
+    final String? url = image.sourceUrl?.trim();
+    if (url != null && url.isNotEmpty) usedUrls.remove(url);
+    if (image.bytes.isNotEmpty) usedHashes.remove(_digest(image.bytes));
   }
 
   ImageStageEntry _failed(_ImageJob job, ImageStageReason reason) =>

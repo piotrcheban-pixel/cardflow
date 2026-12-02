@@ -46,14 +46,23 @@ void main() {
     for (var index = 0; index < count; index++) card(index),
   ];
 
-  GeneratedCardImage image(String query, {GeneratedCardImageKind? kind}) =>
-      GeneratedCardImage(
-        bytes: Uint8List.fromList(<int>[0x89, 0x50, 0x4E, 0x47, 1, 2, 3]),
-        mediaType: AttachmentMediaType.png,
-        query: query,
-        kind: kind ?? GeneratedCardImageKind.photo,
-        provider: 'fake',
-      );
+  GeneratedCardImage image(
+    String query, {
+    GeneratedCardImageKind? kind,
+    Uint8List? bytes,
+    String? sourceUrl,
+  }) => GeneratedCardImage(
+    // Уникальные байты на запрос: дедупликация по хэшу не должна склеивать
+    // разные картинки в существующих сценариях.
+    bytes:
+        bytes ??
+        Uint8List.fromList(<int>[0x89, 0x50, 0x4E, 0x47, ...query.codeUnits]),
+    mediaType: AttachmentMediaType.png,
+    query: query,
+    kind: kind ?? GeneratedCardImageKind.photo,
+    provider: 'fake',
+    sourceUrl: sourceUrl,
+  );
 
   ImageStrategyDecision decision(ImageStrategy strategy, String? query) =>
       ImageStrategyDecision(
@@ -324,6 +333,110 @@ void main() {
       expect(outcome.cards.single.questionImages, hasLength(1));
     },
   );
+
+  test('одинаковый URL не прикрепляется к разным карточкам', () async {
+    final _TrackingFinder finder = _TrackingFinder(
+      found: <String, GeneratedCardImage?>{
+        'q0': image('q0', sourceUrl: 'https://images.test/one.jpg'),
+        'q1': image('q1', sourceUrl: 'https://images.test/one.jpg'),
+      },
+    );
+    final ImageStageOutcome outcome =
+        await ImageStage(
+          classifier: _FakeClassifier((_) => const <ImageStrategyDecision>[]),
+          finder: finder,
+          verifier: _FakeVerifier(),
+          store: _FakeStore(),
+        ).run(
+          <GeneratedCard>[
+            card(0, strategy: ImageStrategy.concrete, query: 'q0'),
+            card(1, strategy: ImageStrategy.concrete, query: 'q1'),
+          ],
+          runId: 'run-duplicate-url',
+          account: account,
+        );
+
+    expect(outcome.report.withImage, 1);
+    expect(outcome.report.reasons[ImageStageReason.duplicate], 1);
+    expect(outcome.cards.where((GeneratedCard c) => c.hasImages), hasLength(1));
+  });
+
+  test('одинаковые байты под разными URL — тоже дубль', () async {
+    final Uint8List bytes = Uint8List.fromList(<int>[
+      0x89,
+      0x50,
+      0x4E,
+      0x47,
+      42,
+      43,
+    ]);
+    final _TrackingFinder finder = _TrackingFinder(
+      found: <String, GeneratedCardImage?>{
+        'q0': image('q0', bytes: bytes, sourceUrl: 'https://images.test/a.jpg'),
+        'q1': image('q1', bytes: bytes, sourceUrl: 'https://images.test/b.jpg'),
+      },
+    );
+    final ImageStageOutcome outcome =
+        await ImageStage(
+          classifier: _FakeClassifier((_) => const <ImageStrategyDecision>[]),
+          finder: finder,
+          verifier: _FakeVerifier(),
+          store: _FakeStore(),
+        ).run(
+          <GeneratedCard>[
+            card(0, strategy: ImageStrategy.concrete, query: 'q0'),
+            card(1, strategy: ImageStrategy.concrete, query: 'q1'),
+          ],
+          runId: 'run-duplicate-hash',
+          account: account,
+        );
+
+    expect(outcome.report.withImage, 1);
+    expect(outcome.report.reasons[ImageStageReason.duplicate], 1);
+  });
+
+  test('картинка, уже имеющаяся у карточки, резервирует байты', () async {
+    final Uint8List shared = Uint8List.fromList(<int>[
+      0x89,
+      0x50,
+      0x4E,
+      0x47,
+      7,
+      8,
+    ]);
+    final _TrackingFinder finder = _TrackingFinder(
+      found: <String, GeneratedCardImage?>{
+        'q1': image(
+          'q1',
+          bytes: shared,
+          sourceUrl: 'https://images.test/new.jpg',
+        ),
+      },
+    );
+    final ImageStageOutcome outcome =
+        await ImageStage(
+          classifier: _FakeClassifier((_) => const <ImageStrategyDecision>[]),
+          finder: finder,
+          verifier: _FakeVerifier(),
+          store: _FakeStore(),
+        ).run(
+          <GeneratedCard>[
+            card(
+              0,
+              strategy: ImageStrategy.concrete,
+              query: 'existing',
+              images: <GeneratedCardImage>[image('existing', bytes: shared)],
+            ),
+            card(1, strategy: ImageStrategy.concrete, query: 'q1'),
+          ],
+          runId: 'run-existing-hash',
+          account: account,
+        );
+
+    expect(outcome.cards[0].hasImages, isTrue);
+    expect(outcome.cards[1].hasImages, isFalse);
+    expect(outcome.report.reasons[ImageStageReason.duplicate], 1);
+  });
 }
 
 class _FakeClassifier implements ImageStrategyClassifier {
