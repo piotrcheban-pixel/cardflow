@@ -1,5 +1,47 @@
 # STATE — текущее состояние CardFlow
 
+**2026-12-03 (1.0.8: единственный P-путь, shuffle, скорость, ADR-075):**
+полировка после production-интеграции P0–P9 — три задачи владельца.
+1. **Cleanup (самый большой дифф, −21 323 строки):** удалены legacy
+   `GenerationPipeline` (2999 строк), `GenerationV3Facade`, `GenerationV3PathRunner`,
+   `domain/generation/generation_path.dart`, `path_rule.dart`, `blind_sample.dart`
+   и исторические s17-инструменты; из `AppSettings`/UI/ARB убрана настройка
+   «Путь генерации» (Авто/Новый/Прежний), из проводки — провайдеры выбора пути.
+   Добавлен `PPathGenerationRunner` — единственная реализация `GenerationRunner`;
+   `generationPPathProvider` — единственная проводка. Guard
+   `test/guards/no_legacy_generation_path_test.dart` запрещает возвращение имён и
+   файлов. Prompt-only и сканы без текста **переведены на P-путь** (одна квота
+   `kPromptOnlyUnitId`, пустой `<materials>`, тема в `<wishes>`, вложения в
+   `images`, без provenance/критика), иначе удаление фасада сломало бы эти режимы.
+2. **Shuffle:** `domain/generation/card_order.dart` (Фишер–Йетс) перемешивает
+   принятые карточки в конце прогона случайным seed-ом; список идёт в отчёт,
+   предпросмотр и сохранение. Внутренний импорт P-пути убран — сохранение в колоду
+   делает предпросмотр (SPEC A8.5), поэтому порядок в колоде совпадает с
+   показанным и исчез двойной импорт (вторая колода с тем же именем).
+3. **Speed:** `UnitCardsGenerator` — до 3 параллельных запросов по юнитам
+   (порядок ответов сохранён, части одной квоты последовательны; 429 —
+   `RetryPolicy` транспорта); `ImageStage` — до 2 параллельных батчей
+   классификатора; `GenerationPPathRunner` пишет в журнал
+   `ROUTER/PLAN/GENERATION/CRITIC/IMAGES … ms`; роутер логирует размер промпта и
+   время ответа (содержимое промпта не сокращено без живого A/B). Тайминги
+   критика — `CriticStage.elapsed`.
+4. **Побочные исправления:** `DocumentStructureTracker` не теряет раздел из одной
+   строки-заголовка с содержанием (PDF-работы, склеенные в строку: «Работа №4.
+   Трансформатор. Опыт…»); `generation_jobs` снова получает
+   `tokens_used/cards_count/files/prompt_version` и `error_code` при ошибке;
+   тесты generation_flow/scope обновлены под роутер и P-путь, legacy-тесты
+   удалены (отдельные тесты P8/P5 остались).
+5. **Документы:** ADR-075 (решение, удалённые файлы, границы), обновлены
+   KNOWN_LIMITATIONS (L264/L275 закрыты, L269/L270 актуализированы), AGENTS.md.
+Версия — **1.0.8+9**. Гейты: `fvm flutter test --no-pub --exclude-tags
+golden,live` — **3678 passed + 1 skipped, exit 0**; `fvm flutter analyze --no-pub`
+— **No issues found!**; `fvm dart format --set-exit-if-changed lib test tool
+integration_test` — **0 changed** (863 файла); покрытие — **90,3 %
+(31 150/34 481)**, порог 80 % пройден. Сборки: Android APK
+`build/release-1.0.8/cardflow-1.0.8-android.apk` (102,9 МБ), Windows ZIP
+`build/release-1.0.8/cardflow-1.0.8-windows.zip` (21,8 МБ; внутри `cardflow.exe`,
+`ЧТО-НОВОГО-1.0.8.txt`). Push не выполнялся.
+
 **2026-12-03 (1.0.7: доступная диагностика, дедуп картинок, строгий критик,
 ADR-074):** закрыты три бага после Windows-прогона.
 1. **Диагностика доступна всегда:** маршрут `/diagnostics`, пункт
