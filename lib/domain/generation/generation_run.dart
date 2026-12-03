@@ -63,6 +63,43 @@ class GenerationRunRequest {
   final String? targetDeckId;
 }
 
+/// Данные баннера «Продолжить» (P7.3, ADR-076).
+///
+/// Содержит только то, что показывает экран: id сохранённого плана, «N из M»
+/// и подсказку имени колоды (в схеме `generation_jobs` имя колоды не хранится).
+/// Сам снимок плана грузится внутри `resume`, экран его не парсит.
+class GenerationResumeInfo {
+  /// Создаёт данные возобновления.
+  const GenerationResumeInfo({
+    required this.jobId,
+    required this.acceptedCards,
+    required this.plannedCards,
+    this.suggestedDeckName,
+  }) : assert(jobId != ''),
+       assert(acceptedCards >= 0),
+       assert(plannedCards >= 0);
+
+  /// Идентификатор незавершённого задания.
+  final String jobId;
+
+  /// Сколько карточек уже принято.
+  final int acceptedCards;
+
+  /// Сколько карточек в плане.
+  final int plannedCards;
+
+  /// Имя колоды по имени файла юнита; `null` — подсказки нет.
+  final String? suggestedDeckName;
+
+  /// Остаток плана (не отрицательный).
+  int get remainingCards =>
+      plannedCards > acceptedCards ? plannedCards - acceptedCards : 0;
+
+  @override
+  String toString() =>
+      'GenerationResumeInfo($jobId, $acceptedCards из $plannedCards)';
+}
+
 /// Фаза прогресса генерации.
 enum GenerationProgressPhase {
   /// Нарезка материалов.

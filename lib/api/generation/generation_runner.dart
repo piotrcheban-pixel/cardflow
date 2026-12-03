@@ -1,16 +1,22 @@
 /// Единственный production-раннер генерации — P-путь.
 ///
 /// Здесь нет выбора «новый/прежний путь»: приложение всегда запускает
-/// [GenerationPPathRunner]. Этот слой владеет только жизненным циклом задания
-/// (`generation_jobs`): выдаёт `jobId`, передаёт отмену и повторяет прогон по
-/// запросу предпросмотра. Вся генерация — в P-проводке.
+/// [GenerationPPathRunner]. Этот слой владеет жизненным циклом задания
+/// (`generation_jobs`) и персистентным планом P7 (ADR-068): выдаёт `jobId`,
+/// находит незавершённый прогон, возобновляет его по снимку и отменяет.
+///
+/// Вся генерация — в P-проводке; здесь только контракт для UI и тонкая
+/// адаптация к `DriftGenerationPlanStore`.
 library;
 
+import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 
 import 'package:cardflow/api/generation/generation_cancellation.dart';
 import 'package:cardflow/api/generation/generation_p_path.dart';
+import 'package:cardflow/data/generation/drift_generation_plan_store.dart';
 import 'package:cardflow/domain/generation/generation_run.dart';
+import 'package:cardflow/domain/generation/persistence/generation_plan_snapshot.dart';
 
 /// Оркестратор генерации (контракт для UI).
 abstract interface class GenerationRunner {
@@ -33,20 +39,48 @@ abstract interface class GenerationRunner {
     GenerationProgressCallback? onProgress,
     GenerationCancellation? cancellation,
   });
+
+  /// Незавершённый прогон для баннера «Продолжить» (P7.3, ADR-076).
+  ///
+  /// `null` — продолжать нечего. Читает только БД: документ не парсится и
+  /// LLM-роутер не вызывается.
+  Future<GenerationResumeInfo?> resumableRun();
+
+  /// Продолжает сохранённый прогон [jobId].
+  ///
+  /// План и принятые карточки загружаются из БД; документ, парсер и роутер
+  /// повторно не участвуют. [request] нужен для аккаунта/пожеланий/колоды.
+  Future<GenerationRunResult> resume(
+    String jobId,
+    GenerationRunRequest request, {
+    GenerationProgressCallback? onProgress,
+    GenerationCancellation? cancellation,
+  });
+
+  /// Отменяет сохранённый прогон (кнопка «Начать заново»).
+  ///
+  /// Идемпотентно: завершённый/уже отменённый прогон не перезаписывается.
+  Future<void> cancelRun(String jobId);
 }
 
-/// Production-раннер: P-путь без ветвлений.
+/// Production-раннер: P-путь без ветвлений + персистентный план P7.
 class PPathGenerationRunner implements GenerationRunner {
   /// Создаёт раннер.
   ///
   /// [jobIdFactory] инжектируется в тестах; production — UUID v4.
+  /// [planStore] — единый экземпляр хранилища плана: тот же, что пишет
+  /// P-проводка, чтобы «Продолжить» видел прогресс незавершённого прогона.
   PPathGenerationRunner({
     required this.path,
+    required this.planStore,
     this.jobIdFactory = defaultGenerationJobId,
   });
 
   /// P-проводка: план, раунды, приёмка, изображения, перемешивание.
   final GenerationPPathRunner path;
+
+  /// Персистентный план прогона P7 (`generation_plan_*`, `generation_cards`).
+  final DriftGenerationPlanStore planStore;
 
   /// Генератор id задания.
   final String Function() jobIdFactory;
@@ -74,7 +108,59 @@ class PPathGenerationRunner implements GenerationRunner {
   }) {
     return run(request, onProgress: onProgress, cancellation: cancellation);
   }
+
+  @override
+  Future<GenerationResumeInfo?> resumableRun() async {
+    final String? jobId = await planStore.latestResumableRunId();
+    if (jobId == null) return null;
+    final GenerationPlanSnapshot? snapshot = await planStore.loadSnapshot(
+      jobId,
+    );
+    if (snapshot == null || !snapshot.isResumable) return null;
+    return GenerationResumeInfo(
+      jobId: jobId,
+      acceptedCards: snapshot.acceptedCount,
+      plannedCards: snapshot.plannedCards,
+      suggestedDeckName: suggestedDeckNameForSnapshot(snapshot),
+    );
+  }
+
+  @override
+  Future<GenerationRunResult> resume(
+    String jobId,
+    GenerationRunRequest request, {
+    GenerationProgressCallback? onProgress,
+    GenerationCancellation? cancellation,
+  }) {
+    return path.resume(
+      request,
+      runId: jobId,
+      onProgress: onProgress,
+      cancellation: cancellation,
+    );
+  }
+
+  @override
+  Future<void> cancelRun(String jobId) async {
+    try {
+      await planStore.markCancelled(jobId: jobId);
+    } on ArgumentError {
+      // Задание уже завершено или неизвестно: отмена не перезаписывает итог.
+      // Для UI это успех — «Начать заново» больше нечего возобновлять.
+    }
+  }
 }
 
 /// id задания `generation_jobs` по умолчанию.
 String defaultGenerationJobId() => const Uuid().v4();
+
+/// Подсказка имени колоды из файла (для resume-баннера/запроса).
+String? suggestedDeckNameForSnapshot(GenerationPlanSnapshot snapshot) {
+  for (final PlanUnitState unit in snapshot.units) {
+    final String fileName = unit.fileName.trim();
+    if (fileName.isEmpty) continue;
+    final String base = p.basenameWithoutExtension(fileName).trim();
+    if (base.isNotEmpty) return base;
+  }
+  return null;
+}

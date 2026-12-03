@@ -1522,6 +1522,36 @@ abstract class AppLocalizations {
   /// **'Генерация отменена'**
   String get generationCancelled;
 
+  /// P7.3 (ADR-076): заголовок баннера «Продолжить» на экране генерации.
+  ///
+  /// In ru, this message translates to:
+  /// **'Есть незавершённая генерация'**
+  String get generationResumeTitle;
+
+  /// P7.3 (ADR-076): сколько принято в сохранённом прогоне.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово карточек: {accepted} из {planned}'**
+  String generationResumeProgress(int accepted, int planned);
+
+  /// P7.3 (ADR-076): действие баннера — возобновить прогон без парсинга.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продолжить ({accepted} из {planned})'**
+  String generationResumeContinue(int accepted, int planned);
+
+  /// P7.3 (ADR-076): действие баннера — отменить сохранённый прогон.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начать заново'**
+  String get generationResumeRestart;
+
+  /// P7.3 (ADR-076): после «Начать заново» без материалов в форме.
+  ///
+  /// In ru, this message translates to:
+  /// **'Старый прогон отменён. Прикрепите материалы и запустите генерацию заново'**
+  String get generationResumeRestartStopped;
+
   /// Генерация: после парсинга нет текста (новый код noMaterials, ADR-015).
   ///
   /// In ru, this message translates to:

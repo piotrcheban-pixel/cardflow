@@ -25,6 +25,7 @@ import 'package:drift/drift.dart';
 import 'package:cardflow/data/db/app_database.dart';
 import 'package:cardflow/data/db/epoch.dart';
 import 'package:cardflow/domain/cards/content_hash.dart';
+import 'package:cardflow/domain/generation/acceptance/round_progress.dart';
 import 'package:cardflow/domain/generation/acceptance/round_result.dart';
 import 'package:cardflow/domain/generation/card_reason_code.dart';
 import 'package:cardflow/domain/generation/coverage/coverage_element.dart';
@@ -363,6 +364,11 @@ class DriftGenerationPlanStore {
   /// `GenerationRoundResult` не несёт fewFacts-серию и глубину попыток —
   /// явные абсолютные значения приходят в [updates] (P7.2). Статусы
   /// `exhausted`/`failed` не понижаются следующим раундом.
+  ///
+  /// [finalRound] = `false` — промежуточный чекпойнт (`saveRoundCheckpoint`):
+  /// статусы юнитов пишутся, но `generation_jobs.status` **не** переводится в
+  /// `partial`: иначе незавершённый прогон переставал бы быть резюмируемым
+  /// (`latestResumableRunId` ищет `running`). Завершение — отдельный вызов.
   Future<void> saveRound({
     required String jobId,
     required GenerationRoundResult result,
@@ -370,16 +376,136 @@ class DriftGenerationPlanStore {
     List<PlanUnitRoundUpdate> updates = const <PlanUnitRoundUpdate>[],
     String? errorCode,
     int? tokensUsed,
+    bool finalRound = true,
   }) async {
     if (jobId.isEmpty) {
       throw ArgumentError.value(jobId, 'jobId', 'Пустой id прогона');
     }
+    await _writeRoundState(
+      jobId: jobId,
+      acceptedByUnit: result.acceptedByUnit,
+      remainingQuotaByUnit: result.remainingQuotaByUnit,
+      exhaustedUnits: result.exhaustedUnits,
+      updates: updates,
+      now: now,
+    );
+    if (!finalRound) return;
+
+    final String? jobStatus = errorCode != null
+        ? GenerationJobStatus.error.wireName
+        : result.remaining == 0
+        ? GenerationJobStatus.done.wireName
+        : result.accepted > 0
+        ? GenerationJobStatus.partial.wireName
+        : null;
+    await _syncJobBestEffort(
+      jobId,
+      status: jobStatus,
+      cardsCount: result.accepted,
+      tokensUsed: tokensUsed,
+      errorCode: errorCode,
+      clearErrorCode: errorCode == null && result.accepted > 0,
+    );
+  }
+
+  /// Промежуточный чекпойнт раунда (P7.3, ADR-076).
+  ///
+  /// Пишет абсолютные статусы юнитов после волны, не трогая статус задания:
+  /// прогон остаётся `running`, пока не завершён или не отменён. Идемпотентен
+  /// (значения абсолютные, статусы `exhausted/failed` не понижаются).
+  Future<void> saveRoundCheckpoint({
+    required String jobId,
+    required RoundCheckpoint checkpoint,
+    required DateTime now,
+  }) async {
+    if (jobId.isEmpty) {
+      throw ArgumentError.value(jobId, 'jobId', 'Пустой id прогона');
+    }
+    await _writeRoundState(
+      jobId: jobId,
+      acceptedByUnit: checkpoint.acceptedByUnit,
+      remainingQuotaByUnit: checkpoint.remainingQuotaByUnit,
+      exhaustedUnits: checkpoint.exhaustedUnits,
+      updates: checkpoint.updates,
+      now: now,
+    );
+  }
+
+  /// Закрывает незавершённый прогон (P7.3, ADR-076).
+  ///
+  /// Идемпотентно: `running` → `done` (план закрыт) или `partial` (остаток),
+  /// терминальные статусы (`done/partial/error/cancelled`) не перезаписываются.
+  /// Нужен, чтобы завершённый прогон не висел в «Продолжить»: `saveRound`
+  /// пишет статус задания best-effort, а отмена/сбой метрик не должны
+  /// оставлять `running` после показа предпросмотра.
+  Future<void> markFinished({required String jobId}) async {
+    if (jobId.isEmpty) {
+      throw ArgumentError.value(jobId, 'jobId', 'Пустой id прогона');
+    }
+    try {
+      await database.transaction(() async {
+        final GenerationJobRow? job = await (database.select(
+          database.generationJobs,
+        )..where((table) => table.id.equals(jobId))).getSingleOrNull();
+        if (job == null) {
+          throw ArgumentError.value(
+            jobId,
+            'jobId',
+            'Задания нет в generation_jobs',
+          );
+        }
+        if (job.status != GenerationJobStatus.running.wireName) return;
+        final List<GenerationPlanUnitRow> units = await (database.select(
+          database.generationPlanUnits,
+        )..where((table) => table.jobId.equals(jobId))).get();
+        if (units.isEmpty) {
+          throw ArgumentError.value(
+            jobId,
+            'jobId',
+            'План прогона не открыт (openPlan не вызывался)',
+          );
+        }
+        final int planned = units.fold<int>(
+          0,
+          (int sum, GenerationPlanUnitRow row) => sum + row.quotaTarget,
+        );
+        final int accepted = await _acceptedCount(jobId);
+        await (database.update(
+          database.generationJobs,
+        )..where((table) => table.id.equals(jobId))).write(
+          GenerationJobsCompanion(
+            status: Value<String>(
+              accepted >= planned
+                  ? GenerationJobStatus.done.wireName
+                  : GenerationJobStatus.partial.wireName,
+            ),
+            cardsCount: Value<int?>(accepted),
+            errorCode: const Value<String?>(null),
+          ),
+        );
+      });
+    } on ArgumentError {
+      rethrow;
+    } on Object catch (error) {
+      throw _storageError('finish generation plan', error);
+    }
+  }
+
+  /// Общая запись статусов юнитов раунда/чекпойнта.
+  Future<void> _writeRoundState({
+    required String jobId,
+    required Map<String, int> acceptedByUnit,
+    required Map<String, int> remainingQuotaByUnit,
+    required List<String> exhaustedUnits,
+    required List<PlanUnitRoundUpdate> updates,
+    required DateTime now,
+  }) async {
     final Map<String, GenerationPlanUnitRow> planUnits =
         await _requirePlanUnits(jobId);
     for (final String unitId in <String>[
-      ...result.acceptedByUnit.keys,
-      ...result.remainingQuotaByUnit.keys,
-      ...result.exhaustedUnits,
+      ...acceptedByUnit.keys,
+      ...remainingQuotaByUnit.keys,
+      ...exhaustedUnits,
       for (final PlanUnitRoundUpdate update in updates) update.unitId,
     ]) {
       if (!planUnits.containsKey(unitId)) {
@@ -395,13 +521,13 @@ class DriftGenerationPlanStore {
           for (final PlanUnitRoundUpdate update in updates)
             update.unitId: update,
         };
-    final Set<String> exhausted = result.exhaustedUnits.toSet();
+    final Set<String> exhausted = exhaustedUnits.toSet();
 
     try {
       await database.transaction(() async {
         final int nowMs = toEpochMs(now.toUtc());
         for (final GenerationPlanUnitRow row in planUnits.values) {
-          final int? accepted = result.acceptedByUnit[row.unitId];
+          final int? accepted = acceptedByUnit[row.unitId];
           final PlanUnitRoundUpdate? update = updatesByUnit[row.unitId];
           if (accepted == null && update == null) continue;
           if (accepted != null &&
@@ -453,22 +579,6 @@ class DriftGenerationPlanStore {
     } on Object catch (error) {
       throw _storageError('save generation round', error);
     }
-
-    final String? jobStatus = errorCode != null
-        ? GenerationJobStatus.error.wireName
-        : result.remaining == 0
-        ? GenerationJobStatus.done.wireName
-        : result.accepted > 0
-        ? GenerationJobStatus.partial.wireName
-        : null;
-    await _syncJobBestEffort(
-      jobId,
-      status: jobStatus,
-      cardsCount: result.accepted,
-      tokensUsed: tokensUsed,
-      errorCode: errorCode,
-      clearErrorCode: errorCode == null && result.accepted > 0,
-    );
   }
 
   /// Фиксирует отмену прогона пользователем (P7.2, ADR-068 §7).

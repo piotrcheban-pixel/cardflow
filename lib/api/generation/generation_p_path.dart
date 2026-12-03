@@ -25,11 +25,14 @@
 /// 5. **P8** — `ImageStage` после приёмки; сбой стадии не отменяет карточки;
 /// 6. **Перемешивание** — принятые карточки перемешиваются случайным seed-ом
 ///    перед отчётом/предпросмотром; сохранение в колоду идёт из этого списка;
-/// 7. **Тайминги** — ROUTER, PLAN, GENERATION, CRITIC, IMAGES в журнале.
+/// 7. **Тайминги** — ROUTER, PLAN, GENERATION, CRITIC, IMAGES в журнале;
+/// 8. **P7** — план/покрытие/принятые карточки пишутся по ходу прогона
+///    (`DriftGenerationPlanStore`), а `resume` продолжает сохранённый прогон
+///    по снимку без парсинга документа и LLM-роутера (ADR-076).
 ///
-/// Чего здесь нет (честно, а не заглушками): P7-снимок плана для «Продолжить»
-/// (L269) и полный repair P6 (production работает drop-only, L271); отмена
-/// проверяется до/после прогона, между HTTP-запросами P4 её не проверяет.
+/// Чего здесь нет (честно, а не заглушками): полный repair P6 (production
+/// работает drop-only, L271) и возобновление prompt-only/сканов: тема и байты
+/// вложений в схеме P7 не хранятся, поэтому план для них не открывается.
 library;
 
 import 'dart:collection';
@@ -48,12 +51,14 @@ import 'package:cardflow/api/generation/unit_cards_generator.dart';
 import 'package:cardflow/api/generation/validation/card_validator.dart';
 import 'package:cardflow/api/prompts/critic_prompt.dart';
 import 'package:cardflow/api/prompts/intent_router_prompt.dart';
+import 'package:cardflow/data/generation/drift_generation_plan_store.dart';
 import 'package:cardflow/data/generation/drift_generation_run_store.dart';
 import 'package:cardflow/domain/generation/acceptance/critic_stage.dart';
 import 'package:cardflow/domain/generation/acceptance/pipeline.dart';
 import 'package:cardflow/domain/generation/acceptance/provenance_stage.dart';
 import 'package:cardflow/domain/generation/acceptance/quota_contract.dart';
 import 'package:cardflow/domain/generation/acceptance/round_loop.dart';
+import 'package:cardflow/domain/generation/acceptance/round_progress.dart';
 import 'package:cardflow/domain/generation/acceptance/round_result.dart';
 import 'package:cardflow/domain/generation/completion_verdict.dart';
 import 'package:cardflow/domain/generation/coverage/coverage_state.dart';
@@ -64,6 +69,7 @@ import 'package:cardflow/domain/generation/generation_attachment.dart';
 import 'package:cardflow/domain/generation/generation_card_limit.dart';
 import 'package:cardflow/domain/generation/generation_error.dart';
 import 'package:cardflow/domain/generation/generation_failure_reason.dart';
+import 'package:cardflow/domain/generation/generation_job.dart';
 import 'package:cardflow/domain/generation/generation_plan.dart';
 import 'package:cardflow/domain/generation/generation_report.dart';
 import 'package:cardflow/domain/generation/generation_result.dart';
@@ -72,6 +78,8 @@ import 'package:cardflow/domain/generation/images/image_stage.dart';
 import 'package:cardflow/domain/generation/images/image_stage_models.dart';
 import 'package:cardflow/domain/generation/intent_resolver.dart';
 import 'package:cardflow/domain/generation/model_capabilities.dart';
+import 'package:cardflow/domain/generation/persistence/generation_plan_snapshot.dart';
+import 'package:cardflow/domain/generation/persistence/plan_card_id.dart';
 import 'package:cardflow/domain/generation/plan/quota_planner.dart';
 import 'package:cardflow/domain/generation/plan/selected_units.dart';
 import 'package:cardflow/domain/generation/plan/unit.dart';
@@ -95,12 +103,53 @@ typedef IntentResolverFactory = IntentResolver Function(
 /// Фабрика HTTP-критика P6 под аккаунт прогона.
 typedef CardCriticFactory = CardCritic Function(ProviderAccount account);
 
+/// Материал/аккаунт, под которые создаётся генератор раундов.
+///
+/// Один тип для обычного прогона и resume: при возобновлении юниты собираются
+/// из снимка плана, парсер/роутер не участвуют.
+final class RoundGenerationScope {
+  /// Создаёт описание материала.
+  RoundGenerationScope({
+    required Map<String, Unit> units,
+    required this.account,
+    this.wishes,
+    this.attachments = const <GenerationAttachment>[],
+    this.outputTokensPerCard = kRoundDefaultOutputTokensPerCard,
+    this.promptOnly = false,
+  }) : units = Map<String, Unit>.unmodifiable(units);
+
+  /// Юниты по id (материал запросов).
+  final Map<String, Unit> units;
+
+  /// Аккаунт провайдера.
+  final ProviderAccount account;
+
+  /// Пожелания пользователя.
+  final String? wishes;
+
+  /// Вложения запуска.
+  final List<GenerationAttachment> attachments;
+
+  /// Оценка вывода карточки.
+  final int outputTokensPerCard;
+
+  /// true — материал без текста (тема/скан, одна квота).
+  final bool promptOnly;
+}
+
+/// Фабрика генератора раундов (тестовый шов production-проводки).
+typedef RoundGeneratorFactory = GenerationRoundGenerator Function(
+  RoundGenerationScope scope,
+);
+
 /// Исполнитель P-пайплайна (единственный production-путь генерации).
 class GenerationPPathRunner {
   /// Создаёт проводку; все зависимости — production-реализации слоёв.
   GenerationPPathRunner({
     required this.caller,
     required this.runStore,
+    this.planStore,
+    this.generatorFactory,
     this.imageStage,
     this.clock = const SystemClock(),
     this.planBuilder = const GenerationPlanBuilder(),
@@ -120,6 +169,14 @@ class GenerationPPathRunner {
 
   /// Журнал прогона: черновики принятых карточек и стадия.
   final DriftGenerationRunStore runStore;
+
+  /// Персистентный план P7 (ADR-068/ADR-076); `null` — без персистентности
+  /// (старые тесты проводки, prompt-only/сканы).
+  final DriftGenerationPlanStore? planStore;
+
+  /// Фабрика генератора раундов; `null` — production-генераторы по типу
+  /// материала (`UnitCardsGenerator`/`PromptOnlyCardsGenerator`).
+  final RoundGeneratorFactory? generatorFactory;
 
   /// Стадия изображений (P8); `null` — без картинок.
   final ImageStage? imageStage;
@@ -163,8 +220,7 @@ class GenerationPPathRunner {
   ///
   /// [runId] — уже открытый прогон (`generation_jobs`): открывает вызывающий
   /// слой, здесь пишутся стадия и черновики. [cancellation] проверяется до
-  /// генерации и перед стадией изображений: между HTTP-запросами P4 отмену не
-  /// проверяет (известное ограничение).
+  /// старта, между запросами/юнитами P4 и перед стадией изображений.
   Future<GenerationRunResult> run(
     GenerationRunRequest request, {
     required String runId,
@@ -182,6 +238,7 @@ class GenerationPPathRunner {
       model: request.account.modelId,
       promptVersions: _promptVersions(),
     );
+    String? planJobId;
     try {
       _throwIfCancelled(cancellation);
       _audit(
@@ -205,16 +262,18 @@ class GenerationPPathRunner {
         onProgress: onProgress,
         cancellation: cancellation,
         startedAt: startedAt,
+        onPlanOpened: (String? jobId) => planJobId = jobId,
       );
     } on GenerationException catch (error) {
-      await _markFailedBestEffort(
+      await _handleRunFailure(
         runId,
+        planJobId: planJobId,
         cancelled: error.code == GenerationErrorCode.cancelled,
         errorCode: error.code,
       );
       rethrow;
     } on Object {
-      await _markFailedBestEffort(runId, cancelled: false);
+      await _handleRunFailure(runId, planJobId: planJobId, cancelled: false);
       rethrow;
     }
   }
@@ -226,6 +285,7 @@ class GenerationPPathRunner {
     required GenerationProgressCallback? onProgress,
     required GenerationCancellation? cancellation,
     required DateTime startedAt,
+    required void Function(String? jobId) onPlanOpened,
   }) async {
     final Stopwatch routerWatch = Stopwatch()..start();
     final _SelectedMaterial material = await _selectUnits(request);
@@ -316,6 +376,18 @@ class GenerationPPathRunner {
       coverage: CoverageState.fromUnits(units.units),
     );
 
+    // P7 (ADR-076): план и покрытие регистрируются до первого запроса —
+    // принятое пишется по ходу, а незавершённый прогон можно возобновить.
+    final bool planOpened = await _openPlan(
+      runId: runId,
+      request: request,
+      units: units,
+      quotaPlan: quotaPlan,
+      coverage: quotas.coverage,
+      now: startedAt,
+    );
+    onPlanOpened(planOpened ? runId : null);
+
     final Map<String, String> unitTexts = <String, String>{
       for (final Unit unit in units.units) unit.id: unit.text,
     };
@@ -332,13 +404,14 @@ class GenerationPPathRunner {
       extraStages: <CardAcceptanceStage>[provenance],
       batchStages: <CardBatchAcceptanceStage>[?critic],
     );
-    final UnitCardsGenerator generator = UnitCardsGenerator(
-      caller: caller,
-      account: request.account,
-      units: unitsById,
-      wishes: request.wishes,
-      attachments: request.images,
-      outputTokensPerCard: outputTokensPerCard,
+    final GenerationRoundGenerator generator = _generatorFor(
+      RoundGenerationScope(
+        units: unitsById,
+        account: request.account,
+        wishes: request.wishes,
+        attachments: request.images,
+        outputTokensPerCard: outputTokensPerCard,
+      ),
     );
     final GenerationRunCardSink sink = GenerationRunCardSink(
       store: runStore,
@@ -347,6 +420,15 @@ class GenerationPPathRunner {
     );
 
     final List<GeneratedCard> accepted = <GeneratedCard>[];
+    final Map<String, GeneratedCard> acceptedById = <String, GeneratedCard>{};
+    final _PlanPersistence? persistence = planOpened
+        ? _PlanPersistence(
+            store: planStore!,
+            runId: runId,
+            clock: clock.now,
+            acceptedById: acceptedById,
+          )
+        : null;
     final GenerationRoundLoop loop = GenerationRoundLoop(
       quotas: quotas,
       generator: generator,
@@ -354,14 +436,14 @@ class GenerationPPathRunner {
       unitTexts: unitTexts,
       critic: critic,
       // P4 → persistence: принятая карточка пишется в момент принятия.
-      onAccepted: (String unitId, AcceptanceCard card) async {
-        final Unit? unit = unitsById[unitId];
+      onAccepted: (String unitId, AcceptanceCard card, String cardId) async {
         final GeneratedCard generated = _cardFromPayload(
           card,
-          unit: unit,
+          unitText: unitTexts[unitId] ?? '',
           unitId: unitId,
         );
         accepted.add(generated);
+        acceptedById[cardId] = generated;
         await sink.save(generated, batchIndex: batchOfUnit[unitId] ?? 0);
         onProgress?.call(
           GenerationProgress(
@@ -372,11 +454,32 @@ class GenerationPPathRunner {
           ),
         );
       },
+      onUnitProgress: persistence?.saveUnit,
+      onCheckpoint: persistence?.saveCheckpoint,
+      cardIdFactory: planOpened
+          ? (String unitId, int attempt, int cardIndex) => planCardId(
+              jobId: runId,
+              unitId: unitId,
+              partIndex: 0,
+              attempt: attempt,
+              cardIndex: cardIndex,
+            )
+          : null,
+      isCancelled: () => cancellation?.isCancelled ?? false,
     );
     final Stopwatch generationWatch = Stopwatch()..start();
     final GenerationRoundResult result = await loop.run();
     generationWatch.stop();
     diagnostics.criticRound(result);
+    final _GenerationStats stats = _GenerationStats.of(generator);
+    if (planOpened) {
+      await _saveRoundFinal(
+        runId,
+        result: result,
+        loop: loop,
+        planOpened: planOpened,
+      );
+    }
 
     _throwIfCancelled(cancellation);
     final Stopwatch imagesWatch = Stopwatch()..start();
@@ -404,9 +507,9 @@ class GenerationPPathRunner {
       result: result,
       quotas: quotas,
       unitsById: unitsById,
-      usage: generator.usage,
-      producedCards: generator.returnedCards,
-      producedByUnit: generator.returnedByUnit,
+      usage: stats.usage,
+      producedCards: stats.returnedCards,
+      producedByUnit: stats.returnedByUnit,
       finalCards: finalCards,
       crossUnitLeak: provenance.crossUnitLeak,
       images: images?.report,
@@ -419,6 +522,8 @@ class GenerationPPathRunner {
       chunkCount: quotas.units.length,
     );
     await _saveStageBestEffort(runId, report.stage);
+    // Завершённый прогон не должен висеть в «Продолжить» (P7.3).
+    await _finishPlanBestEffort(runId, planOpened: planOpened);
     onProgress?.call(
       GenerationProgress(
         phase: GenerationProgressPhase.receiving,
@@ -483,12 +588,15 @@ class GenerationPPathRunner {
           'вложений=${request.images.length + request.documentImages.length}',
     );
 
-    final PromptOnlyCardsGenerator generator = PromptOnlyCardsGenerator(
-      caller: caller,
-      account: request.account,
-      wishes: request.wishes,
-      attachments: request.images,
-      outputTokensPerCard: outputTokensPerCard,
+    final GenerationRoundGenerator generator = _generatorFor(
+      RoundGenerationScope(
+        units: const <String, Unit>{},
+        account: request.account,
+        wishes: request.wishes,
+        attachments: request.images,
+        outputTokensPerCard: outputTokensPerCard,
+        promptOnly: true,
+      ),
     );
     final CardAcceptancePipeline pipeline = buildStandardAcceptancePipeline(
       validator: validator,
@@ -504,10 +612,10 @@ class GenerationPPathRunner {
       generator: generator,
       pipeline: pipeline,
       unitTexts: const <String, String>{kPromptOnlyUnitId: ''},
-      onAccepted: (String unitId, AcceptanceCard card) async {
+      onAccepted: (String unitId, AcceptanceCard card, String cardId) async {
         final GeneratedCard generated = _cardFromPayload(
           card,
-          unit: null,
+          unitText: '',
           unitId: unitId,
         );
         accepted.add(generated);
@@ -521,11 +629,13 @@ class GenerationPPathRunner {
           ),
         );
       },
+      isCancelled: () => cancellation?.isCancelled ?? false,
     );
     final Stopwatch generationWatch = Stopwatch()..start();
     final GenerationRoundResult result = await loop.run();
     generationWatch.stop();
     diagnostics.criticRound(result);
+    final _GenerationStats stats = _GenerationStats.of(generator);
 
     _throwIfCancelled(cancellation);
     final Stopwatch imagesWatch = Stopwatch()..start();
@@ -552,9 +662,9 @@ class GenerationPPathRunner {
       result: result,
       quotas: quotas,
       unitsById: const <String, Unit>{},
-      usage: generator.usage,
-      producedCards: generator.returnedCards,
-      producedByUnit: generator.returnedByUnit,
+      usage: stats.usage,
+      producedCards: stats.returnedCards,
+      producedByUnit: stats.returnedByUnit,
       finalCards: finalCards,
       crossUnitLeak: 0,
       images: images?.report,
@@ -581,6 +691,446 @@ class GenerationPPathRunner {
       result: result,
       chunkCount: 1,
     );
+  }
+
+  /// Продолжает сохранённый прогон **без** парсинга документа и роутера
+  /// (P7.3, ADR-076).
+  ///
+  /// Вход — только [GenerationPlanSnapshot] из `DriftGenerationPlanStore`:
+  /// текст юнитов, квоты, покрытие и принятые карточки уже в БД. [request]
+  /// нужен для аккаунта/пожеланий/колоды; документы могут быть пустыми.
+  Future<GenerationRunResult> resume(
+    GenerationRunRequest request, {
+    required String runId,
+    GenerationProgressCallback? onProgress,
+    GenerationCancellation? cancellation,
+  }) async {
+    final DateTime startedAt = clock.now();
+    final DriftGenerationPlanStore? store = planStore;
+    if (store == null) {
+      throw StateError('Возобновление требует DriftGenerationPlanStore (P7)');
+    }
+    final GenerationPlanSnapshot? snapshot = await store.loadSnapshot(runId);
+    if (snapshot == null) {
+      throw ArgumentError.value(runId, 'runId', 'Сохранённый прогон не найден');
+    }
+    if (snapshot.status == GenerationJobStatus.cancelled) {
+      throw ArgumentError.value(
+        runId,
+        'runId',
+        'Отменённый прогон не возобновляется: отмена — решение пользователя',
+      );
+    }
+    await runStore.openRun(
+      runId: runId,
+      stage: GenerationStage.planned,
+      now: startedAt,
+      provider: request.account.id,
+      model: request.account.modelId,
+      promptVersions: _promptVersions(),
+    );
+    try {
+      _throwIfCancelled(cancellation);
+      _audit(
+        'run',
+        'Возобновление P7: принято ${snapshot.acceptedCount} из '
+            '${snapshot.plannedCards}, юнитов=${snapshot.units.length}; '
+            'документ и роутер не вызываются',
+      );
+      return await _resumeFromSnapshot(
+        request,
+        runId: runId,
+        snapshot: snapshot,
+        onProgress: onProgress,
+        cancellation: cancellation,
+        startedAt: startedAt,
+      );
+    } on GenerationException catch (error) {
+      await _handleRunFailure(
+        runId,
+        planJobId: runId,
+        cancelled: error.code == GenerationErrorCode.cancelled,
+        errorCode: error.code,
+      );
+      rethrow;
+    } on Object {
+      await _handleRunFailure(runId, planJobId: runId, cancelled: false);
+      rethrow;
+    }
+  }
+
+  /// Исполнение возобновлённого плана: снимок → P4 → P8 (только новые) → итог.
+  Future<GenerationRunResult> _resumeFromSnapshot(
+    GenerationRunRequest request, {
+    required String runId,
+    required GenerationPlanSnapshot snapshot,
+    required GenerationProgressCallback? onProgress,
+    required GenerationCancellation? cancellation,
+    required DateTime startedAt,
+  }) async {
+    final bool promptOnly =
+        snapshot.units.length == 1 &&
+        snapshot.units.single.unitId == kPromptOnlyUnitId;
+    final Map<String, Unit> unitsById = <String, Unit>{};
+    if (!promptOnly) {
+      for (final PlanUnitState saved in snapshot.units) {
+        if (saved.text.trim().isEmpty) {
+          throw GenerationException(
+            GenerationErrorCode.noMaterials,
+            details: 'Снимок плана без текста юнита ${saved.unitId}',
+          );
+        }
+        unitsById[saved.unitId] = Unit(
+          id: saved.unitId,
+          fileId: saved.fileName,
+          fileName: saved.fileName,
+          headingPath: saved.headingPath,
+          pageFrom: null,
+          pageTo: null,
+          charStart: 0,
+          charEnd: saved.text.length,
+          tokenEstimate: 0,
+          mass: 1,
+          kind: UnitKind.theory,
+          text: saved.text,
+        );
+      }
+    }
+    final Map<String, String> unitTexts = <String, String>{
+      for (final PlanUnitState saved in snapshot.units)
+        saved.unitId: promptOnly ? '' : saved.text,
+    };
+    final List<UnitQuota> unitQuotas = <UnitQuota>[
+      for (final PlanUnitState saved in snapshot.units)
+        if (saved.quotaTarget > 0)
+          UnitQuota(
+            id: saved.unitId,
+            quota: saved.quotaTarget,
+            capacityEstimate: unitsById[saved.unitId] == null
+                ? null
+                : capacityEstimateFor(unitsById[saved.unitId]!),
+          ),
+    ];
+    final GenerationQuotas quotas = GenerationQuotas(
+      plannedCards: snapshot.plannedCards,
+      units: unitQuotas,
+      coverage: snapshot.coverage,
+    );
+    final SourceProvenanceStage? provenance = promptOnly
+        ? null
+        : SourceProvenanceStage(unitTexts: unitTexts);
+    final CardCritic? criticClient = promptOnly
+        ? null
+        : criticFor?.call(request.account);
+    final CriticStage? critic = criticClient == null
+        ? null
+        : CriticStage(critic: criticClient, settings: criticSettings);
+    final CardAcceptancePipeline pipeline = buildStandardAcceptancePipeline(
+      validator: validator,
+      extraStages: <CardAcceptanceStage>[?provenance],
+      batchStages: <CardBatchAcceptanceStage>[?critic],
+    );
+    final GenerationRoundGenerator generator = _generatorFor(
+      RoundGenerationScope(
+        units: unitsById,
+        account: request.account,
+        wishes: promptOnly
+            ? (request.wishes ?? snapshot.units.single.text)
+            : request.wishes,
+        attachments: request.images,
+        outputTokensPerCard: outputTokensPerCard,
+        promptOnly: promptOnly,
+      ),
+    );
+    final GenerationRunCardSink sink = GenerationRunCardSink(
+      store: runStore,
+      runId: runId,
+      clock: clock.now,
+    );
+    final List<GeneratedCard> accepted = <GeneratedCard>[
+      for (final PlanAcceptedCard card in snapshot.acceptedCards) card.card,
+    ];
+    final int restored = accepted.length;
+    // Восстановленные карточки видны сразу: «Продолжить (N из M)» не должно
+    // обнулять счётчик до первой новой карточки.
+    onProgress?.call(
+      GenerationProgress(
+        phase: GenerationProgressPhase.receiving,
+        cards: List<GeneratedCard>.unmodifiable(accepted),
+        requestedCards: quotas.plannedCards,
+        imagesPending: imageStage != null,
+      ),
+    );
+    final Map<String, GeneratedCard> acceptedById = <String, GeneratedCard>{};
+    final _PlanPersistence persistence = _PlanPersistence(
+      store: planStore!,
+      runId: runId,
+      clock: clock.now,
+      acceptedById: acceptedById,
+    );
+    final Stopwatch generationWatch = Stopwatch()..start();
+    final GenerationRoundLoop loop = GenerationRoundLoop.fromSnapshot(
+      snapshot: snapshot,
+      generator: generator,
+      pipeline: pipeline,
+      critic: critic,
+      unitTexts: unitTexts,
+      onAccepted: (String unitId, AcceptanceCard card, String cardId) async {
+        final GeneratedCard generated = _cardFromPayload(
+          card,
+          unitText: unitTexts[unitId] ?? '',
+          unitId: unitId,
+        );
+        accepted.add(generated);
+        acceptedById[cardId] = generated;
+        final int batchIndex = snapshot.units.indexWhere(
+          (PlanUnitState unit) => unit.unitId == unitId,
+        );
+        await sink.save(generated, batchIndex: batchIndex < 0 ? 0 : batchIndex);
+        onProgress?.call(
+          GenerationProgress(
+            phase: GenerationProgressPhase.receiving,
+            cards: List<GeneratedCard>.unmodifiable(accepted),
+            requestedCards: quotas.plannedCards,
+            imagesPending: imageStage != null,
+          ),
+        );
+      },
+      onUnitProgress: persistence.saveUnit,
+      onCheckpoint: persistence.saveCheckpoint,
+      cardIdFactory: (String unitId, int attempt, int cardIndex) => planCardId(
+        jobId: runId,
+        unitId: unitId,
+        partIndex: 0,
+        attempt: attempt,
+        cardIndex: cardIndex,
+      ),
+      isCancelled: () => cancellation?.isCancelled ?? false,
+    );
+    final GenerationRoundResult result = await loop.resume(snapshot);
+    generationWatch.stop();
+    diagnostics.criticRound(result);
+    final _GenerationStats stats = _GenerationStats.of(generator);
+    await _saveRoundFinal(runId, result: result, loop: loop, planOpened: true);
+
+    _throwIfCancelled(cancellation);
+    final List<GeneratedCard> newlyAccepted = accepted.sublist(restored);
+    final Stopwatch imagesWatch = Stopwatch()..start();
+    ImageStageOutcome? images;
+    if (newlyAccepted.isNotEmpty) {
+      images = await _runImageStage(runId, newlyAccepted, request.account);
+    }
+    imagesWatch.stop();
+    final List<GeneratedCard> newFinal = images?.cards ?? newlyAccepted;
+    if (images != null) await _updateDraftImages(newFinal, sink);
+    final List<GeneratedCard> finalCards = shuffleCards(<GeneratedCard>[
+      ...accepted.sublist(0, restored),
+      ...newFinal,
+    ], _random);
+
+    _logTimings(
+      router: 0,
+      plan: 0,
+      generation: generationWatch.elapsedMilliseconds,
+      critic: critic?.elapsed.inMilliseconds ?? 0,
+      images: imagesWatch.elapsedMilliseconds,
+    );
+    final GenerationReport report = _reportOf(
+      result: result,
+      quotas: quotas,
+      unitsById: unitsById,
+      usage: stats.usage,
+      producedCards: stats.returnedCards,
+      producedByUnit: stats.returnedByUnit,
+      finalCards: finalCards,
+      crossUnitLeak: provenance?.crossUnitLeak ?? 0,
+      images: images?.report,
+      startedAt: startedAt,
+    );
+    await _saveJobMetricsBestEffort(
+      runId: runId,
+      report: report,
+      files: _fileNamesFromSnapshot(snapshot),
+      chunkCount: quotas.units.length,
+    );
+    await _saveStageBestEffort(runId, report.stage);
+    await _finishPlanBestEffort(runId, planOpened: true);
+    onProgress?.call(
+      GenerationProgress(
+        phase: GenerationProgressPhase.receiving,
+        cards: finalCards,
+        requestedCards: report.requested,
+      ),
+    );
+    return _buildRunResult(
+      runId: runId,
+      report: report,
+      cards: finalCards,
+      result: result,
+      chunkCount: quotas.units.length,
+      crossUnitLeak: provenance?.crossUnitLeak ?? 0,
+      excerptNotInUnitDropped: provenance?.excerptNotInUnitDropped ?? 0,
+    );
+  }
+
+  /// Генератор раундов по типу материала (тестовый шов — фабрика).
+  GenerationRoundGenerator _generatorFor(RoundGenerationScope scope) {
+    final RoundGeneratorFactory? factory = generatorFactory;
+    if (factory != null) return factory(scope);
+    if (scope.promptOnly) {
+      return PromptOnlyCardsGenerator(
+        caller: caller,
+        account: scope.account,
+        wishes: scope.wishes,
+        attachments: scope.attachments,
+        outputTokensPerCard: scope.outputTokensPerCard,
+      );
+    }
+    return UnitCardsGenerator(
+      caller: caller,
+      account: scope.account,
+      units: scope.units,
+      wishes: scope.wishes,
+      attachments: scope.attachments,
+      outputTokensPerCard: scope.outputTokensPerCard,
+    );
+  }
+
+  /// Регистрирует план и покрытие P7 до первого запроса.
+  Future<bool> _openPlan({
+    required String runId,
+    required GenerationRunRequest request,
+    required SelectedUnits units,
+    required QuotaPlan quotaPlan,
+    required CoverageState coverage,
+    required DateTime now,
+  }) async {
+    final DriftGenerationPlanStore? store = planStore;
+    if (store == null) return false;
+    await store.openPlan(
+      jobId: runId,
+      units: units,
+      quotas: quotaPlan,
+      coverage: coverage,
+      now: now,
+      provider: request.account.id,
+      model: request.account.modelId,
+    );
+    return true;
+  }
+
+  /// Финальные статусы P7. Best effort: карточки/предпросмотр важнее метаданных.
+  Future<void> _saveRoundFinal(
+    String runId, {
+    required GenerationRoundResult result,
+    required GenerationRoundLoop loop,
+    required bool planOpened,
+  }) async {
+    if (!planOpened) return;
+    try {
+      await planStore!.saveRound(
+        jobId: runId,
+        result: result,
+        updates: loop.planUnitUpdates,
+        now: clock.now(),
+      );
+    } on Object catch (error) {
+      _audit(
+        'run',
+        'не удалось сохранить итог раунда P7: ${_describeError(error)}',
+        level: GenerationAuditLevel.warning,
+      );
+    }
+  }
+
+  /// Закрывает прогон, чтобы он не висел в «Продолжить».
+  Future<void> _finishPlanBestEffort(
+    String runId, {
+    required bool planOpened,
+  }) async {
+    if (!planOpened) return;
+    try {
+      await planStore!.markFinished(jobId: runId);
+    } on Object catch (error) {
+      _audit(
+        'run',
+        'не удалось закрыть план P7: ${_describeError(error)}',
+        level: GenerationAuditLevel.warning,
+      );
+    }
+  }
+
+  /// Ошибка прогона: отмена закрывает план, а падение оставляет его
+  /// возобновляемым (`running`), если остались незакрытые юниты.
+  ///
+  /// Терминальный план (`done/partial/error/cancelled`) не перезаписывается:
+  /// поздняя отмена/ошибка после финального `saveRound` не должна превращать
+  /// завершённый прогон в отменённый или сбойный.
+  Future<void> _handleRunFailure(
+    String runId, {
+    required String? planJobId,
+    required bool cancelled,
+    GenerationErrorCode? errorCode,
+  }) async {
+    if (planJobId != null) {
+      final GenerationPlanSnapshot? snapshot = await _loadSnapshotMuted(
+        planJobId,
+      );
+      if (snapshot != null && snapshot.status != GenerationJobStatus.running) {
+        _audit(
+          'run',
+          'План P7 уже закрыт (${snapshot.status.wireName}): статус задания '
+              'не перезаписывается ошибкой/отменой',
+          level: GenerationAuditLevel.warning,
+        );
+        return;
+      }
+      if (cancelled) {
+        try {
+          await planStore!.markCancelled(jobId: planJobId);
+        } on Object {
+          // Отмена не маскирует исходную ошибку; статус мог уже закрыться.
+        }
+        await _markFailedBestEffort(
+          runId,
+          cancelled: true,
+          errorCode: errorCode,
+        );
+        return;
+      }
+      if (snapshot != null && snapshot.isResumable) {
+        _audit(
+          'run',
+          'Сбой оставляет прогон возобновляемым: job=$planJobId остаётся '
+              'running (ошибка: ${errorCode?.name ?? 'неизвестна'})',
+          level: GenerationAuditLevel.warning,
+        );
+        return;
+      }
+    }
+    await _markFailedBestEffort(
+      runId,
+      cancelled: cancelled,
+      errorCode: errorCode,
+    );
+  }
+
+  /// Снимок плана без исключения: диагностика сбоя не должна падать.
+  Future<GenerationPlanSnapshot?> _loadSnapshotMuted(String jobId) async {
+    try {
+      return await planStore!.loadSnapshot(jobId);
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Имена файлов снимка для `generation_jobs.files_json` после resume.
+  static List<String> _fileNamesFromSnapshot(GenerationPlanSnapshot snapshot) {
+    final LinkedHashSet<String> names = LinkedHashSet<String>();
+    for (final PlanUnitState unit in snapshot.units) {
+      if (unit.fileName.trim().isNotEmpty) names.add(unit.fileName);
+    }
+    return List<String>.unmodifiable(names);
   }
 
   /// Записывает событие в видимый журнал (release-диагностика, ADR-073).
@@ -794,13 +1344,13 @@ class GenerationPPathRunner {
   /// «тихо потерянная карточка».
   GeneratedCard _cardFromPayload(
     AcceptanceCard card, {
-    required Unit? unit,
+    required String unitText,
     required String unitId,
   }) {
     final CardValidationOutcome outcome = contentValidator
         .validateResponseWithRejects(<String, Object?>{
           'cards': <Object?>[card.payload],
-        }, sourceText: unit?.text ?? '');
+        }, sourceText: unitText);
     if (outcome.cards.isEmpty) {
       throw StateError(
         'Карточка юнита $unitId прошла приёмку, но не нормализуется '
@@ -1064,6 +1614,83 @@ class GenerationPPathRunner {
       // Сбой журнала не должен подменять причину сбоя генерации.
     }
   }
+}
+
+/// Адаптер прогресса P4 → `DriftGenerationPlanStore` (P7.3, ADR-076).
+///
+/// Карточки ищутся по стабильному id, который цикл отдал в `onAccepted`:
+/// сохранять второй раз payload нельзя — контентные правила уже применены.
+final class _PlanPersistence {
+  _PlanPersistence({
+    required this.store,
+    required this.runId,
+    required this.clock,
+    required this.acceptedById,
+  });
+
+  final DriftGenerationPlanStore store;
+  final String runId;
+  final DateTime Function() clock;
+  final Map<String, GeneratedCard> acceptedById;
+
+  Future<void> saveUnit(UnitRoundProgress progress) async {
+    final List<GeneratedCard> cards = <GeneratedCard>[
+      for (final String cardId in progress.cardIds)
+        acceptedById[cardId] ??
+            (throw StateError(
+              'Карточка плана $cardId не была принята через onAccepted',
+            )),
+    ];
+    await store.saveAccepted(
+      jobId: runId,
+      unitId: progress.unitId,
+      partIndex: progress.partIndex,
+      attempt: progress.attempt,
+      cards: cards,
+      coverageUpdates: progress.coverageUpdates,
+      rejections: progress.rejections,
+      now: clock(),
+    );
+  }
+
+  Future<void> saveCheckpoint(RoundCheckpoint checkpoint) {
+    return store.saveRoundCheckpoint(
+      jobId: runId,
+      checkpoint: checkpoint,
+      now: clock(),
+    );
+  }
+}
+
+/// Счётчики production-генератора для отчёта (фабрика может их не иметь).
+final class _GenerationStats {
+  const _GenerationStats({
+    this.usage,
+    this.returnedCards = 0,
+    this.returnedByUnit = const <String, int>{},
+  });
+
+  factory _GenerationStats.of(GenerationRoundGenerator generator) {
+    if (generator is UnitCardsGenerator) {
+      return _GenerationStats(
+        usage: generator.usage,
+        returnedCards: generator.returnedCards,
+        returnedByUnit: generator.returnedByUnit,
+      );
+    }
+    if (generator is PromptOnlyCardsGenerator) {
+      return _GenerationStats(
+        usage: generator.usage,
+        returnedCards: generator.returnedCards,
+        returnedByUnit: generator.returnedByUnit,
+      );
+    }
+    return const _GenerationStats();
+  }
+
+  final TokenUsage? usage;
+  final int returnedCards;
+  final Map<String, int> returnedByUnit;
 }
 
 /// Выбранный материал прогона: юниты и документы для оценки плана.

@@ -1112,6 +1112,42 @@
   "@generationCancelled": {
     "description": "Сообщение после отмены генерации."
   },
+  "generationResumeTitle": "Есть незавершённая генерация",
+  "@generationResumeTitle": {
+    "description": "P7.3 (ADR-076): заголовок баннера «Продолжить» на экране генерации."
+  },
+  "generationResumeProgress": "Готово карточек: {accepted} из {planned}",
+  "@generationResumeProgress": {
+    "description": "P7.3 (ADR-076): сколько принято в сохранённом прогоне.",
+    "placeholders": {
+      "accepted": {
+        "type": "int"
+      },
+      "planned": {
+        "type": "int"
+      }
+    }
+  },
+  "generationResumeContinue": "Продолжить ({accepted} из {planned})",
+  "@generationResumeContinue": {
+    "description": "P7.3 (ADR-076): действие баннера — возобновить прогон без парсинга.",
+    "placeholders": {
+      "accepted": {
+        "type": "int"
+      },
+      "planned": {
+        "type": "int"
+      }
+    }
+  },
+  "generationResumeRestart": "Начать заново",
+  "@generationResumeRestart": {
+    "description": "P7.3 (ADR-076): действие баннера — отменить сохранённый прогон."
+  },
+  "generationResumeRestartStopped": "Старый прогон отменён. Прикрепите материалы и запустите генерацию заново",
+  "@generationResumeRestartStopped": {
+    "description": "P7.3 (ADR-076): после «Начать заново» без материалов в форме."
+  },
   "generationErrorNoMaterials": "Нет материалов для генерации: прикрепите файл или напишите тему",
   "@generationErrorNoMaterials": {
     "description": "Генерация: после парсинга нет текста (новый код noMaterials, ADR-015)."

@@ -33,6 +33,7 @@ import 'package:cardflow/data/db/app_database.dart';
 import 'package:cardflow/data/decks/drift_deck_repository.dart';
 import 'package:cardflow/data/generation/drift_generation_card_store.dart';
 import 'package:cardflow/data/generation/drift_generation_job_repository.dart';
+import 'package:cardflow/data/generation/drift_generation_plan_store.dart';
 import 'package:cardflow/data/generation/drift_generation_run_store.dart';
 import 'package:cardflow/data/generation/generation_audit_file.dart';
 import 'package:cardflow/data/generation/drift_generation_settings_store.dart';
@@ -489,9 +490,20 @@ final matchBestStoreProvider = Provider<MatchBestStore>((ref) {
   return DriftMatchBestStore(ref.watch(appDatabaseProvider));
 });
 
+/// Персистентный план прогона P7 (ADR-068/ADR-076).
+///
+/// Один экземпляр на приложение: P-проводка пишет прогресс, раннер читает
+/// «Продолжить» и отменяет сохранённый прогон.
+final generationPlanStoreProvider = Provider<DriftGenerationPlanStore>((ref) {
+  return DriftGenerationPlanStore(ref.watch(appDatabaseProvider));
+});
+
 /// Оркестратор генерации: единственный P-путь (без выбора «новый/прежний»).
 final generationRunnerProvider = Provider<GenerationRunner>((ref) {
-  return PPathGenerationRunner(path: ref.watch(generationPPathProvider));
+  return PPathGenerationRunner(
+    path: ref.watch(generationPPathProvider),
+    planStore: ref.watch(generationPlanStoreProvider),
+  );
 });
 
 /// P-проводка генерации: план P1/P2 → цикл P4 → приёмка P5/P6 → изображения
@@ -521,6 +533,9 @@ final generationPPathProvider = Provider<GenerationPPathRunner>((ref) {
     // A8.4, лестница совместимости ADR-021, диагностика.
     caller: ref.watch(cardGenerationServiceProvider),
     runStore: DriftGenerationRunStore(database),
+    // P7: план/покрытие/принятые карточки пишутся по ходу прогона; тот же
+    // store читает баннер «Продолжить» (ADR-076).
+    planStore: ref.watch(generationPlanStoreProvider),
     imageStage: imageStage,
     // LLM-роутер пожеланий: один короткий запрос перед планом. При сбое
     // P-путь сам уходит в regex fallback — приложение работает без сети.

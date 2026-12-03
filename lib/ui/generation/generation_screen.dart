@@ -159,12 +159,16 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
   GenerationProgress? _progress;
   int? _actualTokens;
 
+  /// Сохранённый прогон для баннера «Продолжить» (P7.3, ADR-076).
+  GenerationResumeInfo? _resumable;
+
   @override
   void initState() {
     super.initState();
     _wishesController.addListener(_onWishesChanged);
     _cardCountController.addListener(_onWishesChanged);
     _loadProviderConfig();
+    unawaited(_loadResumable());
   }
 
   @override
@@ -220,6 +224,23 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
         _loading = false;
         _configError = true;
       });
+    }
+  }
+
+  /// Читает сохранённый прогон для баннера «Продолжить» (P7.3, ADR-076).
+  ///
+  /// Ошибка чтения не блокирует экран: баннер — дополнительная возможность,
+  /// а не условие генерации. Во время прогона баннер не обновляется, чтобы не
+  /// мигать поверх прогресса.
+  Future<void> _loadResumable() async {
+    try {
+      final GenerationResumeInfo? info = await ref
+          .read(generationRunnerProvider)
+          .resumableRun();
+      if (!mounted || _generating) return;
+      setState(() => _resumable = info);
+    } on Object {
+      // Экран работает и без сохранённого плана; сообщение покажет resume.
     }
   }
 
@@ -779,18 +800,55 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
       targetDeckId: widget.deckId,
     );
 
+    // Новый прогон — это отказ от сохранённого: иначе старый план навсегда
+    // останется в «Продолжить» (P7.3, ADR-076).
+    await _discardResumableForNewRun();
+    await _executeGeneration(request);
+  }
+
+  /// Отменяет сохранённый прогон перед запуском нового (P7.3).
+  Future<void> _discardResumableForNewRun() async {
+    final GenerationResumeInfo? stale = _resumable;
+    if (stale == null) return;
+    try {
+      await ref.read(generationRunnerProvider).cancelRun(stale.jobId);
+    } on Object {
+      // Метаданные старого прогона не должны отменять новый запуск.
+    }
+    if (mounted) setState(() => _resumable = null);
+  }
+
+  /// Единый запуск/продолжение: прогресс, отмена и разбор исхода.
+  ///
+  /// [resumeJobId] задан — прогон продолжается по снимку плана: P-путь не
+  /// парсит документ и не вызывает LLM-роутер повторно (P7.3).
+  Future<void> _executeGeneration(
+    GenerationRunRequest request, {
+    String? resumeJobId,
+  }) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final GenerationRunner runner = ref.read(generationRunnerProvider);
     final GenerationAuditLog audit = ref.read(generationAuditLogProvider);
+    final ProviderAccount account = request.account;
     final ModelCapabilities auditCapabilities = resolveModelCapabilities(
       account,
     );
-    audit.add(
-      stage: 'run',
-      message:
-          'Старт генерации: путь=P (единственный), '
-          'файлов=${documents.length}, пожелания="'
-          '${redactedDiagnosticText(wishes, maxLength: 240)}"',
-    );
+    if (resumeJobId == null) {
+      audit.add(
+        stage: 'run',
+        message:
+            'Старт генерации: путь=P (единственный), '
+            'файлов=${request.documents.length}, пожелания="'
+            '${redactedDiagnosticText(request.wishes ?? '', maxLength: 240)}"',
+      );
+    } else {
+      audit.add(
+        stage: 'run',
+        message:
+            'Продолжение P7: job=$resumeJobId, документ и роутер не '
+            'вызываются повторно',
+      );
+    }
     audit.add(
       stage: 'provider',
       message:
@@ -809,13 +867,22 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
       _actualTokens = null;
     });
     try {
-      final GenerationRunResult result = await runner.run(
-        request,
-        onProgress: (GenerationProgress progress) {
-          if (mounted) setState(() => _progress = progress);
-        },
-        cancellation: cancellation,
-      );
+      final GenerationRunResult result = resumeJobId == null
+          ? await runner.run(
+              request,
+              onProgress: (GenerationProgress progress) {
+                if (mounted) setState(() => _progress = progress);
+              },
+              cancellation: cancellation,
+            )
+          : await runner.resume(
+              resumeJobId,
+              request,
+              onProgress: (GenerationProgress progress) {
+                if (mounted) setState(() => _progress = progress);
+              },
+              cancellation: cancellation,
+            );
       if (!mounted) return;
       setState(() {
         _generating = false;
@@ -929,8 +996,78 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
           _generating = false;
           _cancellation = null;
         });
+        // Сбой мог оставить прогон возобновляемым — баннер обновляется.
+        unawaited(_loadResumable());
       }
     }
+  }
+
+  /// Продолжает сохранённый прогон (кнопка «Продолжить (N из M)»).
+  Future<void> _resumeGeneration() async {
+    final GenerationResumeInfo? info = _resumable;
+    if (info == null || _generating) return;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    if (_anyParsing) {
+      showAppMessage(context, l10n.generationFilesParsing);
+      return;
+    }
+    if (_providerNeedsKey) {
+      showAppMessage(context, l10n.generationKeyMissing);
+      return;
+    }
+    final ProviderAccount? account = _requestAccount;
+    if (account == null || !account.isConfigured) {
+      showAppMessage(context, l10n.generationErrorProviderNotConfigured);
+      return;
+    }
+    final String wishes = _wishesController.text.trim();
+    final GenerationRunRequest request = GenerationRunRequest(
+      // Документ не нужен: материал уже в снимке плана. Поля формы передаются
+      // только для предпросмотра (имя колоды/пожелания) и аккаунта.
+      documents: _parsedDocuments,
+      images: _attachments,
+      documentImages: _scanDocumentImages,
+      account: account,
+      deckName: widget.deckId == null ? _resumeDeckName(l10n, info) : '',
+      wishes: wishes.isEmpty ? null : wishes,
+      requestedCards: _requestedCards,
+      targetDeckId: widget.deckId,
+    );
+    await _executeGeneration(request, resumeJobId: info.jobId);
+  }
+
+  /// Имя колоды для продолжения: поле формы → файл снимка → тема → дефолт.
+  String _resumeDeckName(AppLocalizations l10n, GenerationResumeInfo info) {
+    final String typed = _deckNameController.text.trim();
+    if (typed.isNotEmpty) return typed;
+    final String? suggested = info.suggestedDeckName?.trim();
+    if (suggested != null && suggested.isNotEmpty) return suggested;
+    final String topic = deckNameFromWishes(_wishesController.text);
+    if (topic.isNotEmpty) return topic;
+    return l10n.generationDeckDefaultName;
+  }
+
+  /// «Начать заново»: отменить сохранённый прогон и запустить новый.
+  Future<void> _restartResumable() async {
+    final GenerationResumeInfo? info = _resumable;
+    if (info == null || _generating) return;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    try {
+      await ref.read(generationRunnerProvider).cancelRun(info.jobId);
+    } on Object catch (error) {
+      if (!mounted) return;
+      showAppMessage(context, generationErrorMessage(l10n, error));
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _resumable = null);
+    if (_hasContent || _hasWishes) {
+      await _generate();
+      return;
+    }
+    // После перезапуска приложения формы пусты: отменять прогон можно, а
+    // начинать новый — только с материалами (никакой мёртвой кнопки).
+    showAppMessage(context, l10n.generationResumeRestartStopped);
   }
 
   /// Диалог «пожелание не понято»: единственный выход — уточнить формулировку.
@@ -1815,6 +1952,16 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
                   title: l10n.generationPageTitle,
                   subtitle: Text(l10n.generationSubtitle),
                 ),
+                if (_resumable
+                    case final GenerationResumeInfo info) ...<Widget>[
+                  const SizedBox(height: AppSpacing.md),
+                  _ResumeBanner(
+                    info: info,
+                    enabled: !_generating,
+                    onContinue: _resumeGeneration,
+                    onRestart: _restartResumable,
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.xl),
                 _GenSectionLabel(
                   label: l10n.generationSectionMaterials,
@@ -2062,6 +2209,95 @@ class _GenSectionLabel extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// Баннер сохранённого прогона «Продолжить (N из M)» / «Начать заново» (P7.3).
+class _ResumeBanner extends StatelessWidget {
+  const _ResumeBanner({
+    required this.info,
+    required this.enabled,
+    required this.onContinue,
+    required this.onRestart,
+  });
+
+  final GenerationResumeInfo info;
+  final bool enabled;
+  final Future<void> Function() onContinue;
+  final Future<void> Function() onRestart;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = theme.colorScheme;
+    return Container(
+      key: const ValueKey<String>('generation-resume-banner'),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: scheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(AppRadii.input),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Icon(
+                Icons.restore_rounded,
+                size: AppSizes.icon,
+                color: scheme.onSecondaryContainer,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Text(
+                  l10n.generationResumeTitle,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: scheme.onSecondaryContainer,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xxs),
+          Text(
+            l10n.generationResumeProgress(
+              info.acceptedCards,
+              info.plannedCards,
+            ),
+            key: const ValueKey<String>('generation-resume-progress'),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: scheme.onSecondaryContainer,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          // Действия переносятся, а не сжимаются: длинная подпись «Продолжить
+          // (N из M)» на узком экране не должна обрезаться.
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            alignment: WrapAlignment.end,
+            children: <Widget>[
+              TextButton(
+                key: const ValueKey<String>('generation-resume-restart'),
+                onPressed: enabled ? onRestart : null,
+                child: Text(l10n.generationResumeRestart),
+              ),
+              FilledButton(
+                key: const ValueKey<String>('generation-resume-continue'),
+                onPressed: enabled ? onContinue : null,
+                child: Text(
+                  l10n.generationResumeContinue(
+                    info.acceptedCards,
+                    info.plannedCards,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

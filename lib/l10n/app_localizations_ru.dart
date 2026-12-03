@@ -909,6 +909,26 @@ class AppLocalizationsRu extends AppLocalizations {
   String get generationCancelled => 'Генерация отменена';
 
   @override
+  String get generationResumeTitle => 'Есть незавершённая генерация';
+
+  @override
+  String generationResumeProgress(int accepted, int planned) {
+    return 'Готово карточек: $accepted из $planned';
+  }
+
+  @override
+  String generationResumeContinue(int accepted, int planned) {
+    return 'Продолжить ($accepted из $planned)';
+  }
+
+  @override
+  String get generationResumeRestart => 'Начать заново';
+
+  @override
+  String get generationResumeRestartStopped =>
+      'Старый прогон отменён. Прикрепите материалы и запустите генерацию заново';
+
+  @override
   String get generationErrorNoMaterials =>
       'Нет материалов для генерации: прикрепите файл или напишите тему';
 

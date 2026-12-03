@@ -13,10 +13,13 @@ import 'package:cardflow/domain/generation/acceptance/critic_stage.dart';
 import 'package:cardflow/domain/generation/acceptance/pipeline.dart';
 import 'package:cardflow/domain/generation/acceptance/quota_contract.dart';
 import 'package:cardflow/domain/generation/acceptance/quota_ledger.dart';
+import 'package:cardflow/domain/generation/acceptance/round_progress.dart';
 import 'package:cardflow/domain/generation/acceptance/round_result.dart';
 import 'package:cardflow/domain/generation/card_reason_code.dart';
+import 'package:cardflow/domain/generation/coverage/coverage_element.dart';
 import 'package:cardflow/domain/generation/coverage/coverage_prompt.dart';
 import 'package:cardflow/domain/generation/coverage/coverage_state.dart';
+import 'package:cardflow/domain/generation/generation_error.dart';
 import 'package:cardflow/domain/generation/generation_job.dart';
 import 'package:cardflow/domain/generation/persistence/generation_plan_snapshot.dart';
 import 'package:cardflow/domain/generation/persistence/plan_unit_round_update.dart';
@@ -179,12 +182,40 @@ abstract interface class GenerationRoundGenerator {
 ///
 /// Вызывается в момент принятия, а не после цикла: падение процесса на
 /// следующей волне не должно терять уже принятое. [unitId] — unit, для
-/// которого отправлен запрос; карточка — сырой payload, прошедший все стадии.
-/// Запись асинхронна (черновик на диск/в БД), поэтому цикл ждёт её: без этого
-/// «принято» в отчёте опережало бы фактическую запись.
+/// которого отправлен запрос; карточка — сырой payload, прошедший все стадии;
+/// [cardId] — стабильный id `planCardId` (P7), если циклу задан
+/// `cardIdFactory`. Запись асинхронна (черновик на диск/в БД), поэтому цикл
+/// ждёт её: без этого «принято» в отчёте опережало бы фактическую запись.
 typedef RoundAcceptedSink = Future<void> Function(
   String unitId,
   AcceptanceCard card,
+  String cardId,
+);
+
+/// Приёмник прогресса юнита (P4 → `DriftGenerationPlanStore.saveAccepted`).
+///
+/// Вызывается после обработки **всего ответа** юнита: карточки, изменившееся
+/// покрытие и отказы пишутся одной транзакцией store. Если сохранение упало,
+/// ошибка доходит до вызывающего — тихая потеря принятого недопустима.
+typedef RoundUnitProgressSink = Future<void> Function(
+  UnitRoundProgress progress,
+);
+
+/// Приёмник чекпойнта раунда (P4 → `saveRoundCheckpoint`).
+///
+/// Вызывается после каждой внешней волны; значения абсолютные, поэтому
+/// повтор идемпотентен.
+typedef RoundCheckpointSink = Future<void> Function(RoundCheckpoint checkpoint);
+
+/// Фабрика стабильных id карточек плана: `(unitId, attempt, cardIndex)`.
+///
+/// Задаётся P-проводкой (`planCardId(jobId: …)`), чтобы покрытие и карточки
+/// ссылались на одни и те же id. `null` — синтетические `accepted#N` (старые
+/// тесты и цикл без персистентности).
+typedef PlanCardIdFactory = String Function(
+  String unitId,
+  int attempt,
+  int cardIndex,
 );
 
 /// Исполнитель плана квот.
@@ -197,6 +228,10 @@ final class GenerationRoundLoop {
     Map<String, String> unitTexts = const <String, String>{},
     this.critic,
     this.onAccepted,
+    this.onUnitProgress,
+    this.onCheckpoint,
+    this.cardIdFactory,
+    this.isCancelled,
   }) : _unitTexts = Map<String, String>.of(unitTexts);
 
   /// Восстанавливает цикл по снимку плана (P7.2, ADR-068 §7).
@@ -211,6 +246,10 @@ final class GenerationRoundLoop {
     CriticStage? critic,
     Map<String, String> unitTexts = const <String, String>{},
     RoundAcceptedSink? onAccepted,
+    RoundUnitProgressSink? onUnitProgress,
+    RoundCheckpointSink? onCheckpoint,
+    PlanCardIdFactory? cardIdFactory,
+    bool Function()? isCancelled,
   }) {
     return GenerationRoundLoop(
       quotas: GenerationQuotas(
@@ -230,6 +269,10 @@ final class GenerationRoundLoop {
       },
       critic: critic,
       onAccepted: onAccepted,
+      onUnitProgress: onUnitProgress,
+      onCheckpoint: onCheckpoint,
+      cardIdFactory: cardIdFactory,
+      isCancelled: isCancelled,
     );
   }
 
@@ -278,6 +321,30 @@ final class GenerationRoundLoop {
   /// Нужен production-проводке (P4 → `CardSink`): принятое пишется по ходу, а
   /// не после цикла. На `resume` не вызывается — принятое уже в снимке.
   final RoundAcceptedSink? onAccepted;
+
+  /// Приёмник прогресса юнита (P7, ADR-076); `null` — персистентности нет.
+  final RoundUnitProgressSink? onUnitProgress;
+
+  /// Приёмник чекпойнта раунда (P7, ADR-076); `null` — персистентности нет.
+  final RoundCheckpointSink? onCheckpoint;
+
+  /// Фабрика стабильных id карточек плана; `null` — синтетические `accepted#N`.
+  final PlanCardIdFactory? cardIdFactory;
+
+  /// Проверка отмены пользователем между запросами/юнитами.
+  ///
+  /// P-проводка передаёт сюда флаг `GenerationCancellation`: отмена больше не
+  /// ждёт конца волны, а прерывает цикл до следующего запроса.
+  final bool Function()? isCancelled;
+
+  /// Немедленная отмена: `GenerationException(cancelled)` до следующего шага.
+  void _throwIfCancelled() {
+    if (!(isCancelled?.call() ?? false)) return;
+    throw const GenerationException(
+      GenerationErrorCode.cancelled,
+      details: 'прогон отменён пользователем',
+    );
+  }
 
   /// Состояние последнего [run]/[resume] — источник [planUnitUpdates].
   _RunState? _lastState;
@@ -329,6 +396,7 @@ final class GenerationRoundLoop {
   /// закрытый план даёт no-op результат без вызовов генератора.
   Future<GenerationRoundResult> resume(GenerationPlanSnapshot snapshot) async {
     _validateResume(snapshot);
+    _throwIfCancelled();
     critic?.reset();
     for (final PlanUnitState unit in snapshot.units) {
       _unitTexts.putIfAbsent(unit.unitId, () => unit.text);
@@ -355,6 +423,11 @@ final class GenerationRoundLoop {
   List<PlanUnitRoundUpdate> get planUnitUpdates {
     final _RunState? state = _lastState;
     if (state == null) return const <PlanUnitRoundUpdate>[];
+    return _updatesOf(state);
+  }
+
+  /// Абсолютные значения юнитов для чекпойнта/сохранения раунда.
+  List<PlanUnitRoundUpdate> _updatesOf(_RunState state) {
     return <PlanUnitRoundUpdate>[
       for (final UnitQuota unit in quotas.units)
         PlanUnitRoundUpdate(
@@ -370,6 +443,7 @@ final class GenerationRoundLoop {
     var stop = RoundStopReason.done;
 
     while (true) {
+      _throwIfCancelled();
       final int remaining = quotas.plannedCards - state.accepted;
       if (remaining <= 0) {
         stop = RoundStopReason.done;
@@ -755,6 +829,34 @@ final class GenerationRoundLoop {
         httpCalls: state.httpCalls - waveHttpCalls,
       ),
     );
+    await _emitCheckpoint(state);
+  }
+
+  /// Сохраняет статусы плана после волны (P7, ADR-076).
+  ///
+  /// Точка вызова — конец волны, а не каждого запроса: квоты/статусы юнитов
+  /// уже записаны `saveAccepted` по ходу, здесь добавляются абсолютные
+  /// `attempt/fewFactsStreak/topUpAttempts` и исчерпание.
+  Future<void> _emitCheckpoint(_RunState state) async {
+    final RoundCheckpointSink? sink = onCheckpoint;
+    if (sink == null) return;
+    await sink(
+      RoundCheckpoint(
+        planned: quotas.plannedCards,
+        accepted: state.accepted,
+        round: state.rounds + 1,
+        acceptedByUnit: <String, int>{
+          for (final UnitQuota unit in quotas.units)
+            unit.id: state.acceptedByUnit[unit.id] ?? 0,
+        },
+        remainingQuotaByUnit: Map<String, int>.of(state.ledger.remainingByUnit),
+        exhaustedUnits: <String>[
+          for (final UnitQuota unit in quotas.units)
+            if (state.exhausted.contains(unit.id)) unit.id,
+        ],
+        updates: _updatesOf(state),
+      ),
+    );
   }
 
   Future<RoundReply> _call(
@@ -763,6 +865,7 @@ final class GenerationRoundLoop {
     required Map<String, int> allocation,
     required bool expanded,
   }) async {
+    _throwIfCancelled();
     final List<UnitCardRequest> units = <UnitCardRequest>[
       for (final MapEntry<String, int> entry in allocation.entries)
         UnitCardRequest(
@@ -809,6 +912,8 @@ final class GenerationRoundLoop {
     final bool criticEnabled =
         critic?.settings.isEnabledFor(quotas.plannedCards) ?? false;
     for (final MapEntry<String, int> entry in allocation.entries) {
+      // Отмена проверяется до следующего запроса/волны, а не здесь: ответ уже
+      // получен локально, и принятые из него карточки не должны теряться.
       final String unitId = entry.key;
       final int requested = entry.value;
       final UnitReply? unitReply = reply.replyFor(unitId);
@@ -818,6 +923,13 @@ final class GenerationRoundLoop {
         acceptedByUnit[unitId] = 0;
         continue;
       }
+      // P7: до обработки запоминаем покрытие/отказы, чтобы сохранить только
+      // изменившееся после приёма карточек этого ответа.
+      final Map<String, CoverageElement> elementsBefore = _elementsById(
+        state.coverage,
+      );
+      final int rejectionsBefore = state.coverage.rejections.length;
+      final List<String> acceptedIds = <String>[];
       // P5: unit, для которого отправлен запрос, назначает приложение, а не
       // модель. Значение из payload (`source_unit_id`) не читается.
       final List<AcceptanceCard> contextual = <AcceptanceCard>[
@@ -868,7 +980,7 @@ final class GenerationRoundLoop {
         state.deterministicAccepted++;
         final CardVerdict verdict = evaluation.verdict;
         if (verdict.isAccepted) {
-          await _acceptCard(state, unitId: unitId, card: card);
+          acceptedIds.add(await _acceptCard(state, unitId: unitId, card: card));
           acceptedHere++;
           continue;
         }
@@ -896,25 +1008,81 @@ final class GenerationRoundLoop {
         );
       }
       acceptedByUnit[unitId] = acceptedHere;
+      await _emitUnitProgress(
+        state,
+        unitId: unitId,
+        attempt: state.attemptByUnit[unitId] ?? 1,
+        acceptedIds: acceptedIds,
+        elementsBefore: elementsBefore,
+        rejectionsBefore: rejectionsBefore,
+      );
     }
     return acceptedByUnit;
   }
 
-  Future<void> _acceptCard(
+  /// Записывает стабильный id карточки и возвращает его.
+  Future<String> _acceptCard(
     _RunState state, {
     required String unitId,
     required AcceptanceCard card,
   }) async {
+    final int attempt = state.attemptByUnit[unitId] ?? 1;
+    final String attemptKey = '$unitId\u0000$attempt';
+    final int cardIndex = state.cardIndexInAttempt[attemptKey] ?? 0;
+    state.cardIndexInAttempt[attemptKey] = cardIndex + 1;
+    final String cardId =
+        cardIdFactory?.call(unitId, attempt, cardIndex) ??
+        'accepted#${state.accepted}';
     state.ledger = state.ledger.recordAccepted(unitId);
     state.accepted++;
     state.segmentAccepted++;
     state.acceptedByUnit[unitId] = (state.acceptedByUnit[unitId] ?? 0) + 1;
     state.coverage = state.coverage.acceptCard(
-      cardId: 'accepted#${state.accepted}',
+      cardId: cardId,
       front: card.front,
       back: card.back,
     );
-    await onAccepted?.call(unitId, card);
+    await onAccepted?.call(unitId, card, cardId);
+    return cardId;
+  }
+
+  /// Элементы покрытия по id (для сравнения «до/после» ответа юнита).
+  static Map<String, CoverageElement> _elementsById(CoverageState coverage) {
+    return <String, CoverageElement>{
+      for (final CoverageElement element in coverage.elements)
+        element.id: element,
+    };
+  }
+
+  /// Отдаёт персистентности изменившееся покрытие/отказы и id карточек.
+  Future<void> _emitUnitProgress(
+    _RunState state, {
+    required String unitId,
+    required int attempt,
+    required List<String> acceptedIds,
+    required Map<String, CoverageElement> elementsBefore,
+    required int rejectionsBefore,
+  }) async {
+    final RoundUnitProgressSink? sink = onUnitProgress;
+    if (sink == null) return;
+    final List<CoverageElement> changed = <CoverageElement>[
+      for (final CoverageElement element in state.coverage.elements)
+        if (elementsBefore[element.id] != element) element,
+    ];
+    final List<CoverageRejection> rejections =
+        state.coverage.rejections.length > rejectionsBefore
+        ? state.coverage.rejections.sublist(rejectionsBefore)
+        : const <CoverageRejection>[];
+    final UnitRoundProgress progress = UnitRoundProgress(
+      unitId: unitId,
+      partIndex: 0,
+      attempt: attempt,
+      cardIds: acceptedIds,
+      coverageUpdates: changed,
+      rejections: rejections,
+    );
+    if (progress.isEmpty) return;
+    await sink(progress);
   }
 
   /// Раунд починки: не более одного запроса за волну (P6).
@@ -962,6 +1130,7 @@ final class GenerationRoundLoop {
       state.attemptByUnit[unit.unitId] = unit.attempt;
     }
 
+    _throwIfCancelled();
     state.generatorCalls++;
     state.repairRequests++;
     state.repairCards += entries.length;
@@ -969,8 +1138,14 @@ final class GenerationRoundLoop {
     state.httpCalls += reply.httpCalls;
 
     for (final MapEntry<String, List<_FixEntry>> unit in byUnit.entries) {
+      // Ответ починки уже получен: принятые карточки сохраняются до отмены.
       final String unitId = unit.key;
       final List<_FixEntry> fixes = unit.value;
+      final Map<String, CoverageElement> elementsBefore = _elementsById(
+        state.coverage,
+      );
+      final int rejectionsBefore = state.coverage.rejections.length;
+      final List<String> acceptedIds = <String>[];
       final UnitReply? unitReply = reply.replyFor(unitId);
       final List<AcceptanceCard> repaired = <AcceptanceCard>[
         for (final AcceptanceCard card
@@ -1019,13 +1194,23 @@ final class GenerationRoundLoop {
             state.repairDropped++;
             continue;
           }
-          await _acceptCard(state, unitId: unitId, card: fix.card);
+          acceptedIds.add(
+            await _acceptCard(state, unitId: unitId, card: fix.card),
+          );
           state.repairAccepted++;
         }
       }
       for (var index = repairedCount; index < fixes.length; index++) {
         _recordRepairDrop(state, unitId: unitId, fix: fixes[index]);
       }
+      await _emitUnitProgress(
+        state,
+        unitId: unitId,
+        attempt: state.attemptByUnit[unitId] ?? 1,
+        acceptedIds: acceptedIds,
+        elementsBefore: elementsBefore,
+        rejectionsBefore: rejectionsBefore,
+      );
     }
   }
 
@@ -1210,6 +1395,13 @@ final class _RunState {
 
   /// Номер последнего запроса юнита (1-based) для `generation_plan_units.attempt`.
   final Map<String, int> attemptByUnit = <String, int>{};
+
+  /// Сколько карточек уже принято для пары `(unitId, attempt)`.
+  ///
+  /// Ключ — `unitId\u0000attempt`: `planCardId` требует индекс карточки в
+  /// ответе попытки, а после resume новый запрос начинается с `attempt + 1`,
+  /// поэтому счётчик не пересекается с сохранёнными карточками.
+  final Map<String, int> cardIndexInAttempt = <String, int>{};
 
   /// Сколько доборов (topUp/redistribution) пришлось на юнит.
   final Map<String, int> topUpAttempts = <String, int>{};
