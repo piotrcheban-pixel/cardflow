@@ -38,7 +38,12 @@ test tool integration_test` — **0 changed** (867 файлов); покрыти
 (31 577/34 989)**, порог 80 % пройден. Сборки: Android APK
 `build/release-1.0.9/cardflow-1.0.9-android.apk` (103,3 МБ), Windows ZIP
 `build/release-1.0.9/cardflow-1.0.9-windows.zip` (21,8 МБ; внутри `cardflow.exe`
-FileVersion 1.0.9+10 и `ЧТО-НОВОГО-1.0.9.txt`). Push не выполнялся.
+FileVersion 1.0.9+10 и `ЧТО-НОВОГО-1.0.9.txt`).
+**Синхронизация и CI:** финальный коммит кода — **`e3ababa`** (push в
+`origin/main`); CI — **9/9 success**
+([run 47033993440](https://github.com/piotrcheban-pixel/cardflow/actions/runs/47033993440)):
+format+analyze (ubuntu), test (ubuntu/windows/macos), build (linux/windows/
+macos/android/ios) — все job'ы зелёные. Итерация полностью закрыта.
 
 **2026-12-03 (1.0.8: единственный P-путь, shuffle, скорость, ADR-075):**
 полировка после production-интеграции P0–P9 — три задачи владельца.
