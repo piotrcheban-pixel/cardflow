@@ -1,5 +1,45 @@
 # STATE — текущее состояние CardFlow
 
+**2026-12-03 (1.0.9: P7 в production — сохранение по ходу и «Продолжить», ADR-076):**
+финализация P7 по owner-note. Доменная логика (`DriftGenerationPlanStore`,
+`GenerationPlanSnapshot`, `GenerationRoundLoop.resume`, `markCancelled`) уже
+существовала test-only; итерация подключила её к реальному UI и P-пути.
+1. **Персистентность по ходу.** `GenerationPPathRunner` после P1/P2 и до P4
+   вызывает `openPlan`; `GenerationRoundLoop` получил `cardIdFactory`
+   (`planCardId`), `onUnitProgress` (карточки + изменившееся покрытие +
+   rejections) и `onCheckpoint` (абсолютные статусы юнита). П-проводка
+   переводит их в `saveAccepted` (одна транзакция) и `saveRoundCheckpoint`;
+   `saveRound(finalRound:)` не закрывает job промежуточно. `markFinished`
+   гарантирует `done/partial` после успеха/предпросмотра.
+2. **Resume без парсинга и роутера.** `PPathGenerationRunner` получил контракт
+   `resumableRun`/`resume`/`cancelRun`; `GenerationPPathRunner.resume` строит
+   юниты из `PlanUnitState`, исполняет `GenerationRoundLoop.fromSnapshot` +
+   `resume`, P8 — только для новых карточек, старые входят в результат/отчёт.
+   `attempt` продолжается со `snapshot.attempt + 1`; стабильные id не дают
+   дублей.
+3. **Отмена и сбой.** Отмена проверяется до старта, между запросами P4/починки
+   и перед P8; полученный ответ обрабатывается до проверки, принятое не
+   теряется. Отмена → `markCancelled`; сбой с незакрытым планом оставляет job
+   `running` (следующий вход показывает «Продолжить»); завершённый прогон
+   закрывается `done/partial`.
+4. **UI.** Экран генерации читает `resumableRun()` и показывает баннер
+   «Продолжить (N из M)»/«Начать заново» (ключи
+   `generation-resume-banner/continue/restart`), после прогона перечитывает
+   статус; запуск новой генерации отменяет старый план. Кнопка «Отмена» —
+   прежняя, теперь доходит до цикла и `markCancelled`.
+5. **Документы и границы.** ADR-076 (решение, границы, тесты), ADR-068
+   актуализирован; L269/L270 закрыты, новые ограничения — L289 (prompt-only/
+   сканы не резюмируются), L290 (картинки восстановленных карточек), L291
+   (пожелания/имя колоды не персистятся); L272 остаётся. AGENTS.md обновлён.
+Версия — **1.0.9+10**. Гейты: `fvm flutter test --no-pub --exclude-tags
+golden,live` — **3693 passed + 1 skipped, exit 0**; `fvm flutter analyze
+--no-pub` — **No issues found!**; `fvm dart format --set-exit-if-changed lib
+test tool integration_test` — **0 changed** (867 файлов); покрытие — **90,2 %
+(31 577/34 989)**, порог 80 % пройден. Сборки: Android APK
+`build/release-1.0.9/cardflow-1.0.9-android.apk` (103,3 МБ), Windows ZIP
+`build/release-1.0.9/cardflow-1.0.9-windows.zip` (21,8 МБ; внутри `cardflow.exe`
+FileVersion 1.0.9+10 и `ЧТО-НОВОГО-1.0.9.txt`). Push не выполнялся.
+
 **2026-12-03 (1.0.8: единственный P-путь, shuffle, скорость, ADR-075):**
 полировка после production-интеграции P0–P9 — три задачи владельца.
 1. **Cleanup (самый большой дифф, −21 323 строки):** удалены legacy

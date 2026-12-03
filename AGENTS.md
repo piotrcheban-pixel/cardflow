@@ -242,8 +242,10 @@ CardFlow — кроссплатформенное нативное Flutter-пр�
   v3 — пометки Dedup `card_drafts.is_duplicate_of` + `dedup_level` для L219;
   v4 — персистентный план P7: `generation_plan_units`, `generation_coverage_elements`,
   `generation_cards`, `generation_coverage_rejections`, владелец строк —
-  `generation_jobs`; resume-логика — P7.2 (`GenerationRoundLoop.resume`,
-  ADR-068 §7), отмена — `markCancelled`, UI «Продолжить» — L270);
+  `generation_jobs`; **P7.3 (ADR-076)** — production-проводка: `openPlan` до P4,
+  `onUnitProgress`/`onCheckpoint` → `saveAccepted`/`saveRoundCheckpoint`,
+  финальный `saveRound` + `markFinished`, `resume` по снимку без парсинга/роутера,
+  отмена — `markCancelled`, UI-баннер «Продолжить (N из M)»);
   `generation_jobs` — по-прежнему живое
   совместимое представление для UI (поля не удаляются и синхронизируются).
   Миграция 1 → 2 — `onUpgrade` в `app_database.dart` (`createTable` **и**
@@ -263,7 +265,9 @@ CardFlow — кроссплатформенное нативное Flutter-пр�
   `generated_card_json.dart` (v1 — без изображений; v2 — локальные пути
   изображений `image-staging/…` и `image_strategy`, строгий разбор; байты
   изображений в БД не
-  пишутся). К конвейеру/UI не подключено до S9.
+  пишутся). P7-снимок пишется production-путём, `resume` и баннер «Продолжить»
+  подключены (ADR-076); prompt-only/сканы не резюмируются (L289), пожелания/имя
+  колоды не персистятся (L291), изображения восстановленных карточек — L290.
   **Prompt-only и диагностика (ADR-024, TASK 02B-FINAL):** файлы необязательны — без вложений, но с темой
   план строит `PromptOnlyPlanner` (`ChunkKind.promptOnly`, `GenerationMode.promptOnly`) без фиктивных
   `ContentUnit`; сервис шлёт пустой `<materials>`, тема — в `<wishes>`; большие заказы делятся на
