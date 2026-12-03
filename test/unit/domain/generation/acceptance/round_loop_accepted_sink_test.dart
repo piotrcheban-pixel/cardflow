@@ -22,9 +22,10 @@ void main() {
       generator: generator,
       pipeline: buildStandardAcceptancePipeline(),
       unitTexts: <String, String>{'u': 'Материал юнита.'},
-      onAccepted: (String unitId, AcceptanceCard card) async {
+      onAccepted: (String unitId, AcceptanceCard card, String cardId) async {
         accepted.add('$unitId:${card.front}');
         acceptedDuringGenerate.add(generator.requests.length);
+        expect(cardId, isNotEmpty);
       },
     );
 
@@ -48,7 +49,7 @@ void main() {
         ),
         generator: _Generator(1),
         pipeline: buildStandardAcceptancePipeline(),
-        onAccepted: (String unitId, AcceptanceCard card) async {
+        onAccepted: (String unitId, AcceptanceCard card, String cardId) async {
           throw StateError('журнал недоступен');
         },
       );

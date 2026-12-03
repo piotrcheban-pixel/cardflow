@@ -8,6 +8,7 @@ import 'package:cardflow/api/generation/generation_p_path.dart';
 import 'package:cardflow/api/generation/generation_runner.dart';
 import 'package:cardflow/api/generation/payload_card_caller.dart';
 import 'package:cardflow/data/db/app_database.dart';
+import 'package:cardflow/data/generation/drift_generation_plan_store.dart';
 import 'package:cardflow/data/generation/drift_generation_run_store.dart';
 import 'package:cardflow/domain/generation/generated_card.dart';
 import 'package:cardflow/domain/generation/generation_attachment.dart';
@@ -40,13 +41,18 @@ void main() {
     GenerationAuditLog? audit,
     String Function()? jobId,
   }) {
+    final DriftGenerationPlanStore planStore = DriftGenerationPlanStore(
+      database,
+    );
     return PPathGenerationRunner(
       path: GenerationPPathRunner(
         caller: caller,
         runStore: DriftGenerationRunStore(database),
+        planStore: planStore,
         clock: const _FixedClock(),
         audit: audit,
       ),
+      planStore: planStore,
       jobIdFactory: jobId ?? () => 'run-p-${caller.calls}',
     );
   }

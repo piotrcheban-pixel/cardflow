@@ -629,6 +629,27 @@ class FakeGenerationRunner implements GenerationRunner {
   /// Последний предыдущий результат для retry.
   GenerationRunResult? lastPrevious;
 
+  /// Незавершённый прогон, который увидит экран («Продолжить»).
+  GenerationResumeInfo? resumeInfo;
+
+  /// Результат `resume`; по умолчанию — [result].
+  GenerationRunResult? resumeResult;
+
+  /// Сколько раз вызывали `resumableRun`.
+  int resumableCalls = 0;
+
+  /// Сколько раз вызывали `resume`.
+  int resumeCalls = 0;
+
+  /// Сколько раз вызывали `cancelRun`.
+  int cancelCalls = 0;
+
+  /// jobId, переданный в `resume`.
+  String? resumedJobId;
+
+  /// jobId, переданный в `cancelRun`.
+  String? cancelledJobId;
+
   @override
   Future<GenerationRunResult> run(
     GenerationRunRequest request, {
@@ -644,6 +665,36 @@ class FakeGenerationRunner implements GenerationRunner {
     final waiting = pending;
     if (waiting != null) return waiting.future;
     return result!;
+  }
+
+  @override
+  Future<GenerationResumeInfo?> resumableRun() async {
+    resumableCalls++;
+    return resumeInfo;
+  }
+
+  @override
+  Future<GenerationRunResult> resume(
+    String jobId,
+    GenerationRunRequest request, {
+    GenerationProgressCallback? onProgress,
+    GenerationCancellation? cancellation,
+  }) async {
+    resumeCalls++;
+    resumedJobId = jobId;
+    lastRequest = request;
+    lastProgress = onProgress;
+    lastCancellation = cancellation;
+    final failure = error;
+    if (failure != null) throw failure;
+    return resumeResult ?? result!;
+  }
+
+  @override
+  Future<void> cancelRun(String jobId) async {
+    cancelCalls++;
+    cancelledJobId = jobId;
+    resumeInfo = null;
   }
 
   @override

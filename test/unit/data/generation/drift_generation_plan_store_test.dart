@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cardflow/data/db/app_database.dart';
 import 'package:cardflow/data/generation/drift_generation_plan_store.dart';
 import 'package:cardflow/domain/cards/card.dart';
+import 'package:cardflow/domain/generation/acceptance/round_progress.dart';
 import 'package:cardflow/domain/generation/acceptance/round_result.dart';
 import 'package:cardflow/domain/generation/card_reason_code.dart';
 import 'package:cardflow/domain/generation/coverage/coverage_element.dart';
@@ -1004,6 +1005,153 @@ void main() {
           ],
           now: fixedNow,
         ),
+        throwsArgumentError,
+      );
+    });
+  });
+
+  group('чекпойнт и закрытие прогона P7.3', () {
+    test(
+      'saveRoundCheckpoint пишет статусы, но оставляет job running',
+      () async {
+        await openDefaultPlan();
+        await store.saveRoundCheckpoint(
+          jobId: jobId,
+          checkpoint: RoundCheckpoint(
+            planned: 10,
+            accepted: 4,
+            round: 1,
+            acceptedByUnit: const <String, int>{
+              'unit:a': 3,
+              'unit:b': 1,
+              'unit:c': 0,
+            },
+            remainingQuotaByUnit: const <String, int>{
+              'unit:a': 3,
+              'unit:b': 3,
+              'unit:c': 0,
+            },
+            exhaustedUnits: const <String>[],
+            updates: const <PlanUnitRoundUpdate>[
+              PlanUnitRoundUpdate(
+                unitId: 'unit:a',
+                attempt: 2,
+                fewFactsStreak: 0,
+                topUpAttempts: 1,
+              ),
+            ],
+          ),
+          now: fixedNow,
+        );
+
+        final GenerationPlanUnitRow unitA = (await planUnitRow('unit:a'))!;
+        expect(unitA.quotaDone, 3);
+        expect(unitA.status, PlanUnitStatus.inProgress.wireName);
+        expect(unitA.attempt, 2);
+        expect(unitA.topUpAttempts, 1);
+
+        final GenerationJobRow job = await (db.select(
+          db.generationJobs,
+        )..where((table) => table.id.equals(jobId))).getSingle();
+        expect(
+          job.status,
+          GenerationJobStatus.running.wireName,
+          reason: 'промежуточный чекпойнт не превращает прогон в partial',
+        );
+        expect(await store.latestResumableRunId(), jobId);
+      },
+    );
+
+    test('saveRound(finalRound: false) не закрывает задание', () async {
+      await openDefaultPlan();
+      await store.saveRound(
+        jobId: jobId,
+        result: roundResult(
+          accepted: 4,
+          acceptedByUnit: const <String, int>{
+            'unit:a': 3,
+            'unit:b': 1,
+            'unit:c': 0,
+          },
+          remainingQuota: const <String, int>{
+            'unit:a': 3,
+            'unit:b': 3,
+            'unit:c': 0,
+          },
+        ),
+        now: fixedNow,
+        finalRound: false,
+      );
+
+      final GenerationJobRow job = await (db.select(
+        db.generationJobs,
+      )..where((table) => table.id.equals(jobId))).getSingle();
+      expect(job.status, GenerationJobStatus.running.wireName);
+      expect((await planUnitRow('unit:a'))!.quotaDone, 3);
+    });
+
+    test('markFinished закрывает running как partial, идемпотентно', () async {
+      await openDefaultPlan();
+      await store.saveAccepted(
+        jobId: jobId,
+        unitId: 'unit:a',
+        partIndex: 0,
+        attempt: 1,
+        cards: <GeneratedCard>[card('Вопрос 1'), card('Вопрос два')],
+        now: fixedNow,
+      );
+
+      await store.markFinished(jobId: jobId);
+      GenerationJobRow job = await (db.select(
+        db.generationJobs,
+      )..where((table) => table.id.equals(jobId))).getSingle();
+      expect(job.status, GenerationJobStatus.partial.wireName);
+      expect(job.cardsCount, 2);
+      expect(
+        await store.latestResumableRunId(),
+        isNull,
+        reason: 'завершённый прогон не висит в «Продолжить»',
+      );
+
+      await store.markFinished(jobId: jobId);
+      job = await (db.select(
+        db.generationJobs,
+      )..where((table) => table.id.equals(jobId))).getSingle();
+      expect(job.status, GenerationJobStatus.partial.wireName);
+    });
+
+    test('markFinished закрывает полный план как done', () async {
+      await openDefaultPlan();
+      await store.saveAccepted(
+        jobId: jobId,
+        unitId: 'unit:a',
+        partIndex: 0,
+        attempt: 1,
+        cards: <GeneratedCard>[
+          for (var index = 0; index < 6; index++) card('Вопрос A$index'),
+        ],
+        now: fixedNow,
+      );
+      await store.saveAccepted(
+        jobId: jobId,
+        unitId: 'unit:b',
+        partIndex: 0,
+        attempt: 1,
+        cards: <GeneratedCard>[
+          for (var index = 0; index < 4; index++) card('Вопрос B$index'),
+        ],
+        now: fixedNow,
+      );
+
+      await store.markFinished(jobId: jobId);
+      final GenerationJobRow job = await (db.select(
+        db.generationJobs,
+      )..where((table) => table.id.equals(jobId))).getSingle();
+      expect(job.status, GenerationJobStatus.done.wireName);
+      expect(job.cardsCount, 10);
+
+      await expectLater(
+        store.markFinished(jobId: 'no-such-job'),
         throwsArgumentError,
       );
     });

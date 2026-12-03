@@ -35,6 +35,7 @@ import 'package:cardflow/data/cards/drift_card_repository.dart';
 import 'package:cardflow/data/cards/media_garbage_collector.dart';
 import 'package:cardflow/data/db/app_database.dart';
 import 'package:cardflow/data/generation/drift_generation_card_store.dart';
+import 'package:cardflow/data/generation/drift_generation_plan_store.dart';
 import 'package:cardflow/data/generation/drift_generation_run_store.dart';
 import 'package:cardflow/data/generation/image_stage_store.dart';
 import 'package:cardflow/data/transfer/media_store.dart';
@@ -152,12 +153,17 @@ void main() {
         database,
         mediaStore: mediaStore,
       );
+      final DriftGenerationPlanStore planStore = DriftGenerationPlanStore(
+        database,
+      );
       final PPathGenerationRunner runner = PPathGenerationRunner(
         path: GenerationPPathRunner(
           caller: service,
           runStore: DriftGenerationRunStore(database),
+          planStore: planStore,
           imageStage: imageStage,
         ),
+        planStore: planStore,
         jobIdFactory: () => 'live-p9-run-1',
       );
 
