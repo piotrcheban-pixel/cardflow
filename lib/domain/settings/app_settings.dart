@@ -5,8 +5,6 @@
 /// нормализуются в допустимые диапазоны, неверные типы отвергаются.
 library;
 
-import 'package:cardflow/domain/generation/generation_path.dart';
-
 /// Тема приложения (A6.6, «Внешний вид»).
 enum AppThemePreference {
   /// Следовать системной теме.
@@ -69,7 +67,6 @@ class AppSettings {
     this.learningSteps = defaultLearningSteps,
     this.dailyNewLimit = 20,
     this.dailyReviewLimit = 200,
-    this.generationPathMode = GenerationPathMode.v3,
   });
 
   /// Версия контракта JSON.
@@ -141,16 +138,6 @@ class AppSettings {
   /// Дневной лимит повторных карточек (0 — без лимита).
   final int dailyReviewLimit;
 
-  /// Режим выбора пути генерации (TASK «Срез 17», часть 2, п. 11, ADR-054;
-  /// финальная интеграция P-пайплайна — 2026-12-02).
-  ///
-  /// Здесь был булев флаг `generationPipelineV3`: он перекладывал инженерное
-  /// решение на пользователя. Теперь путь — режим ([selectGenerationPath]):
-  /// production-путь по умолчанию — **P-пайплайн** (`v3`); `legacy` — ручной
-  /// откат; `auto` при неопределённом пороге N* тоже даёт v3. Старый JSON с
-  /// `generation_pipeline_v3` читается как соответствующий режим (см. [fromJson]).
-  final GenerationPathMode generationPathMode;
-
   /// Сериализация в `app_settings.value_json`.
   Map<String, Object?> toJson() => <String, Object?>{
     'version': version,
@@ -167,7 +154,6 @@ class AppSettings {
     ],
     'daily_new_limit': dailyNewLimit,
     'daily_review_limit': dailyReviewLimit,
-    'generation_path_mode': generationPathMode.wireName,
   };
 
   /// Разбирает JSON; неизвестные ключи игнорируются (ADR-019 §1).
@@ -217,29 +203,7 @@ class AppSettings {
         0,
         maxDailyLimit,
       ),
-      generationPathMode: _generationPathMode(json),
     );
-  }
-
-  /// Режим пути генерации с обратной совместимостью (срез 17, ADR-054).
-  ///
-  /// 1. Новый ключ `generation_path_mode` — если он есть и валиден;
-  /// 2. иначе старый `generation_pipeline_v3`: `true` → [GenerationPathMode.v3],
-  ///    `false` → [GenerationPathMode.legacy] (ровно то поведение, что было);
-  /// 3. иначе — [GenerationPathMode.auto] (обратная совместимость: при
-  ///    неопределённом пороге `auto` тоже даёт P-пайплайн).
-  static GenerationPathMode _generationPathMode(Map<String, Object?> json) {
-    final Object? wire = json['generation_path_mode'];
-    if (wire is String) {
-      for (final GenerationPathMode mode in GenerationPathMode.values) {
-        if (mode.wireName == wire) return mode;
-      }
-    }
-    final Object? legacyFlag = json['generation_pipeline_v3'];
-    if (legacyFlag is bool) {
-      return legacyFlag ? GenerationPathMode.v3 : GenerationPathMode.legacy;
-    }
-    return AppSettings.defaults.generationPathMode;
   }
 
   /// Копия с заменой полей.
@@ -255,7 +219,6 @@ class AppSettings {
     List<Duration>? learningSteps,
     int? dailyNewLimit,
     int? dailyReviewLimit,
-    GenerationPathMode? generationPathMode,
   }) {
     return AppSettings(
       theme: theme ?? this.theme,
@@ -287,7 +250,6 @@ class AppSettings {
         0,
         maxDailyLimit,
       ),
-      generationPathMode: generationPathMode ?? this.generationPathMode,
     );
   }
 
@@ -394,8 +356,7 @@ class AppSettings {
       other.desiredRetention == desiredRetention &&
       _stepsEqual(other.learningSteps) &&
       other.dailyNewLimit == dailyNewLimit &&
-      other.dailyReviewLimit == dailyReviewLimit &&
-      other.generationPathMode == generationPathMode;
+      other.dailyReviewLimit == dailyReviewLimit;
 
   bool _stepsEqual(List<Duration> other) {
     if (other.length != learningSteps.length) return false;
@@ -418,7 +379,6 @@ class AppSettings {
     Object.hashAll(learningSteps),
     dailyNewLimit,
     dailyReviewLimit,
-    generationPathMode,
   );
 
   @override

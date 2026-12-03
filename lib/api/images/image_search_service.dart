@@ -35,7 +35,7 @@ class ImageSearchService implements CardImageFinder {
   /// Wikimedia/Wikipedia не хватало — при 44 карточках бюджет операции
   /// (90 с) исчерпывался на первых десятках запросов, и остальные карточки
   /// сохранялись без картинки. Провайдеру — 10 с, на карточку — 30 с;
-  /// общий бюджет операции увеличен отдельно (`GenerationPipeline`).
+  /// общий бюджет операции увеличен отдельно (P-проводка).
   ImageSearchService({
     required this.dio,
     required this.providers,

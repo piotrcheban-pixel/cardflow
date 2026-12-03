@@ -37,7 +37,6 @@ void main() {
     final GenerationPPathRunner runner = GenerationPPathRunner(
       caller: caller,
       runStore: DriftGenerationRunStore(database),
-      importer: (String runId, String? deckId, String deckName) async => 0,
       clock: const _FixedClock(),
       audit: audit,
     );
@@ -48,7 +47,11 @@ void main() {
         _request(cards: 10),
         runId: 'run-shuffle-$run',
       );
-      expect(result.cards, hasLength(10), reason: 'ни одна карточка не теряется');
+      expect(
+        result.cards,
+        hasLength(10),
+        reason: 'ни одна карточка не теряется',
+      );
       orders.add(<String>[
         for (final GeneratedCard card in result.cards) card.front,
       ]);
@@ -88,9 +91,7 @@ GenerationRunRequest _request({required int cards}) {
         format: DocumentFormat.txt,
         fileName: 'тема.txt',
         text: text,
-        sections: <ParsedSection>[
-          ParsedSection(start: 0, end: text.length),
-        ],
+        sections: <ParsedSection>[ParsedSection(start: 0, end: text.length)],
       ),
     ],
     account: testProviderAccount(modelId: 'deepseek-chat'),

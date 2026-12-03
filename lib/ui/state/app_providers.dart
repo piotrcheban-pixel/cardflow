@@ -7,9 +7,8 @@ import 'package:cardflow/api/generation/api_key_verifier.dart';
 import 'package:cardflow/api/generation/card_generation_service.dart';
 import 'package:cardflow/api/generation/generation_audit.dart';
 import 'package:cardflow/api/generation/generation_diagnostics.dart';
-import 'package:cardflow/api/generation/generation_pipeline.dart';
-import 'package:cardflow/api/generation/generation_v3_path.dart';
-import 'package:cardflow/api/generation/request_token_counter.dart';
+import 'package:cardflow/api/generation/generation_p_path.dart';
+import 'package:cardflow/api/generation/generation_runner.dart';
 import 'package:cardflow/api/http/generation_http_client.dart';
 import 'package:cardflow/api/http/redacting_log_interceptor.dart';
 import 'package:cardflow/api/http/retry_policy.dart';
@@ -37,9 +36,7 @@ import 'package:cardflow/data/generation/drift_generation_job_repository.dart';
 import 'package:cardflow/data/generation/drift_generation_run_store.dart';
 import 'package:cardflow/data/generation/generation_audit_file.dart';
 import 'package:cardflow/data/generation/drift_generation_settings_store.dart';
-import 'package:cardflow/data/generation/drift_knowledge_map_cache.dart';
 import 'package:cardflow/data/generation/image_stage_store.dart';
-import 'package:cardflow/domain/generation/generation_path.dart';
 import 'package:cardflow/domain/generation/images/image_stage.dart';
 import 'package:cardflow/domain/generation/model_capability_cache.dart';
 import 'package:cardflow/domain/generation/token_calibration.dart';
@@ -59,7 +56,6 @@ import 'package:cardflow/data/transfer/drift_deck_transfer_service.dart';
 import 'package:cardflow/data/transfer/file_picker_gateway.dart';
 import 'package:cardflow/data/transfer/media_store.dart';
 import 'package:cardflow/data/transfer/zip_deck_archive_codec.dart';
-import 'package:cardflow/domain/cards/card.dart';
 import 'package:cardflow/domain/cards/card_media.dart';
 import 'package:cardflow/domain/cards/card_media_repository.dart';
 import 'package:cardflow/domain/cards/card_repository.dart';
@@ -72,7 +68,6 @@ import 'package:cardflow/domain/generation/generation_job.dart';
 import 'package:cardflow/domain/generation/generation_settings_store.dart';
 import 'package:cardflow/domain/generation/provider_account.dart';
 import 'package:cardflow/domain/generation/provider_accounts_store.dart';
-import 'package:cardflow/domain/generation/validation/semantic_matcher.dart';
 import 'package:cardflow/domain/review/daily_usage_repository.dart';
 import 'package:cardflow/domain/review/practice_repository.dart';
 import 'package:cardflow/domain/review/review_repository.dart';
@@ -494,66 +489,20 @@ final matchBestStoreProvider = Provider<MatchBestStore>((ref) {
   return DriftMatchBestStore(ref.watch(appDatabaseProvider));
 });
 
-/// Пайплайн генерации: чанкинг, вызовы, прогресс/отмена, дедупликация.
-///
-/// Путь выбирает **функция от материала** (TASK «Срез 17», п. 11, ADR-054):
-/// `generationPathDecisionProvider` переводит режим настройки (`auto`/`v3`/
-/// `legacy`) в решение; `auto` при неопределённом пороге N* честно остаётся на
-/// legacy. Выключенный v3 — прежнее поведение без изменений.
+/// Оркестратор генерации: единственный P-путь (без выбора «новый/прежний»).
 final generationRunnerProvider = Provider<GenerationRunner>((ref) {
-  final ApiKeyStore keyStore = ref.watch(apiKeyStoreProvider);
-  final GenerationPathDecision path = ref.watch(generationPathDecisionProvider);
-  return GenerationPipeline(
-    caller: ref.watch(cardGenerationServiceProvider),
-    // Нативный подсчёт входа: только Anthropic/Gemini (ADR-040 §3.5.1).
-    tokenCounter: ProtocolRequestTokenCounter(
-      dio: ref.watch(generationDioProvider),
-      readApiKey: (String accountId) => keyStore.read(accountId),
-    ),
-    jobRepository: ref.watch(generationJobRepositoryProvider),
-    cardStore: ref.watch(generationCardStoreProvider),
-    imageFinder: ref.watch(cardImageFinderProvider),
-    diagnostics: ref.watch(generationDiagnosticsProvider),
-    capabilityCache: ref.watch(modelCapabilityCacheProvider),
-    calibrationStore: ref.watch(tokenCalibrationStoreProvider),
-    pipelineV3: path.path == GenerationPath.v3,
-    // production-проводка пути v3 (срез 11): фасад включается тем же решением.
-    v3Path: ref.watch(generationV3PathProvider),
-  );
+  return PPathGenerationRunner(path: ref.watch(generationPPathProvider));
 });
 
-/// Решение о пути генерации по материалу и режиму из настроек (ADR-054).
-///
-/// Объём материала до первого запроса неизвестен (карты единиц ещё нет),
-/// поэтому вызывающий слой передаёт 0 — при неопределённом пороге N* это не
-/// влияет на решение; когда порог появится из данных, объём будет передан
-/// здесь (L236).
-final generationPathDecisionProvider = Provider<GenerationPathDecision>((
-  Ref ref,
-) {
-  final AppSettings settings = ref.watch(effectiveAppSettingsProvider);
-  return selectGenerationPath(mode: settings.generationPathMode);
-});
-
-/// true — решением выбран путь v3 (для прогресса и экрана генерации).
-final generationUsesV3Provider = Provider<bool>((Ref ref) {
-  return ref.watch(generationPathDecisionProvider).path == GenerationPath.v3;
-});
-
-/// Путь генерации v3: фасад этапов, понимание с HTTP-вызовом и кэшем на БД,
-/// добор с гейтом и отчёт прогона (TASK «Срез 11», часть 3).
-///
-/// Работает только при выборе пути v3 (`GenerationPathDecision`,
-/// `generationPathDecisionProvider`); legacy — путь без изменений
-/// (`GenerationPipeline.pipelineV3`).
-final generationV3PathProvider = Provider<GenerationV3Path>((ref) {
+/// P-проводка генерации: план P1/P2 → цикл P4 → приёмка P5/P6 → изображения
+/// P8 → перемешивание. Других путей в приложении нет.
+final generationPPathProvider = Provider<GenerationPPathRunner>((ref) {
   final AppDatabase database = ref.watch(appDatabaseProvider);
   final GenerationTransport transport = ref.watch(generationHttpClientProvider);
   final ApiKeyStore keyStore = ref.watch(apiKeyStoreProvider);
   final GenerationAuditLog audit = ref.watch(generationAuditLogProvider);
-  // P8: стадия изображений после приёмки, до импорта. Классификатор —
-  // отдельный LLM-вызов `image-stage-v1`; генерация не подключена (нет
-  // провайдера с image-выходом) — причина честно попадает в отчёт.
+  // P8: стадия изображений после приёмки. Классификатор — отдельный LLM-вызов
+  // `image-stage-v1`; классификация батчей и поиск идут параллельно.
   final ImageStage imageStage = ImageStage(
     classifier: HttpImageStrategyClassifier(
       transport: transport,
@@ -567,40 +516,11 @@ final generationV3PathProvider = Provider<GenerationV3Path>((ref) {
     verifier: const StrictImageVerifier(),
     store: DriftImageStageStore(ref.watch(mediaStoreProvider)),
   );
-  final GenerationV3PathRunner runner = GenerationV3PathRunner(
-    apiKeyStore: ref.watch(apiKeyStoreProvider),
-    transport: ref.watch(generationHttpClientProvider),
-    // P-пайплайн (P1/P2 → P4/P5 → P8) вызывает модель тем же production-
-    // сервисом, что и legacy-путь: промпт gen-ru-v13, канон A8.4, диагностика.
+  return GenerationPPathRunner(
+    // Модель вызывается тем же production-сервисом: промпт gen-ru-v13, канон
+    // A8.4, лестница совместимости ADR-021, диагностика.
     caller: ref.watch(cardGenerationServiceProvider),
     runStore: DriftGenerationRunStore(database),
-    knowledgeMapCache: DriftKnowledgeMapCache(database),
-    // Этап Dedup (срез 13) сверяет принятые карточки с целевой колодой **до**
-    // импорта: пара «уже в колоде» помечается, а не обнаруживается после
-    // записи. Читаются только id и стороны — байтов и настроек не нужно.
-    deckCards: (String deckId) async {
-      final List<Card> cards = await DriftCardRepository(database)
-          .cardsByDeck(deckId);
-      return <DedupCard>[
-        for (final Card card in cards)
-          DedupCard(id: card.id, front: card.front, back: card.back),
-      ];
-    },
-    importer: (String runId, String? deckId, String deckName) async {
-      // MediaStore читается в момент импорта: он не нужен ни Understanding,
-      // ни генерации, и не должен строиться при открытии экрана.
-      final GenerationImportResult result =
-          await DriftGenerationCardStore(
-            database,
-            mediaStore: ref.read(mediaStoreProvider),
-          ).importRunCards(
-            runId: runId,
-            deckId: deckId,
-            deckName: deckName,
-            now: DateTime.now(),
-          );
-      return result.importedCards;
-    },
     imageStage: imageStage,
     // LLM-роутер пожеланий: один короткий запрос перед планом. При сбое
     // P-путь сам уходит в regex fallback — приложение работает без сети.
@@ -621,7 +541,6 @@ final generationV3PathProvider = Provider<GenerationV3Path>((ref) {
     audit: audit,
     diagnostics: ref.watch(generationDiagnosticsProvider),
   );
-  return runner.run;
 });
 
 /// Кэш характеристик модели (`generation.model_capabilities`, ADR-039).

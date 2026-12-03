@@ -104,13 +104,11 @@ void main() {
       appSettingsStoreProvider.overrideWithValue(
         // Экран проверяется на legacy-пути: с среза 14 флаг v3 включён по
         // умолчанию, старый путь доступен выключением флага (TASK п. 9).
-        FakeAppSettingsStore(settings: legacyGenerationSettings()),
+        FakeAppSettingsStore(settings: generationSettings()),
       ),
       // Синхронный снимок настроек: иначе первый `read` видит `defaults` до
       // загрузки стора и включает v3 вопреки тесту.
-      effectiveAppSettingsProvider.overrideWithValue(
-        legacyGenerationSettings(),
-      ),
+      effectiveAppSettingsProvider.overrideWithValue(generationSettings()),
     ];
   }
 
@@ -326,9 +324,7 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('живой счётчик: принято из цели и сколько осталось', (
-    tester,
-  ) async {
+  testWidgets('живой счётчик: принято из цели (P-путь)', (tester) async {
     runner.pending = Completer<GenerationRunResult>();
     runner.result = resultWith(const <GeneratedCard>[]);
     await pumpScreen(tester);
@@ -356,11 +352,14 @@ void main() {
     await tester.pump();
 
     expect(
-      find.byKey(const ValueKey<String>('generation-progress-count')),
+      find.byKey(const ValueKey<String>('generation-v3-progress')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('generation-v3-accepted')),
       findsOneWidget,
     );
     expect(find.text(l10n.generationProgressCardsCount(1, 5)), findsOneWidget);
-    expect(find.text(l10n.generationProgressCardsRemaining(4)), findsOneWidget);
 
     runner.pending!.complete(runner.result!);
     await tester.pumpAndSettle();

@@ -21,8 +21,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cardflow/api/generation/card_generation_service.dart';
 import 'package:cardflow/api/generation/generation_diagnostics.dart';
-import 'package:cardflow/api/generation/generation_pipeline.dart';
-import 'package:cardflow/api/generation/generation_v3_path.dart';
+import 'package:cardflow/api/generation/generation_p_path.dart';
+import 'package:cardflow/api/generation/generation_runner.dart';
 import 'package:cardflow/api/generation/http_image_strategy_classifier.dart';
 import 'package:cardflow/api/generation/image_stage_verifier.dart';
 import 'package:cardflow/api/http/generation_http_client.dart';
@@ -36,11 +36,11 @@ import 'package:cardflow/data/cards/media_garbage_collector.dart';
 import 'package:cardflow/data/db/app_database.dart';
 import 'package:cardflow/data/generation/drift_generation_card_store.dart';
 import 'package:cardflow/data/generation/drift_generation_run_store.dart';
-import 'package:cardflow/data/generation/drift_knowledge_map_cache.dart';
 import 'package:cardflow/data/generation/image_stage_store.dart';
 import 'package:cardflow/data/transfer/media_store.dart';
 import 'package:cardflow/domain/cards/card.dart';
 import 'package:cardflow/domain/generation/generated_card.dart';
+import 'package:cardflow/domain/generation/generation_card_store.dart';
 import 'package:cardflow/domain/generation/generation_job.dart';
 import 'package:cardflow/domain/generation/generation_report.dart';
 import 'package:cardflow/domain/generation/generation_result.dart';
@@ -148,28 +148,17 @@ void main() {
         verifier: const StrictImageVerifier(),
         store: DriftImageStageStore(mediaStore),
       );
-      String? deckId;
       final DriftGenerationCardStore cardStore = DriftGenerationCardStore(
         database,
         mediaStore: mediaStore,
       );
-      final GenerationV3PathRunner runner = GenerationV3PathRunner(
-        apiKeyStore: FakeApiKeyStore(<String, String>{'deepseek': apiKey}),
-        transport: httpClient,
-        caller: service,
-        runStore: DriftGenerationRunStore(database),
-        knowledgeMapCache: DriftKnowledgeMapCache(database),
-        imageStage: imageStage,
-        importer: (String runId, String? targetDeckId, String deckName) async {
-          final result = await cardStore.importRunCards(
-            runId: runId,
-            deckId: targetDeckId,
-            deckName: deckName,
-            now: DateTime.now(),
-          );
-          deckId = result.deckId;
-          return result.importedCards;
-        },
+      final PPathGenerationRunner runner = PPathGenerationRunner(
+        path: GenerationPPathRunner(
+          caller: service,
+          runStore: DriftGenerationRunStore(database),
+          imageStage: imageStage,
+        ),
+        jobIdFactory: () => 'live-p9-run-1',
       );
 
       final DateTime started = DateTime.now();
@@ -181,7 +170,14 @@ void main() {
           wishes: 'Только Работа №5',
           requestedCards: 50,
         ),
-        runId: 'live-p9-run-1',
+      );
+      // Импорт — тот же production-шаг, что делает предпросмотр: P-путь
+      // пишет черновики, в колоду они попадают подтверждением пользователя.
+      final GenerationImportResult imported = await cardStore.importRunCards(
+        runId: result.jobId,
+        deckId: null,
+        deckName: 'P9 — Работа №5 (live)',
+        now: DateTime.now(),
       );
       final Duration spent = DateTime.now().difference(started);
       expect(result.report, isNotNull, reason: 'отчёт прогона обязателен');
@@ -204,9 +200,8 @@ void main() {
           .where((GeneratedCard card) => card.hasImages)
           .length;
       final ImageStageReport? images = report.imageStage;
-      final List<Card> deckCards = deckId == null
-          ? const <Card>[]
-          : await DriftCardRepository(database).cardsByDeck(deckId!);
+      final List<Card> deckCards = await DriftCardRepository(database)
+          .cardsByDeck(imported.deckId);
 
       // Строка отчёта для журнала — все числа, без текстов материалов.
       // ignore: avoid_print
@@ -352,125 +347,6 @@ void main() {
         'LIVE-P9 gc: media=${mediaBefore.length}, '
         'after=${mediaAfter.length}, orphan_quarantined=$quarantined',
       );
-    },
-    skip: skipReason,
-    timeout: const Timeout(Duration(minutes: 25)),
-  );
-
-  test(
-    'legacy-базлайн «было»: та же методичка и заказ через прежний путь',
-    () async {
-      final AppDatabase database = AppDatabase.inMemory();
-      addTearDown(database.close);
-      final Uint8List bytes = File(
-        'test/fixtures/documents/lab_works_extract.txt',
-      ).readAsBytesSync();
-      final ParsedDocument document = await const TxtParser().parse(
-        bytes,
-        fileName: 'lab_works_extract.txt',
-      );
-      final Dio dio = Dio(
-        BaseOptions(
-          connectTimeout: const Duration(seconds: 15),
-          receiveTimeout: const Duration(seconds: 300),
-        ),
-      );
-      addTearDown(() => dio.close(force: true));
-      final ProviderAccount account = ProviderAccount.fromPreset(
-        providerPresetById('deepseek')!,
-        id: 'deepseek',
-      ).copyWith(baseUrl: baseUrl, modelId: model);
-      final GenerationHttpClient httpClient = GenerationHttpClient(
-        dio: dio,
-        retryPolicy: RetryPolicy(),
-        diagnostics: const GenerationDiagnostics(enabled: false),
-      );
-      final CardGenerationService service = CardGenerationService(
-        adapters: generationAdapters,
-        apiKeyStore: FakeApiKeyStore(<String, String>{'deepseek': apiKey!}),
-        httpClient: httpClient,
-        diagnostics: const GenerationDiagnostics(enabled: false),
-      );
-      final GenerationPipeline pipeline = GenerationPipeline(
-        caller: service,
-        jobRepository: FakeGenerationJobRepository(),
-        cardStore: FakeGenerationCardStore(),
-        imageFinder: ImageSearchService(
-          dio: dio,
-          diagnostics: const GenerationDiagnostics(enabled: false),
-          providers: buildImageProviders(dio: dio),
-        ),
-        diagnostics: const GenerationDiagnostics(enabled: false),
-        pipelineV3: false,
-      );
-      final DateTime started = DateTime.now();
-      final GenerationRunResult result = await pipeline.run(
-        GenerationRunRequest(
-          documents: <ParsedDocument>[document],
-          account: account,
-          deckName: 'P9 legacy (live)',
-          wishes: 'Только Работа №5',
-          requestedCards: 50,
-        ),
-      );
-      final Duration spent = DateTime.now().difference(started);
-      final GenerationReport? report = result.report;
-      final int inputTokens =
-          report?.tokensByStage.values
-              .map((TokenUsage usage) => usage.promptTokens ?? 0)
-              .fold<int>(0, (int sum, int value) => sum + value) ??
-          result.tokensUsed;
-      final int outputTokens =
-          report?.tokensByStage.values
-              .map((TokenUsage usage) => usage.completionTokens ?? 0)
-              .fold<int>(0, (int sum, int value) => sum + value) ??
-          0;
-      final LivePrice? price = livePriceFor('deepseek', model);
-      final double? costUsd = price?.costFor(
-        inputTokens: inputTokens,
-        outputTokens: outputTokens,
-      );
-      int withImages = 0;
-      for (final GeneratedCard card in result.cards) {
-        if (card.hasImages) withImages++;
-      }
-      // «Чужие» термины — те, которых нет в выбранной работе №5.
-      final ScopedDocuments scoped = restrictDocumentsToWishesScope(
-        <ParsedDocument>[document],
-        parseWishesScope('Только Работа №5'),
-      );
-      final String scopeText = scoped.documents
-          .map((ParsedDocument doc) => doc.text.toLowerCase())
-          .join('\n');
-      final List<String> foreignMarkers = <String>[
-        for (final String marker in kForeignMarkers)
-          if (!scopeText.contains(marker)) marker,
-      ];
-      final Set<String> foreignCards = <String>{};
-      for (final GeneratedCard card in result.cards) {
-        final String text =
-            '${card.front} ${card.back} '
-                    '${card.tags.join(' ')}'
-                .toLowerCase();
-        for (final String marker in foreignMarkers) {
-          if (text.contains(marker)) {
-            foreignCards.add(card.front);
-            break;
-          }
-        }
-      }
-      // ignore: avoid_print
-      print(
-        'LIVE-LEGACY status=${result.status.wireName} '
-        'requested=50 accepted=${result.cards.length} '
-        'failures=${result.failures.length} '
-        'tokens_in=$inputTokens tokens_out=$outputTokens '
-        'cost_usd=${costUsd?.toStringAsFixed(6) ?? 'unknown'} '
-        'elapsed_s=${spent.inSeconds} '
-        'foreignMarkerCards=${foreignCards.length} '
-        'images=$withImages/${result.cards.length}',
-      );
-      expect(result.cards, isNotEmpty);
     },
     skip: skipReason,
     timeout: const Timeout(Duration(minutes: 25)),

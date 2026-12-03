@@ -1,4 +1,3 @@
-import 'package:cardflow/api/generation/generation_pipeline.dart';
 import 'package:cardflow/domain/generation/document_image.dart';
 import 'package:cardflow/domain/generation/generation_attachment.dart';
 import 'package:cardflow/domain/generation/generation_budget.dart';
@@ -128,22 +127,4 @@ GenerationPlan testPlanFromChunks(
         ? (prompt ?? 'Тема')
         : null,
   );
-}
-
-/// Фабрика плана для [GenerationPipeline]: всегда возвращает [chunks].
-GenerationPlanFactory fixedPlanFactory(
-  List<GenerationChunk> chunks, {
-  int? requestedCards,
-  GenerationMode mode = GenerationMode.materials,
-  String? prompt,
-  List<PlannedImage> images = const <PlannedImage>[],
-}) {
-  final GenerationPlan plan = testPlanFromChunks(
-    chunks,
-    requestedCards: requestedCards,
-    mode: mode,
-    prompt: prompt,
-    images: images,
-  );
-  return (_, _) => plan;
 }

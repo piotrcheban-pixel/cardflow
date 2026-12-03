@@ -37,7 +37,6 @@ void main() {
     final GenerationPPathRunner runner = GenerationPPathRunner(
       caller: _OneUnitCaller(),
       runStore: DriftGenerationRunStore(database),
-      importer: (String runId, String? deckId, String deckName) async => 0,
       clock: const _FixedClock(),
       audit: audit,
     );
@@ -94,18 +93,15 @@ class _OneUnitCaller implements PayloadCardCaller {
     CancelToken? cancelToken,
     CardPayloadSink? payloadSink,
   }) async {
-    payloadSink?.call(
-      <Map<String, Object?>>[
-        for (var index = 0; index < request.limit; index++)
-          <String, Object?>{
-            'front': 'Вопрос $index?',
-            'back': 'Ответ $index.',
-            'card_type': 'basic',
-            'source_excerpt': request.materialsText.split('\n').last,
-          },
-      ],
-      null,
-    );
+    payloadSink?.call(<Map<String, Object?>>[
+      for (var index = 0; index < request.limit; index++)
+        <String, Object?>{
+          'front': 'Вопрос $index?',
+          'back': 'Ответ $index.',
+          'card_type': 'basic',
+          'source_excerpt': request.materialsText.split('\n').last,
+        },
+    ], null);
     return GenerationResult(
       provider: GenerationProvider.openai,
       model: request.account.modelId,

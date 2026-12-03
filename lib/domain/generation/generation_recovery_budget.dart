@@ -23,7 +23,7 @@ const int kRecoveryBudgetFragmentsDivisor = 8;
 /// Считает бюджет дополнительных запросов восстановления.
 ///
 /// [plannedRequests] — число фрагментов плана; [configured] — явное значение
-/// `GenerationPipeline.maxRecoveryRequests` (0 — выключено).
+/// бюджета восстановления (0 — выключено).
 int generationRecoveryBudget({
   required int plannedRequests,
   required int configured,

@@ -310,12 +310,19 @@ class ImageStagePolicy {
   /// Создаёт политику.
   const ImageStagePolicy({
     this.classifyBatchSize = 20,
+    this.classifyConcurrency = 2,
     this.searchConcurrency = 3,
     this.searchBudget = const Duration(seconds: 180),
   });
 
   /// Сколько карточек уходит в один запрос классификатора.
   final int classifyBatchSize;
+
+  /// Сколько батчей классификатора выполняется одновременно.
+  ///
+  /// 2 — ускорение без всплеска rate limit: P8 идёт после P4, конкурировать
+  /// с генерацией за лимит провайдера не нужно.
+  final int classifyConcurrency;
 
   /// Сколько поисков выполняется одновременно.
   final int searchConcurrency;

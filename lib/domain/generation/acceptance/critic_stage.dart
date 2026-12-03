@@ -271,9 +271,13 @@ final class CriticStage implements CardBatchAcceptanceStage {
   int _fixes = 0;
   int _skippedAfterBreaker = 0;
   bool _unreliable = false;
+  Duration _elapsed = Duration.zero;
 
   /// Сколько запросов к критику сделано.
   int get requests => _requests;
+
+  /// Суммарное время HTTP-вызовов критика (для таймингов прогона).
+  Duration get elapsed => _elapsed;
 
   /// Токенов входа за прогон.
   int get promptTokens => _promptTokens;
@@ -588,7 +592,10 @@ final class CriticStage implements CardBatchAcceptanceStage {
       repair: repair,
     );
     _requests++;
+    final Stopwatch watch = Stopwatch()..start();
     final CriticBatchResult result = await critic.evaluate(request);
+    watch.stop();
+    _elapsed += watch.elapsed;
     _promptTokens += result.promptTokens;
     _completionTokens += result.completionTokens;
     return result;

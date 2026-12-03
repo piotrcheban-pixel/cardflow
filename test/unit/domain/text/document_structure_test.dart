@@ -202,6 +202,29 @@ void main() {
       expect(sections[1].lines.join('\n'), contains('Второе описание'));
     });
 
+    test('раздел из одного заголовка не теряется', () {
+      // Регрессия P-пути: в PDF заголовок работы и её текст часто склеены в
+      // одну строку. Без этой строки юнит не создавался, и «только работа №5»
+      // не находило материал — модель получала только первый раздел.
+      final DocumentStructureTracker tracker = DocumentStructureTracker();
+      final List<StructuredSection> sections = tracker.split(
+        page: 1,
+        lines: <String>[
+          'Работа №4. Трансформатор. Опыт холостого хода.',
+          'Работа №5. Асинхронный двигатель с короткозамкнутым ротором.',
+        ],
+      );
+      expect(sections, hasLength(2));
+      expect(
+        sections[0].lines.join('\n'),
+        contains('Работа №4. Трансформатор'),
+      );
+      expect(
+        sections[1].lines.join('\n'),
+        contains('Работа №5. Асинхронный двигатель'),
+      );
+    });
+
     test('путь заголовков: работа + подраздел', () {
       final DocumentStructureTracker tracker = DocumentStructureTracker();
       final List<StructuredSection> sections = tracker.split(

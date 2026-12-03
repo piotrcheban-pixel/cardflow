@@ -299,6 +299,15 @@ class DocumentStructureTracker {
   String? _chapter;
   String? _section;
 
+  /// Строка последнего структурного заголовка.
+  ///
+  /// Нужна для раздела, состоящего **только** из заголовка: в PDF заголовок
+  /// работы и её текст часто склеены в одну строку («Работа №4. Трансформатор.
+  /// Опыт холостого хода…»). Заголовок открывает раздел, но следующих строк у
+  /// него нет — без этой строки материал работы терялся целиком (юнит не
+  /// создавался, ограничение «только работа №5» не находило её).
+  String? _lastHeadingLine;
+
   /// Страница, на которой в последний раз встретился заголовок главы/раздела.
   ///
   /// Нужна, чтобы «текущая глава» не тянулась через сотни страниц, если
@@ -387,7 +396,13 @@ class DocumentStructureTracker {
       // отдельным разделом-обрывком.
       final List<String> own = <String>[...pending, ...chunk];
       pending.clear();
-      if (own.isEmpty) return;
+      if (own.isEmpty) {
+        // Раздел из одного заголовка: сам заголовок — материал работы.
+        final String? headingOnly = _lastHeadingLine;
+        if (headingOnly == null || headingOnly.trim().isEmpty) return;
+        own.add(headingOnly);
+      }
+      _lastHeadingLine = null;
       result.add(
         StructuredSection(
           lines: own,
@@ -412,6 +427,7 @@ class DocumentStructureTracker {
         _chapter = null;
         _section = null;
         _headingPage = page;
+        _lastHeadingLine = null;
         chunkLines = <String>[];
         index = quoted.endIndex;
         continue;
@@ -426,6 +442,7 @@ class DocumentStructureTracker {
           flush();
         }
         _apply(_withoutTrailingPageNumber(heading, page));
+        _lastHeadingLine = _headingCarriesMaterial(heading) ? line : null;
         chunkLines = <String>[];
         continue;
       }
@@ -451,6 +468,23 @@ class DocumentStructureTracker {
       pending.clear();
     }
     return result;
+  }
+
+  /// true — в строке заголовка есть материал после номера.
+  ///
+  /// «ЛАБОРАТОРНАЯ РАБОТА №5» — только метка: без тела раздел пуст, и
+  /// синтетический юнит из метки не нужен. «Работа №4. Трансформатор. Опыт
+  /// холостого хода.» — заголовок с содержанием: его нельзя терять.
+  static bool _headingCarriesMaterial(DocumentHeading heading) {
+    final String? number = heading.number;
+    if (number == null) return false;
+    final int index = heading.text.lastIndexOf(number);
+    if (index < 0) return false;
+    final String tail = heading.text
+        .substring(index + number.length)
+        .replaceFirst(RegExp(r'^[.,:;—–\-\s]+'), '')
+        .trim();
+    return tail.length >= 3;
   }
 
   void _apply(DocumentHeading heading) {

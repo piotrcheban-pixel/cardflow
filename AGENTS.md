@@ -34,10 +34,18 @@ CardFlow — кроссплатформенное нативное Flutter-пр�
 - **API-слой генерации** (SPEC A8.1/A8.2/A8.4–A8.6, ADR-011/ADR-012/ADR-013/ADR-015):
   канон-схема ответа и её проекции — `lib/api/generation/` (`card_json_schema.dart`, `provider_schema.dart`);
   адаптеры провайдеров — `lib/api/providers/` (OpenAI, Gemini, Anthropic и OpenAI-compatible; чистые
-  `buildRequest`/`parseResponse`, без сети и UI). Пайплайн генерации — `lib/api/generation/generation_pipeline.dart`
-  (`GenerationPipeline`: `GenerationPlan` до первого запроса, последовательные вызовы по `PlannedChunk`,
-  восстановление context overflow/413/truncated, прогресс/отмена, дедуп, `generation_jobs`, partial/retry);
-  **обрыв ответа по лимиту вывода — не ошибка фрагмента (TASK 04, ADR-049):** адаптеры отдают
+  `buildRequest`/`parseResponse`, без сети и UI). **Путь генерации единственный — P-путь**
+  (ADR-070/ADR-075): `lib/api/generation/generation_runner.dart` (`PPathGenerationRunner`) →
+  `lib/api/generation/generation_p_path.dart` (`GenerationPPathRunner`: P1/P2 план → P4 цикл →
+  P5 приёмка → P8 изображения → shuffle → предпросмотр). Материал запроса — только
+  `SelectedUnits`; prompt-only и сканы без текста идут той же проводкой (одна квота
+  `kPromptOnlyUnitId`, пустой `<materials>`, вложения в `images`, без provenance/критика).
+  Запросы по юнитам параллельны (`kUnitGenerationConcurrency = 3`), части одной квоты —
+  последовательны; 429 обрабатывает `RetryPolicy` транспорта. Принятые карточки
+  перемешиваются случайным seed-ом (`domain/generation/card_order.dart`) перед отчётом/
+  предпросмотром; сохранение в колоду — импорт предпросмотра (P-путь пишет только черновики).
+  Журнал таймингов — строки `ROUTER/PLAN/GENERATION/CRITIC/IMAGES` в `GenerationAuditLog`.
+  **Обрыв ответа по лимиту вывода — не ошибка фрагмента (TASK 04, ADR-049):** адаптеры отдают
   `ProviderRawResponse.truncated`, `CardsJsonExtractor.salvageCards` спасает полностью закрытые карточки,
   недостача добирается `top-up`; `GenerationResult.truncated/salvagedCards`,
   `GenerationRunResult.truncatedChunks/salvagedCards/imageResolveFailures`,
@@ -282,7 +290,7 @@ CardFlow — кроссплатформенное нативное Flutter-пр�
   Anthropic/Gemini. `image_query` (схема `gen-ru-v5`), только если `image_id` не задан, → доменный порт
   `CardImageFinder` → `CompositeCardImageFinder` (`lib/api/images/`): **Wikimedia Commons**, затем
   **Wikipedia pageimages** (ru → en; ADR-028, итерация 7.12), Openverse резервом (CC0/PDM/CC BY/CC BY-SA,
-  таймаут 5 с); бюджет `GenerationPipeline.imageSearchBudget` = 90 с **суммарного времени поиска**
+  таймаут 5 с); бюджет `ImageStagePolicy.searchBudget` = 180 с **суммарного времени поиска**
   (ожидание модели не считается), после бюджета карточки импортируются без картинок.
   Если модель не дала ни `image_id`, ни `image_query`, карточка остаётся без картинки;
   `wishesForbidImages` отключает поиск, неудачный поиск ставит `CardIssueCode.imageNotFound`
@@ -560,8 +568,9 @@ CardFlow — кроссплатформенное нативное Flutter-пр�
 - **Экран генерации проверен локально (итерация 3c, 2026-11-14):** `fvm flutter test --exclude-tags golden`
   → **897 passed + 1 skipped**; покрытие **93.2% (5219/5597)**; `analyze` 0; `dart format` 0 changed;
   `fvm flutter build windows --release` — ок. Ревью 3c: 2 high, 12 medium, 11 low, H/M закрыты
-  fix-коммитом `9db83ab` с новыми тестами. Пайплайн: `GenerationPipeline` (оценка/чанкинг,
-  последовательные вызовы, split-once, дедуп, partial/retry, `generation_jobs`); UI A6.8:
+  fix-коммитом `9db83ab` с новыми тестами. Пайплайн того времени: `GenerationPipeline`
+  (оценка/чанкинг, последовательные вызовы, split-once, дедуп, partial/retry,
+  `generation_jobs`; **удалён ADR-075** — production работает только P-путём); UI A6.8:
   `lib/ui/generation/`; входы — Split-меню «Колод» и Toolbar «Колоды». DnD — `desktop_drop 0.8.4`,
   файлы — `file_picker 13.3.3`; реальный DnD-жест на ОС не проверялся (L33). CI 3c — run
   [`43583803312`](https://github.com/piotrcheban-pixel/cardflow/actions/runs/43583803312) (`e5f64c4`), 9/9 success.

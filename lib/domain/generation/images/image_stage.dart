@@ -109,47 +109,69 @@ class ImageStage {
       }
     }
 
-    // 2. Классификация батчами. Сбой батча не валит остальные.
+    // 2. Классификация батчами: батчи идут параллельно (ограниченно), сбой
+    // одного не валит остальные.
     final int batchSize = math.max(1, policy.classifyBatchSize);
-    for (var start = 0; start < toClassify.length; start += batchSize) {
-      final int end = math.min(start + batchSize, toClassify.length);
-      final List<int> indexes = toClassify.sublist(start, end);
-      final List<ImageClassifyCard> batch = <ImageClassifyCard>[
-        for (final int index in indexes)
-          ImageClassifyCard(
-            key: '$index',
-            front: cards[index].front,
-            back: cards[index].back,
-            tags: cards[index].tags,
-            cardType: cards[index].cardType.wireName,
-          ),
-      ];
-      try {
-        final List<ImageStrategyDecision> result = await classifier.classify(
-          batch,
-          account: account,
-        );
-        if (result.length != batch.length) {
-          throw StateError(
-            'Классификатор вернул ${result.length} решений '
-            'на ${batch.length} карточек',
+    final List<List<int>> batches = <List<int>>[
+      for (var start = 0; start < toClassify.length; start += batchSize)
+        toClassify.sublist(
+          start,
+          math.min(start + batchSize, toClassify.length),
+        ),
+    ];
+    var nextBatch = 0;
+
+    Future<void> classifyWorker() async {
+      while (true) {
+        final int batchIndex = nextBatch++;
+        if (batchIndex >= batches.length) return;
+        final List<int> indexes = batches[batchIndex];
+        final List<ImageClassifyCard> batch = <ImageClassifyCard>[
+          for (final int index in indexes)
+            ImageClassifyCard(
+              key: '$index',
+              front: cards[index].front,
+              back: cards[index].back,
+              tags: cards[index].tags,
+              cardType: cards[index].cardType.wireName,
+            ),
+        ];
+        try {
+          final List<ImageStrategyDecision> result = await classifier.classify(
+            batch,
+            account: account,
           );
-        }
-        for (var offset = 0; offset < indexes.length; offset++) {
-          decisions[indexes[offset]] = result[offset];
-        }
-      } on Object {
-        for (final int index in indexes) {
-          entries[index] = ImageStageEntry(
-            index: index,
-            status: ImageStageStatus.failed,
-            classified: false,
-            reason: ImageStageReason.classifierUnavailable,
-            hadImageBefore: false,
-          );
+          if (result.length != batch.length) {
+            throw StateError(
+              'Классификатор вернул ${result.length} решений '
+              'на ${batch.length} карточек',
+            );
+          }
+          for (var offset = 0; offset < indexes.length; offset++) {
+            decisions[indexes[offset]] = result[offset];
+          }
+        } on Object {
+          for (final int index in indexes) {
+            entries[index] = ImageStageEntry(
+              index: index,
+              status: ImageStageStatus.failed,
+              classified: false,
+              reason: ImageStageReason.classifierUnavailable,
+              hadImageBefore: false,
+            );
+          }
         }
       }
     }
+
+    final int classifyWorkers = math.max(
+      1,
+      math.min(math.max(1, policy.classifyConcurrency), batches.length),
+    );
+    await Future.wait(<Future<void>>[
+      for (var workerIndex = 0; workerIndex < classifyWorkers; workerIndex++)
+        classifyWorker(),
+    ]);
 
     // 3. `none` фиксируется сразу; `concrete`/`abstract` — в очередь поиска,
     // только если классификатор дал запрос.

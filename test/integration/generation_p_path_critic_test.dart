@@ -53,7 +53,6 @@ void main() {
     return GenerationPPathRunner(
       caller: caller,
       runStore: DriftGenerationRunStore(database),
-      importer: (String runId, String? deckId, String deckName) async => 0,
       clock: const _FixedClock(),
       criticFor: (_) => critic,
       criticSettings: const CriticSettings(repairEnabled: false),

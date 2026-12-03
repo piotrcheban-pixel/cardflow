@@ -1176,22 +1176,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get generationImageStageReasonNoQuery => 'модель не дала запрос';
 
   @override
-  String get settingsGenerationPipelineV3Title => 'Путь генерации';
-
-  @override
-  String get settingsGenerationPipelineV3Hint =>
-      'Авто выбирает путь по объёму материала. Пока данных для порога нет, авто — прежний путь.';
-
-  @override
-  String get settingsGenerationPathAuto => 'Авто';
-
-  @override
-  String get settingsGenerationPathV3 => 'Новый путь';
-
-  @override
-  String get settingsGenerationPathLegacy => 'Прежний путь';
-
-  @override
   String get generationIssueImageIdUnknown =>
       'Изображение не найдено в файлах — карточка без картинки';
 

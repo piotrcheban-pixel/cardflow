@@ -16,55 +16,59 @@ import '../../../helpers/generation_fakes.dart';
 /// (ограниченная конкурентность), ответы возвращаются в порядке запроса,
 /// ни один юнит не теряется.
 void main() {
-  test('три юнита запрашиваются одновременно, ответы в порядке запроса', () async {
-    final _TrackingCaller caller = _TrackingCaller(delay: const Duration(milliseconds: 20));
-    final List<Unit> units = <Unit>[
-      _unit('unit:1', 'Первый закон Ньютона: тело сохраняет покой.'),
-      _unit('unit:2', 'Второй закон Ньютона: сила равна массе на ускорение.'),
-      _unit('unit:3', 'Третий закон Ньютона: действие равно противодействию.'),
-    ];
-    final UnitCardsGenerator generator = UnitCardsGenerator(
-      caller: caller,
-      account: testProviderAccount(modelId: 'deepseek-chat'),
-      units: <String, Unit>{for (final Unit unit in units) unit.id: unit},
-    );
+  test(
+    'три юнита запрашиваются одновременно, ответы в порядке запроса',
+    () async {
+      final _TrackingCaller caller = _TrackingCaller(
+        delay: const Duration(milliseconds: 20),
+      );
+      final List<Unit> units = <Unit>[
+        _unit('unit:1', 'Первый закон Ньютона: тело сохраняет покой.'),
+        _unit('unit:2', 'Второй закон Ньютона: сила равна массе на ускорение.'),
+        _unit(
+          'unit:3',
+          'Третий закон Ньютона: действие равно противодействию.',
+        ),
+      ];
+      final UnitCardsGenerator generator = UnitCardsGenerator(
+        caller: caller,
+        account: testProviderAccount(modelId: 'deepseek-chat'),
+        units: <String, Unit>{for (final Unit unit in units) unit.id: unit},
+      );
 
-    final RoundReply reply = await generator.generate(
-      RoundRequest(
-        round: 1,
-        kind: RoundRequestKind.initial,
-        units: <UnitCardRequest>[
-          for (final Unit unit in units)
-            UnitCardRequest(
-              unitId: unit.id,
-              requested: 2,
-              coverageBlock: '',
-            ),
-        ],
-      ),
-    );
+      final RoundReply reply = await generator.generate(
+        RoundRequest(
+          round: 1,
+          kind: RoundRequestKind.initial,
+          units: <UnitCardRequest>[
+            for (final Unit unit in units)
+              UnitCardRequest(unitId: unit.id, requested: 2, coverageBlock: ''),
+          ],
+        ),
+      );
 
-    expect(
-      caller.maxActive,
-      3,
-      reason:
-          'запросы по юнитам должны идти параллельно (concurrency = 3), '
-          'а не последовательно; фактическая максимальная конкурентность: '
-          '${caller.maxActive}',
-    );
-    expect(reply.units.map((UnitReply unit) => unit.unitId), <String>[
-      'unit:1',
-      'unit:2',
-      'unit:3',
-    ], reason: 'порядок ответов обязан совпадать с порядком запроса');
-    expect(reply.units, hasLength(3));
-    for (final UnitReply unit in reply.units) {
-      expect(unit.cards, hasLength(2), reason: 'квота юнита выполнена');
-    }
-    expect(reply.httpCalls, 3);
-    expect(generator.returnedCards, 6);
-    expect(generator.httpCalls, 3);
-  });
+      expect(
+        caller.maxActive,
+        3,
+        reason:
+            'запросы по юнитам должны идти параллельно (concurrency = 3), '
+            'а не последовательно; фактическая максимальная конкурентность: '
+            '${caller.maxActive}',
+      );
+      expect(reply.units.map((UnitReply unit) => unit.unitId), <String>[
+        'unit:1',
+        'unit:2',
+        'unit:3',
+      ], reason: 'порядок ответов обязан совпадать с порядком запроса');
+      expect(reply.units, hasLength(3));
+      for (final UnitReply unit in reply.units) {
+        expect(unit.cards, hasLength(2), reason: 'квота юнита выполнена');
+      }
+      expect(reply.httpCalls, 3);
+      expect(generator.returnedCards, 6);
+      expect(generator.httpCalls, 3);
+    },
+  );
 }
 
 Unit _unit(String id, String text) => Unit(
@@ -104,18 +108,15 @@ class _TrackingCaller implements PayloadCardCaller {
     if (active > maxActive) maxActive = active;
     try {
       await Future<void>.delayed(delay);
-      payloadSink?.call(
-        <Map<String, Object?>>[
-          for (var index = 0; index < request.limit; index++)
-            <String, Object?>{
-              'front': 'Вопрос $index',
-              'back': 'Ответ $index',
-              'card_type': 'basic',
-              'source_excerpt': request.materialsText,
-            },
-        ],
-        null,
-      );
+      payloadSink?.call(<Map<String, Object?>>[
+        for (var index = 0; index < request.limit; index++)
+          <String, Object?>{
+            'front': 'Вопрос $index',
+            'back': 'Ответ $index',
+            'card_type': 'basic',
+            'source_excerpt': request.materialsText,
+          },
+      ], null);
       return GenerationResult(
         provider: GenerationProvider.openai,
         model: request.account.modelId,

@@ -52,18 +52,13 @@ void main() {
   }
 
   test(
-    '50 карточек по работе №5: план из юнитов, черновики, импорт, без утечки',
+    '50 карточек по работе №5: план из юнитов, черновики, без утечки',
     () async {
       final ParsedDocument document = await fixture();
       final _FakeUnitCaller caller = _FakeUnitCaller();
-      final List<String> imported = <String>[];
       final GenerationPPathRunner runner = GenerationPPathRunner(
         caller: caller,
         runStore: DriftGenerationRunStore(database),
-        importer: (String runId, String? deckId, String deckName) async {
-          imported.add(deckName);
-          return 0;
-        },
         clock: const _FixedClock(),
       );
       final GenerationRunRequest request = GenerationRunRequest(
@@ -138,7 +133,6 @@ void main() {
         isTrue,
         reason: 'unitId присваивает приложение',
       );
-      expect(imported, <String>['Работа 5']);
       final List<CardDraftRow> drafts = await database
           .select(database.cardDrafts)
           .get();
@@ -158,7 +152,6 @@ void main() {
     final GenerationPPathRunner runner = GenerationPPathRunner(
       caller: caller,
       runStore: DriftGenerationRunStore(database),
-      importer: (String runId, String? deckId, String deckName) async => 0,
       clock: const _FixedClock(),
     );
     final GenerationRunResult result = await runner.run(

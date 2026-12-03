@@ -24,6 +24,7 @@ import 'package:cardflow/domain/generation/generated_card.dart';
 import 'package:cardflow/domain/generation/generated_card_json.dart';
 import 'package:cardflow/domain/generation/generation_error.dart';
 import 'package:cardflow/domain/generation/generation_failure_reason.dart';
+import 'package:cardflow/domain/generation/generation_job.dart';
 import 'package:cardflow/domain/generation/generation_ledger.dart';
 import 'package:cardflow/domain/generation/generation_run.dart';
 import 'package:cardflow/domain/generation/generation_run_snapshot.dart';
@@ -137,6 +138,64 @@ class DriftGenerationRunStore {
       });
     } on Object catch (error) {
       throw _storageError('save generation stage', error);
+    }
+  }
+
+  /// Дописывает итоговые метрики задания ([generation_jobs], SPEC A5).
+  ///
+  /// P-путь пишет черновики и стадию, а сводные поля совместимого
+  /// представления (`tokens_used`, `cards_count`, `files_json`,
+  /// `prompt_version`) ведёт здесь: UI и диагностика читают одно задание,
+  /// независимо от того, какой код его исполняет.
+  Future<void> saveJobMetrics(
+    String runId, {
+    required int tokensUsed,
+    required int cardsCount,
+    required int chunkCount,
+    required List<String> files,
+    required String promptVersion,
+    required DateTime now,
+  }) async {
+    try {
+      await database.transaction(() async {
+        final int epochNow = toEpochMs(now.toUtc());
+        await (database.update(
+          database.generationJobs,
+        )..where((table) => table.id.equals(runId))).write(
+          GenerationJobsCompanion(
+            tokensUsed: Value<int>(tokensUsed),
+            cardsCount: Value<int>(cardsCount),
+            chunkCount: Value<int>(chunkCount),
+            filesJson: Value<String?>(files.isEmpty ? null : jsonEncode(files)),
+            promptVersion: Value<String>(promptVersion),
+          ),
+        );
+        await (database.update(database.generationRuns)
+              ..where((table) => table.id.equals(runId)))
+            .write(GenerationRunsCompanion(updatedAt: Value<int>(epochNow)));
+      });
+    } on Object catch (error) {
+      throw _storageError('save job metrics', error);
+    }
+  }
+
+  /// Пишет машинный код ошибки в совместимое представление задания.
+  Future<void> saveJobError(
+    String runId, {
+    required GenerationErrorCode code,
+    required DateTime now,
+  }) async {
+    try {
+      await (database.update(
+        database.generationJobs,
+      )..where((table) => table.id.equals(runId))).write(
+        GenerationJobsCompanion(
+          errorCode: Value<String>(code.name),
+          status: Value<String>(GenerationJobStatus.error.wireName),
+        ),
+      );
+    } on Object catch (error) {
+      throw _storageError('save job error', error);
     }
   }
 

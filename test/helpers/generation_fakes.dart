@@ -5,7 +5,7 @@ import 'package:dio/dio.dart';
 
 import 'package:cardflow/api/generation/generation_caller.dart';
 import 'package:cardflow/api/generation/generation_cancellation.dart';
-import 'package:cardflow/api/generation/generation_pipeline.dart';
+import 'package:cardflow/api/generation/generation_runner.dart';
 import 'package:cardflow/api/http/generation_http_client.dart';
 import 'package:cardflow/api/providers/generation_provider_adapter.dart';
 import 'package:cardflow/domain/cards/card.dart';

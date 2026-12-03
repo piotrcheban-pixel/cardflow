@@ -1960,36 +1960,6 @@ abstract class AppLocalizations {
   /// **'модель не дала запрос'**
   String get generationImageStageReasonNoQuery;
 
-  /// Режим выбора пути генерации (авто / новый путь / прежний путь).
-  ///
-  /// In ru, this message translates to:
-  /// **'Путь генерации'**
-  String get settingsGenerationPipelineV3Title;
-
-  /// Пояснение к выбору пути генерации; честно говорит, что порог ещё не определён данными.
-  ///
-  /// In ru, this message translates to:
-  /// **'Авто выбирает путь по объёму материала. Пока данных для порога нет, авто — прежний путь.'**
-  String get settingsGenerationPipelineV3Hint;
-
-  /// Вариант режима пути генерации: выбирать по объёму материала.
-  ///
-  /// In ru, this message translates to:
-  /// **'Авто'**
-  String get settingsGenerationPathAuto;
-
-  /// Вариант режима пути генерации: всегда новый путь (этапы, вердикт, метрики).
-  ///
-  /// In ru, this message translates to:
-  /// **'Новый путь'**
-  String get settingsGenerationPathV3;
-
-  /// Вариант режима пути генерации: всегда прежний (legacy) путь.
-  ///
-  /// In ru, this message translates to:
-  /// **'Прежний путь'**
-  String get settingsGenerationPathLegacy;
-
   /// Пометка fix-gen: image_id модели не найден в каталоге <images>.
   ///
   /// In ru, this message translates to:

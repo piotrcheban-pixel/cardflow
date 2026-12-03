@@ -19,7 +19,7 @@ import 'package:cardflow/api/generation/generation_audit.dart';
 import 'package:cardflow/api/generation/generation_cancellation.dart';
 import 'package:cardflow/api/generation/generation_diagnostics.dart'
     show redactedDiagnosticText;
-import 'package:cardflow/api/generation/generation_pipeline.dart';
+import 'package:cardflow/api/generation/generation_runner.dart';
 import 'package:cardflow/api/generation/generation_plan_builder.dart';
 import 'package:cardflow/api/generation/generation_plan_entry.dart';
 import 'package:cardflow/api/models/model_capability_service.dart';
@@ -67,7 +67,6 @@ import 'package:cardflow/ui/router/app_router.dart';
 import 'package:cardflow/ui/state/app_providers.dart';
 import 'package:cardflow/ui/state/decks_ui_providers.dart';
 import 'package:cardflow/ui/theme/app_tokens.dart';
-import 'package:cardflow/ui/theme/app_typography.dart';
 
 /// Порог «PDF-скан»: меньше символов текста — отправляем страницы как PNG
 /// (итерация 7.9, ADR-023).
@@ -788,8 +787,7 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
     audit.add(
       stage: 'run',
       message:
-          'Старт генерации: путь='
-          '${ref.read(generationUsesV3Provider) ? 'v3 (P-пайплайн)' : 'legacy'}, '
+          'Старт генерации: путь=P (единственный), '
           'файлов=${documents.length}, пожелания="'
           '${redactedDiagnosticText(wishes, maxLength: 240)}"',
     );
@@ -1274,11 +1272,7 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          _ProgressView(
-            progress: _progress,
-            l10n: l10n,
-            pipelineV3: ref.watch(generationUsesV3Provider),
-          ),
+          _ProgressView(progress: _progress, l10n: l10n),
           const SizedBox(height: AppSpacing.sm),
           // Во время генерации главное на экране — прогресс; «Отмена» —
           // вторичное действие и не спорит с ним по весу (аудит v4, V32).
@@ -2163,19 +2157,12 @@ class _KeyBanner extends StatelessWidget {
   }
 }
 
-/// Индикатор прогресса генерации.
+/// Индикатор прогресса генерации (P-путь).
 class _ProgressView extends StatelessWidget {
-  const _ProgressView({
-    required this.progress,
-    required this.l10n,
-    this.pipelineV3 = false,
-  });
+  const _ProgressView({required this.progress, required this.l10n});
 
   final GenerationProgress? progress;
   final AppLocalizations l10n;
-
-  /// Флаг пути v3: степпер этапов и счётчик «принято N из M» (срез 9).
-  final bool pipelineV3;
 
   @override
   Widget build(BuildContext context) {
@@ -2206,39 +2193,12 @@ class _ProgressView extends StatelessWidget {
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurface),
         ),
-        if (pipelineV3) ...<Widget>[
-          const SizedBox(height: AppSpacing.xs),
-          GenerationV3ProgressView(
-            phase: value?.phase,
-            accepted: value?.cards.length ?? 0,
-            requested: value?.requestedCards ?? 0,
-          ),
-        ],
-        if (!pipelineV3 &&
-            value != null &&
-            (value.requestedCards ?? 0) > 0) ...<Widget>[
-          const SizedBox(height: AppSpacing.xxs),
-          Text(
-            l10n.generationProgressCardsCount(
-              value.cards.length,
-              value.requestedCards!,
-            ),
-            key: const ValueKey<String>('generation-progress-count'),
-            textAlign: TextAlign.center,
-            style: AppTypography.numeric(context),
-          ),
-          if (value.cards.length < value.requestedCards!)
-            Text(
-              l10n.generationProgressCardsRemaining(
-                value.requestedCards! - value.cards.length,
-              ),
-              key: const ValueKey<String>('generation-progress-remaining'),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-        ],
+        const SizedBox(height: AppSpacing.xs),
+        GenerationV3ProgressView(
+          phase: value?.phase,
+          accepted: value?.cards.length ?? 0,
+          requested: value?.requestedCards ?? 0,
+        ),
       ],
     );
   }

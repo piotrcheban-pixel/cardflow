@@ -1,10 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cardflow/api/prompts/intent_router_prompt.dart';
 import 'package:cardflow/data/db/app_database.dart';
 import 'package:cardflow/data/transfer/media_store.dart';
 import 'package:cardflow/domain/generation/generation_error.dart';
@@ -89,9 +91,7 @@ void main() {
     container = ProviderContainer(
       overrides: <Override>[
         appDatabaseProvider.overrideWithValue(database),
-        effectiveAppSettingsProvider.overrideWithValue(
-          legacyGenerationSettings(),
-        ),
+        effectiveAppSettingsProvider.overrideWithValue(generationSettings()),
         mediaStoreProvider.overrideWithValue(MediaStore(mediaDirectory)),
         generationDioProvider.overrideWithValue(dioWithAdapter(httpAdapter)),
         apiKeyStoreProvider.overrideWithValue(
@@ -112,13 +112,34 @@ void main() {
     }
   });
 
-  /// Пользовательские сообщения всех запросов (материалы и пожелания).
+  /// Запрос LLM-роутера пожеланий: его <units> намеренно содержат заголовки
+  /// всех работ (иначе выбор невозможен). Проверка утечки материала смотрит
+  /// только запросы генерации карточек.
+  bool isRouterRequest(RequestOptions options) {
+    Object? data = options.data;
+    if (data is String) {
+      try {
+        data = jsonDecode(data);
+      } on FormatException {
+        return false;
+      }
+    }
+    if (data is! Map<String, Object?>) return false;
+    final Object? messages = data['messages'];
+    if (messages is! List<Object?> || messages.isEmpty) return false;
+    final Object? first = messages.first;
+    return first is Map<String, Object?> &&
+        first['content'] == intentRouterSystemPrompt;
+  }
+
+  /// Пользовательские сообщения запросов **генерации** (без роутера).
   ///
   /// Системный промпт не включается: в нём есть примеры слов, которые не
   /// должны влиять на проверку материала.
   String requestText() {
     final List<String> messages = <String>[];
     for (final options in httpAdapter.requests) {
+      if (isRouterRequest(options)) continue;
       Object? data = options.data;
       if (data is String) {
         try {
@@ -196,9 +217,13 @@ void main() {
         ),
       );
       expect(
-        httpAdapter.requests,
+        httpAdapter.requests.where(
+          (RequestOptions options) => !isRouterRequest(options),
+        ),
         isEmpty,
-        reason: 'модель не должна получать материал по чужой теме',
+        reason:
+            'генерация карточек не должна получать материал по чужой теме '
+            '(роутер видит только оглавление)',
       );
       final GenerationJobRow row = await database
           .select(database.generationJobs)
