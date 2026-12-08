@@ -11,7 +11,7 @@ import 'package:tezo/ui/review/feed_card_view.dart';
 import '../../helpers/decks_fakes.dart';
 import '../../helpers/pump_app.dart';
 
-/// ADR-078 / Q5: обе стороны построены заранее, flip 320 мс, тень постоянна,
+/// ADR-078 / Q5: обе стороны построены заранее, flip 220 мс, тень постоянна,
 /// изображение ответа не «доезжает» после середины.
 void main() {
   final Uint8List png = base64Decode(
@@ -110,7 +110,7 @@ void main() {
     return tester.widget<FadeTransition>(finder.first).opacity.value;
   }
 
-  testWidgets('переворот 320 мс: вопрос → ответ → вопрос', (
+  testWidgets('переворот 220 мс: вопрос → ответ → вопрос', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(togglingHost(value: card()));
@@ -135,7 +135,7 @@ void main() {
     );
     expect(tester.takeException(), isNull);
 
-    await tester.pump(const Duration(milliseconds: 80));
+    await tester.pump(const Duration(milliseconds: 30));
     expect(faceOpacity(tester, 'front'), greaterThan(0));
     expect(faceOpacity(tester, 'back'), greaterThan(0));
 

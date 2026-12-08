@@ -17,7 +17,7 @@ import 'package:tezo/ui/review/completion/review_completion_empty_view.dart';
 import 'package:tezo/ui/review/completion/session_completion_data.dart';
 import 'package:tezo/ui/review/completion/session_completion_view.dart';
 import 'package:tezo/ui/review/feed/feed_chrome.dart';
-import 'package:tezo/ui/review/feed/feed_progress_rail.dart';
+import 'package:tezo/ui/review/feed/feed_cycle_progress.dart';
 import 'package:tezo/ui/review/feed/feed_theme.dart';
 import 'package:tezo/ui/review/feed_card_view.dart';
 import 'package:tezo/ui/review/feed_keyboard.dart';
@@ -185,7 +185,7 @@ class _FeedSessionScreenState extends ConsumerState<FeedSessionScreen>
       } else {
         await _pageController.animateToPage(
           index,
-          duration: AppMotion.duration(context, AppDurations.medium),
+          duration: AppMotion.duration(context, AppDurations.quick),
           curve: AppMotion.enter,
         );
       }
@@ -404,7 +404,7 @@ class _FeedSessionScreenState extends ConsumerState<FeedSessionScreen>
                         key: const ValueKey<String>('feed-page-view'),
                         controller: _pageController,
                         scrollDirection: Axis.vertical,
-                        physics: const PageScrollPhysics(),
+                        physics: const _SnappyPageScrollPhysics(),
                         allowImplicitScrolling: false,
                         onPageChanged: _onPageChanged,
                         itemBuilder: (BuildContext context, int index) {
@@ -451,16 +451,13 @@ class _FeedSessionScreenState extends ConsumerState<FeedSessionScreen>
                     ),
                   ),
                   Positioned(
-                    right: FeedTheme.railRightFor(width),
-                    top: FeedTheme.headerHeight,
-                    bottom: 0,
-                    child: Center(
-                      child: SizedBox(
-                        height: stageHeight,
-                        child: FeedProgressRail(
-                          total: state.poolSize,
-                          currentIndex: math.max(0, state.positionInCycle - 1),
-                        ),
+                    left: 14,
+                    right: 14,
+                    top: FeedTheme.headerHeight - 8,
+                    child: IgnorePointer(
+                      child: FeedCycleProgress(
+                        total: state.poolSize,
+                        currentIndex: math.max(0, state.positionInCycle - 1),
                       ),
                     ),
                   ),
@@ -553,6 +550,38 @@ class _FeedNavRail extends StatelessWidget {
           icon: const Icon(Icons.keyboard_arrow_down, size: AppSizes.iconLarge),
         ),
       ],
+    );
+  }
+}
+
+/// Быстрый снап страницы: пружина жёстче стандартной PageScrollPhysics.
+class _SnappyPageScrollPhysics extends PageScrollPhysics {
+  const _SnappyPageScrollPhysics();
+
+  @override
+  Simulation? createBallisticSimulation(
+    ScrollMetrics position,
+    double velocity,
+  ) {
+    final Tolerance tolerance = toleranceFor(position);
+    if (position.outOfRange) {
+      return super.createBallisticSimulation(position, velocity);
+    }
+    double page = position.pixels / position.viewportDimension;
+    if (velocity < -tolerance.velocity) {
+      page -= 0.5;
+    } else if (velocity > tolerance.velocity) {
+      page += 0.5;
+    }
+    final double target = (page.roundToDouble() * position.viewportDimension)
+        .clamp(position.minScrollExtent, position.maxScrollExtent);
+    if ((target - position.pixels).abs() < tolerance.distance) return null;
+    return ScrollSpringSimulation(
+      SpringDescription.withDampingRatio(mass: 0.5, stiffness: 420, ratio: 1),
+      position.pixels,
+      target,
+      velocity,
+      tolerance: tolerance,
     );
   }
 }

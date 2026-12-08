@@ -15,7 +15,7 @@ import 'package:tezo/domain/session/session_config.dart';
 import 'package:tezo/domain/session/session_origin.dart';
 import 'package:tezo/domain/session/session_plan.dart';
 import 'package:tezo/l10n/app_localizations.dart';
-import 'package:tezo/ui/review/feed/feed_progress_rail.dart';
+import 'package:tezo/ui/review/feed/feed_cycle_progress.dart';
 import 'package:tezo/ui/review/feed_card_view.dart';
 import 'package:tezo/ui/review/feed_session_screen.dart';
 
@@ -158,7 +158,7 @@ void main() {
 
     expect(find.byType(FeedSessionScreen), findsOneWidget);
     expect(find.byType(PageView), findsOneWidget);
-    expect(find.byType(FeedProgressRail), findsOneWidget);
+    expect(find.byType(FeedCycleProgress), findsOneWidget);
     expect(find.byType(FeedCardView), findsWidgets);
     expect(counter(tester), '01 / 03');
     expect(cycleLabel(tester), l10n.feedCycleLabel(1));
@@ -465,9 +465,7 @@ void main() {
     final String first = visibleCardId(tester);
     final int cycleBefore = 1;
 
-    await tester.tap(
-      find.byKey(const ValueKey<String>('feed-progress-rail-2')),
-    );
+    await tester.tap(find.byKey(const ValueKey<String>('feed-cycle-progress')));
     await tester.pumpAndSettle();
     expect(visibleCardId(tester), first);
     expect(counter(tester), '01 / 03');
@@ -548,12 +546,8 @@ void main() {
   ) async {
     await pumpFeed(tester, cards: cards(40), seed: 7);
     expect(
-      find.byKey(const ValueKey<String>('feed-progress-rail-11')),
+      find.byKey(const ValueKey<String>('feed-cycle-progress')),
       findsOneWidget,
-    );
-    expect(
-      find.byKey(const ValueKey<String>('feed-progress-rail-12')),
-      findsNothing,
     );
     expect(counter(tester), '01 / 40');
   });

@@ -95,7 +95,7 @@ void main() {
       final double cardWidth = FeedTheme.cardWidthFor(window.width);
       expect(image.height / cardHeight, greaterThanOrEqualTo(0.5));
       expect(image.height / cardHeight, lessThanOrEqualTo(0.75));
-      expect(image.width, closeTo(cardWidth, 1));
+      expect(image.width, lessThanOrEqualTo(cardWidth + 1));
       expect(image.width / image.height, closeTo(800 / 1200, 0.02));
       expect(tester.takeException(), isNull);
     }

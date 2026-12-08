@@ -14,7 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
 import 'package:tezo/ui/components/app_message_relay.dart';
-import 'package:tezo/ui/review/feed/feed_progress_rail.dart';
+import 'package:tezo/ui/review/feed/feed_cycle_progress.dart';
 
 import '../../helpers/session_notice_harness.dart';
 
@@ -350,7 +350,7 @@ void main() {
         final Rect card = tester.getRect(
           find.byKey(const ValueKey<String>('feed-card')),
         );
-        final Finder rail = find.byType(FeedProgressRail);
+        final Finder rail = find.byType(FeedCycleProgress);
         final Rect? interactive = rail.evaluate().isEmpty
             ? null
             : tester.getRect(rail.first);

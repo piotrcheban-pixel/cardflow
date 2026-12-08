@@ -172,7 +172,7 @@ run request (документы с текстом и images, вложения, �
 |---|---|---|
 | Базовый (до изменений) | `fvm flutter test --no-pub --exclude-tags golden,live` | **4890 passed, 1 skipped** |
 | Промежуточный | то же | 4956 passed, 1 skipped (до финальных правок ревью) |
-| **Финальный** | то же | **4966 passed, 3 skipped, 0 failed** (лог `.dsh-orch-redesign-test.log`; 3 skip — live без env) |
+| **Финальный** | то же | **4965 passed, 5 skipped, 0 failed** (лог `.dsh-orch-final3-test.log`; 5 skip — live-тесты без env) |
 | Целевые | acceptance/extraction/document-images/feed | зелёные; точные логи — `.dsh-orch-*.log` (число 163+ не воспроизводимо) |
 | Android runtime pipeline | `fvm flutter test integration_test/fake_provider_generation_test.dart -d emulator-5554` | **4 passed** на устройстве: 50→ровно 50 за 5 HTTP-запросов, extraction 2 пары без вызовов модели, `image_id`→байты, кросс-документ (текст A + изображение B)→байты |
 
@@ -229,7 +229,7 @@ AVD `tezo`; release APK установлен через adb.
 | **Android 8.1 (API 27)**: release APK | ✅ запуск, колода/карточка, Feed вопрос, force-stop/relaunch — данные сохранены | `180`–`183-api27-*.png` |
 | **Android 7.1 (API 25)**: release APK | ✅ запуск, колода/карточка, Feed вопрос, force-stop/relaunch — данные сохранены | `210`–`213-api25-*.png` |
 | **Android 7.0 (API 24)**: release APK | ✅ запуск, колода/карточка, Feed вопрос, force-stop/relaunch — данные сохранены | `200`–`203-api24-*.png` |
-| **Финальный APK после правок аудита** | ✅ пересобран (`109 184 313 B`), установлен на API 37, запуск без падения, данные/колода на месте | `190`/`192` (первый финальный), `221-final-apk-final.png` (артефакт 06:55) |
+| **Финальный APK после правок аудита** | ✅ пересобран (`109 249 849 B`), установлен на API 37, запуск без падения, данные/колода на месте | `190`/`192` (первый финальный), `240-final-decks.png`, `242-final-feed-centered.png` (17:30) |
 
 Дополнительно **на устройстве** прогнан реальный Generation Harness против
 локального scripted OpenAI-совместимого сервера
@@ -375,7 +375,7 @@ ADR-086, guard `test/guards/background_palette_test.dart`; скриншоты
 - Коммит этой сессии включает все изменения рабочего дерева (кроме ключей и
   игнорируемых артефактов); push не выполнялся.
 - `pubspec.yaml`: `dependency_overrides.path_provider_android: 2.2.23`.
-- APK: `build/app/outputs/flutter-apk/app-release.apk` (109 184 313 B ≈ 104.1 MiB, 2026-12-08 13:36; SHA-256 `ea59c1fd19f842ad297c537c3cb01c1ac68f458e4abdb5e6382d4d4a9dc8ef7b`).
+- APK: `build/app/outputs/flutter-apk/app-release.apk` (109 249 849 B ≈ 104.1 MiB, 2026-12-08 17:41; SHA-256 `aeca139438ce13e96e5d14de537925fcecdbc991aaf5b228a2cb62fc2cb5a207`).
 
 ## 18. Воспроизведение сборки
 

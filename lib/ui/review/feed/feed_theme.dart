@@ -27,7 +27,7 @@ abstract final class FeedTheme {
   static const double stageInset = 8;
 
   /// Длительность переворота (ориентир Q5).
-  static const Duration flipDuration = Duration(milliseconds: 320);
+  static const Duration flipDuration = Duration(milliseconds: 220);
 
   /// Минимальная цель нажатия.
   static const double minTouchTarget = 44;
@@ -36,30 +36,24 @@ abstract final class FeedTheme {
   static double cardWidthFor(double windowWidth) {
     if (windowWidth <= 0 || !windowWidth.isFinite) return 320;
     final double side = windowWidth < 370 ? 12 : 14;
-    // На телефоне оставляем 44 px под вертикальную рейку + зазор: рейка
-    // живёт вне карточки и не перекрывает изображение (Q2).
-    final double railGutter = 48;
+    // Симметричные поля: карточка строго по центру экрана.
     if (windowWidth < AppSizes.mobileBreakpoint) {
-      return math.max(0, windowWidth - side - railGutter);
+      return math.max(0, windowWidth - 2 * side);
     }
-    // GH-01: на широком окне рейка (44 px) и её зазор живут **справа** от
-    // карточки. Прежняя формула центрировала карточку во всё окно, и при
-    // 600–900 px рейка оказывалась поверх карточки (на медиа-карточке — поверх
-    // фото). Ограничение ширины оставляет под рейку 60 px с каждой стороны.
-    final double railReserve = railWidth + 16;
-    final double maxWithRails = math.max(320, windowWidth - 2 * railReserve);
+    // На широком окне карточка ограничена 920 px и центрируется; рейка
+    // прогресса переехала в шапку, поэтому резервировать право не нужно.
+    final double maxWithMargins = math.max(320, windowWidth - 2 * side);
     return math.min(
       math.min(AppSizes.studyCardWidth(windowWidth), 920),
-      maxWithRails,
+      maxWithMargins,
     );
   }
 
   /// Левое поле карточки на телефоне.
   static double cardLeftFor(double windowWidth) => windowWidth < 370 ? 12 : 14;
 
-  /// Правое поле карточки на телефоне: 44 px рейки + 4 px зазор.
-  static double cardRightFor(double windowWidth) =>
-      windowWidth < AppSizes.mobileBreakpoint ? 48 : 0;
+  /// Правое поле карточки: симметрично левому, карточка строго по центру.
+  static double cardRightFor(double windowWidth) => cardLeftFor(windowWidth);
 
   /// Ширина навигационной рейки «предыдущая/следующая».
   static const double navRailWidth = 48;

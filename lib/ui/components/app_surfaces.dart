@@ -606,10 +606,37 @@ class AppEmptyState extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.xs),
           ],
-          AppIconBadge(
-            icon: icon,
-            color: scheme.primary,
-            size: hero ? 72 : (compact ? 44 : 48),
+          SizedBox(
+            width: hero ? 72 : (compact ? 44 : 48),
+            height: hero ? 72 : (compact ? 44 : 48),
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.center,
+              children: <Widget>[
+                Positioned(
+                  left: -14,
+                  top: -14,
+                  right: -14,
+                  bottom: -14,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: <Color>[
+                          scheme.primary.withValues(alpha: 0.14),
+                          scheme.primary.withValues(alpha: 0),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                AppIconBadge(
+                  icon: icon,
+                  color: scheme.primary,
+                  size: hero ? 72 : (compact ? 44 : 48),
+                ),
+              ],
+            ),
           ),
           SizedBox(height: hero ? AppSpacing.lg : AppSpacing.sm),
           Text(

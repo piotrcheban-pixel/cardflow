@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart' hide Card;
 
 import 'package:tezo/domain/cards/card.dart';
 import 'package:tezo/domain/decks/deck_summary.dart';
-import 'package:tezo/ui/review/feed/feed_progress_rail.dart';
+import 'package:tezo/ui/review/feed/feed_cycle_progress.dart';
 import 'package:tezo/ui/review/feed_card_view.dart';
 import 'package:tezo/ui/review/feed_session_screen.dart';
 
@@ -83,7 +83,7 @@ void main() {
       expect(tester.takeException(), isNull, reason: '$size');
       expect(find.byType(FeedSessionScreen), findsOneWidget);
       expect(find.byType(FeedCardView), findsWidgets);
-      expect(find.byType(FeedProgressRail), findsOneWidget);
+      expect(find.byType(FeedCycleProgress), findsOneWidget);
       expect(
         find.byKey(const ValueKey<String>('feed-progress-counter')),
         findsOneWidget,
@@ -107,7 +107,7 @@ void main() {
         findsNothing,
         reason: 'Q3: водяной «?» скрыт на 360 при $scale',
       );
-      expect(find.byType(FeedProgressRail), findsOneWidget);
+      expect(find.byType(FeedCycleProgress), findsOneWidget);
     }
   });
 
@@ -151,7 +151,7 @@ void main() {
     expect(tester.takeException(), isNull, reason: '320×720');
     expect(find.byType(FeedSessionScreen), findsOneWidget);
     expect(find.byType(FeedCardView), findsWidgets);
-    expect(find.byType(FeedProgressRail), findsOneWidget);
+    expect(find.byType(FeedCycleProgress), findsOneWidget);
     expect(
       find.byKey(const ValueKey<String>('feed-progress-counter')),
       findsOneWidget,
@@ -160,8 +160,13 @@ void main() {
     final Rect card = tester.getRect(
       find.byKey(const ValueKey<String>('feed-card')).first,
     );
-    // FeedTheme: 320 − 12 (левое поле) − 48 (рейка и зазор) = 260.
-    expect(card.width, closeTo(260, 1), reason: 'карточка не под рейкой');
+    // FeedTheme: 320 − 2 × 12 = 296, карточка строго по центру.
+    expect(card.width, closeTo(296, 1), reason: 'карточка по центру');
+    expect(
+      card.center.dx,
+      closeTo(size.width / 2, 0.5),
+      reason: 'карточка отцентрирована по горизонтали',
+    );
     expect(card.left, greaterThanOrEqualTo(-0.5));
     expect(card.right, lessThanOrEqualTo(size.width + 0.5));
     expect(card.bottom, lessThanOrEqualTo(size.height + 0.5));
@@ -186,7 +191,7 @@ void main() {
     expect(tester.takeException(), isNull, reason: '1536×1152');
     expect(find.byType(FeedSessionScreen), findsOneWidget);
     expect(find.byType(FeedCardView), findsWidgets);
-    expect(find.byType(FeedProgressRail), findsOneWidget);
+    expect(find.byType(FeedCycleProgress), findsOneWidget);
 
     final Rect card = tester.getRect(
       find.byKey(const ValueKey<String>('feed-card')).first,
