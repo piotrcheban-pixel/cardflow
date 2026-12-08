@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/http_card_critic.dart';
-import 'package:cardflow/domain/generation/acceptance/critic_stage.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
+import 'package:tezo/api/generation/http_card_critic.dart';
+import 'package:tezo/domain/generation/acceptance/critic_stage.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
 
 import '../../../helpers/generation_fakes.dart';
 

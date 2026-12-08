@@ -152,3 +152,84 @@
 - Покрытие: unit (`daily_limits_test`, `review_queue_limits_test`, `daily_usage_repository_test` на
   реальной drift-БД) и интеграционный `test/integration/daily_limits_flow_test.dart` — две сессии одного
   дня на реальной БД и production-графе, новый день, повторные, undo.
+
+## 9. Аддендум (2026-12-06, RM-04): FSRS-события и общая активность (SM-003, SM-006)
+
+§4 и §8 писали о «всех `review_logs`» и не разделяли настоящие события планировщика
+и тренировочные попытки. Ниже — фактический контракт; история §8 не переписывается.
+
+**Единый критерий FSRS-события — `review_logs.scheduled_days IS NOT NULL`.**
+`mode` классификатором не является: `test`/`typing`/`true_false` пишут и FSRS-события
+(due/new), и тренировочные попытки (future-due, Retry); исторические
+`mode='feed'` — настоящие FSRS-события. Единственные писатели: `DriftReviewRepository`
+(всегда число) и `DriftPracticeRepository` (всегда `NULL`).
+
+| Показатель | Критерий | Кто входит |
+|---|---|---|
+| Удержание 30 дней (`reviews30`/`remembered30`/`retention30`), слабые темы | `ReviewSample.isFsrsEvent` | FSRS-события всех режимов, включая Learning/Relearning-шаги и исторический Feed |
+| Тепловая карта, недельный прогресс, «повторений за год», стрик в UI | без фильтра | вся учебная активность: FSRS-события и тренировки (ADR-025 сохранён) |
+| Дневной расход (`usageOnDay`) | `scheduled_days IS NOT NULL`; «новая» = `actual_days IS NULL` **среди этих строк** | FSRS-события всех режимов |
+| Прогноз 7 дней | `cards.due` (`state != new`, `!suspended`) | расписание; журнал не участвует |
+
+Следствия, которые уточняют §2/§4/§7/§8:
+
+1. **Тренировки не расходуют дневной лимит** не по `mode`, а потому что у их строк
+   `scheduled_days IS NULL`; «всё остальное — повторная» верно только внутри FSRS-строк.
+2. **Лента не читает и не ограничивается дневными лимитами** (ADR-044/ADR-080):
+   утверждение §2/§7 «экран ленты берёт расход дня» не действует — лимиты применяет
+   Classic, лента свободна.
+3. **Study-режимы** (Тест/Ввод/Верно-Неверно) очередь лимитами не ограничивают, но их
+   настоящие FSRS-события расходуют день наравне с Classic (SM-003, KNOWN_LIMITATIONS L88).
+4. **Learning/Relearning-шаги** — отдельные FSRS-события: одна новая карточка с тремя
+   шагами даёт `1 new + 2 repeat` расхода дня. Это фактическая формула, а не ошибка;
+   считать ли шаги одной карточки «одной новой» — открытый продуктовый вопрос F-09 (RM-09).
+   **Вопрос закрыт 2026-12-06 решением владельца A — см. §10.**
+5. **Undo** уменьшает и расход дня, и активность автоматически — журнал остаётся
+   единственным источником истины.
+
+Точки в коде: `lib/domain/statistics/statistics.dart` (`ReviewSample.isFsrsEvent`,
+`StatisticsCalculator.build`), `lib/data/statistics/drift_statistics_repository.dart`,
+`lib/data/review/drift_daily_usage_repository.dart`,
+`lib/ui/statistics/statistics_screen.dart` (стрик по тепловой карте).
+Тесты: `statistics_calculator_test`, `drift_statistics_repository_test`,
+`statistics_flow_test`, `daily_usage_repository_test`, `daily_limits_flow_test`.
+
+## 10. Аддендум (2026-12-06, RM-09): дневной расход Learning/Relearning-шагов — решение A
+
+**Вопрос.** F-09: должна ли одна новая карточка с несколькими
+Learning/Relearning-шагами расходовать дневной лимит как `1 new + N repeat`
+(фактическое поведение) или иначе — варианты B (считать шаги «одной новой» без
+повторного расхода) и C (ограничивать лимитом очередь Study) из
+`FINAL_REMEDIATION_PLAN.md` RM-09.
+
+**Решение владельца (6 декабря 2026): вариант A — оставить фактическую
+семантику.** Runtime-поведение не меняется; аддендум фиксирует принятый
+контракт и закрывает вопрос.
+
+Принятый контракт:
+
+1. Первое FSRS-событие новой карточки расходует `1 new`.
+2. Каждое последующее FSRS-событие этой же карточки, включая
+   Learning/Relearning, расходует `1 repeat`.
+3. Одна новая карточка с тремя оценками в Learning расходует
+   `1 new + 2 repeats`.
+4. Дневной расход считается по реальным FSRS-событиям
+   (`review_logs.scheduled_days IS NOT NULL`), а не по числу уникальных
+   карточек.
+5. Study/Retry/Practice/Feed/Match не расходуют лимит, если их действие не
+   создаёт FSRS-событие. Study-очередь due/new не ограничивается дневным
+   лимитом показа, но её настоящие FSRS-события учитываются по общему правилу.
+6. Источник истины — прежний: реальные записи `review_logs` и существующая
+   классификация `DailyReviewUsage` (`actual_days IS NULL` — new, остальные
+   FSRS-строки — repeat).
+
+**Последствия.** §8/§9 описывали эту формулу как фактическую; изменены только
+статус вопроса и тестовое покрытие. Постоянный regression-тест —
+`test/integration/daily_limits_flow_test.dart`, группа
+`TG-03 / F-09: Learning-шаги одной карточки (решение A)`: реальные
+`ReviewSessionEngine` + `DriftReviewRepository` + `DriftDailyUsageRepository`
+(одна карточка, три FSRS-оценки → `new = 1`, `repeats = 2`; вторая новая
+карточка не смешивается с историей первой). F-09 закрыт; L88 в
+`journal/KNOWN_LIMITATIONS.md` больше не содержит открытого выбора A/B/C.
+Отчёт — `Redesign/session_modes_audit/final/IMPLEMENTATION_RM09_DECISION_A.md`.
+

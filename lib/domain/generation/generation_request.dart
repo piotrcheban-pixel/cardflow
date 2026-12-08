@@ -5,9 +5,9 @@
 /// передаются как inline-части только при поддержке Vision (итерация 7.8).
 library;
 
-import 'package:cardflow/domain/generation/document_image.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/document_image.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
 
 /// Параметры одного вызова модели (чанкинг — в пайплайне).
 class GenerationRequest {

@@ -5,8 +5,8 @@
 /// Dio и secure storage — реализация живёт в `lib/api/models/`.
 library;
 
-import 'package:cardflow/domain/generation/model_limits.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/model_limits.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
 
 /// Статус попытки discovery.
 enum DiscoveryStatus {

@@ -10,7 +10,7 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:cardflow/domain/generation/document_image.dart';
+import 'package:tezo/domain/generation/document_image.dart';
 
 /// Префикс идентификатора изображения в каталоге (id как в промпте: `img1`).
 const String kDocumentImageIdPrefix = 'img';

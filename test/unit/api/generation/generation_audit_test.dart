@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/generation_audit.dart';
+import 'package:tezo/api/generation/generation_audit.dart';
 
 void main() {
   test('журнал: записи, кольцо, файловый sink и очистка', () async {

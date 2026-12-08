@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/http/retry_policy.dart';
+import 'package:tezo/api/http/retry_policy.dart';
 
 /// Красная фаза итерации 3b: retry/backoff/429 (SPEC A8.6, ADR-012 §1).
 void main() {

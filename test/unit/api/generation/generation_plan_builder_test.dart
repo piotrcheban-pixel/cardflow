@@ -2,19 +2,19 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/generation_plan_builder.dart';
-import 'package:cardflow/api/generation/generation_prompt.dart';
-import 'package:cardflow/api/generation/generation_request_estimator.dart';
-import 'package:cardflow/api/prompts/system_prompt.dart';
-import 'package:cardflow/domain/generation/content_unit.dart';
-import 'package:cardflow/domain/generation/document_image.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/generation/generation_chunk_planner.dart';
-import 'package:cardflow/domain/generation/generation_plan.dart';
-import 'package:cardflow/domain/generation/generation_pricing.dart';
-import 'package:cardflow/domain/generation/model_capabilities.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
+import 'package:tezo/api/generation/generation_plan_builder.dart';
+import 'package:tezo/api/generation/generation_prompt.dart';
+import 'package:tezo/api/generation/generation_request_estimator.dart';
+import 'package:tezo/api/prompts/system_prompt.dart';
+import 'package:tezo/domain/generation/content_unit.dart';
+import 'package:tezo/domain/generation/document_image.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/generation_chunk_planner.dart';
+import 'package:tezo/domain/generation/generation_plan.dart';
+import 'package:tezo/domain/generation/generation_pricing.dart';
+import 'package:tezo/domain/generation/model_capabilities.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
 
 /// TASK 02B: сборка `ContentInventory` и `GenerationPlan` из материалов.
 void main() {

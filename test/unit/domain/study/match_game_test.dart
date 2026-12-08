@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/study/match_game.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/study/match_game.dart';
 
 /// Игровое состояние «Подбор пар» (7.16).
 void main() {

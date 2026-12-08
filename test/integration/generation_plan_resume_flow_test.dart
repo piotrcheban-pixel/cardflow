@@ -10,27 +10,27 @@
 // Поток персистентности внутри цикла — проводка P4 (L264), в P7.2 не входит.
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/acceptance/card_validator_stages.dart';
-import 'package:cardflow/api/generation/validation/card_validator.dart'
+import 'package:tezo/api/generation/acceptance/card_validator_stages.dart';
+import 'package:tezo/api/generation/validation/card_validator.dart'
     hide CardVerdict;
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/generation/drift_generation_plan_store.dart';
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/generation/acceptance/pipeline.dart';
-import 'package:cardflow/domain/generation/acceptance/quota_contract.dart';
-import 'package:cardflow/domain/generation/acceptance/round_loop.dart';
-import 'package:cardflow/domain/generation/acceptance/round_result.dart';
-import 'package:cardflow/domain/generation/coverage/coverage_element.dart';
-import 'package:cardflow/domain/generation/coverage/coverage_state.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_job.dart';
-import 'package:cardflow/domain/generation/persistence/generation_plan_snapshot.dart';
-import 'package:cardflow/domain/generation/persistence/plan_card_id.dart';
-import 'package:cardflow/domain/generation/persistence/plan_unit_status.dart';
-import 'package:cardflow/domain/generation/plan/quota_planner.dart';
-import 'package:cardflow/domain/generation/plan/selected_units.dart';
-import 'package:cardflow/domain/generation/plan/unit.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/generation/drift_generation_plan_store.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/generation/acceptance/pipeline.dart';
+import 'package:tezo/domain/generation/acceptance/quota_contract.dart';
+import 'package:tezo/domain/generation/acceptance/round_loop.dart';
+import 'package:tezo/domain/generation/acceptance/round_result.dart';
+import 'package:tezo/domain/generation/coverage/coverage_element.dart';
+import 'package:tezo/domain/generation/coverage/coverage_state.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_job.dart';
+import 'package:tezo/domain/generation/persistence/generation_plan_snapshot.dart';
+import 'package:tezo/domain/generation/persistence/plan_card_id.dart';
+import 'package:tezo/domain/generation/persistence/plan_unit_status.dart';
+import 'package:tezo/domain/generation/plan/quota_planner.dart';
+import 'package:tezo/domain/generation/plan/selected_units.dart';
+import 'package:tezo/domain/generation/plan/unit.dart';
 
 const String _jobId = 'job-p7-2-flow';
 final DateTime _now = DateTime.utc(2026, 12, 1, 9);

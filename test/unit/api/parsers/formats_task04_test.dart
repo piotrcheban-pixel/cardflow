@@ -3,15 +3,15 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/parsers/docx_parser.dart';
-import 'package:cardflow/api/parsers/file_parsing_service.dart';
-import 'package:cardflow/api/parsers/parser_diagnostics.dart';
-import 'package:cardflow/api/parsers/pptx_parser.dart';
-import 'package:cardflow/api/parsers/txt_parser.dart';
-import 'package:cardflow/domain/generation/document_image.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
-import 'package:cardflow/domain/text/parser_exception.dart';
+import 'package:tezo/api/parsers/docx_parser.dart';
+import 'package:tezo/api/parsers/file_parsing_service.dart';
+import 'package:tezo/api/parsers/parser_diagnostics.dart';
+import 'package:tezo/api/parsers/pptx_parser.dart';
+import 'package:tezo/api/parsers/txt_parser.dart';
+import 'package:tezo/domain/generation/document_image.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
+import 'package:tezo/domain/text/parser_exception.dart';
 
 import 'fixtures/document_fixtures.dart';
 

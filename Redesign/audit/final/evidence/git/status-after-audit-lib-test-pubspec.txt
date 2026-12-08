@@ -1,0 +1,56 @@
+ M lib/l10n/app_localizations.dart
+ M lib/l10n/app_localizations_ru.dart
+ M lib/l10n/app_ru.arb
+ M lib/ui/cards/content/card_content_view.dart
+ M lib/ui/components/app_filter_chip.dart
+ M lib/ui/components/app_layout.dart
+ M lib/ui/decks/deck_card_tile.dart
+ M lib/ui/decks/decks_screen.dart
+ M lib/ui/format/app_dates.dart
+ M lib/ui/review/feed_card_view.dart
+ M lib/ui/review/feed_session_screen.dart
+ M lib/ui/review/practice_session_screen.dart
+ M lib/ui/review/review_chrome.dart
+ M lib/ui/review/review_session_screen.dart
+ M lib/ui/shell/app_shell.dart
+ M lib/ui/shell/app_top_header.dart
+ M lib/ui/state/decks_ui_providers.dart
+ M lib/ui/theme/app_theme.dart
+ M lib/ui/theme/app_tokens.dart
+ M lib/ui/theme/app_typography.dart
+ M pubspec.yaml
+ M test/widget/components/app_filter_chip_test.dart
+ M test/widget/decks/create_deck_dialog_test.dart
+ M test/widget/decks/decks_audit_test.dart
+ M test/widget/decks/decks_mobile_empty_state_test.dart
+ M test/widget/decks/decks_screen_test.dart
+ M test/widget/decks/import_export_test.dart
+ M test/widget/navigation/exit_paths_test.dart
+ M test/widget/review/card_animation_performance_test.dart
+ M test/widget/review/card_image_parity_test.dart
+ M test/widget/review/feed_card_view_test.dart
+ M test/widget/review/feed_entry_test.dart
+ M test/widget/review/feed_flip_test.dart
+ M test/widget/review/feed_session_screen_test.dart
+ M test/widget/review/practice_session_screen_test.dart
+ M test/widget/review/review_card_layout_test.dart
+ M test/widget/review/review_gates_test.dart
+ M test/widget/review/review_session_screen_test.dart
+ M test/widget/shell_test.dart
+?? lib/ui/decks/deck_showcase_card.dart
+?? lib/ui/decks/decks_actions_sheet.dart
+?? lib/ui/review/classic/
+?? lib/ui/review/completion/
+?? lib/ui/review/feed/
+?? test/guards/decks_contrast_test.dart
+?? test/unit/review/
+?? test/widget/decks/decks_actions_sheet_test.dart
+?? test/widget/decks/decks_adaptive_test.dart
+?? test/widget/decks/decks_filters_test.dart
+?? test/widget/decks/decks_polish_test.dart
+?? test/widget/decks/decks_redesign_test.dart
+?? test/widget/review/classic_study_redesign_test.dart
+?? test/widget/review/feed_adaptive_test.dart
+?? test/widget/review/feed_image_slot_test.dart
+?? test/widget/review/feed_progress_rail_test.dart
+?? test/widget/review/session_completion_view_test.dart

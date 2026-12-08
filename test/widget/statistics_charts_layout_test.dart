@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/domain/statistics/statistics.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/statistics/statistics_screen.dart';
+import 'package:tezo/domain/statistics/statistics.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/statistics/statistics_screen.dart';
 
 import '../helpers/decks_fakes.dart';
 import '../helpers/pump_app.dart';
@@ -23,6 +23,7 @@ void main() {
             cardId: 'card-$index',
             rating: 3,
             reviewedAt: today.subtract(Duration(days: index)),
+            scheduledDays: 10,
           ),
       ],
       tagsByCard: const <String, List<String>>{},
@@ -35,7 +36,12 @@ void main() {
   StatisticsSnapshot sparseWeekSnapshot() {
     return StatisticsCalculator.build(
       reviews: <ReviewSample>[
-        ReviewSample(cardId: 'card-only', rating: 3, reviewedAt: today),
+        ReviewSample(
+          cardId: 'card-only',
+          rating: 3,
+          reviewedAt: today,
+          scheduledDays: 10,
+        ),
       ],
       tagsByCard: const <String, List<String>>{},
       dueDates: <DateTime>[today],

@@ -5,10 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/ui/cards/content/card_content_view.dart';
-import 'package:cardflow/ui/cards/content/card_image_view.dart';
-import 'package:cardflow/ui/review/review_card_view.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/ui/cards/content/card_content_view.dart';
+import 'package:tezo/ui/cards/content/card_image_view.dart';
+import 'package:tezo/ui/review/review_card_view.dart';
 
 import '../../helpers/decks_fakes.dart';
 import '../../helpers/pump_app.dart';

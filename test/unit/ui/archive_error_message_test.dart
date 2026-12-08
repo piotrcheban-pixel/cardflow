@@ -1,7 +1,7 @@
-import 'package:cardflow/domain/transfer/deck_archive.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/l10n/app_localizations_ru.dart';
-import 'package:cardflow/ui/decks/archive_error_message.dart';
+import 'package:tezo/domain/transfer/deck_archive.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/l10n/app_localizations_ru.dart';
+import 'package:tezo/ui/decks/archive_error_message.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Красная фаза: маппинг кодов ошибок архива в строки ARB (SPEC A6.9).

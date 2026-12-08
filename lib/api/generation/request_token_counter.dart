@@ -9,12 +9,12 @@ library;
 
 import 'package:dio/dio.dart';
 
-import 'package:cardflow/api/generation/provider_schema.dart';
-import 'package:cardflow/api/models/model_discovery.dart' show ApiKeyReader;
-import 'package:cardflow/api/providers/attachment_parts.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/provider_protocol.dart';
+import 'package:tezo/api/generation/provider_schema.dart';
+import 'package:tezo/api/models/model_discovery.dart' show ApiKeyReader;
+import 'package:tezo/api/providers/attachment_parts.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/provider_protocol.dart';
 
 /// Точный/неизвестный подсчёт входа.
 final class ExactTokenCount {

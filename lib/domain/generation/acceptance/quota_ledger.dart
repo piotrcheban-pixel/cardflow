@@ -14,7 +14,7 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:cardflow/domain/generation/acceptance/quota_contract.dart';
+import 'package:tezo/domain/generation/acceptance/quota_contract.dart';
 
 /// Журнал квот исполнения.
 final class QuotaLedger {
@@ -135,41 +135,25 @@ final class QuotaLedger {
     );
   }
 
-  /// Помечает юнит исчерпанным и переносит его положительный остаток.
+  /// Помечает юнит исчерпанным, **не перенося** его остаток другим юнитам.
   ///
-  /// Получатели — активные юниты (положительная `activeTargetByUnit`), кроме
-  /// перечисленных в [excludeUnitIds]; перенос пропорционален их текущим
-  /// квотам. Если получателей нет, остаток сохраняется как честный shortfall.
+  /// GH-02/P7: перенос квоты увеличил бы `quotaTarget` приёмника, а снимок
+  /// плана хранит цель строки и запрещает `quotaDone > quotaTarget`
+  /// (ADR-068). Без записи новой цели прогон падал бы на чекпойнте и терял
+  /// принятое. Поэтому остаток исчерпанного юнита остаётся честным долгом:
+  /// `Σremaining` сохраняется, юнит больше не запрашивается, а недостача
+  /// объясняется `exhaustedMaterial`. Перераспределение квоты между юнитами —
+  /// задача P2 с новым планом, а не молчаливая мутация готового контракта.
   QuotaLedger exhaust(
     String unitId, {
     Set<String> excludeUnitIds = const <String>{},
   }) {
     final Map<String, int> nextTargets = Map<String, int>.of(activeTargetByUnit)
       ..[unitId] = 0;
-    final Map<String, int> nextRemaining = Map<String, int>.of(remainingByUnit);
-    final int amount = nextRemaining[unitId] ?? 0;
-
-    if (amount > 0) {
-      final Map<String, int> weights = <String, int>{
-        for (final MapEntry<String, int> entry in nextTargets.entries)
-          if (entry.value > 0 && !excludeUnitIds.contains(entry.key))
-            entry.key: entry.value,
-      };
-      final Map<String, int> shares = distributeByWeights(amount, weights);
-      if (shares.isNotEmpty) {
-        nextRemaining[unitId] = 0;
-        for (final MapEntry<String, int> entry in shares.entries) {
-          nextRemaining[entry.key] =
-              (nextRemaining[entry.key] ?? 0) + entry.value;
-          nextTargets[entry.key] = (nextTargets[entry.key] ?? 0) + entry.value;
-        }
-      }
-    }
-
     return QuotaLedger._(
       initialQuotaByUnit,
       Map<String, int>.unmodifiable(nextTargets),
-      Map<String, int>.unmodifiable(nextRemaining),
+      remainingByUnit,
     );
   }
 

@@ -4,4 +4,8 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Только debug: локальный OpenAI-совместимый сервер runtime-проверки
+         (orchestration/runtime/fake_llm_server.py) работает по http.
+         Release-манифест cleartext не разрешает. -->
+    <application android:usesCleartextTraffic="true" />
 </manifest>

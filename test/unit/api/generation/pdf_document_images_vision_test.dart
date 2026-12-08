@@ -3,14 +3,14 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/card_generation_service.dart';
-import 'package:cardflow/api/generation/generation_images.dart';
-import 'package:cardflow/domain/generation/document_image.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/generation/generation_provider.dart';
-import 'package:cardflow/domain/generation/generation_request.dart';
-import 'package:cardflow/domain/generation/generation_result.dart';
+import 'package:tezo/api/generation/card_generation_service.dart';
+import 'package:tezo/api/generation/generation_images.dart';
+import 'package:tezo/domain/generation/document_image.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/generation_provider.dart';
+import 'package:tezo/domain/generation/generation_request.dart';
+import 'package:tezo/domain/generation/generation_result.dart';
 
 import '../../../helpers/generation_fakes.dart';
 

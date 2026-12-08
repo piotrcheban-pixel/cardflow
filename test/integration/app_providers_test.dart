@@ -5,26 +5,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/data/cards/drift_card_media_repository.dart';
-import 'package:cardflow/data/cards/drift_card_repository.dart';
-import 'package:cardflow/data/cards/file_picker_image_gateway.dart';
-import 'package:cardflow/data/cards/media_garbage_collector.dart';
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/decks/drift_deck_repository.dart';
-import 'package:cardflow/data/generation/drift_generation_card_store.dart';
-import 'package:cardflow/data/generation/drift_generation_job_repository.dart';
-import 'package:cardflow/data/generation/drift_generation_settings_store.dart';
-import 'package:cardflow/data/review/drift_review_repository.dart';
-import 'package:cardflow/data/transfer/drift_deck_transfer_service.dart';
-import 'package:cardflow/data/transfer/file_picker_gateway.dart';
-import 'package:cardflow/data/transfer/media_store.dart';
-import 'package:cardflow/data/transfer/zip_deck_archive_codec.dart';
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/decks/deck_query.dart';
-import 'package:cardflow/domain/generation/openai_compatible_settings.dart';
-import 'package:cardflow/domain/scheduling/scheduler.dart';
-import 'package:cardflow/domain/transfer/deck_archive.dart';
-import 'package:cardflow/ui/state/app_providers.dart';
+import 'package:tezo/data/cards/drift_card_media_repository.dart';
+import 'package:tezo/data/cards/drift_card_repository.dart';
+import 'package:tezo/data/cards/file_picker_image_gateway.dart';
+import 'package:tezo/data/cards/media_garbage_collector.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/decks/drift_deck_repository.dart';
+import 'package:tezo/data/generation/drift_generation_card_store.dart';
+import 'package:tezo/data/generation/drift_generation_job_repository.dart';
+import 'package:tezo/data/generation/drift_generation_settings_store.dart';
+import 'package:tezo/data/review/drift_review_repository.dart';
+import 'package:tezo/data/transfer/drift_deck_transfer_service.dart';
+import 'package:tezo/data/transfer/file_picker_gateway.dart';
+import 'package:tezo/data/transfer/media_store.dart';
+import 'package:tezo/data/transfer/zip_deck_archive_codec.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/decks/deck_query.dart';
+import 'package:tezo/domain/generation/openai_compatible_settings.dart';
+import 'package:tezo/domain/scheduling/scheduler.dart';
+import 'package:tezo/domain/transfer/deck_archive.dart';
+import 'package:tezo/ui/state/app_providers.dart';
 
 /// Интеграционный тест: граф провайдеров `app_providers.dart` на реальной
 /// in-memory БД drift и реальном MediaStore (без фейков и без плагинов).

@@ -10,7 +10,7 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
-  String get appTitle => 'CardFlow';
+  String get appTitle => 'TEZO';
 
   @override
   String get cancel => 'Отмена';
@@ -52,6 +52,27 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get decksEmptyMessage =>
       'Создайте колоду вручную или импортируйте её из ZIP-архива.';
+
+  @override
+  String get decksEmptyStartTitle => 'С чего начать';
+
+  @override
+  String get decksEmptyStartCreateTitle => 'Создайте колоду';
+
+  @override
+  String get decksEmptyStartCreateBody => 'Название можно изменить позже.';
+
+  @override
+  String get decksEmptyStartCardsTitle => 'Добавьте карточки';
+
+  @override
+  String get decksEmptyStartCardsBody => 'Вручную, из конспекта или ZIP.';
+
+  @override
+  String get decksEmptyStartStudyTitle => 'Начните повторять';
+
+  @override
+  String get decksEmptyStartStudyBody => 'TEZO сам подберёт интервалы.';
 
   @override
   String get decksNoResults => 'Ничего не найдено';
@@ -225,7 +246,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get archiveErrorUnsupportedVersion =>
-      'Версия архива не поддерживается. Обновите CardFlow.';
+      'Версия архива не поддерживается. Обновите TEZO.';
 
   @override
   String get archiveErrorCorruptZip =>
@@ -405,6 +426,16 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String feedCycleLabel(int cycle) {
+    return 'Цикл $cycle';
+  }
+
+  @override
+  String feedCycleProgress(int cycle, int position, int total) {
+    return 'Цикл $cycle · Карточка $position из $total';
+  }
+
+  @override
   String get feedSwipeHint => 'Свайп вверх или вниз переключает карточки';
 
   @override
@@ -415,7 +446,34 @@ class AppLocalizationsRu extends AppLocalizations {
       'Добавьте карточки или сгенерируйте их — лента покажет весь материал колоды.';
 
   @override
-  String get feedReadFullText => 'Открыть полностью';
+  String get feedReadFullText => 'Читать целиком';
+
+  @override
+  String get feedQuestionHint => 'Тап — ответ';
+
+  @override
+  String get feedFirstSwipeHint => 'Свайп ↑↓ — листать';
+
+  @override
+  String get feedBackToQuestion => 'Вернуться к вопросу';
+
+  @override
+  String get feedExpandImage => 'Увеличить изображение';
+
+  @override
+  String get feedLoadingLabel => 'Загрузка карточки';
+
+  @override
+  String get feedWatermarkMark => '?';
+
+  @override
+  String get feedUnknownPosition => '— / —';
+
+  @override
+  String get feedReaderShowAnswer => 'Показать ответ';
+
+  @override
+  String get feedReaderShowQuestion => 'Показать вопрос';
 
   @override
   String get feedFullTextTitle => 'Карточка целиком';
@@ -731,7 +789,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsSavePermissionError =>
-      'Не удалось записать настройки: папка данных приложения недоступна для записи. Проверьте права доступа к папке и перезапустите CardFlow';
+      'Не удалось записать настройки: папка данных приложения недоступна для записи. Проверьте права доступа к папке и перезапустите TEZO';
 
   @override
   String get settingsLoadError =>
@@ -941,6 +999,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось точно понять пожелание. Пожалуйста, уточните, какие именно разделы нужны.';
 
   @override
+  String get generationErrorExtractionNotFound =>
+      'Не удалось найти пары «вопрос — ответ» для дословного извлечения. Проверьте, что в файлах есть блоки вопросов и ответов.';
+
+  @override
   String get generationWishesAmbiguousTitle => 'Уточните пожелание';
 
   @override
@@ -1098,6 +1160,14 @@ class AppLocalizationsRu extends AppLocalizations {
       'часть карточек оказалась дублями уже в колоде';
 
   @override
+  String get generationShortfallNoProgress =>
+      'повтор остановлен: модель не выдала новых карточек';
+
+  @override
+  String get generationShortfallRoundsExhausted =>
+      'остановлено предохранителем проходов: часть заказа не добрана';
+
+  @override
   String get generationShortfallCancelled => 'генерация отменена';
 
   @override
@@ -1144,6 +1214,11 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String generationReportTokens(int tokens) {
     return 'Израсходовано токенов: $tokens';
+  }
+
+  @override
+  String generationReportExtraction(int count) {
+    return 'Извлечено дословно: $count';
   }
 
   @override
@@ -1297,6 +1372,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get generationPreviewImageReplaced => 'Картинка заменена';
+
+  @override
+  String get generationPreviewImageAdded => 'Картинка добавлена';
 
   @override
   String get generationPreviewImageReplaceError =>
@@ -2069,6 +2147,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get constructorStatesSection => 'Состояние';
 
   @override
+  String get constructorStatesSubtitle =>
+      'Частые ошибки: 8+ оценок «Не знаю» во всех режимах за всё время';
+
+  @override
+  String get constructorStatesInfoTitle => 'Карточки с частыми ошибками';
+
+  @override
+  String get constructorStatesInfoMessage =>
+      '«Карточки с частыми ошибками» — 8 и более оценок «Не знаю» во всех режимах, включая тренировку, за всё время. Учитываются выбранные колоды. Отменённые ответы не учитываются.';
+
+  @override
   String get constructorStateNew => 'Новые';
 
   @override
@@ -2078,7 +2167,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get constructorStateReview => 'Повторение';
 
   @override
-  String get constructorStateLeeches => 'Пиявки';
+  String get constructorStateLeeches => 'Карточки с частыми ошибками';
 
   @override
   String get constructorModeSection => 'Режим';
@@ -2131,6 +2220,37 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get constructorWarmupHint => 'Первые карточки — самые лёгкие';
+
+  @override
+  String get constructorLimitSectionFeed => 'Размер пула';
+
+  @override
+  String constructorLimitPoolValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count карточки в пуле',
+      many: '$count карточек в пуле',
+      few: '$count карточки в пуле',
+      one: '$count карточка в пуле',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get constructorFeedOrderTitle => 'Случайный порядок';
+
+  @override
+  String get constructorFeedOrderHint =>
+      'Лента перемешивает карточки каждого цикла — порядок всегда случайный.';
+
+  @override
+  String get constructorWarmupFeedHint =>
+      'Самые лёгкие карточки — первыми в первом цикле';
+
+  @override
+  String get constructorInterleaveFeedHint =>
+      'Каждый цикл чередует карточки разных колод';
 
   @override
   String get constructorPresetsSection => 'Пресеты';
@@ -2207,6 +2327,44 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get reviewPlanMissingMessage =>
       'Откройте конструктор и соберите сессию заново.';
+
+  @override
+  String get reviewWaitingTitle => 'Основной проход завершён';
+
+  @override
+  String reviewWaitingMessage(String time) {
+    return 'Следующая карточка будет доступна через $time.';
+  }
+
+  @override
+  String get reviewWaitingNextHint => 'Повтор откроется автоматически';
+
+  @override
+  String reviewWaitingMainProgress(int done, int total) {
+    return 'Основной проход: $done / $total';
+  }
+
+  @override
+  String reviewWaitingRepeats(int count) {
+    return 'Повторных шагов: $count';
+  }
+
+  @override
+  String reviewWaitingPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ожидают $count карточки',
+      many: 'Ожидают $count карточек',
+      few: 'Ожидают $count карточки',
+      one: 'Ожидает $count карточка',
+      zero: 'Нет ожидающих',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewFinishEarlyAction => 'Завершить сессию';
 
   @override
   String get navDecks => 'Колоды';
@@ -2709,6 +2867,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get typingInputLabel => 'Введите ответ';
 
   @override
+  String get typingYourAnswer => 'Ваш ответ';
+
+  @override
+  String get typingAnswerNotGiven => 'Ответ не введён';
+
+  @override
   String get typingCheck => 'Проверить';
 
   @override
@@ -2719,11 +2883,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get typingWrong => 'Неверно';
-
-  @override
-  String typingRightAnswer(String answer) {
-    return 'Правильный ответ: $answer';
-  }
 
   @override
   String get typingIWasRight => 'Я был прав';
@@ -2745,12 +2904,41 @@ class AppLocalizationsRu extends AppLocalizations {
       'Нужны карточки с коротким ответом (до 60 символов, без формул и переносов строк).';
 
   @override
-  String studyResultsScore(int total, int correct) {
+  String studyResultsScore(int correct, int total) {
     return 'Верно: $correct из $total';
   }
 
   @override
   String get studyWrongListTitle => 'Ошибки';
+
+  @override
+  String get studyWrongListTitleRetry => 'Ошибки повторения';
+
+  @override
+  String get studyPhaseInitialTitle => 'Основной проход';
+
+  @override
+  String get studyPhaseRetryTitle => 'Повторение';
+
+  @override
+  String studyPhaseSummary(int percent, int correct, int total) {
+    return 'Точность: $percent% · Верно: $correct из $total';
+  }
+
+  @override
+  String get studyPhaseNotPerformed => 'Не выполнялось';
+
+  @override
+  String get studyUndoTargetInitial => 'Отменить ответ в основном проходе';
+
+  @override
+  String get studyUndoTargetRetry => 'Отменить ответ в повторении';
+
+  @override
+  String get studyUndoIndicatorInitial => 'Отмена: ответ в основном проходе';
+
+  @override
+  String get studyUndoIndicatorRetry => 'Отмена: ответ в повторении';
 
   @override
   String get reviewModeMatch => 'Подбор пар';
@@ -2824,7 +3012,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get trueFalseCorrect => 'Верно!';
 
   @override
-  String get trueFalseWrong => 'Ошибка';
+  String get trueFalseWrong => 'Неверно';
 
   @override
   String trueFalseExplanation(String answer) {
@@ -2891,6 +3079,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shellCloseNavTooltip => 'Закрыть навигацию';
+
+  @override
+  String get shellExpandNavTooltip => 'Развернуть навигацию';
+
+  @override
+  String get shellCollapseNavTooltip => 'Свернуть навигацию';
 
   @override
   String get shellOpenSettingsTooltip => 'Открыть настройки';
@@ -2988,6 +3182,43 @@ class AppLocalizationsRu extends AppLocalizations {
   String get decksNewDeck => 'Новая колода';
 
   @override
+  String get decksCreateDeckAction => 'Создать колоду';
+
+  @override
+  String get decksListTitle => 'Колоды';
+
+  @override
+  String get decksActionsTitle => 'Действия';
+
+  @override
+  String get decksActionsTooltip => 'Действия со списком';
+
+  @override
+  String get decksViewTitle => 'Вид';
+
+  @override
+  String get decksImportZipAction => 'Импорт ZIP';
+
+  @override
+  String get deckCounterDue => 'К повторению';
+
+  @override
+  String get deckCounterInProgress => 'В процессе';
+
+  @override
+  String get deckCounterNew => 'Новых';
+
+  @override
+  String deckStudiedOfTotal(int studied, int total) {
+    return 'Изучено $studied из $total';
+  }
+
+  @override
+  String decksProgressPercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
   String get decksFilterAll => 'Все';
 
   @override
@@ -3059,6 +3290,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get reviewRevealAction => 'Показать ответ';
+
+  @override
+  String get reviewAnswerHidden => 'Ответ скрыт';
+
+  @override
+  String get reviewRatePrompt => 'Насколько легко вспомнилось?';
+
+  @override
+  String get reviewOpenImage => 'Открыть изображение';
 
   @override
   String get reviewFsrsBadge => 'FSRS';
@@ -3431,7 +3671,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get reviewModeClassicSubtitle =>
-      'По расписанию FSRS: вопрос, ответ и прогноз интервала';
+      'По расписанию FSRS: вопрос, ответ и четыре оценки';
 
   @override
   String get reviewModeFeedSubtitle =>
@@ -3575,25 +3815,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Выйти из проверки? Ответы уже сохранены.';
 
   @override
-  String get reviewSummaryTitle => 'Итог сессии';
-
-  @override
-  String reviewSummaryDuration(String duration) {
-    return 'Время: $duration';
-  }
-
-  @override
-  String reviewSummaryAccuracy(int percent) {
-    return 'Без ошибок: $percent %';
-  }
-
-  @override
-  String get reviewAgainAction => 'Ещё раз';
-
-  @override
-  String get reviewToDeckAction => 'К карточкам';
-
-  @override
   String get feedNavHintTouch => 'Свайп ↑↓ — листать карточки';
 
   @override
@@ -3613,7 +3834,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get decksWelcomeTitle => 'Добро пожаловать в CardFlow';
+  String get decksWelcomeTitle => 'Добро пожаловать в TEZO';
 
   @override
   String get decksWelcomeMessage =>
@@ -3717,6 +3938,19 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String matchDurationSeconds(String seconds) {
+    return '$seconds с';
+  }
+
+  @override
+  String matchDurationMinutes(int minutes, String seconds) {
+    return '$minutes мин $seconds с';
+  }
+
+  @override
+  String get matchTimeLabel => 'Время';
+
+  @override
   String matchProgress(int done, int total) {
     return 'Пары: $done из $total';
   }
@@ -3766,14 +4000,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String reviewCardCounterShort(int current, int total) {
     return '$current / $total';
-  }
-
-  @override
-  String get feedEndTitle => 'Лента пройдена';
-
-  @override
-  String feedEndMessage(int count) {
-    return 'Просмотрено карточек: $count. Расписание повторений не изменилось.';
   }
 
   @override
@@ -3833,4 +4059,175 @@ class AppLocalizationsRu extends AppLocalizations {
   String deckArchivedOn(String date) {
     return 'Архивирована $date';
   }
+
+  @override
+  String get sessionCompletionTitle => 'Сессия завершена';
+
+  @override
+  String sessionCompletionResult(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count карточки повторено',
+      many: '$count карточек повторено',
+      few: '$count карточки повторено',
+      one: '$count карточка повторена',
+      zero: 'Нет оценённых карточек',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sessionCompletionRatedUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'карточки повторено',
+      many: 'карточек повторено',
+      few: 'карточки повторено',
+      one: 'карточка повторена',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sessionCompletionPracticeResult(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count карточки пройдено',
+      many: '$count карточек пройдено',
+      few: '$count карточки пройдено',
+      one: '$count карточка пройдена',
+      zero: 'Нет пройденных карточек',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sessionCompletionPracticeUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'карточки пройдено',
+      many: 'карточек пройдено',
+      few: 'карточки пройдено',
+      one: 'карточка пройдена',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sessionCompletionFeedTitle => 'Конец ленты';
+
+  @override
+  String sessionCompletionFeedResult(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count карточки в ленте',
+      many: '$count карточек в ленте',
+      few: '$count карточки в ленте',
+      one: '$count карточка в ленте',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sessionCompletionFeedUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'карточки в ленте',
+      many: 'карточек в ленте',
+      few: 'карточки в ленте',
+      one: 'карточка в ленте',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sessionCompletionConfident => 'Уверенно';
+
+  @override
+  String get sessionCompletionConfidentHint => 'Знаю и легко';
+
+  @override
+  String get sessionCompletionDifficult => 'Сложные';
+
+  @override
+  String get sessionCompletionDifficultHint => 'Не знаю и трудно';
+
+  @override
+  String get sessionCompletionTime => 'Время';
+
+  @override
+  String get sessionCompletionProgress => 'Пройдено';
+
+  @override
+  String sessionCompletionPercent(int percent) {
+    return '$percent %';
+  }
+
+  @override
+  String sessionCompletionRemaining(int remaining, int total) {
+    return 'Осталось $remaining из $total карточек';
+  }
+
+  @override
+  String sessionCompletionFeedPosition(int current, int total) {
+    return 'Остановились на карточке $current из $total';
+  }
+
+  @override
+  String get sessionCompletionRepeats => 'Повторные шаги';
+
+  @override
+  String get sessionCompletionDifficultyNote =>
+      'Карточки с трудностями вернутся раньше.';
+
+  @override
+  String get sessionCompletionPracticeNote =>
+      'Тренировка не меняет расписание повторений.';
+
+  @override
+  String get sessionCompletionFeedNote =>
+      'Просмотр не меняет расписание повторений.';
+
+  @override
+  String get sessionCompletionToDeck => 'К колоде';
+
+  @override
+  String get sessionCompletionToConstructor => 'К конструктору';
+
+  @override
+  String get sessionCompletionToDecks => 'К колодам';
+
+  @override
+  String get sessionCompletionUndo => 'Отменить последнюю оценку';
+
+  @override
+  String get sessionCompletionFeedEmpty => 'В колоде пока нет карточек';
+
+  @override
+  String get routeNotFoundTitle => 'Страница не найдена';
+
+  @override
+  String get routeNotFoundMessage =>
+      'Такой страницы нет или адрес устарел. Проверьте ссылку или вернитесь на главную — колоды и карточки на месте.';
+
+  @override
+  String get routeNotFoundHomeAction => 'На главную';
+
+  @override
+  String get generationPreviewTitleShort => 'Предпросмотр';
+
+  @override
+  String get settingsNavPrevious => 'Предыдущие разделы настроек';
+
+  @override
+  String get settingsNavNext => 'Следующие разделы настроек';
+
+  @override
+  String get settingsNavMenu => 'Все разделы настроек';
 }

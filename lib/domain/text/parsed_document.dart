@@ -1,5 +1,5 @@
-import 'package:cardflow/domain/generation/document_image.dart';
-import 'package:cardflow/domain/text/document_format.dart';
+import 'package:tezo/domain/generation/document_image.dart';
+import 'package:tezo/domain/text/document_format.dart';
 
 /// Нормализованный документ, полученный нативным парсером (SPEC A8.3).
 ///

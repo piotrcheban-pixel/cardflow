@@ -10,9 +10,9 @@
 /// `unit.charStart..charEnd` (сами юниты изображений не несут).
 library;
 
-import 'package:cardflow/domain/generation/document_image.dart';
-import 'package:cardflow/domain/generation/plan/unit.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
+import 'package:tezo/domain/generation/document_image.dart';
+import 'package:tezo/domain/generation/plan/unit.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
 
 /// Собирает документы для планировщика из [units].
 ///

@@ -6,12 +6,12 @@
 /// попадают — только [ApiKeyCheckStatus]; сервер не пишет `generation_jobs`.
 library;
 
-import 'package:cardflow/api/http/generation_http_client.dart';
-import 'package:cardflow/api/providers/generation_provider_adapter.dart';
-import 'package:cardflow/domain/generation/api_key_store.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_provider.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
+import 'package:tezo/api/http/generation_http_client.dart';
+import 'package:tezo/api/providers/generation_provider_adapter.dart';
+import 'package:tezo/domain/generation/api_key_store.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_provider.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
 
 /// Результат проверки подключения.
 enum ApiKeyCheckStatus {

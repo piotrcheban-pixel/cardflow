@@ -6,18 +6,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/data/cards/drift_card_repository.dart';
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/review/drift_review_repository.dart';
-import 'package:cardflow/data/transfer/media_store.dart';
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/cards/card_draft.dart';
-import 'package:cardflow/domain/cards/card_scheduling.dart';
-import 'package:cardflow/domain/review/review.dart';
-import 'package:cardflow/domain/review/review_queue.dart';
-import 'package:cardflow/domain/scheduling/scheduler.dart';
-import 'package:cardflow/ui/review/review_session_engine.dart';
-import 'package:cardflow/ui/state/app_providers.dart';
+import 'package:tezo/data/cards/drift_card_repository.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/review/drift_review_repository.dart';
+import 'package:tezo/data/transfer/media_store.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/cards/card_draft.dart';
+import 'package:tezo/domain/cards/card_scheduling.dart';
+import 'package:tezo/domain/review/review.dart';
+import 'package:tezo/domain/review/review_queue.dart';
+import 'package:tezo/domain/scheduling/scheduler.dart';
+import 'package:tezo/ui/review/review_session_engine.dart';
+import 'package:tezo/ui/state/app_providers.dart';
 
 /// Красная фаза итерации 2: сквозной сценарий классической сессии на реальной
 /// in-memory drift-БД и production-графе провайдеров (урок итерации 1: фикс
@@ -217,8 +217,213 @@ void main() {
       );
       engine.start();
       expect(engine.state.total, 1);
+      engine.reveal();
       expect(await engine.rate(Rating.good), isTrue);
       expect(await db.select(db.reviewLogs).get(), hasLength(2));
     },
   );
+
+  group('SM-007: динамическая очередь Learning/Relearning на реальной БД', () {
+    late DateTime fakeNow;
+
+    Future<Card> seedNewCard({String id = 'learning-card'}) async {
+      final cardRepository = container.read(cardRepositoryProvider);
+      final Card card = (await cardRepository.createCards(
+        deckId: 'deck-1',
+        draft: CardDraft(front: 'Вопрос $id', back: 'Ответ $id'),
+        now: createdTime,
+      )).single;
+      return card;
+    }
+
+    Future<ReviewSessionEngine> startEngine(List<Card> cards) async {
+      final engine = ReviewSessionEngine(
+        cards: cards,
+        scheduler: container.read(schedulerProvider),
+        reviewRepository: container.read(reviewRepositoryProvider),
+        clock: () => fakeNow,
+      )..start();
+      addTearDown(engine.dispose);
+      return engine;
+    }
+
+    setUp(() {
+      fakeNow = reviewTime;
+    });
+
+    test(
+      'Learning создаёт FSRS-запись и актуальный снимок расписания',
+      () async {
+        await seedDeck();
+        await seedNewCard();
+        final cardRepository = container.read(cardRepositoryProvider);
+        final List<Card> cards = await cardRepository.cardsByDeck('deck-1');
+        final engine = await startEngine(cards);
+
+        engine.reveal();
+        expect(await engine.rate(Rating.again), isTrue);
+
+        final rows = await db.select(db.reviewLogs).get();
+        expect(rows, hasLength(1));
+        expect(rows.single.mode, reviewModeClassic);
+        expect(rows.single.scheduledDays, isNotNull);
+        final Card updated = (await cardRepository.cardById(cards.single.id))!;
+        final SchedulingCard snapshot = engine.state.repeats.single.scheduling;
+        expect(updated.state, CardState.learning);
+        expect(
+          jsonDecode(updated.fsrsJson!) as Map<String, dynamic>,
+          snapshot.toJson(),
+          reason: 'fsrs_json в БД совпадает со снимком движка',
+        );
+        expect(updated.due, snapshot.due);
+        expect(engine.state.phase, ReviewSessionPhase.waiting);
+      },
+    );
+
+    test('повторный шаг — отдельная FSRS-запись и новый снимок', () async {
+      await seedDeck();
+      await seedNewCard();
+      final cardRepository = container.read(cardRepositoryProvider);
+      final List<Card> cards = await cardRepository.cardsByDeck('deck-1');
+      final engine = await startEngine(cards);
+      engine.reveal();
+      await engine.rate(Rating.again);
+      final SchedulingCard first = engine.state.repeats.single.scheduling;
+      expect(engine.state.nextDueAt, first.due);
+
+      fakeNow = first.due;
+      engine.refresh();
+      expect(engine.state.current!.scheduling, first);
+      engine.reveal();
+      expect(await engine.rate(Rating.good), isTrue);
+
+      final rows = await db.select(db.reviewLogs).get();
+      expect(rows, hasLength(2));
+      expect(rows.every((row) => row.scheduledDays != null), isTrue);
+      final Card updated = (await cardRepository.cardById(cards.single.id))!;
+      final SchedulingCard second = engine.state.repeats.single.scheduling;
+      expect(second, isNot(first));
+      expect(
+        jsonDecode(updated.fsrsJson!) as Map<String, dynamic>,
+        second.toJson(),
+      );
+      expect(engine.state.repeatSteps, 1);
+    });
+
+    test('Undo повторного шага отменяет именно последнюю запись', () async {
+      await seedDeck();
+      await seedNewCard();
+      final cardRepository = container.read(cardRepositoryProvider);
+      final List<Card> cards = await cardRepository.cardsByDeck('deck-1');
+      final engine = await startEngine(cards);
+      engine.reveal();
+      await engine.rate(Rating.again);
+      final SchedulingCard first = engine.state.repeats.single.scheduling;
+      fakeNow = first.due;
+      engine.refresh();
+      engine.reveal();
+      await engine.rate(Rating.good);
+
+      expect(await engine.undo(), isTrue);
+
+      final rows = await db.select(db.reviewLogs).get();
+      expect(rows, hasLength(1), reason: 'отменена только последняя запись');
+      final Card restored = (await cardRepository.cardById(cards.single.id))!;
+      expect(
+        jsonDecode(restored.fsrsJson!) as Map<String, dynamic>,
+        first.toJson(),
+        reason: 'расписание восстановлено на состояние до повторной оценки',
+      );
+      expect(engine.state.repeats.single.scheduling, first);
+      expect(engine.state.repeatSteps, 0);
+    });
+
+    test('Undo первого шага восстанавливает исходное расписание', () async {
+      await seedDeck();
+      final Card seeded = await seedNewCard();
+      final cardRepository = container.read(cardRepositoryProvider);
+      final List<Card> cards = await cardRepository.cardsByDeck('deck-1');
+      final engine = await startEngine(cards);
+      engine.reveal();
+      await engine.rate(Rating.again);
+
+      expect(await engine.undo(), isTrue);
+
+      expect(await db.select(db.reviewLogs).get(), isEmpty);
+      final Card restored = (await cardRepository.cardById(seeded.id))!;
+      expect(restored.state, seeded.state);
+      expect(restored.due, seeded.due);
+      expect(restored.fsrsJson, seeded.fsrsJson);
+      expect(engine.state.phase, ReviewSessionPhase.main);
+    });
+
+    test('ожидание не пишет review log и не меняет due', () async {
+      await seedDeck();
+      await seedNewCard();
+      final cardRepository = container.read(cardRepositoryProvider);
+      final List<Card> cards = await cardRepository.cardsByDeck('deck-1');
+      final engine = await startEngine(cards);
+      engine.reveal();
+      await engine.rate(Rating.again);
+      final DateTime due = engine.state.nextDueAt!;
+
+      fakeNow = due.subtract(const Duration(seconds: 1));
+      engine.refresh();
+      expect(engine.state.phase, ReviewSessionPhase.waiting);
+      fakeNow = due.subtract(const Duration(milliseconds: 500));
+      engine.refresh();
+
+      expect(await db.select(db.reviewLogs).get(), hasLength(1));
+      final Card current = (await cardRepository.cardById(cards.single.id))!;
+      expect(current.due, due, reason: 'ожидание не меняет расписание');
+    });
+
+    test('переход в Review удаляет pending-элемент', () async {
+      await seedDeck();
+      await seedNewCard();
+      final cardRepository = container.read(cardRepositoryProvider);
+      final List<Card> cards = await cardRepository.cardsByDeck('deck-1');
+      final engine = await startEngine(cards);
+
+      engine.reveal();
+      expect(await engine.rate(Rating.easy), isTrue);
+
+      expect(engine.state.phase, ReviewSessionPhase.completed);
+      expect(engine.state.pendingRepeatCount, 0);
+      expect(await db.select(db.reviewLogs).get(), hasLength(1));
+      final Card updated = (await cardRepository.cardById(cards.single.id))!;
+      expect(updated.state, CardState.review);
+    });
+
+    test(
+      'досрочное завершение не меняет расписание ожидающих карточек',
+      () async {
+        await seedDeck();
+        await seedNewCard(id: 'a');
+        await seedNewCard(id: 'b');
+        final cardRepository = container.read(cardRepositoryProvider);
+        final List<Card> cards = await cardRepository.cardsByDeck('deck-1');
+        final engine = await startEngine(cards);
+        engine.reveal();
+        await engine.rate(Rating.again);
+        engine.reveal();
+        await engine.rate(Rating.again);
+        expect(engine.state.phase, ReviewSessionPhase.waiting);
+        final Map<String, DateTime> dues = <String, DateTime>{
+          for (final Card card in await cardRepository.cardsByDeck('deck-1'))
+            card.id: card.due!,
+        };
+
+        // Пользователь завершает сессию: экран уходит, движок больше не
+        // вызывается; расписание ожидающих карточек остаётся в БД.
+        fakeNow = fakeNow.add(const Duration(hours: 1));
+
+        final List<Card> after = await cardRepository.cardsByDeck('deck-1');
+        expect(<String, DateTime>{
+          for (final Card card in after) card.id: card.due!,
+        }, dues);
+        expect(await db.select(db.reviewLogs).get(), hasLength(2));
+      },
+    );
+  });
 }

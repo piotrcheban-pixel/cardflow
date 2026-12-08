@@ -6,8 +6,8 @@
 /// и ту же картинку в пределах колоды/запуска.
 library;
 
-import 'package:cardflow/domain/generation/card_image_kind.dart';
-import 'package:cardflow/domain/generation/generated_card_image.dart';
+import 'package:tezo/domain/generation/card_image_kind.dart';
+import 'package:tezo/domain/generation/generated_card_image.dart';
 
 /// Поиск одной иллюстрации по запросу модели.
 abstract interface class CardImageFinder {

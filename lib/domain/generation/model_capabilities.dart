@@ -9,13 +9,13 @@
 /// Домен не зависит от Flutter.
 library;
 
-import 'package:cardflow/domain/generation/generation_pricing.dart';
-import 'package:cardflow/domain/generation/model_capability_cache.dart';
-import 'package:cardflow/domain/generation/model_limits.dart';
-import 'package:cardflow/domain/generation/model_limits_resolver.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/provider_preset.dart';
-export 'package:cardflow/domain/generation/sourced.dart'
+import 'package:tezo/domain/generation/generation_pricing.dart';
+import 'package:tezo/domain/generation/model_capability_cache.dart';
+import 'package:tezo/domain/generation/model_limits.dart';
+import 'package:tezo/domain/generation/model_limits_resolver.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/provider_preset.dart';
+export 'package:tezo/domain/generation/sourced.dart'
     show CapabilitySource, Sourced;
 
 /// Вид токенизатора модели.

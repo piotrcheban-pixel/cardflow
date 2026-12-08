@@ -2,9 +2,9 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/api/generation/generation_audit.dart';
-import 'package:cardflow/ui/generation/generation_diagnostics_screen.dart';
-import 'package:cardflow/ui/state/app_providers.dart';
+import 'package:tezo/api/generation/generation_audit.dart';
+import 'package:tezo/ui/generation/generation_diagnostics_screen.dart';
+import 'package:tezo/ui/state/app_providers.dart';
 
 import '../../helpers/pump_app.dart';
 

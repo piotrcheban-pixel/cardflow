@@ -2,7 +2,7 @@
 /// общие для адаптеров OpenAI / Gemini / Anthropic.
 library;
 
-import 'package:cardflow/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
 
 /// Приводит [value] к объекту со строковыми ключами.
 ///

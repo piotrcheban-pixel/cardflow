@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/ui/theme/app_tokens.dart';
-import 'package:cardflow/ui/theme/app_typography.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
+import 'package:tezo/ui/theme/app_typography.dart';
 
-/// Тема приложения CardFlow (SPEC A4.1, ADR-038).
+/// Тема приложения TEZO (SPEC A4.1, ADR-038).
 ///
 /// Визуальная система собрана из токенов `lib/ui/theme/app_tokens.dart`:
 /// светлая и тёмная палитры перенесены из эталонного макета Gemini/Stitch v2,
@@ -15,11 +15,11 @@ import 'package:cardflow/ui/theme/app_typography.dart';
 /// с макетом; `ColorScheme.fromSeed` используется только для режима
 /// повышенного контраста и для динамического цвета платформы (A6.6, ADR-019).
 abstract final class AppTheme {
-  /// Сид-цвет бренда CardFlow: Indigo 600 (ADR-036, сохранён как fallback).
+  /// Сид-цвет бренда TEZO: Indigo 600 (ADR-036, сохранён как fallback).
   static const Color seedColor = AppColors.lightPrimary;
 
   /// Семейство шрифта для дислексии (assets/fonts, ADR-019 §6).
-  static const String dyslexiaFontFamily = 'OpenDyslexic';
+  static const String dyslexiaFontFamily = AppTypography.dyslexiaFontFamily;
 
   /// Светлая тема.
   static ThemeData light({

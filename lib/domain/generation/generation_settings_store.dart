@@ -4,7 +4,7 @@
 /// только в `ApiKeyStore` (secure storage, SPEC 3.4).
 library;
 
-import 'package:cardflow/domain/generation/openai_compatible_settings.dart';
+import 'package:tezo/domain/generation/openai_compatible_settings.dart';
 
 /// Хранилище настроек OpenAI-совместимого сервера.
 abstract interface class GenerationSettingsStore {

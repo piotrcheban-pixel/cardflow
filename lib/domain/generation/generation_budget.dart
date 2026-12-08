@@ -13,7 +13,7 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:cardflow/domain/generation/model_capabilities.dart';
+import 'package:tezo/domain/generation/model_capabilities.dart';
 
 /// Оценка вывода на одну карточку, токенов (допущение, калибруется на `usage`).
 ///

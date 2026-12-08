@@ -7,8 +7,8 @@ library;
 
 import 'dart:convert';
 
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
 
 /// Base64-содержимое вложения для JSON-части.
 String attachmentBase64(GenerationAttachment attachment) =>

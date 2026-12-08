@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/coverage/section_assignment.dart';
+import 'package:tezo/domain/generation/coverage/section_assignment.dart';
 
 /// P3: `section_id` проставляет приложение по термам, а не модель.
 void main() {

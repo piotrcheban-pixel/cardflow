@@ -1,5 +1,5 @@
-import 'package:cardflow/api/generation/content_model.dart';
-import 'package:cardflow/api/generation/source_anchor.dart';
+import 'package:tezo/api/generation/content_model.dart';
+import 'package:tezo/api/generation/source_anchor.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Документ из двух строк одного раздела: блоки 10..23 и 24..38.

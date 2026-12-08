@@ -2,11 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/domain/statistics/statistics.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/components/app_surfaces.dart';
-import 'package:cardflow/ui/statistics/statistics_charts.dart';
-import 'package:cardflow/ui/statistics/statistics_screen.dart';
+import 'package:tezo/domain/statistics/statistics.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/components/app_surfaces.dart';
+import 'package:tezo/ui/statistics/statistics_charts.dart';
+import 'package:tezo/ui/statistics/statistics_screen.dart';
 
 import '../helpers/decks_fakes.dart';
 import '../helpers/pump_app.dart';
@@ -26,12 +26,14 @@ void main() {
           cardId: 'card-math',
           rating: index < 2 ? 1 : 3,
           reviewedAt: today.subtract(Duration(days: index)),
+          scheduledDays: 10,
         ),
       for (int index = 0; index < 15; index++)
         ReviewSample(
           cardId: 'card-good',
           rating: 3,
           reviewedAt: today.subtract(Duration(days: index)),
+          scheduledDays: 10,
         ),
     ];
     return StatisticsCalculator.build(
@@ -53,7 +55,12 @@ void main() {
   StatisticsSnapshot lowSampleSnapshot() {
     return StatisticsCalculator.build(
       reviews: <ReviewSample>[
-        ReviewSample(cardId: 'card-only', rating: 3, reviewedAt: today),
+        ReviewSample(
+          cardId: 'card-only',
+          rating: 3,
+          reviewedAt: today,
+          scheduledDays: 10,
+        ),
       ],
       tagsByCard: const <String, List<String>>{},
       dueDates: <DateTime>[today.add(const Duration(days: 1))],
@@ -232,6 +239,59 @@ void main() {
     }
   });
 
+  testWidgets('SM-006: тренировки — активность, но не удержание и не тема', (
+    WidgetTester tester,
+  ) async {
+    final StatisticsSnapshot snapshot = StatisticsCalculator.build(
+      reviews: <ReviewSample>[
+        for (int index = 0; index < 20; index++)
+          ReviewSample(
+            cardId: 'card-good',
+            rating: 3,
+            reviewedAt: today.subtract(Duration(days: index)),
+            scheduledDays: 10,
+          ),
+        for (int index = 0; index < 5; index++)
+          ReviewSample(
+            cardId: 'card-good',
+            rating: 1,
+            reviewedAt: today,
+            scheduledDays: null,
+          ),
+      ],
+      tagsByCard: <String, List<String>>{
+        'card-good': <String>['язык'],
+      },
+      dueDates: const <DateTime>[],
+      now: today.add(const Duration(hours: 12)),
+    );
+    await pump(
+      tester,
+      repository: FakeStatisticsRepository(snapshot: snapshot),
+    );
+    final AppLocalizations l10n = l10nOf(tester);
+
+    // Удержание — только 20 FSRS-событий; тренировочные Again его не разбавляют.
+    expect(find.text(l10n.statisticsRetentionValue(100)), findsWidgets);
+    expect(find.text(l10n.statisticsRetentionBasedOn(20)), findsWidgets);
+    // Общая активность видит все 25 записей: карта и неделя — по ADR-025.
+    final Finder reviewsKpi = find.byKey(
+      const ValueKey<String>('statistics-kpi-reviews'),
+    );
+    expect(
+      find.descendant(of: reviewsKpi, matching: find.text('25')),
+      findsOneWidget,
+    );
+    final Finder weekPanel = find.byKey(
+      const ValueKey<String>('statistics-week-panel'),
+    );
+    await tester.ensureVisible(weekPanel);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.statisticsWeekTotal(12)), findsOneWidget);
+    // Пять тренировочных Again не создают FSRS-слабую тему.
+    expect(find.byKey(const ValueKey<String>('weak-topic-язык')), findsNothing);
+  });
+
   testWidgets('мало данных: процент удержания не показывается (D6)', (
     WidgetTester tester,
   ) async {
@@ -301,6 +361,7 @@ void main() {
           cardId: 'card-only',
           rating: 3,
           reviewedAt: today.subtract(const Duration(days: 10)),
+          scheduledDays: 10,
         ),
       ],
       tagsByCard: const <String, List<String>>{},

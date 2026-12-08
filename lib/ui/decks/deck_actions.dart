@@ -4,14 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/domain/decks/deck.dart';
-import 'package:cardflow/domain/transfer/deck_archive.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/components/app_dialogs.dart';
-import 'package:cardflow/ui/decks/archive_error_message.dart';
-import 'package:cardflow/ui/decks/deck_archive_file_name.dart';
-import 'package:cardflow/ui/state/app_providers.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
+import 'package:tezo/domain/decks/deck.dart';
+import 'package:tezo/domain/transfer/deck_archive.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/components/app_dialogs.dart';
+import 'package:tezo/ui/components/app_message_relay.dart';
+import 'package:tezo/ui/decks/archive_error_message.dart';
+import 'package:tezo/ui/decks/deck_archive_file_name.dart';
+import 'package:tezo/ui/state/app_providers.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
 
 /// Действия над колодами (SPEC A6.2/A6.3/A6.9): диалоги, экспорт, импорт.
 ///
@@ -31,14 +32,46 @@ const double kAppSnackBarMaxWidth = 520;
 void showAppMessage(BuildContext context, String message) {
   final double windowWidth = MediaQuery.sizeOf(context).width;
   final double width = math.min(kAppSnackBarMaxWidth, windowWidth - 32);
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        width: windowWidth >= 640 ? width : null,
-        content: Text(message),
-      ),
-    );
+  // REDESIGN-21 (AUD-18-01): сессия, открытая в течение жизни сообщения,
+  // забирает его из relay и показывает in-flow над доком вместо снекбара,
+  // который полностью перекрывал «Показать ответ».
+  final Object token = AppMessageRelay.remember(message);
+  _showRelayedSnackBar(
+    context,
+    token: token,
+    message: message,
+    width: windowWidth >= 640 ? width : null,
+  );
+}
+
+/// Показывает снекбар и привязывает его к активному сообщению relay.
+///
+/// Снекбар остаётся обычным (`ScaffoldMessenger`), но сессия сможет снять
+/// только его — очередь посторонних уведомлений не очищается.
+void _showRelayedSnackBar(
+  BuildContext context, {
+  required Object token,
+  required String message,
+  double? width,
+  Duration duration = AppMessageRelay.defaultDuration,
+  SnackBarAction? action,
+}) {
+  final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+  messenger.hideCurrentSnackBar();
+  final ScaffoldFeatureController<SnackBar, SnackBarClosedReason> controller =
+      messenger.showSnackBar(
+        SnackBar(
+          width: width,
+          content: Text(message),
+          duration: duration,
+          action: action,
+        ),
+      );
+  // В relay пишется только флаг видимости — без контроллера/callback-а.
+  AppMessageRelay.markSnackBarShown(token);
+  controller.closed.whenComplete(
+    () => AppMessageRelay.markSnackBarClosed(token),
+  );
 }
 
 /// Диалог создания колоды вручную; возвращает созданную колоду.
@@ -133,24 +166,30 @@ void showArchivedUndoSnackbar(
   required String deckId,
 }) {
   final AppLocalizations l10n = AppLocalizations.of(context);
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        content: Text(l10n.deckArchivedMessage),
-        duration: const Duration(seconds: 8),
-        action: SnackBarAction(
-          label: l10n.undo,
-          onPressed: () async {
-            try {
-              await ref.read(deckRepositoryProvider).unarchiveDeck(deckId);
-            } catch (_) {
-              if (context.mounted) showAppMessage(context, l10n.genericError);
-            }
-          },
-        ),
-      ),
-    );
+  final Object token = AppMessageRelay.remember(
+    l10n.deckArchivedMessage,
+    duration: const Duration(seconds: 8),
+    action: UndoDeckArchiveAction(deckId),
+  );
+  _showRelayedSnackBar(
+    context,
+    token: token,
+    message: l10n.deckArchivedMessage,
+    duration: const Duration(seconds: 8),
+    action: SnackBarAction(
+      label: l10n.undo,
+      onPressed: () async {
+        try {
+          await ref.read(deckRepositoryProvider).unarchiveDeck(deckId);
+          // Действие выполнено: сообщение не должно «догнать» пользователя
+          // в сессии с уже неактуальной кнопкой «Отменить».
+          AppMessageRelay.forget(token);
+        } catch (_) {
+          if (context.mounted) showAppMessage(context, l10n.genericError);
+        }
+      },
+    ),
+  );
 }
 
 /// Экспорт колоды: ZIP-байты → системный диалог сохранения (шлюз сам пишет

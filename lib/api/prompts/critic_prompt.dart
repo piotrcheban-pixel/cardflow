@@ -8,7 +8,7 @@
 /// (тест сверяет байты).
 library;
 
-import 'package:cardflow/domain/generation/acceptance/critic_stage.dart';
+import 'package:tezo/domain/generation/acceptance/critic_stage.dart';
 
 /// Версия промпта критика.
 const String cardCriticPromptVersion = 'critic-v1';

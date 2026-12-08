@@ -2,8 +2,8 @@ import 'dart:ui' show PathMetric;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/ui/theme/app_tokens.dart';
-import 'package:cardflow/ui/theme/app_typography.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
+import 'package:tezo/ui/theme/app_typography.dart';
 
 /// Белая панель дизайн-системы (ADR-038): скругление 16, тонкая граница
 /// `outlineVariant`, деликатная тень в светлой теме и без тени в тёмной.
@@ -369,6 +369,7 @@ class AppStatusChip extends StatelessWidget {
     this.tone = AppStatusTone.neutral,
     this.icon,
     this.dense = false,
+    this.wrapLabel = false,
     super.key,
   });
 
@@ -383,6 +384,13 @@ class AppStatusChip extends StatelessWidget {
 
   /// Компактная версия (11 px, меньше отступы).
   final bool dense;
+
+  /// Переносить длинный текст вместо обрезки эллипсисом.
+  ///
+  /// Нужно там, где смысл метки нельзя терять (тип карточки в предпросмотре
+  /// генерации, CF-03): на узком экране при 150 % чип растёт по высоте, а не
+  /// схлопывается в полоску.
+  final bool wrapLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -423,8 +431,9 @@ class AppStatusChip extends StatelessWidget {
           Flexible(
             child: Text(
               label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              maxLines: wrapLabel ? null : 1,
+              softWrap: wrapLabel,
+              overflow: wrapLabel ? TextOverflow.clip : TextOverflow.ellipsis,
               style: theme.textTheme.labelSmall?.copyWith(
                 // Аудит v5 (V5-13): кегль не ниже минимального 13.
                 color: foreground,

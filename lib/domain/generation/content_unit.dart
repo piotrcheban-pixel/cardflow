@@ -13,9 +13,9 @@ library;
 
 import 'dart:typed_data';
 
-import 'package:cardflow/domain/generation/document_image.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/text/document_format.dart';
+import 'package:tezo/domain/generation/document_image.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/text/document_format.dart';
 
 /// Идентификатор документа: `doc:<имя файла>`.
 String contentDocumentId(String fileName) => 'doc:$fileName';

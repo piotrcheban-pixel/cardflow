@@ -9,7 +9,7 @@
 /// (тест сверяет байты).
 library;
 
-import 'package:cardflow/domain/generation/plan/unit.dart';
+import 'package:tezo/domain/generation/plan/unit.dart';
 
 /// Версия промпта роутера (для журнала/диагностики).
 const String intentRouterPromptVersion = 'intent-router-v1';

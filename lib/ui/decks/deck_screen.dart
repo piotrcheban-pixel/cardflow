@@ -4,24 +4,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/decks/deck.dart';
-import 'package:cardflow/domain/decks/deck_summary.dart';
-import 'package:cardflow/domain/review/daily_limits.dart';
-import 'package:cardflow/domain/review/review_queue.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/cards/card_form_screen.dart';
-import 'package:cardflow/ui/cards/content/card_text.dart';
-import 'package:cardflow/ui/components/app_dialogs.dart';
-import 'package:cardflow/ui/components/app_surfaces.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
-import 'package:cardflow/ui/theme/app_typography.dart';
-import 'package:cardflow/ui/decks/deck_actions.dart';
-import 'package:cardflow/ui/decks/deck_modes_sheet.dart';
-import 'package:cardflow/ui/router/app_router.dart';
-import 'package:cardflow/ui/state/app_providers.dart';
-import 'package:cardflow/ui/state/decks_ui_providers.dart';
-import 'package:cardflow/ui/state/review_limits.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/decks/deck.dart';
+import 'package:tezo/domain/decks/deck_summary.dart';
+import 'package:tezo/domain/review/daily_limits.dart';
+import 'package:tezo/domain/review/review_queue.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/cards/card_form_screen.dart';
+import 'package:tezo/ui/cards/content/card_text.dart';
+import 'package:tezo/ui/components/app_dialogs.dart';
+import 'package:tezo/ui/components/app_surfaces.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
+import 'package:tezo/ui/theme/app_typography.dart';
+import 'package:tezo/ui/decks/deck_actions.dart';
+import 'package:tezo/ui/decks/deck_modes_sheet.dart';
+import 'package:tezo/ui/router/app_router.dart';
+import 'package:tezo/ui/state/app_providers.dart';
+import 'package:tezo/ui/state/decks_ui_providers.dart';
+import 'package:tezo/ui/state/review_limits.dart';
 
 /// Действие меню экрана колоды.
 /// Решение в предупреждении об исчерпанном дневном лимите (ADR-028).
@@ -912,14 +912,15 @@ class _DeckProgress extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Row(
+          // CF-06 (REDESIGN-16): подпись, счётчик и процент — отдельные
+          // элементы `Wrap`. На узком экране с крупным системным кеглем они
+          // переносятся целиком, а не сжимают заголовок в колонку по слогам.
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xxs,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
-              Expanded(
-                child: Text(
-                  l10n.deckProgressTitle,
-                  style: theme.textTheme.titleSmall,
-                ),
-              ),
+              Text(l10n.deckProgressTitle, style: theme.textTheme.titleSmall),
               // Аудит 2.0 (§6): «87 %» без чисел не отвечает на вопрос «сколько
               // изучено». Показываем «62 из 71 изучено» и процент рядом.
               Text(
@@ -928,7 +929,6 @@ class _DeckProgress extends StatelessWidget {
                   color: scheme.onSurfaceVariant,
                 ),
               ),
-              const SizedBox(width: AppSpacing.xs),
               Text(
                 l10n.statisticsRetentionValue(percent),
                 style: AppTypography.numeric(

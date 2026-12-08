@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/settings/app_settings.dart';
+import 'package:tezo/domain/settings/app_settings.dart';
 
 void main() {
   group('AppSettings — значения по умолчанию', () {

@@ -7,8 +7,8 @@ import 'package:drift/drift.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/db/database_opener.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/db/database_opener.dart';
 
 import 'test_support.dart';
 

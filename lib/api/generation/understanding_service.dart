@@ -15,14 +15,14 @@ import 'dart:math' as math;
 
 import 'package:crypto/crypto.dart';
 
-import 'package:cardflow/api/generation/content_model.dart';
-import 'package:cardflow/api/generation/knowledge_map_caller.dart';
-import 'package:cardflow/api/generation/knowledge_map_parser.dart';
-import 'package:cardflow/api/prompts/understanding_prompt.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_result.dart';
-import 'package:cardflow/domain/generation/knowledge_map.dart';
-import 'package:cardflow/domain/generation/ports.dart';
+import 'package:tezo/api/generation/content_model.dart';
+import 'package:tezo/api/generation/knowledge_map_caller.dart';
+import 'package:tezo/api/generation/knowledge_map_parser.dart';
+import 'package:tezo/api/prompts/understanding_prompt.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_result.dart';
+import 'package:tezo/domain/generation/knowledge_map.dart';
+import 'package:tezo/domain/generation/ports.dart';
 
 /// Статус обработки фрагмента.
 enum KnowledgeMapFragmentStatus {

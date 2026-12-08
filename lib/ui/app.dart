@@ -3,14 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/domain/settings/app_settings.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/components/escape_to_back.dart';
-import 'package:cardflow/ui/m3e/m3e.dart';
-import 'package:cardflow/ui/router/app_router.dart';
-import 'package:cardflow/ui/state/app_providers.dart';
-import 'package:cardflow/ui/theme/app_theme.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
+import 'package:tezo/domain/settings/app_settings.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/components/app_message_relay.dart';
+import 'package:tezo/ui/components/escape_to_back.dart';
+import 'package:tezo/ui/m3e/m3e.dart';
+import 'package:tezo/ui/router/app_router.dart';
+import 'package:tezo/ui/state/app_providers.dart';
+import 'package:tezo/ui/theme/app_theme.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
 
 /// Экран критической ошибки старта (например, если БД не открылась).
 ///
@@ -73,7 +74,7 @@ class StartupErrorApp extends StatelessWidget {
   }
 }
 
-/// Корневое приложение CardFlow: единственная локаль — `ru` (SPEC 3.1, 3.5).
+/// Корневое приложение TEZO: единственная локаль — `ru` (SPEC 3.1, 3.5).
 ///
 /// База Material — официальный пакет `material_ui` (ADR-001). Системные строки
 /// Material/Cupertino — делегаты `material_ui`, свой текст — из ARB.
@@ -83,7 +84,7 @@ class StartupErrorApp extends StatelessWidget {
 ///
 /// M3 Expressive: `M3EMaterialApp` не принимает `routerConfig`/GoRouter, поэтому
 /// корень — `MaterialApp.router`, а `M3ETheme` подключается в `builder` (ADR-007).
-class CardFlowApp extends ConsumerStatefulWidget {
+class TezoApp extends ConsumerStatefulWidget {
   /// Создаёт корневое приложение.
   ///
   /// [router] — override для widget-тестов (по умолчанию [createAppRouter]).
@@ -91,7 +92,7 @@ class CardFlowApp extends ConsumerStatefulWidget {
   /// (ADR-057): после первого кадра показывается уведомление о восстановлении.
   /// [storageReadOnly] — файл БД открыт только для чтения (ADR-059): данные
   /// читаются, но изменения не сохранятся; пользователь видит причину.
-  const CardFlowApp({
+  const TezoApp({
     super.key,
     this.router,
     this.recoveredDatabaseFileName,
@@ -108,11 +109,10 @@ class CardFlowApp extends ConsumerStatefulWidget {
   final bool storageReadOnly;
 
   @override
-  ConsumerState<CardFlowApp> createState() => _CardFlowAppState();
+  ConsumerState<TezoApp> createState() => _TezoAppState();
 }
 
-class _CardFlowAppState extends ConsumerState<CardFlowApp>
-    with WidgetsBindingObserver {
+class _TezoAppState extends ConsumerState<TezoApp> with WidgetsBindingObserver {
   /// Ключ навигатора: [EscapeToBack] стоит выше него и обрабатывает Esc.
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
 
@@ -155,12 +155,25 @@ class _CardFlowAppState extends ConsumerState<CardFlowApp>
     if (!mounted || !widget.storageReadOnly) return;
     final BuildContext? context = _navigatorKey.currentContext;
     if (context == null) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(AppLocalizations.of(context).storageReadOnlyNotice),
-        // Текст длиннее обычного уведомления: даём время прочитать.
-        duration: const Duration(seconds: 12),
-      ),
+    final String message = AppLocalizations.of(context).storageReadOnlyNotice;
+    // REDESIGN-21 (AUD-18-01): если пользователь сразу откроет сессию,
+    // сообщение переедет в in-flow notice, а не останется снекбаром над доком.
+    final Object token = AppMessageRelay.remember(
+      message,
+      duration: const Duration(seconds: 12),
+    );
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final ScaffoldFeatureController<SnackBar, SnackBarClosedReason> controller =
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(message),
+            // Текст длиннее обычного уведомления: даём время прочитать.
+            duration: const Duration(seconds: 12),
+          ),
+        );
+    AppMessageRelay.markSnackBarShown(token);
+    controller.closed.whenComplete(
+      () => AppMessageRelay.markSnackBarClosed(token),
     );
   }
 
@@ -170,10 +183,14 @@ class _CardFlowAppState extends ConsumerState<CardFlowApp>
     if (!mounted || widget.recoveredDatabaseFileName == null) return;
     final BuildContext? context = _navigatorKey.currentContext;
     if (context == null) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(AppLocalizations.of(context).databaseRecoveredNotice),
-      ),
+    final String message = AppLocalizations.of(context).databaseRecoveredNotice;
+    final Object token = AppMessageRelay.remember(message);
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final ScaffoldFeatureController<SnackBar, SnackBarClosedReason> controller =
+        messenger.showSnackBar(SnackBar(content: Text(message)));
+    AppMessageRelay.markSnackBarShown(token);
+    controller.closed.whenComplete(
+      () => AppMessageRelay.markSnackBarClosed(token),
     );
   }
 

@@ -1,16 +1,17 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-/// Клавиатура режима «Лента» (ADR-044).
+/// Клавиатура режима «Лента» (ADR-044, ADR-080).
 ///
 /// Раскладка свободного просмотра:
 ///
 /// * `↓`, `PageDown`, `→` — следующая карточка;
 /// * `↑`, `PageUp`, `←` — предыдущая;
-/// * `Home` / `End` — первая / последняя;
+/// * `Home` — первая карточка (начало сессии);
 /// * `Space` / `Enter` — раскрыть/скрыть ответ;
 /// * `Esc` — выход (диалог подтверждения открывает экран).
 ///
+/// `End` не обрабатывается: лента бесконечна, «последней» карточки нет.
 /// Функция без состояния: экран передаёт обработчики и получает
 /// [KeyEventResult], поэтому раскладка тестируется без дерева виджетов.
 /// В отличие от классики, здесь **нет** клавиш `1`–`4`: в ленте нет оценок.
@@ -20,7 +21,6 @@ KeyEventResult handleFeedSessionKey({
   required VoidCallback onPrevious,
   required VoidCallback onReveal,
   required VoidCallback onFirst,
-  required VoidCallback onLast,
   required VoidCallback onClose,
 }) {
   if (event is! KeyDownEvent) return KeyEventResult.ignored;
@@ -39,10 +39,6 @@ KeyEventResult handleFeedSessionKey({
   }
   if (key == LogicalKeyboardKey.home) {
     onFirst();
-    return KeyEventResult.handled;
-  }
-  if (key == LogicalKeyboardKey.end) {
-    onLast();
     return KeyEventResult.handled;
   }
   if (key == LogicalKeyboardKey.space ||

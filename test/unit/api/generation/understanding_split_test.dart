@@ -2,15 +2,15 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/content_model.dart';
-import 'package:cardflow/api/generation/content_model_builder.dart';
-import 'package:cardflow/api/generation/knowledge_map_caller.dart';
-import 'package:cardflow/api/generation/knowledge_map_parser.dart';
-import 'package:cardflow/api/generation/understanding_service.dart';
-import 'package:cardflow/data/generation/in_memory_knowledge_map_cache.dart';
-import 'package:cardflow/domain/generation/generation_result.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
+import 'package:tezo/api/generation/content_model.dart';
+import 'package:tezo/api/generation/content_model_builder.dart';
+import 'package:tezo/api/generation/knowledge_map_caller.dart';
+import 'package:tezo/api/generation/knowledge_map_parser.dart';
+import 'package:tezo/api/generation/understanding_service.dart';
+import 'package:tezo/data/generation/in_memory_knowledge_map_cache.dart';
+import 'package:tezo/domain/generation/generation_result.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
 
 /// Срез 11, п. 5: обрыв ответа Understanding по `max_tokens` не теряет весь
 /// раздел — блоки делятся на части по лимиту вывода (целыми блоками, а не

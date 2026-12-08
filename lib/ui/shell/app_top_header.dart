@@ -1,96 +1,107 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
 
-/// Верхняя панель приложения (ADR-038): 56 px, «хлебные крошки» текущего
-/// раздела, глобальные действия. На узком экране добавляется кнопка меню,
-/// открывающая выдвижную навигацию.
+/// Верхняя панель приложения (ADR-038): глобальные действия.
+///
+/// REDESIGN-26: на главной панель совмещает меню, заголовок «Мои колоды» и
+/// компактное создание колоды — отдельной страничной шапки с отступом 24 px
+/// больше нет. Остальные экраны используют прежний вариант без заголовка:
+/// параметры [title]/[trailing] необязательны и не меняют их вид.
 class AppTopHeader extends StatelessWidget {
   /// Создаёт панель.
   const AppTopHeader({
-    required this.onNewCard,
-    this.showNewCard = true,
     this.onOpenNav,
+    this.showBorder = true,
+    this.backgroundColor,
+    this.title,
+    this.titleStyle,
+    this.trailing,
+    this.height,
     super.key,
   });
-
-  /// Создать карточку (глобальное действие).
-  final VoidCallback onNewCard;
-
-  /// Показывать ли действие «Новая карточка».
-  ///
-  /// Аудит v4 (V17): глобальное действие имеет смысл только в разделах с
-  /// колодами; на «Статистике» и в «Настройках» оно не по контексту и убрано.
-  final bool showNewCard;
 
   /// Открыть навигацию на узком экране; `null` — панель постоянная.
   final VoidCallback? onOpenNav;
 
+  /// Рисовать ли нижнюю рамку (REDESIGN-04, Q4).
+  final bool showBorder;
+
+  /// Фон панели; `null` — поверхность темы.
+  final Color? backgroundColor;
+
+  /// Заголовок раздела; `null` — прежняя пустая панель.
+  final String? title;
+
+  /// Стиль заголовка; `null` — `titleLarge` темы.
+  final TextStyle? titleStyle;
+
+  /// Действие справа (например, «Новая колода»).
+  final Widget? trailing;
+
+  /// Минимальная высота; `null` — прежняя адаптивная высота панели.
+  ///
+  /// При наличии [title] это именно минимум: при системном кегле 130–150 %
+  /// заголовок может занять две строки, и панель растёт, а не обрезает текст.
+  final double? height;
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
-    final bool compact = MediaQuery.sizeOf(context).width < 520;
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final double baseHeight = height ?? AppSizes.headerHeightFor(context);
+    final bool hasTitle = title != null;
+    final double horizontal = onOpenNav == null ? AppSpacing.lg : AppSpacing.sm;
+
+    final Widget content = Row(
+      children: <Widget>[
+        if (onOpenNav != null)
+          IconButton(
+            tooltip: l10n.shellOpenNavTooltip,
+            icon: const Icon(Icons.menu, size: AppSizes.navIcon),
+            onPressed: onOpenNav,
+          ),
+        if (hasTitle) ...<Widget>[
+          if (onOpenNav != null) const SizedBox(width: AppSpacing.xxs),
+          Expanded(
+            child: Text(
+              title!,
+              maxLines: null,
+              softWrap: true,
+              overflow: TextOverflow.visible,
+              style:
+                  titleStyle ??
+                  Theme.of(context).textTheme.titleLarge
+                      ?.copyWith(color: scheme.onSurface),
+            ),
+          ),
+        ],
+        ?trailing,
+      ],
+    );
+
     return Container(
-      height: AppSizes.headerHeightFor(context),
+      height: hasTitle ? null : baseHeight,
+      constraints: hasTitle
+          ? BoxConstraints(minHeight: baseHeight)
+          : const BoxConstraints(),
       padding: EdgeInsets.symmetric(
-        horizontal: onOpenNav == null ? AppSpacing.lg : AppSpacing.sm,
+        horizontal: horizontal,
+        vertical: hasTitle ? AppSpacing.xxs : 0,
       ),
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerLowest,
-        border: Border(
-          bottom: BorderSide(
-            color: scheme.outlineVariant,
-            width: AppSizes.borderWidth,
-          ),
-        ),
-      ),
-      child: Row(
-        children: <Widget>[
-          if (onOpenNav != null) ...<Widget>[
-            IconButton(
-              tooltip: l10n.shellOpenNavTooltip,
-              icon: const Icon(Icons.menu, size: AppSizes.navIcon),
-              onPressed: onOpenNav,
-            ),
-            const SizedBox(width: 2),
-          ],
-          // Аудит 2.0 (P3-03): «Рабочее пространство / ...» нигде не
-          // выбиралось, а название раздела дублировало H1 страницы. В шапке
-          // остаются только глобальные действия; контекст раздела даёт
-          // подсветка навигации и заголовок самой страницы.
-          const Spacer(),
-          if (showNewCard) ...<Widget>[
-            if (compact)
-              IconButton(
-                key: const ValueKey<String>('shell-new-card'),
-                tooltip: l10n.shellNewCard,
-                icon: const Icon(Icons.add, size: AppSizes.navIcon),
-                onPressed: onNewCard,
-              )
-            else
-              OutlinedButton.icon(
-                key: const ValueKey<String>('shell-new-card'),
-                onPressed: onNewCard,
-                icon: const Icon(Icons.add, size: AppSizes.iconSmall),
-                label: Text(l10n.shellNewCard),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(0, AppSizes.buttonHeight),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                  ),
-                  textStyle: theme.textTheme.labelLarge?.copyWith(
-                    color: scheme.onSurface,
-                  ),
-                  foregroundColor: scheme.onSurface,
-                  backgroundColor: scheme.surface,
+        color: backgroundColor ?? scheme.surfaceContainerLowest,
+        border: showBorder
+            ? Border(
+                bottom: BorderSide(
+                  color: scheme.outlineVariant,
+                  width: AppSizes.borderWidth,
                 ),
-              ),
-          ],
-        ],
+              )
+            : null,
       ),
+      child: content,
     );
   }
 }

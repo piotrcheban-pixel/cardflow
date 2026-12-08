@@ -5,8 +5,8 @@
 /// строка ARB. Числа берутся из того же [GenerationPlan], второй оценки нет.
 library;
 
-import 'package:cardflow/domain/generation/generation_plan.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
+import 'package:tezo/domain/generation/generation_plan.dart';
+import 'package:tezo/l10n/app_localizations.dart';
 
 /// Сообщение предупреждения [code] для плана [plan]; `null` — код без текста.
 String? planWarningMessage(

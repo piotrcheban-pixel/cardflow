@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/study/answer_matcher.dart';
-import 'package:cardflow/domain/study/answer_type.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/study/answer_matcher.dart';
+import 'package:tezo/domain/study/answer_type.dart';
 
 /// Сравнение ответов: нормализация, опечатки, числа, diff (7.15).
 void main() {

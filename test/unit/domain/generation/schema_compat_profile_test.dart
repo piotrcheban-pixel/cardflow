@@ -2,7 +2,7 @@
 // один раз на прогон, ключ — провайдер + модель + схема.
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/schema_compat_profile.dart';
+import 'package:tezo/domain/generation/schema_compat_profile.dart';
 
 void main() {
   test('отказ strict-схемы запоминается по провайдеру, модели и схеме', () {

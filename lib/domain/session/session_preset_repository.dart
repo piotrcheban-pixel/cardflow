@@ -1,8 +1,8 @@
 /// Порт хранения пресетов конструктора (SPEC A5/A6.7, ADR-018).
 library;
 
-import 'package:cardflow/domain/session/session_config.dart';
-import 'package:cardflow/domain/session/session_preset.dart';
+import 'package:tezo/domain/session/session_config.dart';
+import 'package:tezo/domain/session/session_preset.dart';
 
 /// Чтение и запись `session_presets`.
 abstract interface class SessionPresetRepository {

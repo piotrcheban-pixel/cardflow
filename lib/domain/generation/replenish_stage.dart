@@ -32,20 +32,20 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:cardflow/domain/generation/allocation.dart';
-import 'package:cardflow/domain/generation/candidate_deduper.dart';
-import 'package:cardflow/domain/generation/card_gate.dart';
-import 'package:cardflow/domain/generation/cards_batch.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_ledger.dart';
-import 'package:cardflow/domain/generation/generation_result.dart';
-import 'package:cardflow/domain/generation/generation_run.dart';
-import 'package:cardflow/domain/generation/knowledge_map.dart';
-import 'package:cardflow/domain/generation/ports.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/run_card_context.dart';
-import 'package:cardflow/domain/generation/token_estimator.dart';
+import 'package:tezo/domain/generation/allocation.dart';
+import 'package:tezo/domain/generation/candidate_deduper.dart';
+import 'package:tezo/domain/generation/card_gate.dart';
+import 'package:tezo/domain/generation/cards_batch.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_ledger.dart';
+import 'package:tezo/domain/generation/generation_result.dart';
+import 'package:tezo/domain/generation/generation_run.dart';
+import 'package:tezo/domain/generation/knowledge_map.dart';
+import 'package:tezo/domain/generation/ports.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/run_card_context.dart';
+import 'package:tezo/domain/generation/token_estimator.dart';
 
 /// Предел запросов операции добора: `f(requested)` (TASK «Срез 7», п. 2).
 ///

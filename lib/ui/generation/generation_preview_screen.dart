@@ -10,39 +10,60 @@ library;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/domain/cards/card.dart' show CardType;
-import 'package:cardflow/domain/cards/card_draft.dart';
-import 'package:cardflow/domain/generation/card_reason_code.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/cards/media_metadata.dart';
-import 'package:cardflow/domain/generation/generated_card_image.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/generation/generation_card_store.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_failure_reason.dart';
-import 'package:cardflow/domain/generation/generation_ledger.dart';
-import 'package:cardflow/domain/generation/completion_verdict.dart';
-import 'package:cardflow/domain/generation/generation_report.dart';
-import 'package:cardflow/domain/generation/images/image_stage_models.dart';
-import 'package:cardflow/domain/generation/generation_result.dart';
-import 'package:cardflow/domain/generation/generation_result_summary.dart';
-import 'package:cardflow/domain/generation/generation_plan.dart';
-import 'package:cardflow/domain/generation/generation_run.dart';
-import 'package:cardflow/domain/generation/document_gateway.dart'
+import 'package:tezo/domain/cards/card.dart' show CardType;
+import 'package:tezo/domain/cards/card_draft.dart';
+import 'package:tezo/domain/generation/card_reason_code.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/cards/media_metadata.dart';
+import 'package:tezo/domain/generation/generated_card_image.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/generation_card_store.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_failure_reason.dart';
+import 'package:tezo/domain/generation/generation_ledger.dart';
+import 'package:tezo/domain/generation/completion_verdict.dart';
+import 'package:tezo/domain/generation/generation_report.dart';
+import 'package:tezo/domain/generation/images/image_stage_models.dart';
+import 'package:tezo/domain/generation/generation_result.dart';
+import 'package:tezo/domain/generation/generation_result_summary.dart';
+import 'package:tezo/domain/generation/generation_plan.dart';
+import 'package:tezo/domain/generation/generation_run.dart';
+import 'package:tezo/domain/generation/document_gateway.dart'
     show PickedDocument;
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/api/generation/generation_plan_entry.dart';
-import 'package:cardflow/domain/generation/wishes_scope.dart';
-import 'package:cardflow/ui/cards/content/card_image_view.dart';
-import 'package:cardflow/ui/components/app_dialogs.dart';
-import 'package:cardflow/ui/components/app_surfaces.dart';
-import 'package:cardflow/ui/decks/deck_actions.dart' show showAppMessage;
-import 'package:cardflow/ui/generation/generation_error_message.dart';
-import 'package:cardflow/ui/generation/generation_diagnostics_screen.dart';
-import 'package:cardflow/ui/generation/generation_failure_message.dart';
-import 'package:cardflow/ui/generation/generation_result_summary.dart';
-import 'package:cardflow/ui/state/app_providers.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/api/generation/generation_plan_entry.dart';
+import 'package:tezo/domain/generation/wishes_scope.dart';
+import 'package:tezo/ui/cards/content/card_image_view.dart';
+import 'package:tezo/ui/components/app_dialogs.dart';
+import 'package:tezo/ui/components/app_surfaces.dart';
+import 'package:tezo/ui/decks/deck_actions.dart' show showAppMessage;
+import 'package:tezo/ui/generation/generation_error_message.dart';
+import 'package:tezo/ui/generation/generation_diagnostics_screen.dart';
+import 'package:tezo/ui/generation/generation_failure_message.dart';
+import 'package:tezo/ui/generation/generation_result_summary.dart';
+import 'package:tezo/ui/state/app_providers.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
+
+/// Удаляет изображение [image] у карточки [cardId] (сторона [question]).
+///
+/// CF-40: карточка адресуется стабильным id, изображение — самим объектом
+/// (позиция в списке не является идентичностью). Именованные параметры
+/// исключают перепутывание индекса карточки и индекса изображения.
+typedef _RemoveCardImage = void Function({
+  required int cardId,
+  required bool question,
+  required GeneratedCardImage image,
+});
+
+/// Заменяет изображение [image] стороны [question] карточки [cardId].
+///
+/// `image == null` — добавление в конец стороны (сторона пуста или действие
+/// «добавить»), а не позиционная замена.
+typedef _ReplaceCardImage = void Function({
+  required int cardId,
+  required bool question,
+  GeneratedCardImage? image,
+});
 
 /// Экран предпросмотра.
 class GenerationPreviewScreen extends ConsumerStatefulWidget {
@@ -65,13 +86,21 @@ class GenerationPreviewScreen extends ConsumerStatefulWidget {
 }
 
 /// Редактируемая карточка предпросмотра.
+///
+/// CF-40: у карточки есть стабильный [id], который присваивается один раз при
+/// создании и переживает перестройку списка (`_rebuildCards`) и повтор
+/// упавших фрагментов. Действия с изображениями адресуют карточку по [id], а
+/// не по её позиции в списке.
 class _EditableCard {
-  _EditableCard(this.original)
+  _EditableCard(this.original, {required this.id})
     : front = TextEditingController(text: original.front),
       back = TextEditingController(text: original.back),
       questionImages = List<GeneratedCardImage>.of(original.questionImages),
       answerImages = List<GeneratedCardImage>.of(original.answerImages),
       selected = true;
+
+  /// Стабильная идентичность карточки в пределах экрана предпросмотра.
+  final int id;
 
   final GeneratedCard original;
   final TextEditingController front;
@@ -113,6 +142,8 @@ class _EditableCard {
       tags: original.tags,
       sourceExcerpt: original.sourceExcerpt,
       sourceFile: original.sourceFile,
+      sourceAnchorText: original.sourceAnchorText,
+      sourceAnchorSection: original.sourceAnchorSection,
       issues: issues,
       imageQuery: original.imageQuery,
       imageFallbackQuery: original.imageFallbackQuery,
@@ -133,6 +164,12 @@ class _GenerationPreviewScreenState
   bool _retrying = false;
   bool _importing = false;
 
+  /// Счётчик стабильных id карточек (CF-40).
+  ///
+  /// id присваивается при создании `_EditableCard` и не зависит от позиции:
+  /// после повтора упавших фрагментов список может перестроиться.
+  int _nextCardId = 0;
+
   /// Ограничение пожеланий, применённое к материалу запуска.
   ///
   /// Считается один раз: `widget.request` на экране неизменяем, а повторное
@@ -140,6 +177,16 @@ class _GenerationPreviewScreenState
   late final ScopedDocuments _scopedDocuments = scopeDocumentsForRun(
     widget.request,
   );
+
+  /// Был ли у прогона материал-источник (CF-20).
+  ///
+  /// Prompt-only прогон (только тема/пожелания) не имеет якорей и цитат, и
+  /// пометка «Без источника» на его карточках — технический шум, а не
+  /// отсутствие источника у карточки.
+  late final bool _hasMaterials =
+      widget.request.documents.isNotEmpty ||
+      widget.request.images.isNotEmpty ||
+      widget.request.documentImages.isNotEmpty;
 
   @override
   void initState() {
@@ -173,7 +220,7 @@ class _GenerationPreviewScreenState
       if (existing != null) {
         next.add(existing);
       } else {
-        next.add(_EditableCard(card));
+        next.add(_EditableCard(card, id: _nextCardId++));
       }
     }
     for (final _EditableCard card in previous) {
@@ -257,26 +304,60 @@ class _GenerationPreviewScreenState
     }
   }
 
+  /// Находит карточку по стабильному [id]; `null` — карточки больше нет.
+  _EditableCard? _cardById(int id) {
+    for (final _EditableCard card in _cards) {
+      if (card.id == id) return card;
+    }
+    return null;
+  }
+
   /// Убирает изображение стороны — карточка импортируется без него (Д3/7.19).
-  void _removeImage({required bool question, required int index}) {
+  ///
+  /// CF-40: адресация по [cardId] и самому объекту изображения. Если карточка
+  /// или изображение уже не существуют (устаревшая цель), операция безопасно
+  /// отменяется — чужая карточка и чужая позиция не затрагиваются.
+  void _removeImage({
+    required int cardId,
+    required bool question,
+    required GeneratedCardImage image,
+  }) {
+    final _EditableCard? card = _cardById(cardId);
+    if (card == null) return;
+    final List<GeneratedCardImage> current = question
+        ? card.questionImages
+        : card.answerImages;
+    final int imageIndex = current.indexWhere(
+      (GeneratedCardImage candidate) => identical(candidate, image),
+    );
+    if (imageIndex < 0) return;
     setState(() {
-      final List<GeneratedCardImage> target = question
-          ? <GeneratedCardImage>[..._cards[index].questionImages]
-          : <GeneratedCardImage>[..._cards[index].answerImages];
-      if (index < 0 || index >= target.length) return;
-      target.removeAt(index);
+      final List<GeneratedCardImage> target = <GeneratedCardImage>[...current]
+        ..removeAt(imageIndex);
       if (question) {
-        _cards[index].questionImages = target;
+        card.questionImages = target;
       } else {
-        _cards[index].answerImages = target;
+        card.answerImages = target;
       }
     });
   }
 
   /// Заменяет изображение стороны файлом JPG/PNG пользователя (Д3/7.19).
+  ///
+  /// P3-04 (REDESIGN-30): одно и то же действие вызывается и кнопкой
+  /// «Добавить к вопросу/ответу» (сторона пуста — `image == null`), и кнопкой
+  /// «Заменить» у существующей картинки. Сообщение выбирается по фактической
+  /// операции: добавление не должно называться заменой.
+  ///
+  /// CF-40: пока открыт системный пикер, список карточек может перестроиться,
+  /// а целевое изображение — исчезнуть. После `await` карточка ищется по
+  /// стабильному [cardId], изображение — по идентичности объекта. Если цели
+  /// больше нет, операция отменяется, а не применяется к элементу с тем же
+  /// индексом.
   Future<void> _replaceImage({
+    required int cardId,
     required bool question,
-    required int index,
+    GeneratedCardImage? image,
   }) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     try {
@@ -300,27 +381,50 @@ class _GenerationPreviewScreenState
         showAppMessage(context, l10n.generationPreviewImageReplaceError);
         return;
       }
+      // Целевая карточка и изображение проверяются после всех await: список
+      // мог перестроиться (повтор упавших фрагментов), а картинка — исчезнуть.
+      final _EditableCard? card = _cardById(cardId);
+      if (card == null) return;
+      final List<GeneratedCardImage> current = question
+          ? card.questionImages
+          : card.answerImages;
+      final int? imageIndex = image == null
+          ? null
+          : current.indexWhere(
+              (GeneratedCardImage candidate) => identical(candidate, image),
+            );
+      if (imageIndex != null && imageIndex < 0) {
+        // Устаревшая цель: изображение уже убрали/заменили, добавлять его
+        // «на место» в конец стороны нельзя.
+        return;
+      }
+      final bool replacesExisting = imageIndex != null;
       setState(() {
-        final GeneratedCardImage image = GeneratedCardImage(
+        final GeneratedCardImage replacement = GeneratedCardImage(
           bytes: bytes,
           mediaType: mediaType,
           query: document.name,
         );
-        final List<GeneratedCardImage> target = question
-            ? <GeneratedCardImage>[..._cards[index].questionImages]
-            : <GeneratedCardImage>[..._cards[index].answerImages];
-        if (index < target.length) {
-          target[index] = image;
+        final List<GeneratedCardImage> target = <GeneratedCardImage>[
+          ...current,
+        ];
+        if (imageIndex == null) {
+          target.add(replacement);
         } else {
-          target.add(image);
+          target[imageIndex] = replacement;
         }
         if (question) {
-          _cards[index].questionImages = target;
+          card.questionImages = target;
         } else {
-          _cards[index].answerImages = target;
+          card.answerImages = target;
         }
       });
-      showAppMessage(context, l10n.generationPreviewImageReplaced);
+      showAppMessage(
+        context,
+        replacesExisting
+            ? l10n.generationPreviewImageReplaced
+            : l10n.generationPreviewImageAdded,
+      );
     } on Object {
       if (!mounted) return;
       showAppMessage(context, l10n.generationPreviewImageReplaceError);
@@ -578,12 +682,11 @@ class _GenerationPreviewScreenState
             key: ValueKey<String>('generation-preview-card-$index'),
             card: _cards[index],
             index: index,
+            showNoSourceMark: _hasMaterials,
             onSelected: (bool selected) =>
                 setState(() => _cards[index].selected = selected),
-            onRemoveImage: (bool question, int imageIndex) =>
-                _removeImage(question: question, index: imageIndex),
-            onReplaceImage: (bool question, int imageIndex) =>
-                _replaceImage(question: question, index: imageIndex),
+            onRemoveImage: _removeImage,
+            onReplaceImage: _replaceImage,
           ),
         );
       }
@@ -607,7 +710,14 @@ class _GenerationPreviewScreenState
         .length;
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.generationPreviewTitle),
+        // CF-10 (REDESIGN-16): на телефоне полный заголовок не помещается и
+        // режется («Предпросмотр карточ…»). Короткая форма сохраняет смысл;
+        // на широком экране остаётся полный.
+        title: Text(
+          MediaQuery.sizeOf(context).width < AppSizes.mobileBreakpoint
+              ? l10n.generationPreviewTitleShort
+              : l10n.generationPreviewTitle,
+        ),
         actions: <Widget>[
           IconButton(
             key: const ValueKey<String>('generation-preview-diagnostics'),
@@ -805,48 +915,78 @@ class _GenerationPreviewScreenState
                       ),
                       color: theme.colorScheme.tertiaryContainer,
                       borderColor: theme.colorScheme.tertiaryContainer,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Icon(
-                            Icons.info_outline,
-                            size: 18,
-                            color: theme.colorScheme.onTertiaryContainer,
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                Text(
-                                  l10n.generationImagesAutoTitle,
-                                  style: theme.textTheme.labelLarge?.copyWith(
+                      // CF-10 (REDESIGN-16): на телефоне и при 130–150 %
+                      // текст и действие не делят одну строку — кнопка уходит
+                      // под пояснение и не выталкивает текст за край.
+                      child: LayoutBuilder(
+                        builder:
+                            (BuildContext context, BoxConstraints constraints) {
+                              final bool stacked =
+                                  constraints.maxWidth < 480 ||
+                                  MediaQuery.textScalerOf(context).scale(1) >=
+                                      1.3;
+                              final Widget textBlock = Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(
+                                    l10n.generationImagesAutoTitle,
+                                    style: theme.textTheme.labelLarge?.copyWith(
+                                      color:
+                                          theme.colorScheme.onTertiaryContainer,
+                                    ),
+                                  ),
+                                  Text(
+                                    l10n.generationImagesAutoMessage,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color:
+                                          theme.colorScheme.onTertiaryContainer,
+                                    ),
+                                  ),
+                                ],
+                              );
+                              final Widget action = TextButton(
+                                key: const ValueKey<String>(
+                                  'generation-preview-remove-all-images',
+                                ),
+                                style: TextButton.styleFrom(
+                                  foregroundColor:
+                                      theme.colorScheme.onTertiaryContainer,
+                                ),
+                                onPressed: _removeAllImages,
+                                child: Text(l10n.generationRemoveAllImages),
+                              );
+                              return Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Icon(
+                                    Icons.info_outline,
+                                    size: 18,
                                     color:
                                         theme.colorScheme.onTertiaryContainer,
                                   ),
-                                ),
-                                Text(
-                                  l10n.generationImagesAutoMessage,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color:
-                                        theme.colorScheme.onTertiaryContainer,
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                    child: stacked
+                                        ? Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: <Widget>[
+                                              textBlock,
+                                              action,
+                                            ],
+                                          )
+                                        : Row(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: <Widget>[
+                                              Expanded(child: textBlock),
+                                              action,
+                                            ],
+                                          ),
                                   ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          TextButton(
-                            key: const ValueKey<String>(
-                              'generation-preview-remove-all-images',
-                            ),
-                            style: TextButton.styleFrom(
-                              foregroundColor:
-                                  theme.colorScheme.onTertiaryContainer,
-                            ),
-                            onPressed: _removeAllImages,
-                            child: Text(l10n.generationRemoveAllImages),
-                          ),
-                        ],
+                                ],
+                              );
+                            },
                       ),
                     ),
                   ),
@@ -1027,14 +1167,21 @@ class _PreviewCardTile extends StatelessWidget {
     required this.onSelected,
     required this.onRemoveImage,
     required this.onReplaceImage,
+    required this.showNoSourceMark,
     super.key,
   });
 
   final _EditableCard card;
   final int index;
   final ValueChanged<bool> onSelected;
-  final void Function(bool question, int imageIndex) onRemoveImage;
-  final void Function(bool question, int imageIndex) onReplaceImage;
+  final _RemoveCardImage onRemoveImage;
+  final _ReplaceCardImage onReplaceImage;
+
+  /// Показывать ли пометку «Без источника» (CF-20).
+  ///
+  /// `false` у prompt-only прогона: у карточки нет материала-источника, и
+  /// «Без источника» читается как ошибка, хотя это нормальный результат.
+  final bool showNoSourceMark;
 
   @override
   Widget build(BuildContext context) {
@@ -1053,60 +1200,45 @@ class _PreviewCardTile extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            // Аудит 2.0 (P2-20): подпись «Обычная» стояла рядом с чекбоксом и
-            // читалась как переключатель типа. Теперь чекбокс называется
-            // «Выбрать карточку», а тип — отдельный бейдж справа.
+            // CF-03 (REDESIGN-15): подпись выбора больше не выталкивает бейдж
+            // типа и иконки за край. Строка выбора занимает остаток ширины
+            // (текст переносится), а тип карточки переехал в отдельную строку
+            // метаданных вместе с пометками — его нельзя схлопнуть.
             Row(
               children: <Widget>[
-                InkWell(
-                  key: ValueKey<String>('generation-preview-select-$index'),
-                  onTap: () => onSelected(!card.selected),
-                  borderRadius: BorderRadius.circular(AppRadii.sm),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.xxs,
-                      vertical: AppSpacing.xxs,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        Checkbox(
-                          key: ValueKey<String>(
-                            'generation-preview-checkbox-$index',
+                Expanded(
+                  child: InkWell(
+                    key: ValueKey<String>('generation-preview-select-$index'),
+                    onTap: () => onSelected(!card.selected),
+                    borderRadius: BorderRadius.circular(AppRadii.sm),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.xxs,
+                        vertical: AppSpacing.xxs,
+                      ),
+                      child: Row(
+                        children: <Widget>[
+                          Checkbox(
+                            key: ValueKey<String>(
+                              'generation-preview-checkbox-$index',
+                            ),
+                            value: card.selected,
+                            onChanged: (bool? value) =>
+                                onSelected(value ?? false),
                           ),
-                          value: card.selected,
-                          onChanged: (bool? value) =>
-                              onSelected(value ?? false),
-                        ),
-                        Text(
-                          l10n.generationSelectCard,
-                          style: theme.textTheme.labelLarge,
-                        ),
-                      ],
+                          Expanded(
+                            child: Text(
+                              l10n.generationSelectCard,
+                              style: theme.textTheme.labelLarge,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.xs),
-                Expanded(
-                  child: Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: AppStatusChip(
-                      label: card.original.isOcclusion
-                          ? l10n.cardTypeOcclusion
-                          : switch (card.original.cardType) {
-                              CardType.basic => l10n.cardTypeBasic,
-                              CardType.basicReversed =>
-                                l10n.cardTypeBasicReversed,
-                              CardType.cloze => l10n.cardTypeCloze,
-                            },
-                      tone: card.original.isOcclusion
-                          ? AppStatusTone.info
-                          : AppStatusTone.neutral,
-                      dense: true,
-                    ),
-                  ),
-                ),
-                if (card.original.sourceAnchorText != null)
+                if (whySourceTextOf(card.original) != null)
                   IconButton(
                     key: ValueKey<String>('generation-preview-why-$index'),
                     tooltip: l10n.reviewWhyTooltip,
@@ -1119,7 +1251,13 @@ class _PreviewCardTile extends StatelessWidget {
                     'generation-preview-replace-image-$index',
                   ),
                   tooltip: l10n.generationPreviewReplaceImage,
-                  onPressed: () => onReplaceImage(true, 0),
+                  onPressed: () => onReplaceImage(
+                    cardId: card.id,
+                    question: true,
+                    image: card.questionImages.isEmpty
+                        ? null
+                        : card.questionImages.first,
+                  ),
                   icon: const Icon(
                     Icons.add_photo_alternate_outlined,
                     size: 20,
@@ -1127,34 +1265,100 @@ class _PreviewCardTile extends StatelessWidget {
                 ),
               ],
             ),
-            if (previewMarks(l10n, card.original).isNotEmpty) ...<Widget>[
+            const SizedBox(height: AppSpacing.xxs),
+            // Бейдж типа — самостоятельный чип с собственной (intrinsic)
+            // шириной: в `Expanded` он сжимался до полоски на 130–150 %.
+            Wrap(
+              key: ValueKey<String>('generation-preview-marks-$index'),
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: <Widget>[
+                AppStatusChip(
+                  key: ValueKey<String>('generation-preview-type-$index'),
+                  label: card.original.isOcclusion
+                      ? l10n.cardTypeOcclusion
+                      : switch (card.original.cardType) {
+                          CardType.basic => l10n.cardTypeBasic,
+                          CardType.basicReversed => l10n.cardTypeBasicReversed,
+                          CardType.cloze => l10n.cardTypeCloze,
+                        },
+                  tone: card.original.isOcclusion
+                      ? AppStatusTone.info
+                      : AppStatusTone.neutral,
+                  dense: true,
+                  // Тип карточки нельзя терять: на узком экране с крупным
+                  // системным кеглем подпись переносится, а не режется.
+                  wrapLabel: true,
+                ),
+                ...previewMarks(
+                  l10n,
+                  card.original,
+                  showNoSource: showNoSourceMark,
+                ),
+              ],
+            ),
+            // CF-20: пустые секции изображений больше не рисуются. Если
+            // картинок нет ни у одной стороны — одна компактная строка
+            // действий «добавить к вопросу/ответу» (компенсация подсказки, что
+            // картинку можно добавить). Если пуста одна сторона — компактное
+            // действие у соответствующей стороны.
+            if (card.questionImages.isEmpty && card.answerImages.isEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xxs),
+                child: Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.xxs,
+                  children: <Widget>[
+                    _AddImageButton(
+                      key: ValueKey<String>(
+                        'generation-preview-question-add-$index',
+                      ),
+                      label: l10n.cardFormAddQuestionImage,
+                      onPressed: () => onReplaceImage(
+                        cardId: card.id,
+                        question: true,
+                        image: null,
+                      ),
+                    ),
+                    _AddImageButton(
+                      key: ValueKey<String>(
+                        'generation-preview-answer-add-$index',
+                      ),
+                      label: l10n.cardFormAddAnswerImage,
+                      onPressed: () => onReplaceImage(
+                        cardId: card.id,
+                        question: false,
+                        image: null,
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else ...<Widget>[
               const SizedBox(height: AppSpacing.xxs),
-              Wrap(
-                key: ValueKey<String>('generation-preview-marks-$index'),
-                spacing: 8,
-                runSpacing: 4,
-                children: previewMarks(l10n, card.original),
+              _PreviewSide(
+                l10n: l10n,
+                question: true,
+                title: l10n.cardFormQuestionImages,
+                images: card.questionImages,
+                cardId: card.id,
+                cardIndex: index,
+                onRemoveImage: onRemoveImage,
+                onReplaceImage: onReplaceImage,
+              ),
+              const SizedBox(height: 8),
+              _PreviewSide(
+                l10n: l10n,
+                question: false,
+                title: l10n.cardFormAnswerImages,
+                images: card.answerImages,
+                cardId: card.id,
+                cardIndex: index,
+                onRemoveImage: onRemoveImage,
+                onReplaceImage: onReplaceImage,
               ),
             ],
-            _PreviewSide(
-              l10n: l10n,
-              question: true,
-              title: l10n.cardFormQuestionImages,
-              images: card.questionImages,
-              cardIndex: index,
-              onRemoveImage: onRemoveImage,
-              onReplaceImage: onReplaceImage,
-            ),
-            const SizedBox(height: 8),
-            _PreviewSide(
-              l10n: l10n,
-              question: false,
-              title: l10n.cardFormAnswerImages,
-              images: card.answerImages,
-              cardIndex: index,
-              onRemoveImage: onRemoveImage,
-              onReplaceImage: onReplaceImage,
-            ),
             const SizedBox(height: 8),
             TextField(
               key: ValueKey<String>('generation-preview-front-$index'),
@@ -1234,6 +1438,7 @@ class _PreviewSide extends StatelessWidget {
     required this.question,
     required this.title,
     required this.images,
+    required this.cardId,
     required this.cardIndex,
     required this.onRemoveImage,
     required this.onReplaceImage,
@@ -1243,14 +1448,37 @@ class _PreviewSide extends StatelessWidget {
   final bool question;
   final String title;
   final List<GeneratedCardImage> images;
+
+  /// Стабильный id карточки — адрес действия с изображением (CF-40).
+  final int cardId;
+
+  /// Позиция карточки в списке — только для ключей виджетов.
   final int cardIndex;
-  final void Function(bool question, int imageIndex) onRemoveImage;
-  final void Function(bool question, int imageIndex) onReplaceImage;
+
+  final _RemoveCardImage onRemoveImage;
+  final _ReplaceCardImage onReplaceImage;
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final String prefix = question ? 'question' : 'answer';
+    // CF-20: нет изображений — нет ни заголовка «(0)», ни строки «Нет
+    // изображений…». Вместо пустого блока — компактное действие добавления;
+    // оно не маскирует ни реальные картинки, ни ошибку их загрузки
+    // (`CardImageView` выше показывает собственное состояние ошибки).
+    if (images.isEmpty) {
+      return Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: _AddImageButton(
+          key: ValueKey<String>('generation-preview-$prefix-add-$cardIndex'),
+          label: question
+              ? l10n.cardFormAddQuestionImage
+              : l10n.cardFormAddAnswerImage,
+          onPressed: () =>
+              onReplaceImage(cardId: cardId, question: question, image: null),
+        ),
+      );
+    }
     return Column(
       key: ValueKey<String>('generation-preview-$prefix-images-$cardIndex'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1261,18 +1489,6 @@ class _PreviewSide extends StatelessWidget {
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
-        if (images.isEmpty)
-          Text(
-            question
-                ? l10n.cardFormEmptyQuestionImages
-                : l10n.cardFormEmptyAnswerImages,
-            key: ValueKey<String>(
-              'generation-preview-$prefix-empty-$cardIndex',
-            ),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
         for (var imageIndex = 0; imageIndex < images.length; imageIndex++)
           Padding(
             padding: const EdgeInsets.only(top: 4),
@@ -1282,21 +1498,30 @@ class _PreviewSide extends StatelessWidget {
                 // Аудит 2.0 (P2-20/P3-10): подпись стороны повторялась второй
                 // раз, а немые иконки не объясняли действие. Действия —
                 // текстовые кнопки с иконкой и подписью.
-                Row(
+                // CF-10 (REDESIGN-16): строка «Изображение 1 + действия» —
+                // `Wrap`: подпись сохраняет intrinsic-ширину (раньше
+                // `Expanded`-текст сжимался до колонки по одному символу), а
+                // кнопки переносятся, когда не помещаются.
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xxs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: <Widget>[
-                    Expanded(
-                      child: Text(
-                        l10n.generationPreviewImageNumber(imageIndex + 1),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
+                    Text(
+                      l10n.generationPreviewImageNumber(imageIndex + 1),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
                     TextButton.icon(
                       key: ValueKey<String>(
                         'generation-preview-remove-$prefix-$cardIndex-$imageIndex',
                       ),
-                      onPressed: () => onRemoveImage(question, imageIndex),
+                      onPressed: () => onRemoveImage(
+                        cardId: cardId,
+                        question: question,
+                        image: images[imageIndex],
+                      ),
                       icon: const Icon(Icons.hide_image_outlined, size: 18),
                       label: Text(l10n.generationPreviewRemoveShort),
                     ),
@@ -1304,7 +1529,11 @@ class _PreviewSide extends StatelessWidget {
                       key: ValueKey<String>(
                         'generation-preview-replace-$prefix-$cardIndex-$imageIndex',
                       ),
-                      onPressed: () => onReplaceImage(question, imageIndex),
+                      onPressed: () => onReplaceImage(
+                        cardId: cardId,
+                        question: question,
+                        image: images[imageIndex],
+                      ),
                       icon: const Icon(Icons.swap_horiz, size: 18),
                       label: Text(l10n.generationPreviewReplaceShort),
                     ),
@@ -1333,6 +1562,41 @@ class _PreviewSide extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Компактное действие «добавить изображение» вместо пустой секции (CF-20).
+///
+/// Заменяет два технических блока («Изображения вопроса (0)» и «Нет
+/// изображений…») одной кнопкой: подсказка «картинку можно добавить»
+/// сохраняется, шум исчезает.
+class _AddImageButton extends StatelessWidget {
+  const _AddImageButton({
+    required this.label,
+    required this.onPressed,
+    super.key,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    // Компактная текстовая кнопка вместо прежних двух строк на сторону:
+    // на 390 px две подписи укладываются в одну строку (иконка не влезала и
+    // переносила кнопки на вторую строку, что делало карточку выше).
+    return TextButton(
+      onPressed: onPressed,
+      style: TextButton.styleFrom(
+        // Без горизонтальных полей: две подписи укладываются в одну строку
+        // карточки даже на 390 px (с полями они переносились на вторую строку
+        // и карточка становилась выше, чем до CF-20).
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(0, AppSizes.minTouchTarget),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      child: Text(label),
     );
   }
 }
@@ -1412,7 +1676,23 @@ String issueLabel(AppLocalizations l10n, CardIssueCode issue) {
 /// «Возможный дубль» — почти-дубль **оставлен** (ARCH §3.4); «обратная сторона»
 /// — карточка `basic_reversed` даст обратный вопрос; «предупреждение: N» —
 /// пометки качества A8.4, у которых нет собственного повода для отдельного чипа.
-List<Widget> previewMarks(AppLocalizations l10n, GeneratedCard card) {
+///
+/// [showNoSource] = false скрывает «Без источника» (CF-20): у prompt-only
+/// прогона источника нет по построению, и пометка читалась как ошибка.
+/// Материалы у прогона есть — пометка остаётся честной.
+///
+/// P3-05 / AUD-18-10 (REDESIGN-30): условие переведено с `quoteRef == null` на
+/// `sourceExcerpt == null`. Production-нормализатор `CardContentValidator`
+/// никогда не заполняет `quoteRef` (поле v3-схемы, в канонической схеме v13 его
+/// нет), зато `sourceExcerpt` заполняется **только** проверенной по материалу
+/// цитатой (SPEC A8.1 правило 8, A8.4; «Почему?» — A6.4). Прежнее условие
+/// было истинно на каждой карточке материального прогона; новое — только там,
+/// где источник действительно не подтверждён.
+List<Widget> previewMarks(
+  AppLocalizations l10n,
+  GeneratedCard card, {
+  bool showNoSource = true,
+}) {
   final List<Widget> marks = <Widget>[];
   if (card.issues.contains(CardIssueCode.possibleDuplicate)) {
     marks.add(
@@ -1448,8 +1728,12 @@ List<Widget> previewMarks(AppLocalizations l10n, GeneratedCard card) {
     );
   }
   // Срез 10: карточка без цитаты — «без источника». Это пометка, а не
-  // блокировка: prompt-only материал не имеет якорей, и карточка остаётся.
-  if (card.quoteRef == null) {
+  // блокировка: карточка остаётся в предпросмотре и доступна для правки.
+  // CF-20: у прогона без материалов пометка не показывается — иначе она
+  // читается как ошибка отсутствия источника там, где источника и не было.
+  final bool hasVerifiedSource =
+      card.sourceExcerpt != null && card.sourceExcerpt!.trim().isNotEmpty;
+  if (showNoSource && !hasVerifiedSource) {
     marks.add(
       AppStatusChip(
         key: const ValueKey<String>('generation-mark-no-source'),
@@ -1472,6 +1756,8 @@ String shortfallReasonLabel(AppLocalizations l10n, ShortfallKind kind) {
     ShortfallKind.validationRejects =>
       l10n.generationShortfallValidationRejects,
     ShortfallKind.duplicates => l10n.generationShortfallDuplicates,
+    ShortfallKind.roundsExhausted => l10n.generationShortfallRoundsExhausted,
+    ShortfallKind.noProgress => l10n.generationShortfallNoProgress,
     ShortfallKind.cancelled => l10n.generationShortfallCancelled,
   };
 }
@@ -1536,6 +1822,12 @@ class _RunReportSummary extends StatelessWidget {
         // Заказ больше различимой ёмкости материала (срез 14): число — из
         // плана, а не «догадка по принятому». Рядом с причиной, чтобы
         // «материал исчерпан» не читалось как сбой.
+        if (report.extraction != null)
+          _VerdictLine(
+            key: const ValueKey<String>('generation-preview-extraction'),
+            text: l10n.generationReportExtraction(report.extraction!.pairs),
+            color: scheme.onSurfaceVariant,
+          ),
         if (report.materialCapacity != null && report.materialCapacity! > 0)
           _VerdictLine(
             key: const ValueKey<String>('generation-preview-material-capacity'),
@@ -1682,16 +1974,33 @@ class _VerdictLine extends StatelessWidget {
   }
 }
 
-/// Bottom sheet «Почему эта карточка?» с **блоком** источника (срез 9).
+/// Текст листа «Почему?»: проверенный фрагмент источника.
 ///
-/// Показывается текст `Block` из `ContentModel` — дословно, без склейки строк
-/// (TASK «Срез 9», п. 3). Нет блока — кнопка не появляется.
+/// [GeneratedCard.sourceAnchorText] заполняет production-путь из проверенной
+/// цитаты (SPEC A8.1 правило 8, A8.4): она дословно входит в текст своего юнита.
+/// Для карточек, созданных до CF-39, и для старых черновиков запасной источник —
+/// [GeneratedCard.sourceExcerpt]: та же проверенная при приёме цитата. Нет ни
+/// якоря, ни цитаты — действия «Почему?» нет, пустой лист не открывается.
+String? whySourceTextOf(GeneratedCard card) {
+  final String? anchor = card.sourceAnchorText;
+  if (anchor != null && anchor.trim().isNotEmpty) return anchor;
+  final String? excerpt = card.sourceExcerpt;
+  if (excerpt != null && excerpt.trim().isNotEmpty) return excerpt;
+  return null;
+}
+
+/// Bottom sheet «Почему эта карточка?» с проверенным фрагментом источника.
+///
+/// Показывается дословный фрагмент, на котором основана карточка (см.
+/// [whySourceTextOf]); раздел — заголовок своего юнита. Нет фрагмента — кнопка
+/// не появляется, выдуманный текст не подставляется.
 Future<void> showGenerationSourceBlock(
   BuildContext context,
   GeneratedCard card,
 ) {
+  final String? text = whySourceTextOf(card);
+  if (text == null) return Future<void>.value();
   final AppLocalizations l10n = AppLocalizations.of(context);
-  final String text = card.sourceAnchorText ?? '';
   final String? section = card.sourceAnchorSection;
   return showAppSheet<void>(
     context: context,

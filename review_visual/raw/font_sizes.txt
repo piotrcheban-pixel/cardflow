@@ -1,0 +1,13 @@
+lib/ui/cards/content/card_content_view.dart:97 28
+lib/ui/cards/content/card_content_view.dart:101 19
+lib/ui/cards/content/card_image_view.dart:308 12
+lib/ui/review/review_chrome.dart:110 15
+lib/ui/review/review_toolbar.dart:187 11
+lib/ui/review/review_toolbar.dart:223 15
+lib/ui/review/review_toolbar.dart:232 11
+lib/ui/shell/app_sidebar.dart:565 10
+lib/ui/statistics/statistics_charts.dart:254 9
+lib/ui/statistics/statistics_charts.dart:331 9
+lib/ui/theme/app_theme.dart:302 20
+lib/ui/theme/app_typography.dart:72 36
+lib/ui/theme/app_typography.dart:77 11

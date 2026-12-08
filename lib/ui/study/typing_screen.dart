@@ -5,28 +5,44 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/scheduling/rating.dart';
-import 'package:cardflow/domain/study/answer_matcher.dart';
-import 'package:cardflow/domain/study/answer_type.dart';
-import 'package:cardflow/domain/study/study_mode.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
-import 'package:cardflow/ui/cards/content/card_content_view.dart';
-import 'package:cardflow/ui/cards/content/card_text.dart';
-import 'package:cardflow/ui/cards/content/latex_spans.dart';
-import 'package:cardflow/ui/decks/deck_actions.dart';
-import 'package:cardflow/ui/review/review_chrome.dart';
-import 'package:cardflow/ui/review/session_media.dart';
-import 'package:cardflow/ui/state/app_providers.dart';
-import 'package:cardflow/ui/study/study_session_chrome.dart';
-import 'package:cardflow/ui/study/study_session_controller.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/scheduling/rating.dart';
+import 'package:tezo/domain/study/answer_matcher.dart';
+import 'package:tezo/domain/study/answer_type.dart';
+import 'package:tezo/domain/study/study_mode.dart';
+import 'package:tezo/domain/study/study_queue.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/cards/content/card_content_view.dart';
+import 'package:tezo/ui/review/classic/classic_study_app_bar.dart';
+import 'package:tezo/ui/review/classic/classic_study_theme.dart';
+import 'package:tezo/ui/review/review_chrome.dart';
+import 'package:tezo/ui/review/session_media.dart';
+import 'package:tezo/ui/review/session_notice.dart';
+import 'package:tezo/ui/review/study_frame/study_action_dock.dart';
+import 'package:tezo/ui/review/study_frame/study_feedback_panel.dart';
+import 'package:tezo/ui/review/study_frame/study_frame_metrics.dart';
+import 'package:tezo/ui/review/study_frame/study_scene.dart';
+import 'package:tezo/ui/state/app_providers.dart';
+import 'package:tezo/ui/study/study_session_chrome.dart';
+import 'package:tezo/ui/study/study_session_controller.dart';
+import 'package:tezo/ui/study/typing_answer_comparison.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
+import 'package:tezo/ui/theme/app_typography.dart';
 
 /// Режим «Ввод ответа» (7.15): вспомнил и ввёл, как в Quizlet Write.
 ///
 /// exact — зелёное, Good; almost — жёлтое «Почти!», Hard; wrong — красное с
-/// посимвольным diff, Again. «Я был прав» после wrong/almost меняет оценку на
+/// понятным сравнением, Again. «Я был прав» после wrong/almost меняет оценку на
 /// Good (undo + повторная запись), «Показать ответ» — сдался, Again.
+///
+/// REDESIGN-17 (CF-17, этап Typing): экран переведён на общий каркас Study —
+/// шапка Classic с позицией/сегментами, `StudyScene` с верхней привязкой,
+/// одна панель обратной связи и нижний док действий. Механика режима не
+/// меняется: сравнение (`matchCardAnswer`), оценки, «Показать ответ»,
+/// «Я был прав», undo, FSRS/тренировка по due и итоги — прежние. Меняется
+/// представление: поле ввода подписано «Ваш ответ», после проверки становится
+/// `readOnly` (а не выключенным), а сравнение показывает две подписанные строки
+/// вместо нечитаемого посимвольного diff в одну строку.
 class TypingScreen extends ConsumerStatefulWidget {
   /// Создаёт экран для колоды [deckId].
   const TypingScreen({required this.deckId, super.key});
@@ -38,10 +54,15 @@ class TypingScreen extends ConsumerStatefulWidget {
   ConsumerState<TypingScreen> createState() => _TypingScreenState();
 }
 
-class _TypingScreenState extends ConsumerState<TypingScreen> {
+class _TypingScreenState extends ConsumerState<TypingScreen>
+    with SessionNoticeMixin<TypingScreen> {
   StudySessionController? _controller;
   SessionMedia _media = SessionMedia.empty;
   final TextEditingController _input = TextEditingController();
+
+  /// Фокус экрана: после проверки клавиатура закрывается, а Enter («Далее»)
+  /// продолжает работать — событие приходит в этот узел, а не в поле.
+  final FocusNode _screenFocus = FocusNode(debugLabel: 'typing-screen');
   bool _loading = true;
   bool _loadFailed = false;
   bool _completionHapticPlayed = false;
@@ -63,6 +84,7 @@ class _TypingScreenState extends ConsumerState<TypingScreen> {
     _controller?.removeListener(_onChanged);
     _controller?.dispose();
     _input.dispose();
+    _screenFocus.dispose();
     super.dispose();
   }
 
@@ -80,7 +102,13 @@ class _TypingScreenState extends ConsumerState<TypingScreen> {
       final List<Card> cards = await ref
           .read(cardRepositoryProvider)
           .cardsByDeck(widget.deckId);
-      final List<Card> typable = cards
+      // RM-01: очередь и счётчик доступности режима строятся по одному
+      // Study-eligible набору (suspended/отложенные исключены).
+      final List<Card> eligible = studyEligibleCards(
+        cards,
+        now: DateTime.now(),
+      );
+      final List<Card> typable = eligible
           .where(AnswerTypes.isTypable)
           .toList(growable: false);
       final SessionMedia media = await loadSessionMedia(ref, typable);
@@ -136,6 +164,7 @@ class _TypingScreenState extends ConsumerState<TypingScreen> {
       _answeredCard = item.card;
       _gaveUp = false;
     });
+    _screenFocus.requestFocus();
     if (_hapticsEnabled) {
       unawaited(switch (match.result) {
         AnswerMatchResult.exact => HapticFeedback.lightImpact(),
@@ -161,6 +190,7 @@ class _TypingScreenState extends ConsumerState<TypingScreen> {
       _answeredCard = item.card;
       _gaveUp = true;
     });
+    _screenFocus.requestFocus();
     if (_hapticsEnabled) unawaited(HapticFeedback.heavyImpact());
     await _record(match);
   }
@@ -179,7 +209,7 @@ class _TypingScreenState extends ConsumerState<TypingScreen> {
     } catch (_) {
       if (!mounted) return;
       setState(_resetAnswer);
-      showAppMessage(context, AppLocalizations.of(context).reviewSaveError);
+      showSessionNotice(AppLocalizations.of(context).reviewSaveError);
     }
   }
 
@@ -213,7 +243,7 @@ class _TypingScreenState extends ConsumerState<TypingScreen> {
       if (_hapticsEnabled) unawaited(HapticFeedback.lightImpact());
     } catch (_) {
       if (!mounted) return;
-      showAppMessage(context, AppLocalizations.of(context).reviewSaveError);
+      showSessionNotice(AppLocalizations.of(context).reviewSaveError);
     }
   }
 
@@ -237,14 +267,11 @@ class _TypingScreenState extends ConsumerState<TypingScreen> {
       if (undone && mounted) {
         _completionHapticPlayed = false;
         setState(_resetAnswer);
-        showAppMessage(
-          context,
-          AppLocalizations.of(context).reviewUndoneMessage,
-        );
+        showSessionNotice(AppLocalizations.of(context).reviewUndoneMessage);
       }
     } catch (_) {
       if (mounted) {
-        showAppMessage(context, AppLocalizations.of(context).reviewUndoError);
+        showSessionNotice(AppLocalizations.of(context).reviewUndoError);
       }
     }
   }
@@ -274,12 +301,53 @@ class _TypingScreenState extends ConsumerState<TypingScreen> {
     setState(() => _media = updated);
   }
 
+  /// Enter: до проверки — отправить ответ, после — «Далее».
+  ///
+  /// Поле ввода перехватывает Enter, пока в нём фокус (штатная отправка), а
+  /// этот обработчик отвечает за состояние после проверки, когда поле уже
+  /// `readOnly` и фокуса не имеет.
+  KeyEventResult _handleKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    final LogicalKeyboardKey key = event.logicalKey;
+    if (key != LogicalKeyboardKey.enter &&
+        key != LogicalKeyboardKey.numpadEnter) {
+      return KeyEventResult.ignored;
+    }
+    if (_match != null) {
+      _next();
+      return KeyEventResult.handled;
+    }
+    if (_input.text.trim().isEmpty) return KeyEventResult.ignored;
+    unawaited(_submit());
+    return KeyEventResult.handled;
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final StudySessionState? state = _controller?.state;
+    final AnswerMatch? match = _match;
     final Card? current = _answeredCard ?? state?.current?.card;
-    final String? excerpt = current?.sourceExcerpt;
+    final String? rawExcerpt = current?.sourceExcerpt;
+    final String? excerpt = (rawExcerpt == null || rawExcerpt.trim().isEmpty)
+        ? null
+        : rawExcerpt;
+    final int total = state?.total ?? 0;
+    final bool terminal =
+        !_loading &&
+        !_loadFailed &&
+        state != null &&
+        (state.total == 0 || (state.isCompleted && match == null));
+    // Пока на экране отвеченный вопрос, счётчик показывает его номер
+    // (аудит 2.0, P2-02), а не следующий.
+    final int answeredCount = state?.answeredCount ?? 0;
+    final int currentIndex = total == 0
+        ? 1
+        : (match == null ? answeredCount + 1 : answeredCount).clamp(1, total);
+    // RM-05: фаза записи, которую отменит следующее нажатие Undo.
+    final StudySessionPhase? undoPhase = state != null && state.undoCount > 0
+        ? state.undoPhase
+        : null;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (bool didPop, Object? result) {
@@ -287,14 +355,38 @@ class _TypingScreenState extends ConsumerState<TypingScreen> {
         unawaited(_confirmExit());
       },
       child: Scaffold(
-        appBar: ReviewSessionAppBar(
-          title: l10n.typingTitle,
-          undoEnabled: state != null && state.undoCount > 0 && !state.busy,
-          onUndo: _undo,
-          whyExcerpt: excerpt,
-          onClose: _confirmExit,
+        backgroundColor: ClassicStudyTheme.canvas(context),
+        appBar: terminal
+            ? null
+            : ClassicStudyAppBar(
+                title: l10n.typingTitle,
+                current: currentIndex,
+                total: total,
+                showProgress: !_loading && !_loadFailed && total > 0,
+                undoEnabled:
+                    state != null && state.undoCount > 0 && !state.busy,
+                onUndo: _undo,
+                undoTooltip: undoPhase == StudySessionPhase.retry
+                    ? l10n.studyUndoTargetRetry
+                    : l10n.studyUndoTargetInitial,
+                whyExcerpt: excerpt,
+                onClose: _confirmExit,
+              ),
+        body: Focus(
+          focusNode: _screenFocus,
+          onKeyEvent: _handleKey,
+          child: Column(
+            children: <Widget>[
+              if (!terminal && undoPhase != null)
+                StudyUndoTargetHint(phase: undoPhase),
+              Expanded(
+                child: terminal
+                    ? SafeArea(child: _buildBody(context, l10n, state))
+                    : _buildBody(context, l10n, state),
+              ),
+            ],
+          ),
         ),
-        body: _buildBody(context, l10n, state),
       ),
     );
   }
@@ -317,11 +409,16 @@ class _TypingScreenState extends ConsumerState<TypingScreen> {
         },
       );
     }
-    if (state.isCompleted && _match == null) {
+    final AnswerMatch? match = _match;
+    if (state.isCompleted && match == null) {
+      // RM-05: лицевой результат — основной проход; повторение показывается
+      // отдельным блоком и не подменяет результат теста.
+      final StudySessionResult initial = _controller!.initialResult;
       return StudyResultsView(
-        accuracy: state.accuracy,
-        correct: state.correctCount,
-        total: state.answeredCount,
+        accuracy: initial.accuracy,
+        correct: initial.correctCount,
+        total: initial.answeredCount,
+        retryResult: _controller!.retryPhaseResult,
         mistakes: _controller!.wrongCards,
         onRepeatMistakes: _controller!.wrongCards.isEmpty
             ? null
@@ -336,205 +433,237 @@ class _TypingScreenState extends ConsumerState<TypingScreen> {
       );
     }
     final Card card = _answeredCard ?? state.current!.card;
-    final AnswerMatch? match = _match;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        const Padding(padding: EdgeInsets.only(top: AppSpacing.xs)),
-        // Аудит 2.0 (P2-02): номер вопроса не опережает показанный.
-        StudyProgressBar(
-          answered: state.answeredCount,
-          total: state.total,
-          currentIndex: _answeredCard != null ? state.answeredCount : null,
-        ),
-        Expanded(
-          child: StudyWorkspace(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                StudyQuestionCard(
-                  child: CardContentView(
-                    key: ValueKey<String>('typing-question-${card.id}'),
-                    card: card,
-                    side: card.front,
-                    revealed: false,
-                    showAllFormulas: true,
-                    faceKey: const ValueKey<String>('typing-question-face'),
-                    mediaBytes: _media.bytes,
-                    mediaMetadata: _media.metadata,
-                    onRetryMedia: () => _retryMedia(card),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                TextField(
-                  key: const ValueKey<String>('typing-input'),
-                  controller: _input,
-                  autofocus: true,
-                  enabled: match == null,
-                  textInputAction: TextInputAction.done,
-                  onSubmitted: (_) => match == null ? _submit() : _next(),
-                  decoration: InputDecoration(
-                    labelText: l10n.typingInputLabel,
-                    border: const OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                if (match == null)
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: FilledButton(
-                          key: const ValueKey<String>('typing-check'),
-                          onPressed: state.busy ? null : _submit,
-                          child: Text(l10n.typingCheck),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: OutlinedButton(
-                          key: const ValueKey<String>('typing-show-answer'),
-                          onPressed: state.busy ? null : _showAnswer,
-                          child: Text(l10n.typingShowAnswer),
-                        ),
-                      ),
-                    ],
-                  )
-                else ...<Widget>[
-                  _TypingFeedback(match: match, gaveUp: _gaveUp),
-                  const SizedBox(height: 12),
-                  if (!_gaveUp &&
-                      match.result != AnswerMatchResult.exact &&
-                      !_iWasRight)
-                    OutlinedButton(
-                      key: const ValueKey<String>('typing-i-was-right'),
-                      onPressed: state.busy ? null : _overrideCorrect,
-                      child: Text(l10n.typingIWasRight),
-                    ),
-                  if (!_gaveUp &&
-                      match.result != AnswerMatchResult.exact &&
-                      !_iWasRight)
-                    const SizedBox(height: 8),
-                  FilledButton(
-                    key: const ValueKey<String>('typing-next'),
-                    onPressed: _next,
-                    child: Text(l10n.typingNext),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Плашка результата ввода: цвет, текст и diff.
-class _TypingFeedback extends StatelessWidget {
-  const _TypingFeedback({required this.match, required this.gaveUp});
-
-  final AnswerMatch match;
-  final bool gaveUp;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
-    final (
-      Color background,
-      Color foreground,
-      String text,
-    ) = switch (match.result) {
-      AnswerMatchResult.exact => (
-        AppColors.feedbackCorrectBackground(scheme),
-        AppColors.feedbackCorrectForeground(scheme),
-        l10n.typingCorrect,
-      ),
-      AnswerMatchResult.almost => (
-        AppColors.feedbackAlmostBackground(scheme),
-        AppColors.feedbackAlmostForeground(scheme),
-        l10n.typingAlmost,
-      ),
-      AnswerMatchResult.wrong => (
-        AppColors.feedbackWrongBackground(scheme),
-        AppColors.feedbackWrongForeground(scheme),
-        l10n.typingWrong,
-      ),
-    };
-    final bool showExpected = gaveUp || match.result != AnswerMatchResult.exact;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(16),
-      ),
+    return StudyScene(
+      dock: _buildDock(context, l10n, state, match),
+      notice: _buildNotice(l10n),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Text(
-            text,
-            key: const ValueKey<String>('typing-feedback'),
-            style: theme.textTheme.titleMedium?.copyWith(color: foreground),
+          StudyQuestionCard(
+            studyFrame: true,
+            child: CardContentView(
+              key: ValueKey<String>('typing-question-${card.id}'),
+              card: card,
+              side: card.front,
+              revealed: false,
+              showAllFormulas: true,
+              faceKey: const ValueKey<String>('typing-question-face'),
+              questionStyle: AppTypography.studyTaskQuestion(
+                context,
+                color: ClassicStudyTheme.ink(context),
+              ),
+              mediaBytes: _media.bytes,
+              mediaMetadata: _media.metadata,
+              onRetryMedia: () => _retryMedia(card),
+            ),
           ),
-          if (showExpected) ...<Widget>[
-            const SizedBox(height: 6),
-            CardText(
-              key: const ValueKey<String>('typing-expected'),
-              source: l10n.typingRightAnswer(match.expected),
-              style: theme.textTheme.bodyMedium?.copyWith(color: foreground),
-            ),
-          ],
-          if (match.result != AnswerMatchResult.exact &&
-              match.diff.isNotEmpty) ...<Widget>[
-            const SizedBox(height: 8),
-            AnswerDiffView(
-              diff: match.diff,
-              baseStyle: theme.textTheme.bodyLarge?.copyWith(color: foreground),
-            ),
+          const SizedBox(height: StudyFrameMetrics.questionGap),
+          _buildAnswerField(context, l10n, checked: match != null),
+          if (match != null) ...<Widget>[
+            const SizedBox(height: StudyFrameMetrics.feedbackGap),
+            _buildFeedback(context, l10n, match),
           ],
         ],
       ),
     );
   }
-}
 
-/// Посимвольный diff: лишнее зачёркнуто, недостающее подчёркнуто.
-///
-/// Фрагменты идут через тот же LaTeX-рендер, что и правильный ответ (7.17):
-/// готовая формула во фрагменте показывается `Math`, а обрывок (разделитель
-/// попал внутрь фрагмента) остаётся текстом, а не падает.
-class AnswerDiffView extends StatelessWidget {
-  const AnswerDiffView({required this.diff, this.baseStyle, super.key});
+  /// Сообщение сессии над доком (REDESIGN-21, AUD-18-01).
+  Widget? _buildNotice(AppLocalizations _) {
+    if (sessionNotice == null) return null;
+    return buildSessionNotice();
+  }
 
-  final List<AnswerDiffOp> diff;
-  final TextStyle? baseStyle;
+  /// Поле ввода ответа: до проверки — обычное, после — `readOnly`.
+  ///
+  /// TY-03: `enabled: false` красил введённый текст в цвет подсказки, и
+  /// «проверено» выглядело как пустой placeholder. Поэтому ввод не выключается,
+  /// а переходит в `readOnly`: текст остаётся обычного цвета, курсора и рамки
+  /// фокуса нет, поле вне фокуса (клавиатура закрыта), но содержимое читаемо.
+  Widget _buildAnswerField(
+    BuildContext context,
+    AppLocalizations l10n, {
+    required bool checked,
+  }) {
+    final Color ink = ClassicStudyTheme.ink(context);
+    final Color muted = ClassicStudyTheme.muted(context);
+    final Color divider = ClassicStudyTheme.divider(context);
+    final Color primary = ClassicStudyTheme.primary(context);
+    // Граница активного поля — контрастный токен схемы (≥ 3:1), как у полей
+    // приложения; после проверки поле перестаёт быть контролом, и достаточно
+    // тонкого разделителя: оно не выглядит приглашением к вводу.
+    final Color outline = Theme.of(context).colorScheme.outline;
+    final BorderRadius radius = BorderRadius.circular(AppRadii.input);
 
-  @override
-  Widget build(BuildContext context) {
-    final List<InlineSpan> spans = <InlineSpan>[];
-    for (final AnswerDiffOp op in diff) {
-      final TextStyle? style = switch (op.kind) {
-        AnswerDiffKind.equal => baseStyle,
-        AnswerDiffKind.extra => baseStyle?.copyWith(
-          decoration: TextDecoration.lineThrough,
-          decorationColor: Colors.red,
-          color: Colors.red,
+    OutlineInputBorder border(Color color, [double width = 1]) =>
+        OutlineInputBorder(
+          borderRadius: radius,
+          borderSide: BorderSide(color: color, width: width),
+        );
+
+    return ExcludeFocus(
+      excluding: checked,
+      child: TextField(
+        key: const ValueKey<String>('typing-input'),
+        controller: _input,
+        autofocus: true,
+        readOnly: checked,
+        showCursor: !checked,
+        textInputAction: TextInputAction.done,
+        style: AppTypography.studyTaskBody(context, color: ink),
+        onSubmitted: (_) => checked ? _next() : _submit(),
+        decoration: InputDecoration(
+          labelText: l10n.typingYourAnswer,
+          // TY-03: после проверки подсказки нет — серый плейсхолдер в
+          // завершённом поле и выглядел как «поле ещё не заполнено».
+          hintText: checked ? null : l10n.typingInputLabel,
+          floatingLabelBehavior: FloatingLabelBehavior.always,
+          labelStyle: AppTypography.studyLabel(context, color: muted),
+          hintStyle: AppTypography.studyTaskBody(
+            context,
+            color: muted.withValues(alpha: 0.72),
+          ),
+          filled: true,
+          fillColor: checked
+              ? ClassicStudyTheme.canvas(context)
+              : ClassicStudyTheme.surface(context),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm + 2,
+          ),
+          border: border(checked ? divider : outline),
+          enabledBorder: border(checked ? divider : outline),
+          focusedBorder: checked ? border(divider) : border(primary, 1.6),
+          disabledBorder: border(divider),
         ),
-        AnswerDiffKind.missing => baseStyle?.copyWith(
-          decoration: TextDecoration.underline,
-          decorationColor: Colors.orange,
-          fontWeight: FontWeight.bold,
+      ),
+    );
+  }
+
+  /// Обратная связь: тон и заголовок режима + две подписанные строки.
+  Widget _buildFeedback(
+    BuildContext context,
+    AppLocalizations l10n,
+    AnswerMatch match,
+  ) {
+    final (StudyFeedbackTone tone, String title) = switch (match.result) {
+      AnswerMatchResult.exact => (
+        StudyFeedbackTone.correct,
+        l10n.typingCorrect,
+      ),
+      AnswerMatchResult.almost => (StudyFeedbackTone.almost, l10n.typingAlmost),
+      AnswerMatchResult.wrong => (StudyFeedbackTone.wrong, l10n.typingWrong),
+    };
+    final bool compare = _gaveUp || match.result != AnswerMatchResult.exact;
+    return StudyFeedbackPanel(
+      key: const ValueKey<String>('typing-feedback-panel'),
+      titleKey: const ValueKey<String>('typing-feedback'),
+      tone: tone,
+      title: title,
+      child: compare
+          ? TypingAnswerComparison(match: match, gaveUp: _gaveUp)
+          : const SizedBox.shrink(),
+    );
+  }
+
+  /// Нижний док: до проверки — «Проверить»/«Показать ответ», после — «Далее»
+  /// и «Я был прав» (если ответ ещё можно оспорить).
+  Widget _buildDock(
+    BuildContext context,
+    AppLocalizations l10n,
+    StudySessionState state,
+    AnswerMatch? match,
+  ) {
+    if (match == null) {
+      return StudyActionDock(
+        key: const ValueKey<String>('study-action-dock'),
+        primary: _primaryAction(
+          context,
+          buttonKey: const ValueKey<String>('typing-check'),
+          label: l10n.typingCheck,
+          onPressed: state.busy ? null : _submit,
         ),
-      };
-      spans.addAll(
-        latexTextSpans(context, op.text, style: style, formulaStyle: style),
+        secondary: _secondaryAction(
+          context,
+          buttonKey: const ValueKey<String>('typing-show-answer'),
+          label: l10n.typingShowAnswer,
+          onPressed: state.busy ? null : _showAnswer,
+        ),
       );
     }
-    return Text.rich(
-      TextSpan(children: spans),
-      key: const ValueKey<String>('typing-diff'),
+    final bool canOverride =
+        !_gaveUp && match.result != AnswerMatchResult.exact && !_iWasRight;
+    return StudyActionDock(
+      key: const ValueKey<String>('study-action-dock'),
+      primary: _primaryAction(
+        context,
+        buttonKey: const ValueKey<String>('typing-next'),
+        label: l10n.typingNext,
+        onPressed: _next,
+      ),
+      secondary: canOverride
+          ? _secondaryAction(
+              context,
+              buttonKey: const ValueKey<String>('typing-i-was-right'),
+              label: l10n.typingIWasRight,
+              onPressed: state.busy ? null : _overrideCorrect,
+            )
+          : null,
+    );
+  }
+
+  Widget _primaryAction(
+    BuildContext context, {
+    required Key buttonKey,
+    required String label,
+    required VoidCallback? onPressed,
+  }) {
+    return FilledButton(
+      key: buttonKey,
+      style: FilledButton.styleFrom(
+        backgroundColor: ClassicStudyTheme.primary(context),
+        foregroundColor: ClassicStudyTheme.onPrimary(context),
+        minimumSize: const Size.fromHeight(StudyFrameMetrics.buttonHeight),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        elevation: 0,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(
+            Radius.circular(ClassicStudyTheme.controlRadius),
+          ),
+        ),
+        textStyle: AppTypography.studyRatingLabel(context),
+      ),
+      onPressed: onPressed,
+      child: Text(label),
+    );
+  }
+
+  Widget _secondaryAction(
+    BuildContext context, {
+    required Key buttonKey,
+    required String label,
+    required VoidCallback? onPressed,
+  }) {
+    return OutlinedButton(
+      key: buttonKey,
+      style: OutlinedButton.styleFrom(
+        foregroundColor: ClassicStudyTheme.ink(context),
+        minimumSize: const Size.fromHeight(StudyFrameMetrics.buttonHeight),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        side: BorderSide(
+          color: ClassicStudyTheme.divider(context),
+          width: AppSizes.borderWidth,
+        ),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(
+            Radius.circular(ClassicStudyTheme.controlRadius),
+          ),
+        ),
+        textStyle: AppTypography.studyRatingLabel(context),
+      ),
+      onPressed: onPressed,
+      child: Text(label),
     );
   }
 }

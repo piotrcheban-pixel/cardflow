@@ -10,15 +10,15 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/generation/drift_generation_card_store.dart';
-import 'package:cardflow/data/generation/drift_generation_job_repository.dart';
-import 'package:cardflow/data/transfer/media_store.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generated_card_image.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/generation/generation_card_store.dart';
-import 'package:cardflow/domain/generation/generation_job.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/generation/drift_generation_card_store.dart';
+import 'package:tezo/data/generation/drift_generation_job_repository.dart';
+import 'package:tezo/data/transfer/media_store.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generated_card_image.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/generation_card_store.dart';
+import 'package:tezo/domain/generation/generation_job.dart';
 
 import '../../../helpers/generation_fakes.dart';
 

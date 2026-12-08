@@ -1,0 +1,93 @@
+scenario	kind	name	status	details
+S1	start	создать колоду → Classic → завершение	ok	
+S1	check	пустое состояние видно	ok	
+S1	check	диалог создания открыт	ok	
+S1	check	колода создана	ok	createdNames=[Электротехника]
+S1	check	колода в списке	ok	
+S1	check	экран колоды открыт	ok	
+S1	check	render: колода без карточек	ok	
+S1	check	форма карточки открыта	ok	
+S1	check	карточка сохранена	ok	deckIds=[created-1]
+S1	check	лист режимов открыт	ok	
+S1	check	сессия Classic началась	ok	
+S1	check	render: вопрос Classic	ok	
+S1	note	плавающее сообщение перекрыло «Показать ответ»; ждём автоскрытия	ok	rect snackbar=Rect.fromLTRB(0.0, 774.0, 390.0, 844.0)
+S1	check	ответ раскрыт	ok	
+S1	check	render: ответ Classic	ok	
+S1	check	оценка записана	ok	ratings=[Rating.good]
+S1	check	экран завершения	ok	
+S1	check	CTA завершения	ok	
+S1	check	render: завершение Classic	ok	
+S1	check	возврат к колоде	ok	
+S2	start	колода → Лента → листание → завершение	ok	
+S2	check	Лента открылась	ok	
+S2	check	render: Лента: вопрос	ok	
+S2	check	ответ раскрыт	ok	
+S2	check	render: Лента: ответ	ok	
+S2	check	конец ленты	ok	
+S2	check	в ленте нет оценок FSRS	ok	ratings=[]
+S2	check	render: Лента: конец	ok	
+S3	start	Practice → завершение → повторный запуск	ok	
+S3	check	Practice началась	ok	
+S3	check	оценки доступны на шаге 1	ok	
+S3	check	оценки доступны на шаге 2	ok	
+S3	check	Practice завершена	ok	
+S3	check	журнал Practice заполнен	ok	ratings=[Rating.good, Rating.good]
+S3	check	режим записей practice	ok	modes=[practice, practice]
+S3	check	render: Practice: завершение	ok	
+S3	check	возврат к колоде	ok	
+S3	check	повторный запуск Practice	ok	
+S3	check	CEA повторного запуска — вопрос	ok	
+S3	check	render: Practice: повторный запуск	ok	
+S4	start	Тест → ответы → результат	ok	
+S4	check	Тест начался	ok	
+S4	check	render: Тест: вопрос	ok	
+S4	check	результаты Теста	ok	
+S4	check	render: Тест: результат	ok	
+S4	check	счёт не перевёрнут (Верно: 4 из 4)	ok	Тест завершёнТочность: 100%Верно: 4 из 4Готово
+S5	start	Ввод ответа → завершение	ok	
+S5	check	Ввод начался	ok	
+S5	check	render: Ввод: вопрос	ok	
+S5	check	обратная связь Ввода 1	ok	
+S5	check	обратная связь Ввода 2	ok	
+S5	check	обратная связь Ввода 3	ok	
+S5	check	результаты Ввода	ok	
+S5	check	render: Ввод: результат	ok	
+S6	start	Пары → завершение	ok	
+S6	check	Пары начались	ok	
+S6	check	render: Пары: старт	ok	
+S6	check	Пары завершены	ok	
+S6	check	render: Пары: завершение	ok	
+S6	check	перезапуск Пар	ok	
+S7	start	Верно/Неверно → завершение	ok	
+S7	check	Верно/Неверно началось	ok	
+S7	check	обратная связь 1	ok	
+S7	check	обратная связь 2	ok	
+S7	check	обратная связь 3	ok	
+S7	check	обратная связь 4	ok	
+S7	check	результаты Верно/Неверно	ok	
+S7	check	render: Верно/Неверно: результат	ok	
+S8	start	Предпросмотр генерации → назад	ok	
+S8	check	предпросмотр открыт	ok	
+S8	check	render: Предпросмотр: карточки/источники/изображение	ok	
+S8	check	возврат из предпросмотра	ok	
+S8	check	render: Возврат из предпросмотра	ok	
+S9	start	Навигация: компактная и расширенная	ok	
+S9	check	ящик открыт	ok	
+S9	check	переход в Статистику из ящика	ok	
+S9	check	render: Статистика на телефоне	ok	
+S9	check	рейка с ключом	ok	
+S9	check	render: Рейка: свёрнута	ok	
+S9	check	рейка раскрыта: подпись видна	ok	
+S9	check	render: Рейка: раскрыта	ok	
+S9	check	переход в Статистику по рейке	ok	
+S9	check	переход в Настройки по рейке	ok	
+S9	check	боковая панель на 1280	ok	
+S9	check	render: Боковая панель 1280	ok	
+S9	check	Tab не ломает оболочку	ok	
+S10	start	Масштаб текста во время работы	ok	
+S10	check	Classic 100 % открыт	ok	
+S10	check	ответ 100 %	ok	
+S10	check	после смены масштаба сцена жива	ok	
+S10	check	render: Classic: масштаб 150 % во время сессии	ok	
+S10	check	возврат к 100 % без исключений	ok	

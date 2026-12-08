@@ -8,10 +8,10 @@
 /// сама кнопка/экран не подключаются (L270).
 library;
 
-import 'package:cardflow/domain/generation/coverage/coverage_state.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generation_job.dart';
-import 'package:cardflow/domain/generation/persistence/plan_unit_status.dart';
+import 'package:tezo/domain/generation/coverage/coverage_state.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generation_job.dart';
+import 'package:tezo/domain/generation/persistence/plan_unit_status.dart';
 
 /// Сохранённое состояние юнита плана.
 final class PlanUnitState {

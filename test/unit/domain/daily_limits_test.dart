@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/review/daily_limits.dart';
+import 'package:tezo/domain/review/daily_limits.dart';
 
 /// Дневные лимиты A6.6 по календарному дню (ADR-019 §8, закрытие L45).
 ///

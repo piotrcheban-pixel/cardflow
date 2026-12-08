@@ -16,20 +16,20 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/db/epoch.dart';
-import 'package:cardflow/domain/generation/dedup_mark.dart';
-import 'package:cardflow/domain/generation/dedup_report.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generated_card_json.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_failure_reason.dart';
-import 'package:cardflow/domain/generation/generation_job.dart';
-import 'package:cardflow/domain/generation/generation_ledger.dart';
-import 'package:cardflow/domain/generation/generation_run.dart';
-import 'package:cardflow/domain/generation/generation_run_snapshot.dart';
-import 'package:cardflow/domain/generation/knowledge_map.dart';
-import 'package:cardflow/domain/generation/ports.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/db/epoch.dart';
+import 'package:tezo/domain/generation/dedup_mark.dart';
+import 'package:tezo/domain/generation/dedup_report.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generated_card_json.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_failure_reason.dart';
+import 'package:tezo/domain/generation/generation_job.dart';
+import 'package:tezo/domain/generation/generation_ledger.dart';
+import 'package:tezo/domain/generation/generation_run.dart';
+import 'package:tezo/domain/generation/generation_run_snapshot.dart';
+import 'package:tezo/domain/generation/knowledge_map.dart';
+import 'package:tezo/domain/generation/ports.dart';
 
 /// Хранилище прогона генерации v3 поверх drift-БД.
 class DriftGenerationRunStore {

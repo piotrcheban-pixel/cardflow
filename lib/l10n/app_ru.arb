@@ -1,6 +1,6 @@
 {
   "@@locale": "ru",
-  "appTitle": "CardFlow",
+  "appTitle": "TEZO",
   "@appTitle": {
     "description": "Название приложения. Бренд, латиница допустима (SPEC 3.1)."
   },
@@ -55,6 +55,34 @@
   "decksEmptyMessage": "Создайте колоду вручную или импортируйте её из ZIP-архива.",
   "@decksEmptyMessage": {
     "description": "Пояснение в пустом состоянии списка колод."
+  },
+  "decksEmptyStartTitle": "С чего начать",
+  "@decksEmptyStartTitle": {
+    "description": "Заголовок памятки первого запуска (REDESIGN-26)."
+  },
+  "decksEmptyStartCreateTitle": "Создайте колоду",
+  "@decksEmptyStartCreateTitle": {
+    "description": "Шаг 1 памятки первого запуска."
+  },
+  "decksEmptyStartCreateBody": "Название можно изменить позже.",
+  "@decksEmptyStartCreateBody": {
+    "description": "Пояснение шага 1 памятки."
+  },
+  "decksEmptyStartCardsTitle": "Добавьте карточки",
+  "@decksEmptyStartCardsTitle": {
+    "description": "Шаг 2 памятки первого запуска."
+  },
+  "decksEmptyStartCardsBody": "Вручную, из конспекта или ZIP.",
+  "@decksEmptyStartCardsBody": {
+    "description": "Пояснение шага 2 памятки."
+  },
+  "decksEmptyStartStudyTitle": "Начните повторять",
+  "@decksEmptyStartStudyTitle": {
+    "description": "Шаг 3 памятки первого запуска."
+  },
+  "decksEmptyStartStudyBody": "TEZO сам подберёт интервалы.",
+  "@decksEmptyStartStudyBody": {
+    "description": "Пояснение шага 3 памятки."
   },
   "decksNoResults": "Ничего не найдено",
   "@decksNoResults": {
@@ -259,7 +287,7 @@
   "@importConfirm": {
     "description": "Кнопка подтверждения импорта в диалоге предпросмотра."
   },
-  "archiveErrorUnsupportedVersion": "Версия архива не поддерживается. Обновите CardFlow.",
+  "archiveErrorUnsupportedVersion": "Версия архива не поддерживается. Обновите TEZO.",
   "@archiveErrorUnsupportedVersion": {
     "description": "Ошибка импорта: неизвестная версия формата архива."
   },
@@ -492,6 +520,30 @@
       }
     }
   },
+  "feedCycleLabel": "Цикл {cycle}",
+  "@feedCycleLabel": {
+    "description": "Номер текущего цикла бесконечной ленты (ADR-080).",
+    "placeholders": {
+      "cycle": {
+        "type": "int"
+      }
+    }
+  },
+  "feedCycleProgress": "Цикл {cycle} · Карточка {position} из {total}",
+  "@feedCycleProgress": {
+    "description": "Семантическая подпись прогресса цикла ленты (ADR-080).",
+    "placeholders": {
+      "cycle": {
+        "type": "int"
+      },
+      "position": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "feedSwipeHint": "Свайп вверх или вниз переключает карточки",
   "@feedSwipeHint": {
     "description": "Семантическая подсказка навигации в ленте (ADR-044)."
@@ -503,9 +555,45 @@
   "feedEmptyMessage": "Добавьте карточки или сгенерируйте их — лента покажет весь материал колоды.",
   "@feedEmptyMessage": {
     "description": "Пояснение пустого состояния ленты (ADR-044)."
-  },  "feedReadFullText": "Открыть полностью",
+  },  "feedReadFullText": "Читать целиком",
   "@feedReadFullText": {
-    "description": "Действие карточки ленты при длинном тексте: открыть читаемый лист (ADR-044)."
+    "description": "Действие карточки ленты при длинном тексте: открыть читаемый лист (ADR-044, ADR-078)."
+  },
+  "feedQuestionHint": "Тап — ответ",
+  "@feedQuestionHint": {
+    "description": "Подсказка на лицевой стороне ленты C+: тап раскрывает ответ (ADR-078)."
+  },
+  "feedFirstSwipeHint": "Свайп ↑↓ — листать",
+  "@feedFirstSwipeHint": {
+    "description": "Подсказка о вертикальном свайпе на первой карточке сессии ленты (ADR-078, Q4)."
+  },
+  "feedBackToQuestion": "Вернуться к вопросу",
+  "@feedBackToQuestion": {
+    "description": "Подсказка круглой кнопки на обороте карточки ленты (ADR-078)."
+  },
+  "feedExpandImage": "Увеличить изображение",
+  "@feedExpandImage": {
+    "description": "Подсказка отдельной кнопки зума изображения в ленте; не переворачивает карточку (ADR-078, Q1)."
+  },
+  "feedLoadingLabel": "Загрузка карточки",
+  "@feedLoadingLabel": {
+    "description": "Семантическая подпись скелетона загрузки ленты (ADR-078, Q6)."
+  },
+  "feedWatermarkMark": "?",
+  "@feedWatermarkMark": {
+    "description": "Декоративный водяной знак вопроса на постере C+ (не читается скринридером)."
+  },
+  "feedUnknownPosition": "— / —",
+  "@feedUnknownPosition": {
+    "description": "Счётчик позиции ленты, пока число карточек неизвестно."
+  },
+  "feedReaderShowAnswer": "Показать ответ",
+  "@feedReaderShowAnswer": {
+    "description": "Действие листа полного текста ленты: явное переключение на сторону ответа (GH-01)."
+  },
+  "feedReaderShowQuestion": "Показать вопрос",
+  "@feedReaderShowQuestion": {
+    "description": "Действие листа полного текста ленты: явное переключение на сторону вопроса (GH-01)."
   },
   "feedFullTextTitle": "Карточка целиком",
   "@feedFullTextTitle": {
@@ -867,7 +955,7 @@
   "@settingsSaveError": {
     "description": "Ошибка сохранения настроек сервера (без сырых исключений)."
   },
-  "settingsSavePermissionError": "Не удалось записать настройки: папка данных приложения недоступна для записи. Проверьте права доступа к папке и перезапустите CardFlow",
+  "settingsSavePermissionError": "Не удалось записать настройки: папка данных приложения недоступна для записи. Проверьте права доступа к папке и перезапустите TEZO",
   "@settingsSavePermissionError": {
     "description": "Отказ ОС в записи в каталог данных приложения (ADR-047, owner-note 1.0.1): повтор не поможет, нужны права на папку."
   },
@@ -1157,7 +1245,10 @@
     "description": "Генерация: пожелания ограничили раздел, а в материале его нет (итерация «Строгая фильтрация», ШАГ 1). Явная ошибка вместо молчаливых карточек по всему документу."
   },
   "generationErrorWishesAmbiguous": "Не удалось точно понять пожелание. Пожалуйста, уточните, какие именно разделы нужны.",
-  "@generationErrorWishesAmbiguous": {
+  "generationErrorExtractionNotFound": "Не удалось найти пары «вопрос — ответ» для дословного извлечения. Проверьте, что в файлах есть блоки вопросов и ответов.",
+  "@generationErrorExtractionNotFound": {
+    "description": "Ошибка режима дословного извлечения Q&A: блоки вопросов/ответов не найдены или не сопоставлены (GH-03)."
+  },  "@generationErrorWishesAmbiguous": {
     "description": "Генерация: LLM-роутер не понял пожелание однозначно (ADR-072). Генерация не запускается, UI просит уточнить разделы."
   },
   "generationWishesAmbiguousTitle": "Уточните пожелание",
@@ -1364,7 +1455,13 @@
     "description": "Причина недобора: валидация отбросила карточки."
   },
   "generationShortfallDuplicates": "часть карточек оказалась дублями уже в колоде",
-  "@generationShortfallDuplicates": {
+    "generationShortfallNoProgress": "повтор остановлен: модель не выдала новых карточек",
+  "@generationShortfallNoProgress": {
+    "description": "Причина недобора: две волны подряд без принятых карточек при живом остатке (GH-02)."
+  },"generationShortfallRoundsExhausted": "остановлено предохранителем проходов: часть заказа не добрана",
+  "@generationShortfallRoundsExhausted": {
+    "description": "Причина недобора: число волн добора исчерпано, материал не признан исчерпанным (GH-02)."
+  },  "@generationShortfallDuplicates": {
     "description": "Причина недобора: точные дубли колоды (срез 10, ShortfallKind.duplicates)."
   },
   "generationShortfallCancelled": "генерация отменена",
@@ -1463,7 +1560,13 @@
       }
     }
   },
-  "generationReportMaterialCapacity": "Материала примерно на {capacity} карточек",
+    "generationReportExtraction": "Извлечено дословно: {count}",
+  "@generationReportExtraction": {
+    "description": "Строка предпросмотра режима дословного извлечения Q&A (GH-03).",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },"generationReportMaterialCapacity": "Материала примерно на {capacity} карточек",
   "@generationReportMaterialCapacity": {
     "description": "Ёмкость различимых слотов из GenerationReport: заказ больше неё (срез 14).",
     "placeholders": {
@@ -1646,6 +1749,10 @@
   "generationPreviewImageReplaced": "Картинка заменена",
   "@generationPreviewImageReplaced": {
     "description": "Сообщение после замены картинки в предпросмотре."
+  },
+  "generationPreviewImageAdded": "Картинка добавлена",
+  "@generationPreviewImageAdded": {
+    "description": "Сообщение после добавления первой картинки стороны в предпросмотре (P3-04): пользователь не заменял существующую."
   },
   "generationPreviewImageReplaceError": "Не удалось прочитать изображение. Нужен JPG или PNG",
   "@generationPreviewImageReplaceError": {
@@ -2598,6 +2705,18 @@
   "@constructorStatesSection": {
     "description": "Заголовок блока фильтра по состоянию карточки."
   },
+  "constructorStatesSubtitle": "Частые ошибки: 8+ оценок «Не знаю» во всех режимах за всё время",
+  "@constructorStatesSubtitle": {
+    "description": "Короткое пояснение к фильтру «Карточки с частыми ошибками» (F-11/RM-13)."
+  },
+  "constructorStatesInfoTitle": "Карточки с частыми ошибками",
+  "@constructorStatesInfoTitle": {
+    "description": "Заголовок подсказки к фильтру «Карточки с частыми ошибками» (F-11/RM-13)."
+  },
+  "constructorStatesInfoMessage": "«Карточки с частыми ошибками» — 8 и более оценок «Не знаю» во всех режимах, включая тренировку, за всё время. Учитываются выбранные колоды. Отменённые ответы не учитываются.",
+  "@constructorStatesInfoMessage": {
+    "description": "Полное объяснение критерия «Карточки с частыми ошибками»: порог, режимы, история, колоды, Undo."
+  },
   "constructorStateNew": "Новые",
   "@constructorStateNew": {
     "description": "Фильтр состояния: новые карточки."
@@ -2610,9 +2729,9 @@
   "@constructorStateReview": {
     "description": "Фильтр состояния: в повторении."
   },
-  "constructorStateLeeches": "Пиявки",
+  "constructorStateLeeches": "Карточки с частыми ошибками",
   "@constructorStateLeeches": {
-    "description": "Фильтр состояния: 8+ провалов (SPEC A7.17)."
+    "description": "Фильтр состояния: карточки с 8+ оценками «Не знаю» во всех режимах за всё время (SPEC A7.17, F-11/RM-13)."
   },
   "constructorModeSection": "Режим",
   "@constructorModeSection": {
@@ -2675,6 +2794,35 @@
   "constructorWarmupHint": "Первые карточки — самые лёгкие",
   "@constructorWarmupHint": {
     "description": "Подпись переключателя разминки."
+  },
+  "constructorLimitSectionFeed": "Размер пула",
+  "@constructorLimitSectionFeed": {
+    "description": "Для ленты лимит карточек — размер фиксированного пула (ADR-080)."
+  },
+  "constructorLimitPoolValue": "{count, plural, one{{count} карточка в пуле} few{{count} карточки в пуле} many{{count} карточек в пуле} other{{count} карточки в пуле}}",
+  "@constructorLimitPoolValue": {
+    "description": "Значение размера пула ленты (N cards, ADR-080).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "constructorFeedOrderTitle": "Случайный порядок",
+  "@constructorFeedOrderTitle": {
+    "description": "Заголовок объяснения порядка для ленты (ADR-080)."
+  },
+  "constructorFeedOrderHint": "Лента перемешивает карточки каждого цикла — порядок всегда случайный.",
+  "@constructorFeedOrderHint": {
+    "description": "Объяснение: для ленты shuffle не обещает фиксированный порядок (ADR-080)."
+  },
+  "constructorWarmupFeedHint": "Самые лёгкие карточки — первыми в первом цикле",
+  "@constructorWarmupFeedHint": {
+    "description": "Разминка в ленте действует только в первом цикле (ADR-080)."
+  },
+  "constructorInterleaveFeedHint": "Каждый цикл чередует карточки разных колод",
+  "@constructorInterleaveFeedHint": {
+    "description": "Интерливинг в ленте действует в каждом цикле (ADR-080)."
   },
   "constructorPresetsSection": "Пресеты",
   "@constructorPresetsSection": {
@@ -2758,6 +2906,57 @@
   "reviewPlanMissingMessage": "Откройте конструктор и соберите сессию заново.",
   "@reviewPlanMissingMessage": {
     "description": "Пояснение к состоянию «сессия не найдена»."
+  },
+  "reviewWaitingTitle": "Основной проход завершён",
+  "@reviewWaitingTitle": {
+    "description": "Заголовок ожидания повтора Learning/Relearning в классической сессии (SM-007)."
+  },
+  "reviewWaitingMessage": "Следующая карточка будет доступна через {time}.",
+  "@reviewWaitingMessage": {
+    "description": "Пояснение ожидания: время до ближайшего повтора.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewWaitingNextHint": "Повтор откроется автоматически",
+  "@reviewWaitingNextHint": {
+    "description": "Подпись под countdown: переход произойдёт сам."
+  },
+  "reviewWaitingMainProgress": "Основной проход: {done} / {total}",
+  "@reviewWaitingMainProgress": {
+    "description": "Счётчик основного прохода на экране ожидания (SM-007).",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewWaitingRepeats": "Повторных шагов: {count}",
+  "@reviewWaitingRepeats": {
+    "description": "Счётчик выполненных повторов Learning/Relearning.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewWaitingPending": "{count, plural, =0{Нет ожидающих} one{Ожидает {count} карточка} few{Ожидают {count} карточки} many{Ожидают {count} карточек} other{Ожидают {count} карточки}}",
+  "@reviewWaitingPending": {
+    "description": "Сколько карточек ждут следующего шага Learning/Relearning.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewFinishEarlyAction": "Завершить сессию",
+  "@reviewFinishEarlyAction": {
+    "description": "Досрочное завершение сессии из ожидания; расписание не меняется."
   },
   "navDecks": "Колоды",
   "@navDecks": {
@@ -3445,7 +3644,15 @@
   },
   "typingInputLabel": "Введите ответ",
   "@typingInputLabel": {
-    "description": "Подпись поля ввода ответа."
+    "description": "Подсказка (hint) поля ввода ответа."
+  },
+  "typingYourAnswer": "Ваш ответ",
+  "@typingYourAnswer": {
+    "description": "Подпись поля ввода и строки сравнения с введённым ответом."
+  },
+  "typingAnswerNotGiven": "Ответ не введён",
+  "@typingAnswerNotGiven": {
+    "description": "Строка «Ваш ответ», когда пользователь сдался и не вводил ответ."
   },
   "typingCheck": "Проверить",
   "@typingCheck": {
@@ -3462,15 +3669,6 @@
   "typingWrong": "Неверно",
   "@typingWrong": {
     "description": "Введённый ответ неверный."
-  },
-  "typingRightAnswer": "Правильный ответ: {answer}",
-  "@typingRightAnswer": {
-    "description": "Показ правильного ответа после ошибки.",
-    "placeholders": {
-      "answer": {
-        "type": "String"
-      }
-    }
   },
   "typingIWasRight": "Я был прав",
   "@typingIWasRight": {
@@ -3498,12 +3696,12 @@
   },
   "studyResultsScore": "Верно: {correct} из {total}",
   "@studyResultsScore": {
-    "description": "Итог: сколько ответов верно.",
+    "description": "Итог: сколько ответов верно. Порядок аргументов: correct, total.",
     "placeholders": {
-      "total": {
+      "correct": {
         "type": "int"
       },
-      "correct": {
+      "total": {
         "type": "int"
       }
     }
@@ -3511,6 +3709,53 @@
   "studyWrongListTitle": "Ошибки",
   "@studyWrongListTitle": {
     "description": "Заголовок списка ошибочных карточек."
+  },
+  "studyWrongListTitleRetry": "Ошибки повторения",
+  "@studyWrongListTitleRetry": {
+    "description": "Заголовок списка ошибочных карточек фазы повторения (RM-05)."
+  },
+  "studyPhaseInitialTitle": "Основной проход",
+  "@studyPhaseInitialTitle": {
+    "description": "Блок результатов первого прохода режима Study (RM-05)."
+  },
+  "studyPhaseRetryTitle": "Повторение",
+  "@studyPhaseRetryTitle": {
+    "description": "Блок результатов повтора ошибок режима Study (RM-05)."
+  },
+  "studyPhaseSummary": "Точность: {percent}% · Верно: {correct} из {total}",
+  "@studyPhaseSummary": {
+    "description": "Итог одного прохода Study: точность и число верных ответов среди отвеченных (RM-05).",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "studyPhaseNotPerformed": "Не выполнялось",
+  "@studyPhaseNotPerformed": {
+    "description": "Повтор ошибок не потребовался: вторая фаза Study не выполнялась (RM-05)."
+  },
+  "studyUndoTargetInitial": "Отменить ответ в основном проходе",
+  "@studyUndoTargetInitial": {
+    "description": "Tooltip и семантика Undo, когда отменяется ответ основного прохода (RM-05)."
+  },
+  "studyUndoTargetRetry": "Отменить ответ в повторении",
+  "@studyUndoTargetRetry": {
+    "description": "Tooltip и семантика Undo, когда отменяется ответ повторения (RM-05)."
+  },
+  "studyUndoIndicatorInitial": "Отмена: ответ в основном проходе",
+  "@studyUndoIndicatorInitial": {
+    "description": "Индикатор фазы следующей отмены Study: основной проход (RM-05)."
+  },
+  "studyUndoIndicatorRetry": "Отмена: ответ в повторении",
+  "@studyUndoIndicatorRetry": {
+    "description": "Индикатор фазы следующей отмены Study: повторение (RM-05)."
   },
   "reviewModeMatch": "Подбор пар",
   "@reviewModeMatch": {
@@ -3612,7 +3857,7 @@
   "@trueFalseCorrect": {
     "description": "Ответ игрока правильный."
   },
-  "trueFalseWrong": "Ошибка",
+  "trueFalseWrong": "Неверно",
   "@trueFalseWrong": {
     "description": "Ответ игрока неправильный."
   },
@@ -3699,6 +3944,14 @@
   "shellCloseNavTooltip": "Закрыть навигацию",
   "@shellCloseNavTooltip": {
     "description": "Кнопка закрытия выдвижной навигации."
+  },
+  "shellExpandNavTooltip": "Развернуть навигацию",
+  "@shellExpandNavTooltip": {
+    "description": "CF-19: кнопка раскрытия рейки 640–1024 px (появляются подписи разделов)."
+  },
+  "shellCollapseNavTooltip": "Свернуть навигацию",
+  "@shellCollapseNavTooltip": {
+    "description": "CF-19: кнопка сворачивания раскрытой рейки обратно к иконкам."
   },
   "shellOpenSettingsTooltip": "Открыть настройки",
   "@shellOpenSettingsTooltip": {
@@ -3793,6 +4046,63 @@
   "decksNewDeck": "Новая колода",
   "@decksNewDeck": {
     "description": "Главное действие экрана колод."
+  },
+  "decksCreateDeckAction": "Создать колоду",
+  "@decksCreateDeckAction": {
+    "description": "Основная кнопка пустого состояния главной страницы (REDESIGN-04, Q3)."
+  },
+  "decksListTitle": "Колоды",
+  "@decksListTitle": {
+    "description": "Заголовок списка колод на главной (капсом через типографику)."
+  },
+  "decksActionsTitle": "Действия",
+  "@decksActionsTitle": {
+    "description": "Заголовок нижнего листа «⋯» главной страницы."
+  },
+  "decksActionsTooltip": "Действия со списком",
+  "@decksActionsTooltip": {
+    "description": "Подсказка кнопки «⋯» рядом с поиском на главной."
+  },
+  "decksViewTitle": "Вид",
+  "@decksViewTitle": {
+    "description": "Секция листа действий: режим отображения колод."
+  },
+  "decksImportZipAction": "Импорт ZIP",
+  "@decksImportZipAction": {
+    "description": "Пункт листа действий: импорт колоды из ZIP-архива."
+  },
+  "deckCounterDue": "К повторению",
+  "@deckCounterDue": {
+    "description": "Подпись счётчика карточки колоды и метрики: карточки к повторению."
+  },
+  "deckCounterInProgress": "В процессе",
+  "@deckCounterInProgress": {
+    "description": "Подпись счётчика карточки колоды: начатые карточки."
+  },
+  "deckCounterNew": "Новых",
+  "@deckCounterNew": {
+    "description": "Подпись счётчика карточки колоды: новые карточки."
+  },
+  "deckStudiedOfTotal": "Изучено {studied} из {total}",
+  "@deckStudiedOfTotal": {
+    "description": "Строка прогресса карточки колоды на главной.",
+    "placeholders": {
+      "studied": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "decksProgressPercent": "{percent}%",
+  "@decksProgressPercent": {
+    "description": "Процент изучения колоды (без пробела перед знаком).",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
   },
   "decksFilterAll": "Все",
   "@decksFilterAll": {
@@ -3908,6 +4218,18 @@
   "reviewRevealAction": "Показать ответ",
   "@reviewRevealAction": {
     "description": "Кнопка раскрытия ответа на карточке сессии."
+  },
+  "reviewAnswerHidden": "Ответ скрыт",
+  "@reviewAnswerHidden": {
+    "description": "Тихая подпись над кнопкой «Показать ответ» в нижнем доке (REDESIGN-08)."
+  },
+  "reviewRatePrompt": "Насколько легко вспомнилось?",
+  "@reviewRatePrompt": {
+    "description": "Подпись над четырьмя оценками после переворота карточки (REDESIGN-08)."
+  },
+  "reviewOpenImage": "Открыть изображение",
+  "@reviewOpenImage": {
+    "description": "Кнопка полноэкранного просмотра изображения вопроса (REDESIGN-08)."
   },
   "reviewFsrsBadge": "FSRS",
   "@reviewFsrsBadge": {
@@ -4250,7 +4572,7 @@
   "deckCardDeleteMessage": "Карточка будет удалена без возможности восстановления.",
   "@deckCardDeleteMessage": {"description": "Пояснение к удалению карточки из списка."},
 
-  "reviewModeClassicSubtitle": "По расписанию FSRS: вопрос, ответ и прогноз интервала",
+  "reviewModeClassicSubtitle": "По расписанию FSRS: вопрос, ответ и четыре оценки",
   "@reviewModeClassicSubtitle": {"description": "Пояснение режима «Классический» в листе режимов (находка D21)."},
   "reviewModeFeedSubtitle": "Свободный просмотр: вертикальная лента без оценки и влияния на расписание",
   "@reviewModeFeedSubtitle": {"description": "Пояснение режима «Лента» в листе режимов (находка D21)."},
@@ -4327,23 +4649,13 @@
   "@sessionExitPracticeMessage": {"description": "Диалог выхода из «Тренировки» (аудит 2.0, P2-03)."},
   "sessionExitStudyMessage": "Выйти из проверки? Ответы уже сохранены.",
   "@sessionExitStudyMessage": {"description": "Диалог выхода из проверочных режимов (аудит 2.0, P2-03)."},
-  "reviewSummaryTitle": "Итог сессии",
-  "@reviewSummaryTitle": {"description": "Заголовок сводки завершённой сессии (аудит 2.0, P2-25)."},
-  "reviewSummaryDuration": "Время: {duration}",
-  "@reviewSummaryDuration": {"description": "Длительность сессии в сводке (аудит 2.0, P2-25).", "placeholders": {"duration": {"type": "String"}}},
-  "reviewSummaryAccuracy": "Без ошибок: {percent} %",
-  "@reviewSummaryAccuracy": {"description": "Доля карточек, оценённых «Знаю» и «Легко», в сводке сессии.", "placeholders": {"percent": {"type": "int"}}},
-  "reviewAgainAction": "Ещё раз",
-  "@reviewAgainAction": {"description": "Повторить сессию из сводки (аудит 2.0, P2-25)."},
-  "reviewToDeckAction": "К карточкам",
-  "@reviewToDeckAction": {"description": "Перейти к колоде из сводки (аудит 2.0, P2-25)."},
   "feedNavHintTouch": "Свайп ↑↓ — листать карточки",
   "@feedNavHintTouch": {"description": "Подсказка навигации в ленте на touch-устройстве (аудит 2.0, P3-08)."},
   "feedBrowseBadgeV2": "Лента",
   "@feedBrowseBadgeV2": {"description": "Чип режима «Лента» вместо «Просмотр» (аудит 2.0, P3-08)."},
   "decksMetricDecksLabel": "{count, plural, one{колода} few{колоды} many{колод} other{колоды}}",
   "@decksMetricDecksLabel": {"description": "Подпись KPI «колод» с плюрализацией (аудит 2.0, P3-07).", "placeholders": {"count": {"type": "int"}}},
-  "decksWelcomeTitle": "Добро пожаловать в CardFlow",
+  "decksWelcomeTitle": "Добро пожаловать в TEZO",
   "@decksWelcomeTitle": {"description": "Заголовок первого запуска (аудит 2.0, P2-01)."},
   "decksWelcomeMessage": "Создайте первую колоду, импортируйте готовую или сгенерируйте карточки из конспекта.",
   "@decksWelcomeMessage": {"description": "Пояснение первого запуска."},
@@ -4399,6 +4711,12 @@
   "@matchTimeSeconds": {"description": "Таймер «Подбора пар» с единицами (аудит 2.0, P2-23).", "placeholders": {"seconds": {"type": "String"}}},
   "matchTimeMinutes": "Время: {minutes} мин {seconds} с",
   "@matchTimeMinutes": {"description": "Таймер «Подбора пар» с единицами (аудит 2.0, P2-23).", "placeholders": {"minutes": {"type": "int"}, "seconds": {"type": "String"}}},
+  "matchDurationSeconds": "{seconds} с",
+  "@matchDurationSeconds": {"description": "Только значение времени «Подбора пар» (лучшее время, итог) — без «Время:», чтобы не дублировать подпись.", "placeholders": {"seconds": {"type": "String"}}},
+  "matchDurationMinutes": "{minutes} мин {seconds} с",
+  "@matchDurationMinutes": {"description": "Только значение времени «Подбора пар» от минуты (лучшее время, итог).", "placeholders": {"minutes": {"type": "int"}, "seconds": {"type": "String"}}},
+  "matchTimeLabel": "Время",
+  "@matchTimeLabel": {"description": "Подпись крупного числа времени на завершении «Подбора пар»."},
   "matchProgress": "Пары: {done} из {total}",
   "@matchProgress": {"description": "Прогресс «Подбора пар» (аудит 2.0, P2-23).", "placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
   "matchExitTitle": "Выйти из подбора пар?",
@@ -4429,10 +4747,6 @@
   "@practiceInfoTooltip": {"description": "Подсказка режима «Тренировка»: расписание не меняется (TASK 04)."},
   "reviewCardCounterShort": "{current} / {total}",
   "@reviewCardCounterShort": {"description": "Компактный счётчик карточек на телефоне (TASK 04).", "placeholders": {"current": {"type": "int"}, "total": {"type": "int"}}},
-  "feedEndTitle": "Лента пройдена",
-  "@feedEndTitle": {"description": "Заголовок завершения просмотра ленты (TASK 04)."},
-  "feedEndMessage": "Просмотрено карточек: {count}. Расписание повторений не изменилось.",
-  "@feedEndMessage": {"description": "Итог завершения ленты: счётчик и отсутствие влияния на FSRS (TASK 04).", "placeholders": {"count": {"type": "int"}}},
   "feedAnswerNavHint": "Свайп ↑↓ · тап — вопрос",
   "@feedAnswerNavHint": {"description": "Подсказка на обороте карточки ленты: листание и возврат к вопросу (TASK 04)."},
   "navArchive": "Архив",
@@ -4462,7 +4776,73 @@
   "deckArchivedChip": "В архиве",
   "@deckArchivedChip": {"description": "Пометка карточки архивной колоды на экране архива."},
   "deckArchivedOn": "Архивирована {date}",
-  "@deckArchivedOn": {"description": "Дата архивации в подвале карточки архивной колоды.", "placeholders": {"date": {"type": "String"}}}
+  "@deckArchivedOn": {"description": "Дата архивации в подвале карточки архивной колоды.", "placeholders": {"date": {"type": "String"}}},
+  "sessionCompletionTitle": "Сессия завершена",
+  "@sessionCompletionTitle": {"description": "Заголовок завершённой классической сессии (REDESIGN-13)."},
+  "sessionCompletionResult": "{count, plural, =0{Нет оценённых карточек} one{{count} карточка повторена} few{{count} карточки повторено} many{{count} карточек повторено} other{{count} карточки повторено}}",
+  "@sessionCompletionResult": {"description": "Полный итог классической сессии для семантики.", "placeholders": {"count": {"type": "int"}}},
+  "sessionCompletionRatedUnit": "{count, plural, one{карточка повторена} few{карточки повторено} many{карточек повторено} other{карточки повторено}}",
+  "@sessionCompletionRatedUnit": {"description": "Подпись под крупным числом повторённых карточек.", "placeholders": {"count": {"type": "int"}}},
+  "sessionCompletionPracticeResult": "{count, plural, =0{Нет пройденных карточек} one{{count} карточка пройдена} few{{count} карточки пройдено} many{{count} карточек пройдено} other{{count} карточки пройдено}}",
+  "@sessionCompletionPracticeResult": {"description": "Полный итог тренировки для семантики.", "placeholders": {"count": {"type": "int"}}},
+  "sessionCompletionPracticeUnit": "{count, plural, one{карточка пройдена} few{карточки пройдено} many{карточек пройдено} other{карточки пройдено}}",
+  "@sessionCompletionPracticeUnit": {"description": "Подпись под крупным числом пройденных карточек.", "placeholders": {"count": {"type": "int"}}},
+  "sessionCompletionFeedTitle": "Конец ленты",
+  "@sessionCompletionFeedTitle": {"description": "Заголовок завершения просмотра ленты (REDESIGN-13)."},
+  "sessionCompletionFeedResult": "{count, plural, one{{count} карточка в ленте} few{{count} карточки в ленте} many{{count} карточек в ленте} other{{count} карточки в ленте}}",
+  "@sessionCompletionFeedResult": {"description": "Полный итог ленты для семантики.", "placeholders": {"count": {"type": "int"}}},
+  "sessionCompletionFeedUnit": "{count, plural, one{карточка в ленте} few{карточки в ленте} many{карточек в ленте} other{карточки в ленте}}",
+  "@sessionCompletionFeedUnit": {"description": "Подпись под крупным числом карточек в ленте.", "placeholders": {"count": {"type": "int"}}},
+  "sessionCompletionConfident": "Уверенно",
+  "@sessionCompletionConfident": {"description": "Метрика: доля оценок «Знаю» и «Легко»."},
+  "sessionCompletionConfidentHint": "Знаю и легко",
+  "@sessionCompletionConfidentHint": {"description": "Пояснение к метрике «Уверенно»."},
+  "sessionCompletionDifficult": "Сложные",
+  "@sessionCompletionDifficult": {"description": "Метрика: карточки, оценённые «Не знаю» и «Затрудняюсь»."},
+  "sessionCompletionDifficultHint": "Не знаю и трудно",
+  "@sessionCompletionDifficultHint": {"description": "Пояснение к метрике «Сложные»."},
+  "sessionCompletionTime": "Время",
+  "@sessionCompletionTime": {"description": "Метрика длительности классической сессии."},
+  "sessionCompletionProgress": "Пройдено",
+  "@sessionCompletionProgress": {"description": "Метрика прогресса классической сессии по лимиту минут."},
+  "sessionCompletionPercent": "{percent} %",
+  "@sessionCompletionPercent": {"description": "Процент в метрике завершения.", "placeholders": {"percent": {"type": "int"}}},
+  "sessionCompletionRemaining": "Осталось {remaining} из {total} карточек",
+  "@sessionCompletionRemaining": {"description": "Остаток непройденных карточек при истечении времени.", "placeholders": {"remaining": {"type": "int"}, "total": {"type": "int"}}},
+  "sessionCompletionFeedPosition": "Остановились на карточке {current} из {total}",
+  "@sessionCompletionFeedPosition": {"description": "Позиция карточки при истечении времени в ленте.", "placeholders": {"current": {"type": "int"}, "total": {"type": "int"}}},
+  "sessionCompletionRepeats": "Повторные шаги",
+  "@sessionCompletionRepeats": {"description": "Метрика завершения: сколько повторов Learning/Relearning оценено (SM-007)."},
+  "sessionCompletionDifficultyNote": "Карточки с трудностями вернутся раньше.",
+  "@sessionCompletionDifficultyNote": {"description": "Пояснение к разбивке оценок классической сессии."},
+  "sessionCompletionPracticeNote": "Тренировка не меняет расписание повторений.",
+  "@sessionCompletionPracticeNote": {"description": "Пояснение завершения тренировки."},
+  "sessionCompletionFeedNote": "Просмотр не меняет расписание повторений.",
+  "@sessionCompletionFeedNote": {"description": "Пояснение завершения ленты."},
+  "sessionCompletionToDeck": "К колоде",
+  "@sessionCompletionToDeck": {"description": "CTA завершения при возврате в колоду."},
+  "sessionCompletionToConstructor": "К конструктору",
+  "@sessionCompletionToConstructor": {"description": "CTA завершения при возврате в конструктор."},
+  "sessionCompletionToDecks": "К колодам",
+  "@sessionCompletionToDecks": {"description": "REDESIGN-28: CTA завершения глобальной очереди — возврат на главную библиотеку колод."},
+  "sessionCompletionUndo": "Отменить последнюю оценку",
+  "@sessionCompletionUndo": {"description": "SM-013: действие экрана завершения — отменить последнюю оценку и вернуться к карточке."},
+  "sessionCompletionFeedEmpty": "В колоде пока нет карточек",
+  "@sessionCompletionFeedEmpty": {"description": "Пустое состояние ленты в review completion."},
+  "routeNotFoundTitle": "Страница не найдена",
+  "@routeNotFoundTitle": {"description": "CF-04: заголовок страницы неизвестного маршрута."},
+  "routeNotFoundMessage": "Такой страницы нет или адрес устарел. Проверьте ссылку или вернитесь на главную — колоды и карточки на месте.",
+  "@routeNotFoundMessage": {"description": "CF-04: пояснение на странице неизвестного маршрута; сырые исключения не показываются."},
+  "routeNotFoundHomeAction": "На главную",
+  "@routeNotFoundHomeAction": {"description": "CF-04: возврат на главный экран со страницы неизвестного маршрута."},
+  "generationPreviewTitleShort": "Предпросмотр",
+  "@generationPreviewTitleShort": {"description": "CF-10: короткий заголовок предпросмотра на узком экране (полный — «Предпросмотр карточек»)."},
+  "settingsNavPrevious": "Предыдущие разделы настроек",
+  "@settingsNavPrevious": {"description": "CF-05: подсказка кнопки прокрутки вкладок настроек влево."},
+  "settingsNavNext": "Следующие разделы настроек",
+  "@settingsNavNext": {"description": "CF-05: подсказка кнопки прокрутки вкладок настроек вправо."},
+  "settingsNavMenu": "Все разделы настроек",
+  "@settingsNavMenu": {"description": "CF-05: подсказка компактного меню разделов настроек на телефоне."}
 }
 
 

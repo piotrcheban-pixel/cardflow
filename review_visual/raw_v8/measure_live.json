@@ -1,0 +1,106 @@
+[
+ {
+  "file": "live_10_classic_Q_2560x1410.png",
+  "viewport": "2560x1410",
+  "card": "1840x1238",
+  "card_share_width": 71.9,
+  "card_share_height": 87.8,
+  "ink_share": 9.74,
+  "occupied_rows": 18.5,
+  "content_bbox": "1752x1145",
+  "empty_bbox_loose": 9.0,
+  "content_ink_bbox": "1752x1144",
+  "empty_bbox_ink": 9.1,
+  "largest_empty_band_rows_px": 452,
+  "largest_empty_band_rows_pct": 37.2,
+  "largest_empty_band_rows_start_pct": 51.6,
+  "rating_button_px": null
+ },
+ {
+  "file": "live_11_classic_A_2560x1410.png",
+  "viewport": "2560x1410",
+  "card": "1840x1238",
+  "card_share_width": 71.9,
+  "card_share_height": 87.8,
+  "ink_share": 7.13,
+  "occupied_rows": 18.0,
+  "content_bbox": "1752x1145",
+  "empty_bbox_loose": 9.0,
+  "content_ink_bbox": "1750x1144",
+  "empty_bbox_ink": 9.2,
+  "largest_empty_band_rows_px": 436,
+  "largest_empty_band_rows_pct": 35.9,
+  "largest_empty_band_rows_start_pct": 50.6,
+  "rating_button_px": "419x98",
+  "rating_button_logical": "279.3x65.3",
+  "rating_heights_px": [
+   98,
+   98,
+   98,
+   98
+  ],
+  "rating_gaps_px": [
+   25,
+   24,
+   25
+  ],
+  "rating_gaps_logical": [
+   16.7,
+   16.0,
+   16.7
+  ],
+  "rating_rows": 1
+ },
+ {
+  "file": "live_42_classic_Q_1920x1080.png",
+  "viewport": "1920x1080",
+  "card": "1378x914",
+  "card_share_width": 71.8,
+  "card_share_height": 84.6,
+  "ink_share": 11.06,
+  "occupied_rows": 20.6,
+  "content_bbox": "1308x839",
+  "empty_bbox_loose": 8.9,
+  "content_ink_bbox": "1308x839",
+  "empty_bbox_ink": 8.9,
+  "largest_empty_band_rows_px": 320,
+  "largest_empty_band_rows_pct": 36.0,
+  "largest_empty_band_rows_start_pct": 4.7,
+  "rating_button_px": null
+ },
+ {
+  "file": "live_43_classic_A_1920x1080.png",
+  "viewport": "1920x1080",
+  "card": "1378x914",
+  "card_share_width": 71.8,
+  "card_share_height": 84.6,
+  "ink_share": 8.43,
+  "occupied_rows": 20.8,
+  "content_bbox": "1308x839",
+  "empty_bbox_loose": 8.9,
+  "content_ink_bbox": "1306x838",
+  "empty_bbox_ink": 9.2,
+  "largest_empty_band_rows_px": 296,
+  "largest_empty_band_rows_pct": 33.3,
+  "largest_empty_band_rows_start_pct": 51.5,
+  "rating_button_px": "310x81",
+  "rating_button_logical": "206.7x54.0",
+  "rating_heights_px": [
+   81,
+   81,
+   81,
+   81
+  ],
+  "rating_gaps_px": [
+   21,
+   22,
+   21
+  ],
+  "rating_gaps_logical": [
+   14.0,
+   14.7,
+   14.0
+  ],
+  "rating_rows": 1
+ }
+]

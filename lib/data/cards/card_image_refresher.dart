@@ -12,13 +12,13 @@ library;
 
 import 'package:drift/drift.dart';
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/transfer/media_store.dart';
-import 'package:cardflow/domain/cards/card_image_refresh_result.dart';
-import 'package:cardflow/domain/cards/media_metadata.dart';
-import 'package:cardflow/domain/generation/card_image_finder.dart';
-import 'package:cardflow/domain/generation/card_image_kind.dart';
-import 'package:cardflow/domain/generation/generated_card_image.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/transfer/media_store.dart';
+import 'package:tezo/domain/cards/card_image_refresh_result.dart';
+import 'package:tezo/domain/cards/media_metadata.dart';
+import 'package:tezo/domain/generation/card_image_finder.dart';
+import 'package:tezo/domain/generation/card_image_kind.dart';
+import 'package:tezo/domain/generation/generated_card_image.dart';
 
 /// Повторный поиск картинок поверх drift-БД и `MediaStore`.
 class CardImageRefresher {

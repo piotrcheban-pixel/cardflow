@@ -1,4 +1,4 @@
-import 'package:cardflow/domain/decks/deck.dart';
+import 'package:tezo/domain/decks/deck.dart';
 
 /// Колода вместе со счётчиками карточек (SPEC A5/A6.2/A6.3).
 ///

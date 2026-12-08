@@ -1,6 +1,6 @@
-# AGENTS.md — устойчивые правила CardFlow
+# AGENTS.md — устойчивые правила TEZO
 
-CardFlow — кроссплатформенное нативное Flutter-приложение для интервального повторения (FSRS). Единственный источник правды о продукте — `SPEC.md` в корне; процесс — `docs/agent-prompt.md`. Этот файл — краткие постоянные соглашения, не журнал.
+TEZO — кроссплатформенное нативное Flutter-приложение для интервального повторения (FSRS). Единственный источник правды о продукте — `SPEC.md` в корне; процесс — `docs/agent-prompt.md`. Этот файл — краткие постоянные соглашения, не журнал. Исторические записи о сборках `cardflow.exe` и ссылки на прошлые CI-прогоны ниже сохранены как факт до ребрендинга; активное имя приложения — **TEZO** (ADR-083).
 
 ## Окружение и команды
 
@@ -324,20 +324,47 @@ CardFlow — кроссплатформенное нативное Flutter-пр�
   считают. UI — `PracticeSessionEngine` + `PracticeSessionScreen` (каркас `ReviewChrome`, без
   прогноза интервалов), маршрут `/decks/:deckId/practice`, пункт «Тренировка» в листе режимов.
 - `ui/` — экраны, виджеты, локализация. Компоненты M3 Expressive — только через слой `lib/ui/m3e/` (библиотеку можно заменить). Токены движения — `lib/ui/motion.dart`.
-- **Режим «Лента» — свободный просмотр** (ADR-044, заменяет пользовательский сценарий ADR-016):
+- **Главная страница «Мои колоды» — REDESIGN-04** (ADR-077): локальные токены палитры
+  `AppColors.deck*` (глобальные `lightSurface`/`lightPrimary` не меняются) и локальные
+  типографические токены `AppTypography.deck*` (Manrope 700 — H1 24/30, имя 19/24, цифры
+  18/22; Inter — тела/кнопки/чипы; caps-подписи **не мельче 12 px**, решение Q5).
+  Manrope — ассет `assets/fonts/Manrope-Variable.ttf` (OFL), при дислексии оба семейства
+  переключаются на OpenDyslexic. Карточка-витрина — `DeckShowcaseCard` (архивная
+  `AppDeckCardTile` не меняется); «Учить» — filled в повторяющейся карточке только по Q2
+  (при доступной сессии), иначе outlined «Просмотр». Сортировка/вид/импорт — в листе «⋯».
+  Витрина и список: `decks_screen.dart`; лист — `decks_actions_sheet.dart`.
+  **REDESIGN-04.1:** верхняя панель не дублирует создание (действие «Новая карточка» из
+  `AppTopHeader` удалено — создание только «Новая колода»/«Создать колоду»); подзаголовок
+  «N колод в работе» убран, KPI «Колод» склоняется ICU-плюрализацией
+  `decksMetricDecksLabel`.
+  **REDESIGN-05:** фильтры главной — компактные чипы `AppFilterChip` по содержимому
+  (`Wrap`, высота 34 / зона 44, белый бейдж-счётчик, активный — `#315DEB`); никакого
+  растягивания на всю ширину и сеток 2 × 2; при 130–150 % — естественный перенос без
+  обрезки. Выбор обоснован сравнением A/B/C (Stitch + реальные Flutter-рендеры),
+  см. `Redesign/implementation/filters/README.md`.
+- **Режим «Лента» — свободный просмотр** (ADR-044, ADR-080; заменяет пользовательский сценарий ADR-016):
   движок `lib/ui/review/feed_session_engine.dart` **не знает FSRS**: нет `scheduler`/`ReviewRepository`/
-  `clock`, нет `rate`/`undo`/авто-продвижения; очередь — все карточки, кроме `suspended`
-  (`buildBrowseQueue`, `createdAt` ASC, тай-брек `id`), план конструктора принимается `prebuilt`.
-  Свайп/колесо/клавиши — только навигация; тап раскрывает ответ, раскрытие хранится по карточке.
-  UI — `feed_session_screen.dart` (вертикальный `PageView`, колесо перехватывается `Listener` +
-  `pointerSignalResolver` **внутри страницы**, клавиатура `feed_keyboard.dart`, рейка
-  `feed-previous/next`), `feed_card_view.dart` (отдельный дизайн, без вложенной прокрутки:
-  длинный текст → «Открыть полностью»), `feed_progress_bar.dart` (компактные кликабельные
-  сегменты, без пульсации). Маршруты `/decks/:deckId/feed` и `/session/feed` сохранены;
-  `feedPath` без `?limits=ignore`, дневные лимиты к ленте не применяются. **Свайп не пишет
-  `review_logs` и не меняет `due`/`fsrs_json`** — инвариант держит
-  `test/integration/feed_session_flow_test.dart`. Старая свайп-политика `feed_swipe.dart`
-  остаётся только внутри `SessionCard` (классика её не включает) и в unit-тесте.
+  `clock`, нет `rate`/`undo`/авто-продвижения; пул — все карточки, кроме `suspended`
+  (`buildBrowseQueue`, `createdAt` ASC, тай-брек `id`), план конструктора принимается `prebuilt`
+  (с фильтром `suspended` на старте). **Лента бесконечна:** доменный `ShuffleBag`
+  (`lib/domain/feed/shuffle_bag.dart`) лениво генерирует циклы — каждый цикл содержит весь пул
+  ровно по одному разу в новом случайном порядке, на границе цикла карточка не повторяется
+  (пул > 1), генерация детерминирована `SessionPlan.feedSeed`; `N cards` конструктора — **размер
+  пула**, а не число посещений; warm-up действует только в первом цикле, interleave чередует
+  колоды в каждом; лимит минут — `Timer` сессии, не сбрасывается циклами. Свайп/колесо/клавиши —
+  только навигация; тап раскрывает ответ, **раскрытие хранится по посещению** (`FeedVisit.index`),
+  поэтому новая встреча карточки закрыта, а возврат назад восстанавливает прошлое посещение.
+  `PageView.builder` — без `itemCount`, конечной страницы нет; прогресс — «Цикл N» + позиция в
+  цикле, рейка `feed/feed_progress_rail.dart` только индикатор (не кнопка); completion — только
+  по Time Budget. UI — `feed_session_screen.dart` (вертикальный `PageView`, колесо перехватывается
+  `Listener` + `pointerSignalResolver` **внутри страницы**, клавиатура `feed_keyboard.dart` без
+  `End`, рейка `feed-previous/next`), `feed_card_view.dart` (отдельный дизайн, без вложенной
+  прокрутки: длинный текст → «Открыть полностью»). Маршруты `/decks/:deckId/feed` и
+  `/session/feed` сохранены; `feedPath` без `?limits=ignore`, дневные лимиты к ленте не
+  применяются. **Свайп, reveal и смена цикла не пишут `review_logs` и не меняют
+  `due`/`fsrs_json`/`state`** — инвариант держит `test/integration/feed_session_flow_test.dart`.
+  Старая свайп-политика `feed_swipe.dart` остаётся только внутри `SessionCard` (классика её не
+  включает) и в unit-тесте; `feed_progress_bar.dart` — legacy-компонент ADR-078.
 - **Дизайн-система v3** (ADR-045; уточняет ADR-038): палитра «кобальт на графите» в
   `lib/ui/theme/app_tokens.dart` (primary `#1E4FD8`/`#7FA5FF`, поверхности нейтральные без
   сине-фиолетового сдвига), guard `test/guards/contrast_test.dart` (≥4,5:1 текст, ≥3:1 границы).
@@ -375,9 +402,10 @@ CardFlow — кроссплатформенное нативное Flutter-пр�
   действий, цель ≥44); второстепенные объяснения — `AppInfoButton`/`AppSectionHeader` (по нажатию
   «?»), а не постоянным абзацем; длинные списки — `showAppDetentSheet` (72 % → 92 %, свайп вниз
   закрывает), короткие — `showAppSheet` (учитывает `viewInsets`); формы завершаются `AppActionBar`
-  (SafeArea, полная ширина на телефоне). «Лента» (ADR-044) на обороте показывает **только ответ**,
-  переворот — собственный `AnimationController` с reduced motion, после последней карточки — итоговая
-  страница; вопрос и его изображения на обороте не дублируются. Классика/тренировка на обороте
+  (SafeArea, полная ширина на телефоне). «Лента» (ADR-044, ADR-080) на обороте показывает **только
+  ответ**, переворот — собственный `AnimationController` с reduced motion; после последней карточки
+  цикла начинается следующий цикл (итоговой страницы нет, завершение — только по Time Budget);
+  вопрос и его изображения на обороте не дублируются. Классика/тренировка на обороте
   повторяют вопрос **без изображений** (исключение — occlusion); прогресс на телефоне — «1 / N» без
   «Оценено». Горизонтальные блоки «иконка + текст + действие» на `< 600 px` собираются в колонку
   (`PrimaryProviderBanner`, `_KeyBanner`, Empty State, заголовок стороны изображений). Новые тесты:
@@ -404,12 +432,17 @@ CardFlow — кроссплатформенное нативное Flutter-пр�
   (`session_config.dart` — конфиг + JSON `version=1` для `session_presets.config_json`;
   `session_builder.dart` — фильтры OR, базовый порядок ADR-008, разминка ≤4 выученных по stability,
   перемешивание по seed, интерливинг round-robin **после** перемешивания, лимит карточек/минут;
-  `session_plan.dart`). Порты `SessionPresetRepository` и `LeechRepository` (порог 8, A7.17) —
+  `session_plan.dart`). **Eligibility (SM-001):** для Classic выборка дополнительно требует
+  `isDueForStudy` (новые и `due <= now`; future-due не входит), для Feed due-фильтра нет.
+  **Feed-план** несёт пул, а не очередь: `N cards` = размер пула, `feedSeed`/`feedWarmupIds`/
+  `feedInterleave` (ADR-080); production-конструктор `seed` не задаёт → случайный seed сессии.
+  Порты `SessionPresetRepository` и `LeechRepository` (фильтр «Карточки с частыми ошибками», порог 8, A7.17) —
   реализации `lib/data/session/`, `lib/data/review/`. Экран — `lib/ui/session/session_constructor_screen.dart`;
   маршруты `/constructor` (`?deck=`), `/session/classic`, `/session/feed` (план через `GoRouter.extra`),
   пункт «Конструктор» в листе режимов колоды. Движки классики/ленты принимают `prebuilt` (план не
-  пересобирается `ReviewQueue`); лимит минут — `Timer` экрана, по истечении «Время сессии истекло»,
-  непройденные карточки не трогаются. Схема БД не менялась: таблица `session_presets` есть с schemaVersion=1.
+  пересобирается `ReviewQueue`, но Classic перепроверяет `isDueForStudy`); лимит минут — `Timer` экрана
+  на абсолютный срок (ADR-082), по истечении «Время сессии истекло», непройденные карточки не трогаются.
+  Схема БД не менялась: таблица `session_presets` есть с schemaVersion=1.
 - **Статистика и настройки** (SPEC A6.1/A6.5/A6.6, ADR-019/ADR-038): оболочка — `lib/ui/shell/app_shell.dart`
   (боковая панель 240 px + шапка 56 px ≥1024 px, `Drawer` <1024 px; ветки `/`, `/statistics`,
   `/settings`; «Сессия» скрыта без активной сессии; `NavigationBar`/`NavigationRail` удалены). Настройки — `lib/domain/settings/` (`AppSettings`, JSON
@@ -423,13 +456,36 @@ CardFlow — кроссплатформенное нативное Flutter-пр�
   OpenDyslexic/масштаб, `M3EThemeData.fromMaterial`), `schedulerProvider` (retention/шаги),
   `ReviewQueue.build` (лимиты), экраны сессий (haptics/motion), генерация (модель по умолчанию).
   Шрифт дислексии — `assets/fonts/OpenDyslexic-Regular.otf` (SIL OFL); политика — `docs/privacy.md`.
-- **Дневные лимиты — по календарному дню** (ADR-019 §8, L45 снят): расход дня читается из `review_logs`
+- **Дневные лимиты — по календарному дню** (ADR-019 §8–§10, L45 снят): расход дня читается из `review_logs`
   (`lib/domain/review/daily_limits.dart` — `DailyReviewUsage`/`RemainingReviewLimits`/`DailyLimits`;
   порт `daily_usage_repository.dart`; drift-реализация `DriftDailyUsageRepository`, провайдер
-  `dailyUsageRepositoryProvider`). «Новая» карточка = запись с `actual_days IS NULL` (до оценки не
-  планировалась), иначе повторная; день — локальный календарный, схема БД не меняется. Экраны классики и
-  ленты передают **остаток** в движок: `int?` в `ReviewQueue.build`/движках — `null` без лимита, `0`
-  исчерпан. Конструктор (A6.7) не ограничивается (`prebuilt`).
+  `dailyUsageRepositoryProvider`). Считаются только **настоящие FSRS-события**: SQL фильтрует
+  `scheduled_days IS NOT NULL`, «новая» = `actual_days IS NULL` среди этих строк, иначе повторная;
+  день — локальный календарный, схема БД не меняется. Тренировки (`practice`, Retry, future-due Study)
+  расход не увеличивают, а настоящие FSRS-события Study — увеличивают. **Лента расход не читает и не
+  ограничивается** (ADR-044/080); лимит применяет Classic: экран передаёт **остаток** `int?` в
+  `ReviewQueue.build`/движок (`null` — без лимита, `0` — исчерпан). Конструктор (A6.7) не ограничивается
+  (`prebuilt`). **Принятый контракт (ADR-019 §10, решение A, RM-09):** каждая фактическая FSRS-оценка
+  расходует свою категорию — первая оценка новой карточки = `1 new`, каждое последующее
+  Learning/Relearning-событие той же карточки = `1 repeat` (одна карточка с 3 оценками = `1 new +
+  2 repeat`); расход считается по реальным FSRS review events, а не по числу уникальных карточек.
+  Study-очередь due/new лимитом показа не ограничивается, но её FSRS-события учитываются; тест —
+  `daily_limits_flow_test` (TG-03).
+- **Режимы сессий — единый контракт записи и Undo** (ADR-008/019/025/032/033/079/081/082):
+  **FSRS-событие = `review_logs.scheduled_days IS NOT NULL`**, `mode` — не классификатор
+  (`test`/`typing`/`true_false` пишут и FSRS, и тренировку; исторический `feed` — настоящие события).
+  FSRS пишут ровно две точки: `ReviewSessionEngine.rate` (Classic) и `StudySessionController.answer`
+  (фаза `initial`, due/new); `FeedSessionEngine` и `MatchGame` не импортируют
+  `Scheduler`/`ReviewRepository`. Classic — динамическая очередь Learning/Relearning (ADR-079: каждый
+  шаг — отдельная FSRS-запись, ожидание по `due`, Undo-снимок очередей). Study (Тест/Ввод/Верно-Неверно)
+  — фазы `initial`/`retry`: `writesFsrs` фиксируется при создании раунда, Retry пишется
+  `PracticeRepository` с `mode='practice'` и Scheduler не вызывает; результаты фаз раздельны
+  (`initialResult`/`retryPhaseResult`), Undo — глобальный LIFO с явной фазой цели (`undoPhase`).
+  `suspended`/`buried` исключает единый `isStudyEligible`/`studyEligibleCards` — им же считаются
+  счётчик доступности и набор вариантов ответа. Undo везде с точной идентичностью записи
+  (`ReviewUndo` / `logId`+`mode`), сначала компенсация БД, затем память; на completion Classic/Practice
+  Undo есть, кроме Time Up и досрочного выхода (ADR-081), у экрана итогов Study его нет. Детали —
+  аддендумы ADR-008/018/032/033.
 - Модели immutable (`freezed`/`const`), роутинг `GoRouter` (см. ADR), HTTP `Dio`. Состояние — Riverpod 3 без кодогенерации (ADR-002).
 - **Material-виджеты — только `package:material_ui/material_ui.dart`** (ADR-001), `package:flutter/material.dart` в `lib/` запрещён. M3E-компоненты — только через `lib/ui/m3e/`, библиотека `material_3_expressive` больше нигде не импортируется.
 - Никаких литералов пользовательского текста в виджетах: только `AppLocalizations` из `lib/l10n/app_ru.arb`.
@@ -451,7 +507,7 @@ CardFlow — кроссплатформенное нативное Flutter-пр�
 - **Фикстуры документов — программные** (`test/unit/api/parsers/fixtures/`): DOCX/PPTX/ODT/XLSX/PDF/RTF
   и тексты в кодировках собираются кодом, бинарные файлы в репозиторий не коммитятся; PDF-фикстуры включают
   скан и запароленный PDF (V1/R2 RC4 40-bit).
-- Live-тесты API — под тегом `live` и **только по явному разрешению** `CARDFLOW_LIVE_TESTS=1` (+ бюджет `CARDFLOW_LIVE_MAX_REQUESTS`/`_MAX_COST_USD`); без разрешения или без ключа — skip, обычный `flutter test` и CI остаются офлайновыми. Инфраструктура — `test/live/support/` (бюджет, тарифы, отчёт калибровки), управляемый набор — `test/live/p_pipeline_live_test.dart` (P-путь); восстановление после ошибок проверяется офлайн на локальном endpoint (`test/integration/generation_recovery_http_test.dart`).
+- Live-тесты API — под тегом `live` и **только по явному разрешению** `TEZO_LIVE_TESTS=1` (+ бюджет `TEZO_LIVE_MAX_REQUESTS`/`_MAX_COST_USD`); без разрешения или без ключа — skip, обычный `flutter test` и CI остаются офлайновыми. Инфраструктура — `test/live/support/` (бюджет, тарифы, отчёт калибровки), управляемый набор — `test/live/p_pipeline_live_test.dart` (P-путь); восстановление после ошибок проверяется офлайн на локальном endpoint (`test/integration/generation_recovery_http_test.dart`).
 - `flutter analyze` — 0 issues; `dart format` применён.
 
 ## Процесс
@@ -836,7 +892,7 @@ CardFlow — кроссплатформенное нативное Flutter-пр�
   (ARB `generationErrorStorageUnavailable`), HTTP **402** → `insufficientBalance` («проверьте баланс
   или ключ API»), репозитории и pipeline оборачивают drift/SQLite, UI-catch-all
   показывает причину; `tool/debug_generation.dart` (ключ только из env); live-тест
-  `test/live/generation_pipeline_live_test.dart` (тег `live`, `CARDFLOW_LIVE_TESTS=1`). Гейты:
+  `test/live/generation_pipeline_live_test.dart` (тег `live`, `TEZO_LIVE_TESTS=1`). Гейты:
   2750 passed + 17 skipped, покрытие 90,9 % (23160/25483), `analyze` 0, format 614/0,
   `cardflow.exe` 91,2 с, APK 101,3 МБ с INTERNET. Ограничения L206–L209.
 

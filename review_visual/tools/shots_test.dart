@@ -11,12 +11,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:cardflow/domain/decks/deck_summary.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/decks/decks_screen.dart';
-import 'package:cardflow/ui/shell/app_sidebar.dart';
-import 'package:cardflow/ui/shell/app_top_header.dart';
-import 'package:cardflow/ui/theme/app_theme.dart';
+import 'package:tezo/domain/decks/deck_summary.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/decks/decks_screen.dart';
+import 'package:tezo/ui/shell/app_sidebar.dart';
+import 'package:tezo/ui/shell/app_top_header.dart';
+import 'package:tezo/ui/theme/app_theme.dart';
 
 import '../../test/helpers/decks_fakes.dart';
 import '../../test/helpers/pump_app.dart' show decksOverrides, m3eThemeBuilder;
@@ -52,7 +52,7 @@ Widget _shell() {
       Expanded(
         child: Column(
           children: <Widget>[
-            AppTopHeader(onNewCard: () {}),
+            AppTopHeader(),
             const Expanded(child: DecksScreen()),
           ],
         ),

@@ -1,0 +1,21 @@
+CF-17 · Match — GREEN (2026-12-04, MSK)
+HEAD c00a46bfd1d04c0acf02c38fde4c18b153545098 (без коммитов)
+
+Baseline full:            3972 passed + 1 skipped (exit 0)
+RED widget contract:      13 passed / 18 failed (assertion-level)
+New tests:                42 (32 widget + 10 unit) — all passed
+Legacy Match/Study:       45 passed
+Study+Review+CardText:    435 passed
+Full suite:               4014 passed + 1 skipped (exit 0)
+analyze:                  No issues found!
+format (7 changed files): 0 changed
+audit harness:            35/35 passed, 0 SHOOT EXCEPTION
+Match PNG:                47; manifest: 242 renders
+Classic parity:           below appbar 0 changed px, max delta 0
+                          (full 1202 px = header zone from CF-02 only)
+Timers:                   _ticker/_mismatchTimer canceled on completion,
+                          exit, restart, dispose; Stopwatch stopped;
+                          no pending-timer failures; time stops at finish
+Grid 360x150:             2 columns, tile 156x154, padding 4,
+                          "Определение" whole (no mid-word break),
+                          TextScaler 1.5 preserved (OpenDyslexic: fitFontSize)

@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/generation/drift_generation_settings_store.dart';
-import 'package:cardflow/domain/generation/openai_compatible_settings.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/generation/drift_generation_settings_store.dart';
+import 'package:tezo/domain/generation/openai_compatible_settings.dart';
 
 /// Репозиторий настроек OpenAI-совместимого сервера поверх `app_settings`
 /// (SPEC A5, ADR-013). Ключ API в БД не пишется.

@@ -5,15 +5,15 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/generation_diagnostics.dart';
-import 'package:cardflow/api/images/composite_card_image_finder.dart';
-import 'package:cardflow/api/images/image_provider.dart';
-import 'package:cardflow/api/images/image_search_service.dart';
-import 'package:cardflow/api/images/wikimedia_image_provider.dart';
-import 'package:cardflow/api/images/wikipedia_image_provider.dart';
-import 'package:cardflow/domain/generation/card_image_finder.dart';
-import 'package:cardflow/domain/generation/card_image_kind.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
+import 'package:tezo/api/generation/generation_diagnostics.dart';
+import 'package:tezo/api/images/composite_card_image_finder.dart';
+import 'package:tezo/api/images/image_provider.dart';
+import 'package:tezo/api/images/image_search_service.dart';
+import 'package:tezo/api/images/wikimedia_image_provider.dart';
+import 'package:tezo/api/images/wikipedia_image_provider.dart';
+import 'package:tezo/domain/generation/card_image_finder.dart';
+import 'package:tezo/domain/generation/card_image_kind.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
 
 import 'support/live_test_config.dart';
 

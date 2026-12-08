@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/scheduling/scheduler.dart';
-import 'package:cardflow/domain/study/study_mode.dart';
-import 'package:cardflow/ui/study/study_session_controller.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/scheduling/scheduler.dart';
+import 'package:tezo/domain/study/study_mode.dart';
+import 'package:tezo/ui/study/study_session_controller.dart';
 
 import '../../../helpers/decks_fakes.dart';
 import '../../../helpers/review_fakes.dart';
@@ -189,4 +189,30 @@ void main() {
     expect(controller.state.accuracy, 67);
     expect(controller.state.current!.card.id, 'd');
   });
+
+  test(
+    'Лента не пишет ни FSRS, ни журнал и не ломает undo (ADR-044)',
+    () async {
+      final due = card('due', state: CardState.review, due: now);
+      final reviews = FakeReviewRepository()..previousCard = due;
+      final practice = FakePracticeRepository();
+      final controller = controllerWith(
+        <Card>[due],
+        mode: StudyMode.feed,
+        reviewRepository: reviews,
+        practiceRepository: practice,
+      )..start();
+
+      expect(controller.state.current!.writesFsrs, isFalse);
+      await controller.answer(rating: Rating.good, wasCorrect: true);
+
+      expect(reviews.cardIds, isEmpty, reason: 'FSRS-расписание не пишется');
+      expect(practice.cardIds, isEmpty, reason: 'review_logs не создаются');
+
+      expect(await controller.undo(), isTrue);
+      expect(controller.state.index, 0);
+      expect(reviews.undone, isEmpty);
+      expect(practice.undoneLogIds, isEmpty);
+    },
+  );
 }

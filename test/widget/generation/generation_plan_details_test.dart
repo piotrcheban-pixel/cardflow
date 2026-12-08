@@ -3,20 +3,20 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/api/generation/generation_plan_builder.dart';
-import 'package:cardflow/domain/generation/document_image.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/generation/generation_request_budget.dart';
-import 'package:cardflow/domain/generation/generation_plan.dart';
-import 'package:cardflow/domain/generation/generation_pricing.dart';
-import 'package:cardflow/domain/generation/model_capabilities.dart';
-import 'package:cardflow/domain/generation/model_limits.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/provider_protocol.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/generation/generation_plan_details.dart';
+import 'package:tezo/api/generation/generation_plan_builder.dart';
+import 'package:tezo/domain/generation/document_image.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/generation_request_budget.dart';
+import 'package:tezo/domain/generation/generation_plan.dart';
+import 'package:tezo/domain/generation/generation_pricing.dart';
+import 'package:tezo/domain/generation/model_capabilities.dart';
+import 'package:tezo/domain/generation/model_limits.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/provider_protocol.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/generation/generation_plan_details.dart';
 
 import '../../helpers/pump_app.dart' show ruLocalizationDelegates;
 

@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
 
 /// Итерация 7.8: вложение генерации (картинка/PDF-скан) и его тип.
 void main() {

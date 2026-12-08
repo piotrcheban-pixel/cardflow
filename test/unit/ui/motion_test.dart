@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:cardflow/ui/motion.dart';
+import 'package:tezo/ui/motion.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

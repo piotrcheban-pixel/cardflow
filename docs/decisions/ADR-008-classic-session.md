@@ -1,7 +1,13 @@
 # ADR-008 — Классическая сессия: состав очереди, персистентность каждого ответа, undo
 
-**Дата:** 2026-11-13 · **Итерация:** 2 · **Статус:** принято
+**Дата:** 2026-11-13 · **Итерация:** 2 · **Статус:** принято · **Аддендум:** RM-04, RM-06, RM-11 (2026-12-06, в конце файла)
 **Контекст SPEC:** A6.4 (каркас сессии), A7.1 (контракт режима), A7.2 (кнопки/прогноз/haptics), A5 (`review_logs`, правило транзакции, `fsrs_json`/`due`), A6.3 (запуск из колоды), A6.6/A6.7/A7.19–A7.20 (настройки/конструктор).
+**Уточнено/заменено:** повторное предъявление Learning/Relearning — `Superseded by`
+[ADR-079](ADR-079-classic-learning-requeue.md) §8; «Лента» — [ADR-044](ADR-044-feed-browse-mode.md)
+и [ADR-080](ADR-080-feed-infinite-shuffle-bag.md); гейт «оценка только после раскрытия» —
+экранный и движковый (ADR-079 §8; RM-06; реализация — `review_session_screen.dart`,
+`practice_session_screen.dart`, `session_keyboard.dart`, `review_session_engine.dart`,
+`practice_session_engine.dart`). Подробно и с источниками — аддендум ниже.
 
 ## Контекст
 
@@ -37,3 +43,40 @@ SPEC задаёт экран и поведение кнопок, но не фи�
 - **Haptics A4.4:** раскрытие ответа (тап/Space) — `selectionClick` однократно; завершение сессии — `mediumImpact` однократно; оценки — по таблице A7.2 и только после успешной записи. Закрывает M3 ревью.
 - **Оценка до раскрытия ответа разрешена осознанно:** SPEC A7.2/A6.4 не требуют обязательного flip перед оценкой; пользователь может ответить «Не знаю» сразу. UI не блокирует кнопки до reveal; альтернатива (заблокировать) — возможное изменение UX в итерации 7 по обратной связи.
 - **Neighbor-squish** между кнопками оценок (A4.5/A7.2) в итерации 2 не реализован — косметика M3E-движения, вынесено в `KNOWN_LIMITATIONS.md` (L18).
+
+## Аддендум (2026-12-06, RM-04): что из ADR-008 действует сегодня
+
+Историческое решение и его обоснование сохранены без изменений; ниже —
+фактический контракт после этапов SM-001…SM-013 и RM-01…RM-06. Проверено по
+production-коду и тестам, а не по отчётам этапов.
+
+| Утверждение ADR-008 | Актуальный контракт | Источник |
+|---|---|---|
+| §Решение: «**Одна оценка на карточку за сессию**, без requeue. Повторное предъявление learning-карточек — backlog» | **Superseded by** [ADR-079](ADR-079-classic-learning-requeue.md) §8: Learning/Relearning перепредъявляются в той же сессии (основной проход → очередь повторов → ожидание по `due`), каждая повторная оценка — отдельное FSRS-событие. Карточка, оценённая «Не знаю», снова появится в этой сессии, когда наступит шаг обучения | `lib/ui/review/review_session_engine.dart` (`_repeats`, `_repeatSteps`, `phase`), `test/unit/ui/review_session_learning_queue_test.dart` |
+| §Решение: состав и порядок основной очереди (`suspended`/`buried` исключены; `due ASC → createdAt ASC → id`) | Действует. Дополнение SM-001: в Classic карточка с будущим `due` не входит — ни из `ReviewQueue`, ни из `prebuilt`-плана конструктора (`isDueForStudy` до warmup/перемешивания и повторно в `start`) | `review_queue.dart`, `session_builder.dart`, `review_session_engine.dart:246-261` |
+| §Последствия: «расширение до „Ленты“ (итерация 4) использует тот же `ReviewSession`-движок и тот же `ReviewRepository`» | Не действует с [ADR-044](ADR-044-feed-browse-mode.md): у ленты отдельный `FeedSessionEngine` без `Scheduler`, `ReviewRepository` и `review_logs`; навигация — свободный просмотр, бесконечные циклы (ADR-080) | `lib/ui/review/feed_session_engine.dart` (нет импортов FSRS), `test/integration/feed_session_flow_test.dart` |
+| Аддендум fix-итерации: «Оценка до раскрытия ответа разрешена осознанно… UI не блокирует кнопки до reveal» | **Заменено**: оценка принимается только после раскрытия — панель оценок `enabled && revealed`, клавиши `1–4` до раскрытия не пишут, `Space/→` раскрывает. С RM-06 гейт двойной: экранный и движковый — `ReviewSessionEngine.rate`/`PracticeSessionEngine.rate` до раскрытия возвращают `false` и не пишут в журнал (F-08 закрыт) | `review_session_screen.dart`, `practice_session_screen.dart`, `session_keyboard.dart`, `review_session_engine.dart` (`rate`), `practice_session_engine.dart` (`rate`) |
+| §Решение: Undo — компенсирующая транзакция (удалить лог + восстановить снимок), стек в памяти сессии | Действует и расширено: снимок `_Snapshot` включает позицию, очередь повторов, порядок добавления, `repeatSteps` и `shownAt` (SM-007); с SM-013 то же действие доступно на экране завершения Classic/Practice, кроме Time Up и досрочного выхода ([ADR-081](ADR-081-undo-after-completion.md)) | `review_session_engine.dart`, `review_session_screen.dart`, `test/integration/session_undo_after_completion_flow_test.dart` |
+| §Решение: поля лога `scheduled_days`/`actual_days`/`elapsed_ms` | Действует. Уточнение: `elapsed_ms` повторного Learning/Relearning-шага отсчитывается от предыдущей оценки (`_shownAt` не обновляется при предъявлении повтора); поле сейчас не читается ни статистикой, ни UI (F-06, RM-11) | `review_session_engine.dart` (`_shownAt`) |
+
+Что **не** менялось и остаётся в силе: транзакционность каждой оценки
+(`INSERT review_logs` + `UPDATE cards`), состав основной очереди из колоды,
+каркас A6.4, поведение «Почему?», диалог выхода, haptics, ограничение Undo
+памятью открытой сессии.
+
+## Аддендум (2026-12-06, RM-11): `elapsed_ms` повторного шага
+
+Уточнение в таблице аддендума RM-04 («`elapsed_ms` повторного
+Learning/Relearning-шага отсчитывается от предыдущей оценки (`_shownAt` не
+обновляется при предъявлении повтора); … F-06, RM-11») относилось к состоянию
+**до** RM-11 и сохранено выше как историческое. С RM-11 действует контракт
+§Решение буквально: `elapsed_ms` — время от **показа** карточки до оценки; для
+повторного шага отсчёт начинается в момент, когда истёк Learning/Relearning-шаг
+и карточка стала доступна, а не в момент предыдущей оценки. Время ожидания
+`due` в `elapsed_ms` не входит; повторный `refresh()` при уже показанной
+карточке отсчёт не сдвигает; Undo восстанавливает момент предъявления из
+снимка. Реализация — `_presented`/`_shownAt` в `_emit` и `presented` в
+`_Snapshot` (`lib/ui/review/review_session_engine.dart`); тесты — группа
+`F-06/RM-11` в `test/unit/ui/review_session_learning_queue_test.dart`. Отчёт:
+`Redesign/session_modes_audit/final/IMPLEMENTATION_RM11_F06.md`.
+

@@ -17,8 +17,8 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:cardflow/domain/generation/model_capabilities.dart';
-import 'package:cardflow/domain/generation/token_estimator.dart';
+import 'package:tezo/domain/generation/model_capabilities.dart';
+import 'package:tezo/domain/generation/token_estimator.dart';
 
 /// Сколько пикселей изображения приходится на один токен (допущение).
 ///

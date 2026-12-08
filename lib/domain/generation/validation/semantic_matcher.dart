@@ -15,7 +15,7 @@ library;
 
 import 'dart:math' show sqrt;
 
-import 'package:cardflow/domain/generation/dedup_report.dart';
+import 'package:tezo/domain/generation/dedup_report.dart';
 
 /// Карточка-кандидат для дедупа: id и тексты сторон.
 class DedupCard {

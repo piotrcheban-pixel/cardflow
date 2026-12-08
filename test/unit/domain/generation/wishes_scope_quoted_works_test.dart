@@ -3,10 +3,10 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/parsers/txt_parser.dart';
-import 'package:cardflow/domain/generation/wishes_scope.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
+import 'package:tezo/api/parsers/txt_parser.dart';
+import 'package:tezo/domain/generation/wishes_scope.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
 
 /// P1.1: работы, озаглавленные цитатой, нумеруются по порядку.
 ///

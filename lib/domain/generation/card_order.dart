@@ -8,7 +8,7 @@ library;
 
 import 'dart:math';
 
-import 'package:cardflow/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
 
 /// Возвращает перемешанную копию [cards]; исходный список не меняется.
 ///

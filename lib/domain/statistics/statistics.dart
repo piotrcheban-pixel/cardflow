@@ -5,12 +5,19 @@
 library;
 
 /// Один сэмпл `review_logs` для статистики.
+///
+/// Сэмпл описывает **любую** запись журнала: и настоящее событие Scheduler, и
+/// тренировочную попытку. Признак события — [scheduledDays] (SM-006, ADR-025,
+/// ADR-032): его заполняет только `DriftReviewRepository.recordReview`;
+/// `DriftPracticeRepository` (Practice, Retry, future-due в Test/Typing/
+/// TrueFalse) оставляет поле `NULL`.
 class ReviewSample {
   /// Создаёт сэмпл.
   const ReviewSample({
     required this.cardId,
     required this.rating,
     required this.reviewedAt,
+    required this.scheduledDays,
   });
 
   /// Карточка.
@@ -21,6 +28,22 @@ class ReviewSample {
 
   /// Момент повторения (любая зона; калькулятор приводит к локальной).
   final DateTime reviewedAt;
+
+  /// `review_logs.scheduled_days` — запланированный интервал в днях.
+  ///
+  /// `null` — тренировочная попытка без FSRS-планирования: самостоятельная
+  /// Practice, Retry после ошибки, future-due карточка в Test/Typing/
+  /// TrueFalse. Число (включая `0`) — настоящее событие Scheduler, в том числе
+  /// историческое событие старой «Ленты» (до ADR-044) и любой шаг
+  /// Learning/Relearning.
+  final double? scheduledDays;
+
+  /// Настоящее событие Scheduler: заполнен запланированный интервал.
+  ///
+  /// Единственное определение FSRS-события для статистики; `mode` сэмпла не
+  /// несёт (режимы `test`/`typing`/`true_false` пишут и FSRS-события, и
+  /// тренировки).
+  bool get isFsrsEvent => scheduledDays != null;
 }
 
 /// Число повторений за день.
@@ -103,6 +126,19 @@ class WeakTopic {
 }
 
 /// Снимок экрана «Статистика» (A6.5).
+///
+/// Две группы метрик намеренно считаются по разным наборам записей (SM-006):
+/// - **FSRS-метрики** — [reviews30], [remembered30], [retention30] и
+///   [weakTopics]: только настоящие события Scheduler
+///   ([ReviewSample.isFsrsEvent]); тренировочные попытки (Practice, Retry,
+///   future-due Test/Typing/TrueFalse) интервальное повторение не
+///   характеризуют и его не искажают;
+/// - **общая учебная активность** — [totalReviewsYear], [heatmap], [week]:
+///   все записи журнала, включая тренировки (ADR-025 §«Последствия»:
+///   тренировка — «факт работы» и видна в карте 365 дней).
+///
+/// [forecast] строится не по журналу, а по расписанию `cards.due` — это тоже
+/// FSRS-метрика, но источник у неё отдельный.
 class StatisticsSnapshot {
   /// Создаёт снимок.
   const StatisticsSnapshot({
@@ -116,22 +152,22 @@ class StatisticsSnapshot {
     required this.tokensWeek,
   });
 
-  /// Сколько повторений попало в окно года (для пустого состояния).
+  /// Сколько записей журнала (любая учебная активность) попало в окно года.
   final int totalReviewsYear;
 
-  /// Число оценок за 30 дней.
+  /// Число настоящих FSRS-событий за 30 дней (знаменатель удержания).
   final int reviews30;
 
-  /// Число «вспомнил» (rating > 1) за 30 дней.
+  /// Число FSRS-событий «вспомнил» (`rating > 1`) за 30 дней.
   final int remembered30;
 
-  /// 365 дней, старые → сегодня.
+  /// 365 дней, старые → сегодня; любая учебная активность (ADR-025).
   final List<DayCount> heatmap;
 
-  /// 7 дней, старые → сегодня.
+  /// 7 дней, старые → сегодня; любая учебная активность.
   final List<DayCount> week;
 
-  /// Слабые теги (топ-5).
+  /// Слабые теги (топ-5) по настоящим FSRS-событиям.
   final List<WeakTopic> weakTopics;
 
   /// 7 дней прогноза, сегодня → +6.
@@ -173,6 +209,12 @@ abstract final class StatisticsCalculator {
   static const int maxWeakTopics = 5;
 
   /// Строит снимок.
+  ///
+  /// [reviews] — все записи журнала окна года (и FSRS, и тренировочные):
+  /// калькулятор сам разделяет их по [ReviewSample.isFsrsEvent]. Общая
+  /// активность ([StatisticsSnapshot.heatmap], [StatisticsSnapshot.week],
+  /// [StatisticsSnapshot.totalReviewsYear]) считается по всем записям,
+  /// удержание и слабые темы — только по настоящим FSRS-событиям (SM-006).
   static StatisticsSnapshot build({
     required List<ReviewSample> reviews,
     required Map<String, List<String>> tagsByCard,
@@ -191,6 +233,7 @@ abstract final class StatisticsCalculator {
     for (final ReviewSample review in reviews) {
       final int offset = _daysBetween(_dayOf(review.reviewedAt), today);
       if (offset < 0 || offset >= heatmapDays) continue;
+      // Общая учебная активность: любая запись журнала, включая тренировку.
       totalReviewsYear++;
       heatmapCounts[heatmapDays - 1 - offset] =
           heatmapCounts[heatmapDays - 1 - offset] + 1;
@@ -198,6 +241,10 @@ abstract final class StatisticsCalculator {
         weekCounts[weekDays - 1 - offset] =
             weekCounts[weekDays - 1 - offset] + 1;
       }
+      // Дальше — только настоящие события Scheduler (SM-006): тренировочная
+      // попытка без `scheduled_days` не должна влиять на удержание и слабые
+      // темы, которые описывают именно интервальное повторение.
+      if (!review.isFsrsEvent) continue;
       if (offset < retentionDays) {
         reviews30++;
         if (review.rating > 1) remembered30++;

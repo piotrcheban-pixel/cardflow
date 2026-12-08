@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/near_duplicate.dart';
+import 'package:tezo/domain/generation/near_duplicate.dart';
 
 /// P5, п. 3 и 6: SimHash 64-bit, Hamming <= 3.
 ///

@@ -19,8 +19,8 @@
 /// а не теряются на границе порта.
 library;
 
-import 'package:cardflow/domain/generation/card_reason_code.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/card_reason_code.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
 
 /// Вердикт гейта по одной карточке.
 enum CardGateVerdict {

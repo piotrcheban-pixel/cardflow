@@ -2,12 +2,12 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/http_image_strategy_classifier.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/images/image_stage_models.dart';
-import 'package:cardflow/domain/generation/images/image_strategy.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/provider_protocol.dart';
+import 'package:tezo/api/generation/http_image_strategy_classifier.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/images/image_stage_models.dart';
+import 'package:tezo/domain/generation/images/image_strategy.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/provider_protocol.dart';
 
 import '../../../helpers/generation_fakes.dart';
 

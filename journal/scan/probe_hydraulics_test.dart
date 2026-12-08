@@ -6,13 +6,13 @@ library;
 
 import 'dart:io';
 
-import 'package:cardflow/api/generation/generation_plan_entry.dart';
-import 'package:cardflow/api/parsers/pdf_parser.dart';
-import 'package:cardflow/domain/generation/generation_run.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/provider_preset.dart';
-import 'package:cardflow/domain/generation/wishes_scope.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
+import 'package:tezo/api/generation/generation_plan_entry.dart';
+import 'package:tezo/api/parsers/pdf_parser.dart';
+import 'package:tezo/domain/generation/generation_run.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/provider_preset.dart';
+import 'package:tezo/domain/generation/wishes_scope.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

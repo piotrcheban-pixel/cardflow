@@ -3,24 +3,24 @@
 // Тексты живут в ARB; домен отвечает только «какой исход» и «сколько».
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/generation_plan_builder.dart';
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/generation/completion_verdict.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_job.dart';
-import 'package:cardflow/domain/generation/generation_ledger.dart';
-import 'package:cardflow/domain/generation/generation_plan.dart';
-import 'package:cardflow/domain/generation/generation_report.dart';
-import 'package:cardflow/domain/generation/generation_result_summary.dart';
-import 'package:cardflow/domain/generation/generation_result.dart';
-import 'package:cardflow/domain/generation/generation_run.dart';
-import 'package:cardflow/domain/generation/images/image_stage_models.dart';
-import 'package:cardflow/domain/generation/images/image_strategy.dart';
-import 'package:cardflow/domain/generation/model_capabilities.dart';
-import 'package:cardflow/domain/generation/replenish_stage.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
+import 'package:tezo/api/generation/generation_plan_builder.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/generation/completion_verdict.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_job.dart';
+import 'package:tezo/domain/generation/generation_ledger.dart';
+import 'package:tezo/domain/generation/generation_plan.dart';
+import 'package:tezo/domain/generation/generation_report.dart';
+import 'package:tezo/domain/generation/generation_result_summary.dart';
+import 'package:tezo/domain/generation/generation_result.dart';
+import 'package:tezo/domain/generation/generation_run.dart';
+import 'package:tezo/domain/generation/images/image_stage_models.dart';
+import 'package:tezo/domain/generation/images/image_strategy.dart';
+import 'package:tezo/domain/generation/model_capabilities.dart';
+import 'package:tezo/domain/generation/replenish_stage.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
 
 /// Результат прогона для тестов сводки.
 GenerationRunResult resultOf({
@@ -327,6 +327,60 @@ void main() {
       expect(summary.outcome, GenerationResultOutcome.fewFacts);
       expect(summary.accepted, 6);
       expect(summary.requested, 8);
+    });
+
+    test('явная roundsExhausted важнее оценки materialCapacity (GH-02)', () {
+      final summary = GenerationResultSummary.fromRunResult(
+        resultOf(
+          requested: 50,
+          accepted: 45,
+          reasons: const <ShortfallKind>[ShortfallKind.roundsExhausted],
+          report: reportOf(
+            requested: 50,
+            accepted: 45,
+            shortfallReasons: const <ShortfallKind, int>{
+              ShortfallKind.roundsExhausted: 5,
+            },
+            materialCapacity: 40,
+          ),
+        ),
+      );
+
+      expect(
+        summary.outcome,
+        GenerationResultOutcome.incomplete,
+        reason: 'оценка ёмкости не выдаётся за исчерпание материала',
+      );
+    });
+
+    test('truncated важнее materialCapacity', () {
+      final summary = GenerationResultSummary.fromRunResult(
+        resultOf(
+          requested: 50,
+          accepted: 45,
+          reasons: const <ShortfallKind>[ShortfallKind.truncated],
+          report: reportOf(
+            requested: 50,
+            accepted: 45,
+            shortfallReasons: const <ShortfallKind, int>{
+              ShortfallKind.truncated: 5,
+            },
+            materialCapacity: 40,
+          ),
+        ),
+      );
+      expect(summary.outcome, GenerationResultOutcome.incomplete);
+    });
+
+    test('только оценка ёмкости без причин — fewFacts', () {
+      final summary = GenerationResultSummary.fromRunResult(
+        resultOf(
+          requested: 50,
+          accepted: 45,
+          report: reportOf(requested: 50, accepted: 45, materialCapacity: 40),
+        ),
+      );
+      expect(summary.outcome, GenerationResultOutcome.fewFacts);
     });
   });
 }

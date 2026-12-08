@@ -5,28 +5,33 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/decks/deck.dart';
-import 'package:cardflow/domain/review/daily_limits.dart';
-import 'package:cardflow/domain/review/review_queue.dart';
-import 'package:cardflow/domain/scheduling/rating.dart';
-import 'package:cardflow/domain/session/session_plan.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/components/app_buttons.dart';
-import 'package:cardflow/ui/motion.dart';
-import 'package:cardflow/ui/review/review_card_view.dart';
-import 'package:cardflow/ui/review/review_chrome.dart';
-import 'package:cardflow/ui/review/session_media.dart';
-import 'package:cardflow/ui/review/review_session_engine.dart';
-import 'package:cardflow/ui/review/review_toolbar.dart';
-import 'package:cardflow/ui/review/session_keyboard.dart';
-import 'package:cardflow/ui/review/session_notice.dart';
-import 'package:cardflow/ui/router/app_router.dart';
-import 'package:cardflow/ui/state/app_providers.dart';
-import 'package:cardflow/ui/state/decks_ui_providers.dart';
-import 'package:cardflow/ui/state/review_limits.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
-import 'package:cardflow/ui/theme/app_typography.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/decks/deck.dart';
+import 'package:tezo/domain/review/daily_limits.dart';
+import 'package:tezo/domain/review/review_queue.dart';
+import 'package:tezo/domain/scheduling/rating.dart';
+import 'package:tezo/domain/session/session_origin.dart';
+import 'package:tezo/domain/session/session_plan.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/motion.dart';
+import 'package:tezo/ui/review/classic/classic_study_app_bar.dart';
+import 'package:tezo/ui/review/classic/classic_study_card.dart';
+import 'package:tezo/ui/review/classic/classic_study_scene.dart';
+import 'package:tezo/ui/review/classic/classic_study_theme.dart';
+import 'package:tezo/ui/review/classic/classic_waiting_view.dart';
+import 'package:tezo/ui/review/completion/review_completion_empty_view.dart';
+import 'package:tezo/ui/review/completion/session_completion_data.dart';
+import 'package:tezo/ui/review/completion/session_completion_view.dart';
+import 'package:tezo/ui/review/review_chrome.dart';
+import 'package:tezo/ui/review/session_media.dart';
+import 'package:tezo/ui/review/review_session_engine.dart';
+import 'package:tezo/ui/review/session_keyboard.dart';
+import 'package:tezo/ui/review/session_notice.dart';
+import 'package:tezo/ui/review/session_time_budget.dart';
+import 'package:tezo/ui/router/app_router.dart';
+import 'package:tezo/ui/state/app_providers.dart';
+import 'package:tezo/ui/state/decks_ui_providers.dart';
+import 'package:tezo/ui/state/review_limits.dart';
 
 /// Экран классической сессии повторения (SPEC A6.4, A7.2).
 ///
@@ -46,6 +51,7 @@ class ReviewSessionScreen extends ConsumerStatefulWidget {
     this.deckId,
     this.plan,
     this.ignoreDailyLimits = false,
+    this.clock,
     super.key,
   });
 
@@ -58,13 +64,19 @@ class ReviewSessionScreen extends ConsumerStatefulWidget {
   /// Игнорировать дневные лимиты (`?limits=ignore`, ADR-028).
   final bool ignoreDailyLimits;
 
+  /// Источник текущего времени движка; `null` — системные часы.
+  ///
+  /// Инжектируется тестами, чтобы ожидание Learning/Relearning не зависело от
+  /// реальных минут (SM-007). Продакшен параметр не передаёт.
+  final DateTime Function()? clock;
+
   @override
   ConsumerState<ReviewSessionScreen> createState() =>
       _ReviewSessionScreenState();
 }
 
 class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen>
-    with SessionNoticeMixin<ReviewSessionScreen> {
+    with SessionNoticeMixin<ReviewSessionScreen>, WidgetsBindingObserver {
   ReviewSessionEngine? _engine;
 
   /// Прокрутка содержимого карточки клавиатурой (аудит v2, D1).
@@ -78,7 +90,31 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen>
   /// при `Scrollbar.thumbVisibility` (F27).
   ScrollController _scrollFor(String cardId) =>
       _cardScrolls.putIfAbsent(cardId, ScrollController.new);
+
+  /// Одноразовый таймер бюджета: всегда вооружён на остаток исходного срока.
+  ///
+  /// Создаётся и перевооружается только в [_checkTimeBudget]; физический
+  /// объект не переиспользуется, важна семантика срока (ADR-082 §4).
   Timer? _budgetTimer;
+
+  /// Таймер ожидания следующего повтора Learning/Relearning (SM-007).
+  ///
+  /// Один точный таймер на ближайший `due`: он переводит сессию к карточке.
+  Timer? _waitTimer;
+
+  /// Обновление видимого countdown раз в секунду, пока сессия ждёт повтор.
+  ///
+  /// Отдельный таймер нужен, потому что `state.now` фиксируется в момент
+  /// последней оценки; без него «через 10:00» оставалось бы на экране, пока
+  /// пользователь ждёт. Снимается вместе с [_waitTimer].
+  Timer? _countdownTimer;
+
+  /// Пользователь досрочно завершил сессию из ожидания повтора.
+  bool _finishedEarly = false;
+
+  /// Оценки в доке показываются только после завершения переворота.
+  Timer? _flipTimer;
+  bool _ratingDockVisible = false;
   bool _timeExpired = false;
   bool _planMissing = false;
   bool _loading = true;
@@ -88,27 +124,54 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen>
   bool _completionHapticPlayed = false;
   SessionMedia _media = SessionMedia.empty;
 
-  /// Разбивка оценок завершённой сессии (аудит 2.0, P2-25).
+  /// Оценки основного прохода (аудит 2.0, P2-25).
   ///
   /// Считается на экране: движок пишет оценки в `review_logs`, а для сводки
-  /// достаточно локальной истории (undo снимает последнюю запись).
+  /// достаточно локальной истории (undo снимает последнюю запись). Повторы
+  /// Learning/Relearning в разбивку не входят — они показываются отдельной
+  /// метрикой (SM-007), иначе число оценок расходилось бы с числом оценённых
+  /// карточек основного прохода.
   final List<Rating> _ratingHistory = <Rating>[];
 
-  /// Начало сессии — для строки «Время» в сводке.
-  DateTime _sessionStartedAt = DateTime.now();
+  /// Защита от повторного запуска Undo, пока транзакция БД не завершилась.
+  ///
+  /// Движок блокирует повторный `undo()` флагом `busy`, но экранная проверка
+  /// нужна раньше: два тапа по действию завершения не должны порождать вторую
+  /// ошибку/сообщение (SM-013).
+  bool _undoRunning = false;
 
-  /// Количество оценок по каждому действию.
-  Map<Rating, int> get _ratingCounts {
-    final Map<Rating, int> counts = <Rating, int>{
-      for (final Rating rating in Rating.values) rating: 0,
-    };
-    for (final Rating rating in _ratingHistory) {
-      counts[rating] = (counts[rating] ?? 0) + 1;
-    }
-    return counts;
-  }
+  /// Фаза, в которой сделана каждая оценка, — чтобы Undo снял запись из
+  /// правильного счётчика (основной проход или повтор).
+  final List<bool> _ratingFromMain = <bool>[];
+
+  /// Бюджет времени сессии: начало, исходная длительность и срок (ADR-082).
+  ///
+  /// Единственная точка семантики времени на экране: остаток всегда считается
+  /// от [SessionTimeBudget.deadline], поэтому Undo из сводки завершения не
+  /// создаёт новый бюджет и не обнуляет потраченное время.
+  SessionTimeBudget? _timeBudget;
+
+  /// Прошедшее время сессии по часам экрана; `Duration.zero` до загрузки.
+  ///
+  /// Считается от начала сессии, а не от последнего действия: сводка
+  /// завершения показывает фактическую длительность сессии.
+  Duration get _elapsedNow => _timeBudget?.elapsedAt(_now()) ?? Duration.zero;
+
+  /// Снимок длительности в момент завершения/time-up.
+  ///
+  /// Не вычисляется в `build`: значение не должно «плыть» после последнего
+  /// rebuild.
+  Duration? _sessionElapsed;
 
   bool get _hasSource => widget.plan != null || widget.deckId != null;
+
+  /// Источник сессии для CTA завершения.
+  ///
+  /// План несёт origin с момента создания (`GlobalReviewPlanner` → план,
+  /// конструктор → план); маршрут колоды плана не создаёт — это сессия
+  /// колоды. Косвенных признаков (число колод, route name) здесь нет
+  /// (REDESIGN-28).
+  SessionOrigin get _origin => widget.plan?.origin ?? SessionOrigin.deck;
 
   /// Haptics включены в настройках (A6.6, ADR-019 §2).
   bool get _hapticsEnabled => ref.read(effectiveAppSettingsProvider).haptics;
@@ -116,13 +179,20 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _ignoreLimits = widget.ignoreDailyLimits;
     unawaited(_load());
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _budgetTimer?.cancel();
+    _flipTimer?.cancel();
+    _waitTimer?.cancel();
+    _waitTimer = null;
+    _countdownTimer?.cancel();
+    _countdownTimer = null;
     _engine?.removeListener(_onEngineChanged);
     _engine?.dispose();
     for (final ScrollController scroll in _cardScrolls.values) {
@@ -140,11 +210,16 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen>
       });
       return;
     }
+    _waitTimer?.cancel();
+    _waitTimer = null;
+    _countdownTimer?.cancel();
+    _countdownTimer = null;
     setState(() {
       _loading = true;
       _loadFailed = false;
       _planMissing = false;
       _timeExpired = false;
+      _finishedEarly = false;
     });
     try {
       final SessionPlan? plan = widget.plan;
@@ -187,21 +262,32 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen>
         cards: cards,
         scheduler: ref.read(schedulerProvider),
         reviewRepository: ref.read(reviewRepositoryProvider),
-        clock: DateTime.now,
+        clock: widget.clock ?? DateTime.now,
         prebuilt: prebuilt,
         newLimit: limits?.newCards,
         reviewLimit: limits?.reviews,
       )..addListener(_onEngineChanged);
       engine.start();
+      // Начало бюджета — момент готовности экрана сессии (как и раньше,
+      // ADR-018 §5): не создание движка и не первая оценка. Отсчёт идёт по тем
+      // же часам, что у движка ожидания Learning/Relearning (`_now()`), — один
+      // источник времени на экран (ADR-082 §1).
+      final DateTime startedAt = _now();
       setState(() {
         _engine = engine;
         _media = media;
         _limitReached = limitReached;
         _loading = false;
-        _sessionStartedAt = DateTime.now();
+        _timeBudget = SessionTimeBudget(
+          startedAt: startedAt,
+          limit: plan?.timeBudget,
+        );
+        _sessionElapsed = null;
         _ratingHistory.clear();
+        _ratingFromMain.clear();
       });
-      _startBudgetTimer(plan?.timeBudget);
+      _checkTimeBudget();
+      _syncWaitTimer();
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -211,24 +297,69 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen>
     }
   }
 
-  /// Лимит минут (SPEC A6.7): по истечении сессия завершается, оценки после
-  /// не принимаются; непройденные карточки остаются на следующий раз.
-  void _startBudgetTimer(Duration? budget) {
+  /// Пересчитывает бюджет по часам и вооружает один точный таймер на остаток.
+  ///
+  /// Единственная точка, где бюджет превращается в таймер: старт сессии, Undo
+  /// из сводки завершения и возврат приложения из фона (ADR-082). Остаток
+  /// считается от исходного срока [SessionTimeBudget.deadline], поэтому новый
+  /// полный бюджет не создаётся: после Undo таймер получает ровно то время,
+  /// которое осталось от сессии, а уже наступивший срок применяет Time Up
+  /// сразу.
+  void _checkTimeBudget() {
     _budgetTimer?.cancel();
     _budgetTimer = null;
-    if (budget == null) return;
-    _budgetTimer = Timer(budget, () {
-      if (!mounted) return;
-      setState(() => _timeExpired = true);
-    });
+    if (!mounted || _timeExpired) return;
+    final SessionTimeBudget? budget = _timeBudget;
+    if (budget == null || !budget.isLimited) return;
+    final Duration remaining = budget.remainingAt(_now())!;
+    if (remaining == Duration.zero) {
+      _applyTimeUp();
+      return;
+    }
+    _budgetTimer = Timer(remaining, _onBudgetElapsed);
+  }
+
+  /// Одноразовый таймер бюджета: путь завершения по монотонному времени.
+  void _onBudgetElapsed() {
+    _budgetTimer = null;
+    _applyTimeUp();
+  }
+
+  /// Лимит минут (SPEC A6.7): по истечении сессия завершается, оценки после
+  /// не принимаются; непройденные карточки остаются на следующий раз.
+  ///
+  /// Инварианты (ADR-082 §3): Time Up — не более одного раза на сессию;
+  /// завершённая сессия (сводка Classic Complete или досрочный выход) не
+  /// превращается в Time Up задним числом — Undo из сводки сначала отменяет
+  /// оценку, затем [_checkTimeBudget] применяет наступивший срок.
+  void _applyTimeUp() {
+    if (!mounted || _timeExpired) return;
+    final ReviewSessionState? state = _engine?.state;
+    if (state == null || state.isCompleted || _finishedEarly) return;
+    _budgetTimer?.cancel();
+    _budgetTimer = null;
+    _waitTimer?.cancel();
+    _waitTimer = null;
+    _countdownTimer?.cancel();
+    _countdownTimer = null;
+    _sessionElapsed ??= _elapsedNow;
+    setState(() => _timeExpired = true);
   }
 
   void _onEngineChanged() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {});
+    _syncWaitTimer();
   }
 
   void _retry() {
     _budgetTimer?.cancel();
+    _flipTimer?.cancel();
+    _waitTimer?.cancel();
+    _waitTimer = null;
+    _countdownTimer?.cancel();
+    _countdownTimer = null;
+    _ratingDockVisible = false;
     _engine?.removeListener(_onEngineChanged);
     _engine?.dispose();
     _engine = null;
@@ -241,16 +372,30 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen>
     // Оценка до раскрытия ответа запрещена и здесь: движок — последняя линия
     // защиты, даже если UI-условие когда-нибудь ослабят (находка F1 аудита).
     if (!engine.state.revealed) return;
+    final bool fromMain = engine.state.phase == ReviewSessionPhase.main;
     try {
       final bool rated = await engine.rate(rating);
       if (!rated) return;
-      _ratingHistory.add(rating);
+      // F-04 (RM-07): запись в БД могла завершиться уже после выхода с экрана.
+      // Раньше продолжение безусловно шло дальше и `_playHaptic` читал настройки
+      // через `ref` на размонтированном State — Riverpod бросал StateError
+      // (его проглатывал catch ниже). После dispose продолжения нет: haptic,
+      // сообщения и учёт завершения — только для живого экрана.
+      if (!mounted) return;
+      _flipTimer?.cancel();
+      _ratingDockVisible = false;
+      _ratingFromMain.add(fromMain);
+      // Сводка завершения — только основной проход: повторы считает движок
+      // (`state.repeatSteps`), поэтому счётчики не дублируются.
+      if (fromMain) _ratingHistory.add(rating);
       _playHaptic(rating);
-      if (engine.state.isCompleted &&
-          !_completionHapticPlayed &&
-          _hapticsEnabled) {
-        _completionHapticPlayed = true;
-        unawaited(HapticFeedback.mediumImpact());
+      _syncWaitTimer();
+      if (engine.state.isCompleted) {
+        _sessionElapsed ??= _elapsedNow;
+        if (!_completionHapticPlayed && _hapticsEnabled) {
+          _completionHapticPlayed = true;
+          unawaited(HapticFeedback.mediumImpact());
+        }
       }
     } catch (_) {
       if (mounted) {
@@ -261,25 +406,125 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen>
 
   Future<void> _undo() async {
     final ReviewSessionEngine? engine = _engine;
-    if (engine == null) return;
+    if (engine == null || _undoRunning) return;
+    _undoRunning = true;
     try {
       final bool undone = await engine.undo();
       if (undone && mounted) {
-        if (_ratingHistory.isNotEmpty) _ratingHistory.removeLast();
+        _flipTimer?.cancel();
+        _ratingDockVisible = true;
+        final bool? undoneFromMain = _ratingFromMain.isEmpty
+            ? null
+            : _ratingFromMain.removeLast();
+        if (undoneFromMain == true && _ratingHistory.isNotEmpty) {
+          _ratingHistory.removeLast();
+        }
         _completionHapticPlayed = false;
+        // Сводка завершения больше не актуальна: после возврата в активную
+        // сессию длительность фиксируется заново при новом завершении (SM-013).
+        _sessionElapsed = null;
+        _syncWaitTimer();
+        // Time Budget не восстанавливается вместе с сессией: срок тот же, и
+        // если он уже наступил, сессия завершается существующим Time Up
+        // (ADR-082 §3). Иначе таймер вооружается на фактический остаток.
+        _checkTimeBudget();
         showSessionNotice(AppLocalizations.of(context).reviewUndoneMessage);
+        setState(() {});
       }
     } catch (_) {
       if (mounted) {
         showSessionNotice(AppLocalizations.of(context).reviewUndoError);
       }
+    } finally {
+      _undoRunning = false;
     }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Возврат из фона: периодического таймера нет, поэтому время
+    // перепроверяется сразу по часам движка (SM-007, §5.4), а бюджет — по
+    // исходному сроку (ADR-082 §5): срок мог наступить, пока приложение было
+    // свёрнуто, и тогда применяется существующий Time Up.
+    if (state != AppLifecycleState.resumed) return;
+    final ReviewSessionEngine? engine = _engine;
+    if (engine == null) return;
+    engine.refresh();
+    _checkTimeBudget();
+    _syncWaitTimer();
+  }
+
+  /// Ставит один точный таймер на ближайший `due` ожидающих повторов.
+  ///
+  /// Вызывается при каждом изменении состояния движка, при возврате из фона и
+  /// после досрочного завершения (там таймер снимается). Повторные вызовы
+  /// идемпотентны: предыдущий таймер отменяется до планирования нового.
+  void _syncWaitTimer() {
+    _waitTimer?.cancel();
+    _waitTimer = null;
+    _countdownTimer?.cancel();
+    _countdownTimer = null;
+    if (!mounted) return;
+    final ReviewSessionState? state = _engine?.state;
+    if (state == null ||
+        !state.isWaiting ||
+        state.busy ||
+        _timeExpired ||
+        _finishedEarly) {
+      return;
+    }
+    final Duration remaining = _remainingUntilNextDue(state);
+    _waitTimer = Timer(remaining, () {
+      if (!mounted) return;
+      _engine?.refresh();
+      _syncWaitTimer();
+    });
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (Timer timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      setState(() {});
+    });
+  }
+
+  /// Источник текущего времени экрана: проброс часов движка или системные.
+  DateTime _now() => (widget.clock ?? DateTime.now)().toUtc();
+
+  /// Время до ближайшего повтора по актуальным часам (не по `state.now`).
+  Duration _remainingUntilNextDue(ReviewSessionState state) {
+    final DateTime? due = state.nextDueAt;
+    if (due == null) return Duration.zero;
+    final Duration remaining = due.difference(_now());
+    return remaining.isNegative ? Duration.zero : remaining;
+  }
+
+  /// Досрочно завершает сессию из ожидания (SM-007, §5.1).
+  ///
+  /// Расписание ожидающих карточек не меняется: FSRS-записи и `due` остаются
+  /// в БД, сессия просто закрывается.
+  void _finishEarly() {
+    if (!mounted) return;
+    _waitTimer?.cancel();
+    _waitTimer = null;
+    _countdownTimer?.cancel();
+    _countdownTimer = null;
+    _sessionElapsed ??= _elapsedNow;
+    if (!_completionHapticPlayed && _hapticsEnabled) {
+      _completionHapticPlayed = true;
+      unawaited(HapticFeedback.mediumImpact());
+    }
+    setState(() => _finishedEarly = true);
   }
 
   /// Раскрывает ответ с haptic `selectionClick` (SPEC A4.4: раскрытие карточки).
   void _reveal() {
     final ReviewSessionEngine? engine = _engine;
+    final ReviewSessionItem? current = engine?.state.current;
+    // В ожидании/завершении активной карточки нет: пробел не должен падать и
+    // не раскрывает ничего (SM-007).
     if (engine == null ||
+        current == null ||
         _timeExpired ||
         engine.state.revealed ||
         engine.state.isCompleted) {
@@ -287,6 +532,22 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen>
     }
     if (_hapticsEnabled) unawaited(HapticFeedback.selectionClick());
     engine.reveal();
+    final String cardId = current.card.id;
+    _flipTimer?.cancel();
+    _ratingDockVisible = false;
+    final Duration delay = AppMotion.reduce(context)
+        ? Duration.zero
+        : kClassicStudyFlipDuration;
+    _flipTimer = Timer(delay, () {
+      if (!mounted) return;
+      final ReviewSessionState? current = _engine?.state;
+      if (current == null ||
+          !current.revealed ||
+          current.current?.card.id != cardId) {
+        return;
+      }
+      setState(() => _ratingDockVisible = true);
+    });
   }
 
   void _playHaptic(Rating rating) {
@@ -307,7 +568,14 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen>
     return handleReviewSessionKey(
       event: event,
       revealed: state.revealed,
-      canUndo: state.undoCount > 0 && !state.busy && !state.isCompleted,
+      // SM-013: после завершения Undo тоже доступен — экран завершения
+      // предлагает то же действие. Истёкшее время и досрочный выход в
+      // контракт отмены не входят.
+      canUndo:
+          state.undoCount > 0 &&
+          !state.busy &&
+          !_timeExpired &&
+          !_finishedEarly,
       onReveal: _reveal,
       onRate: (Rating rating) => unawaited(_rate(rating)),
       onUndo: () => unawaited(_undo()),
@@ -321,8 +589,10 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen>
     // лишний барьер (находка N7 аудита).
     if (state == null ||
         state.isCompleted ||
+        state.isWaiting ||
         state.total == 0 ||
         _timeExpired ||
+        _finishedEarly ||
         _planMissing ||
         _loadFailed) {
       _leave();
@@ -348,12 +618,6 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen>
     if (context.canPop()) context.pop();
   }
 
-  /// Повторить сессию из сводки: очередь читается заново (оценки уже записаны).
-  void _repeatSession() {
-    _completionHapticPlayed = false;
-    _retry();
-  }
-
   /// Повтор чтения медиа карточки после ошибки изображения (7.19).
   Future<void> _retryMedia(Card card) async {
     final SessionMedia updated = await reloadSessionMedia(ref, <Card>[
@@ -374,13 +638,16 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen>
     final Deck? deck = widget.deckId == null
         ? null
         : ref.watch(deckProvider(widget.deckId!)).value;
+    final bool terminalEmpty =
+        !_loading && !_loadFailed && state != null && state.total == 0;
+    final bool terminalCompletion =
+        _timeExpired || _finishedEarly || (state?.isCompleted ?? false);
+    final bool hideAppBar =
+        !_loading && !_loadFailed && (terminalEmpty || terminalCompletion);
     // F13: в терминальных состояниях («пусто», «завершено», «время истекло»,
     // «план не найден») выход уже есть действием панели — крестик скрыт.
     final bool terminalState =
-        _planMissing ||
-        (!_loading && !_loadFailed && state != null && state.total == 0) ||
-        _timeExpired ||
-        (state?.isCompleted ?? false);
+        _planMissing || terminalEmpty || terminalCompletion;
     // Единая точка выхода (M2 ревью): системный back и кнопка AppBar не должны
     // обходить диалог SPEC A6.4.
     return PopScope(
@@ -390,24 +657,35 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen>
         unawaited(_confirmExit());
       },
       child: Scaffold(
-        appBar: ReviewSessionAppBar(
-          title: deck?.name ?? l10n.reviewTitle,
-          // Аудит 2.0 (P2-25): в терминальном состоянии откатывать нечего —
-          // иконка undo не остаётся над сводкой.
-          undoEnabled:
-              !terminalState &&
-              state != null &&
-              state.undoCount > 0 &&
-              !state.busy,
-          onUndo: _undo,
-          whyExcerpt: excerpt,
-          onClose: _confirmExit,
-          showClose: !terminalState,
-        ),
+        backgroundColor: ClassicStudyTheme.canvas(context),
+        appBar: hideAppBar
+            ? null
+            : ClassicStudyAppBar(
+                title: deck?.name ?? l10n.reviewTitle,
+                current: state == null
+                    ? 1
+                    : (state.ratedCount + 1).clamp(
+                        1,
+                        state.total == 0 ? 1 : state.total,
+                      ),
+                total: state?.total ?? 0,
+                showProgress: !terminalState && !_loading && state != null,
+                undoEnabled:
+                    !terminalState &&
+                    state != null &&
+                    state.undoCount > 0 &&
+                    !state.busy,
+                onUndo: _undo,
+                whyExcerpt: excerpt,
+                onClose: _confirmExit,
+                showClose: !terminalState,
+              ),
         body: Focus(
           autofocus: true,
           onKeyEvent: _handleKey,
-          child: _buildBody(context, l10n, state),
+          child: hideAppBar
+              ? SafeArea(child: _buildBody(context, l10n, state))
+              : _buildBody(context, l10n, state),
         ),
       ),
     );
@@ -428,9 +706,13 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen>
       // «всё повторено». В первом случае даём тренировку и продолжение без
       // лимита (ADR-025, ADR-028).
       final String? deckId = widget.deckId;
-      return ReviewEmptyView(
-        title: _limitReached ? l10n.reviewDailyLimitTitle : null,
-        message: _limitReached ? l10n.reviewDailyLimitMessage : null,
+      return ReviewCompletionEmptyView(
+        title: _limitReached
+            ? l10n.reviewDailyLimitTitle
+            : l10n.reviewEmptyTitle,
+        message: _limitReached
+            ? l10n.reviewDailyLimitMessage
+            : l10n.reviewEmptyMessage,
         onContinue: _limitReached && deckId != null
             ? _continueWithoutLimits
             : null,
@@ -438,161 +720,82 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen>
             ? () => _startPractice(deckId)
             : null,
         onBack: _leave,
+        notice: sessionNotice == null ? null : buildSessionNotice(),
+      );
+    }
+    if (state.isCompleted || _finishedEarly) {
+      // Основной прогресс (18 / 25) намеренно отделён от повторных шагов:
+      // динамическая очередь не создаёт ложный общий процент (SM-007).
+      //
+      // SM-013: завершение после последней оценки даёт отменить её и вернуться
+      // к карточке; после Time Up и досрочного завершения действие не
+      // показывается — там итог не является следствием одной оценки.
+      final bool canUndoCompletion =
+          state.isCompleted &&
+          !_timeExpired &&
+          !_finishedEarly &&
+          state.undoCount > 0;
+      return SessionCompletionView(
+        data: ClassicCompletion(
+          ratedCount: state.ratedCount,
+          totalCount: state.total,
+          ratingCounts: SessionRatingCounts.fromRatings(_ratingHistory),
+          elapsed: _sessionElapsed ?? Duration.zero,
+          origin: _origin,
+          repeatCount: state.repeatSteps,
+        ),
+        onPrimary: _leave,
+        onUndo: canUndoCompletion ? _undo : null,
+        undoEnabled: !state.busy,
+        notice: sessionNotice == null ? null : buildSessionNotice(),
       );
     }
     if (_timeExpired) {
-      return ReviewTimeUpView(
-        ratedCount: state.ratedCount,
-        ratingCounts: _ratingCounts,
-        elapsed: DateTime.now().difference(_sessionStartedAt),
-        onDone: _leave,
+      return SessionCompletionView(
+        data: ClassicTimeUpCompletion(
+          ratedCount: state.ratedCount,
+          totalCount: state.total,
+          ratingCounts: SessionRatingCounts.fromRatings(_ratingHistory),
+          elapsed: _sessionElapsed ?? Duration.zero,
+          origin: _origin,
+          repeatCount: state.repeatSteps,
+        ),
+        onPrimary: _leave,
       );
     }
-    if (state.isCompleted) {
-      return ReviewCompletedView(
-        ratedCount: state.ratedCount,
-        ratingCounts: _ratingCounts,
-        elapsed: DateTime.now().difference(_sessionStartedAt),
-        onDone: _leave,
-        onAgain: widget.deckId == null ? null : _repeatSession,
+    if (state.isWaiting) {
+      return ClassicWaitingView(
+        mainRated: state.ratedCount,
+        mainTotal: state.total,
+        repeatSteps: state.repeatSteps,
+        pendingCount: state.pendingRepeatCount,
+        untilNextDue: _remainingUntilNextDue(state),
+        onFinish: _finishEarly,
       );
     }
-    final int displayIndex = (state.ratedCount + 1).clamp(1, state.total);
-    // Аудит v7 (G3/G19): ширина карточки — от окна (≥60 % на 2K/FullHD), а не
-    // фиксированные 960 лог. px.
-    final double windowWidth = MediaQuery.sizeOf(context).width;
-    final double cardWidth = AppSizes.studyCardWidth(windowWidth);
-    // TASK 04 (M-11): на телефоне три представления одного прогресса
-    // («Карточка 1 из 1», полоса, «Оценено: 0») заменены одной строкой
-    // «1 / 1» + полоса. Технический счётчик оценок остаётся на широком экране.
-    final bool narrowProgress = windowWidth < AppSizes.mobileBreakpoint;
-    // Аудит v8 (G10): в низком окне панель оценок — один ряд (иначе две оценки
-    // уходят за нижнюю кромку карточки).
-    final bool compactPanel =
-        MediaQuery.sizeOf(context).height < AppSizes.compactPanelHeight;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        // Совсем низкое окно (844×390 физических при 150 %): строка прогресса
-        // отнимает у карточки высоту, которая нужна вопросу (аудит v8, G10).
-        if (MediaQuery.sizeOf(context).height >= 330)
-          _cardAligned(
-            width: cardWidth,
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.md,
-              narrowProgress ? AppSpacing.xxs : AppSpacing.sm,
-              AppSpacing.md,
-              0,
-            ),
-            child: SessionProgressStrip(
-              label: narrowProgress
-                  ? l10n.reviewCardCounterShort(displayIndex, state.total)
-                  : l10n.reviewCardCounter(displayIndex, state.total),
-              value: state.total == 0 ? 0 : state.ratedCount / state.total,
-              trailing: narrowProgress
-                  ? null
-                  : Text(
-                      l10n.reviewRatedCount(state.ratedCount),
-                      style: AppTypography.numeric(
-                        context,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-            ),
-          ),
-        Expanded(
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.md,
-                AppSpacing.xs,
-                AppSpacing.md,
-                AppSpacing.xs,
-              ),
-              child: SizedBox(
-                width: cardWidth,
-                // Карточка принимает высоту содержимого (не ниже минимума):
-                // Center даёт свободные ограничения, ReviewCardView сам
-                // ограничивает себя по высоте (аудит v8, G3/G8/G10).
-                child: KeyedSubtree(
-                  key: const ValueKey<String>('review-card'),
-                  // Аудит v4 (A6): смена карточки — короткий fade + сдвиг
-                  // 8 px (220 мс), а не мгновенная подмена.
-                  child: AnimatedSwitcher(
-                    duration: AppMotion.duration(context, AppDurations.medium),
-                    switchInCurve: AppMotion.enter,
-                    switchOutCurve: AppMotion.enter,
-                    transitionBuilder: (Widget child, Animation<double> a) {
-                      return FadeTransition(
-                        opacity: a,
-                        child: SlideTransition(
-                          position: Tween<Offset>(
-                            begin: const Offset(0, 0.015),
-                            end: Offset.zero,
-                          ).animate(a),
-                          child: child,
-                        ),
-                      );
-                    },
-                    child: ReviewCardView(
-                      key: ValueKey<String>('card-${state.current!.card.id}'),
-                      scrollController: _scrollFor(state.current!.card.id),
-                      front: state.current!.card.front,
-                      back: state.current!.card.back,
-                      card: state.current!.card,
-                      mediaBytes: _media.bytes,
-                      mediaMetadata: _media.metadata,
-                      onRetryMedia: () => _retryMedia(state.current!.card),
-                      revealed: state.revealed,
-                      onTap: _reveal,
-                      showUndoHint: state.undoCount > 0,
-                      // G1: до раскрытия в карточке только одно действие
-                      // «Показать ответ»; оценок нет в дереве вообще.
-                      questionFooter: FilledButton(
-                        key: const ValueKey<String>('review-reveal'),
-                        onPressed: _reveal,
-                        style: AppButtons.cardAction(context),
-                        child: Text(l10n.reviewRevealAction),
-                      ),
-                      // G2/G9: после раскрытия — панель из четырёх крупных
-                      // оценок внутри карточки, с fade/slide.
-                      answerFooter: ReviewToolbar(
-                        key: const ValueKey<String>('review-toolbar'),
-                        enabled: !state.busy,
-                        compact: compactPanel,
-                        onRating: (Rating rating) => unawaited(_rate(rating)),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        if (sessionNotice != null)
-          SessionNotice(
-            message: sessionNotice!,
-            onDismiss: dismissSessionNotice,
-            dismissTooltip: l10n.sessionNoticeDismiss,
-          ),
-      ],
-    );
-  }
-
-  /// Строка, выровненная по ширине карточки (прогресс над карточкой).
-  Widget _cardAligned({
-    required double width,
-    required EdgeInsets padding,
-    required Widget child,
-  }) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-        child: SizedBox(
-          width: width,
-          child: Padding(padding: padding, child: child),
-        ),
-      ),
+    final ReviewSessionItem? currentItem = state.current;
+    if (currentItem == null) {
+      // Запись в БД уже выполняется/состояние пересчитывается: сохраняем
+      // геометрию сцены скелетоном, а не пустым экраном между фазами.
+      return const ReviewLoadingView();
+    }
+    final Card currentCard = currentItem.card;
+    return ClassicStudyScene(
+      card: currentCard,
+      revealed: state.revealed,
+      showRatings: state.revealed && _ratingDockVisible,
+      enabled: !state.busy,
+      onTap: _reveal,
+      onReveal: _reveal,
+      onRating: (Rating rating) => unawaited(_rate(rating)),
+      scrollController: _scrollFor(currentCard.id),
+      mediaBytes: _media.bytes,
+      mediaMetadata: _media.metadata,
+      onRetryMedia: () => _retryMedia(currentCard),
+      // CF-22: короткий вопрос/ответ начинается под надзаголовком стороны,
+      // а не по центру сцены. Сцена 500/640, док и переворот не меняются.
+      anchorShortContent: true,
+      notice: sessionNotice == null ? null : buildSessionNotice(),
     );
   }
 }

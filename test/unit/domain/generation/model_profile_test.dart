@@ -1,5 +1,5 @@
-import 'package:cardflow/domain/generation/model_profile.dart';
-import 'package:cardflow/domain/generation/provider_preset.dart';
+import 'package:tezo/domain/generation/model_profile.dart';
+import 'package:tezo/domain/generation/provider_preset.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Контракт этапа Allocation: профиль модели — данные, а не магические числа

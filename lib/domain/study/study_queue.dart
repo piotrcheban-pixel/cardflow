@@ -5,20 +5,45 @@
 /// `suspended` и отложенные (`buriedUntil > now`) исключены.
 library;
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/review/review_queue.dart';
-import 'package:cardflow/domain/study/study_fsrs_policy.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/review/review_queue.dart';
+import 'package:tezo/domain/study/study_fsrs_policy.dart';
+
+/// Допустима ли карточка как задание Study-режима (Тест/Ввод/Верно-Неверно).
+///
+/// Единственный источник истины Study eligibility (RM-01): приостановленная
+/// пользователем карточка (`suspended`) и отложенная (`buriedUntil > now`) не
+/// становятся заданием — ровно тот набор, из которого [buildStudyQueue] строит
+/// очередь. Счётчик доступности листа режимов и набор кандидатов для вариантов
+/// ответа используют [studyEligibleCards], поэтому UI не обещает больше
+/// карточек, чем реально начнёт режим.
+///
+/// FSRS-условия здесь намеренно не проверяются: `due`/`state` решает
+/// [isDueForStudy], а карточка с будущим `due` остаётся допустимой как
+/// тренировочная (ADR-032). Это разные свойства, и фильтр suspended их не
+/// подменяет.
+bool isStudyEligible(Card card, DateTime now) {
+  if (card.suspended) return false;
+  final DateTime? buried = card.buriedUntil;
+  return buried == null || !buried.isAfter(now.toUtc());
+}
+
+/// Карточки колоды, допустимые как задания Study-режима на момент [now].
+///
+/// Порядок сохраняется; возвращается новый список. Общая точка входа для
+/// очереди режима, счётчиков доступности и генераторов вариантов ответа
+/// (RM-01), чтобы они не расходились в наборе карточек.
+List<Card> studyEligibleCards(List<Card> cards, {required DateTime now}) {
+  final DateTime utcNow = now.toUtc();
+  return cards
+      .where((Card card) => isStudyEligible(card, utcNow))
+      .toList(growable: false);
+}
 
 /// Собирает очередь нового режима изучения.
 List<Card> buildStudyQueue(List<Card> cards, {required DateTime now}) {
   final DateTime utcNow = now.toUtc();
-  final List<Card> eligible = cards
-      .where((Card card) {
-        if (card.suspended) return false;
-        final DateTime? buried = card.buriedUntil;
-        return buried == null || !buried.isAfter(utcNow);
-      })
-      .toList(growable: false);
+  final List<Card> eligible = studyEligibleCards(cards, now: utcNow);
 
   final List<Card> due = ReviewQueue.build(eligible, now: utcNow);
   final Set<String> dueIds = <String>{for (final Card card in due) card.id};

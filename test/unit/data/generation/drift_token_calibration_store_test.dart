@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/generation/drift_token_calibration_store.dart';
-import 'package:cardflow/domain/generation/token_calibration.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/generation/drift_token_calibration_store.dart';
+import 'package:tezo/domain/generation/token_calibration.dart';
 
 /// Калибровка `tokensPerCard` в `generation.calibration` (ADR-040 §9).
 void main() {

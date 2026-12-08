@@ -2,13 +2,13 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/generation_plan_builder.dart';
-import 'package:cardflow/domain/generation/document_image.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/generation/generation_plan.dart';
-import 'package:cardflow/domain/generation/model_capabilities.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
+import 'package:tezo/api/generation/generation_plan_builder.dart';
+import 'package:tezo/domain/generation/document_image.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/generation_plan.dart';
+import 'package:tezo/domain/generation/model_capabilities.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
 
 /// TASK 03, раздел 6: прозрачный статус изображения в плане.
 void main() {

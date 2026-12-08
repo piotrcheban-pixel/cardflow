@@ -1,9 +1,9 @@
 import 'dart:typed_data';
 
-import 'package:cardflow/api/parsers/rtf_parser.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
-import 'package:cardflow/domain/text/parser_exception.dart';
+import 'package:tezo/api/parsers/rtf_parser.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
+import 'package:tezo/domain/text/parser_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fixtures/document_fixtures.dart';

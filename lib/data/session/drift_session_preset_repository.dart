@@ -8,11 +8,11 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/db/epoch.dart';
-import 'package:cardflow/domain/session/session_config.dart';
-import 'package:cardflow/domain/session/session_preset.dart';
-import 'package:cardflow/domain/session/session_preset_repository.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/db/epoch.dart';
+import 'package:tezo/domain/session/session_config.dart';
+import 'package:tezo/domain/session/session_preset.dart';
+import 'package:tezo/domain/session/session_preset_repository.dart';
 
 /// Репозиторий пресетов поверх drift-БД (`session_presets`).
 class DriftSessionPresetRepository implements SessionPresetRepository {

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/openai_compatible_settings.dart';
+import 'package:tezo/domain/generation/openai_compatible_settings.dart';
 
 /// Настройки OpenAI-совместимого сервера (ADR-013): модель, сериализация,
 /// устойчивость к битым данным.

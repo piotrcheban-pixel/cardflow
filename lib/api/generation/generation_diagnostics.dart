@@ -9,10 +9,10 @@ library;
 import 'dart:convert';
 import 'dart:developer' as developer;
 
-import 'package:cardflow/api/http/log_redaction.dart';
-import 'package:cardflow/domain/generation/acceptance/round_result.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/token_accounting.dart';
+import 'package:tezo/api/http/log_redaction.dart';
+import 'package:tezo/domain/generation/acceptance/round_result.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/token_accounting.dart';
 
 /// Включена ли диагностика по умолчанию (выключена в release).
 const bool kGenerationDiagnosticsEnabled = !bool.fromEnvironment(
@@ -332,7 +332,7 @@ class GenerationDiagnostics {
       target(message);
       return;
     }
-    developer.log(message, name: 'cardflow.generation');
+    developer.log(message, name: 'tezo.generation');
   }
 
   /// Текст тела ответа: строка как есть, объект — JSON; `null` — пусто.

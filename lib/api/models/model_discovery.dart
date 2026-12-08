@@ -17,11 +17,11 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 
-import 'package:cardflow/domain/generation/generation_pricing.dart';
-import 'package:cardflow/domain/generation/model_capability_discovery.dart';
-import 'package:cardflow/domain/generation/model_limits.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/provider_protocol.dart';
+import 'package:tezo/domain/generation/generation_pricing.dart';
+import 'package:tezo/domain/generation/model_capability_discovery.dart';
+import 'package:tezo/domain/generation/model_limits.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/provider_protocol.dart';
 
 /// Чтение ключа API по id аккаунта (present/absent; значение не логируется).
 typedef ApiKeyReader = Future<String?> Function(String accountId);

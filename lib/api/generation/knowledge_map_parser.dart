@@ -14,9 +14,9 @@ library;
 
 import 'package:json_schema/json_schema.dart';
 
-import 'package:cardflow/api/generation/cards_json_extractor.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/knowledge_map.dart';
+import 'package:tezo/api/generation/cards_json_extractor.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/knowledge_map.dart';
 
 /// Причина непригодности ответа модели для фрагмента.
 enum KnowledgeMapFailureReason {

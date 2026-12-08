@@ -19,13 +19,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/decks/deck_summary.dart';
-import 'package:cardflow/domain/settings/app_settings.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/review/review_session_screen.dart';
-import 'package:cardflow/ui/theme/app_theme.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/decks/deck_summary.dart';
+import 'package:tezo/domain/settings/app_settings.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/review/review_session_screen.dart';
+import 'package:tezo/ui/theme/app_theme.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
 
 import '../../test/helpers/decks_fakes.dart';
 import '../../test/helpers/pump_app.dart'

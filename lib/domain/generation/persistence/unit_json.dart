@@ -18,7 +18,7 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 
-import 'package:cardflow/domain/generation/plan/unit.dart';
+import 'package:tezo/domain/generation/plan/unit.dart';
 
 /// Версия формата JSON юнита.
 const int unitJsonVersion = 1;

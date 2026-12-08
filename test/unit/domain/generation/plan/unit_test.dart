@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/plan/unit.dart';
+import 'package:tezo/domain/generation/plan/unit.dart';
 
 /// P1: стабильный id и веса видов.
 void main() {

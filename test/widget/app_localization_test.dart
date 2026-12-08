@@ -2,8 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/app.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/app.dart';
 
 import '../helpers/decks_fakes.dart';
 import '../helpers/pump_app.dart';
@@ -17,7 +17,7 @@ void main() {
   Widget appUnderTest() {
     return ProviderScope(
       overrides: decksOverrides(deckRepository: FakeDeckRepository()),
-      child: const CardFlowApp(),
+      child: const TezoApp(),
     );
   }
 
@@ -46,7 +46,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final context = tester.element(find.byType(Scaffold).first);
-      expect(AppLocalizations.of(context).appTitle, 'CardFlow');
+      expect(AppLocalizations.of(context).appTitle, 'TEZO');
     });
 
     testWidgets('делегаты локализации Material и Widgets доступны', (

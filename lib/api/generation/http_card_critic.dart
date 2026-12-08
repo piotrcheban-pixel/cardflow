@@ -12,22 +12,22 @@ library;
 
 import 'package:json_schema/json_schema.dart';
 
-import 'package:cardflow/api/generation/cards_json_extractor.dart';
-import 'package:cardflow/api/generation/generation_audit.dart';
-import 'package:cardflow/api/generation/provider_result.dart';
-import 'package:cardflow/api/generation/provider_schema.dart';
-import 'package:cardflow/api/http/generation_http_client.dart';
-import 'package:cardflow/api/prompts/critic_prompt.dart';
-import 'package:cardflow/api/providers/generation_adapters.dart';
-import 'package:cardflow/api/providers/generation_provider_adapter.dart';
-import 'package:cardflow/domain/generation/acceptance/critic_stage.dart';
-import 'package:cardflow/domain/generation/api_key_store.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_provider.dart';
-import 'package:cardflow/domain/generation/generation_result.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/provider_protocol.dart';
-import 'package:cardflow/domain/generation/schema_compat_profile.dart';
+import 'package:tezo/api/generation/cards_json_extractor.dart';
+import 'package:tezo/api/generation/generation_audit.dart';
+import 'package:tezo/api/generation/provider_result.dart';
+import 'package:tezo/api/generation/provider_schema.dart';
+import 'package:tezo/api/http/generation_http_client.dart';
+import 'package:tezo/api/prompts/critic_prompt.dart';
+import 'package:tezo/api/providers/generation_adapters.dart';
+import 'package:tezo/api/providers/generation_provider_adapter.dart';
+import 'package:tezo/domain/generation/acceptance/critic_stage.dart';
+import 'package:tezo/domain/generation/api_key_store.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_provider.dart';
+import 'package:tezo/domain/generation/generation_result.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/provider_protocol.dart';
+import 'package:tezo/domain/generation/schema_compat_profile.dart';
 
 /// Схема ответа критика под протокол аккаунта.
 Map<String, Object?> cardCriticSchemaFor(ProviderSchemaFlavor flavor) =>

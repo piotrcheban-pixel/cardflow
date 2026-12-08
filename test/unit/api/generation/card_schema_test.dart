@@ -2,10 +2,10 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/card_json_schema.dart';
-import 'package:cardflow/api/generation/card_response_schema.dart';
-import 'package:cardflow/api/generation/provider_schema.dart';
-import 'package:cardflow/domain/generation/shortfall_reason.dart';
+import 'package:tezo/api/generation/card_json_schema.dart';
+import 'package:tezo/api/generation/card_response_schema.dart';
+import 'package:tezo/api/generation/provider_schema.dart';
+import 'package:tezo/domain/generation/shortfall_reason.dart';
 
 /// Красная фаза итерации 3b: каноническая схема A8.4, локальная валидация и
 /// проекции под провайдеров (SPEC A8.2, A8.4).

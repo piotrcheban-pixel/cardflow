@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:cardflow/api/generation/knowledge_map_parser.dart';
-import 'package:cardflow/domain/generation/knowledge_map.dart';
+import 'package:tezo/api/generation/knowledge_map_parser.dart';
+import 'package:tezo/domain/generation/knowledge_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Разбор ответа модели на `gen-map-v1` (этап Understanding, TASK «Срез 3»).

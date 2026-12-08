@@ -1,7 +1,7 @@
 /// Пресет конструктора сессии (SPEC A5 `session_presets`, A6.7, ADR-018).
 library;
 
-import 'package:cardflow/domain/session/session_config.dart';
+import 'package:tezo/domain/session/session_config.dart';
 
 /// Сохранённый набор параметров сессии.
 class SessionPreset {

@@ -9,9 +9,9 @@ library;
 
 import 'dart:io';
 
-import 'package:cardflow/api/parsers/pdf_scan_pages.dart';
-import 'package:cardflow/api/parsers/scan_page_preprocess.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
+import 'package:tezo/api/parsers/pdf_scan_pages.dart';
+import 'package:tezo/api/parsers/scan_page_preprocess.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

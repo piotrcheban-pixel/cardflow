@@ -10,8 +10,8 @@ import 'package:drift/drift.dart' show QueryRow;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/db/database_opener.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/db/database_opener.dart';
 
 import '../../../helpers/file_permissions.dart';
 

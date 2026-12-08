@@ -15,58 +15,59 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
-import 'package:cardflow/api/generation/generation_audit.dart';
-import 'package:cardflow/api/generation/generation_cancellation.dart';
-import 'package:cardflow/api/generation/generation_diagnostics.dart'
+import 'package:tezo/api/generation/generation_audit.dart';
+import 'package:tezo/api/generation/generation_cancellation.dart';
+import 'package:tezo/api/generation/generation_diagnostics.dart'
     show redactedDiagnosticText;
-import 'package:cardflow/api/generation/generation_runner.dart';
-import 'package:cardflow/api/generation/generation_plan_builder.dart';
-import 'package:cardflow/api/generation/generation_plan_entry.dart';
-import 'package:cardflow/api/models/model_capability_service.dart';
-import 'package:cardflow/domain/generation/model_capability_cache.dart';
-import 'package:cardflow/domain/generation/model_limits.dart';
-import 'package:cardflow/domain/generation/token_calibration.dart';
-import 'package:cardflow/ui/generation/generation_plan_details.dart';
-import 'package:cardflow/ui/generation/plan_warning_message.dart';
-import 'package:cardflow/ui/components/app_dialogs.dart';
-import 'package:cardflow/api/parsers/file_parsing_service.dart';
-import 'package:cardflow/api/parsers/pdf_page_classifier.dart';
-import 'package:cardflow/api/parsers/pdf_scan_pages.dart';
-import 'package:cardflow/domain/decks/deck.dart';
-import 'package:cardflow/domain/generation/api_key_store.dart';
-import 'package:cardflow/domain/generation/document_gateway.dart';
-import 'package:cardflow/domain/generation/document_image.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/generation/deck_name.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generated_card_image.dart';
-import 'package:cardflow/domain/generation/generation_card_limit.dart';
-import 'package:cardflow/domain/generation/generation_card_store.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_plan.dart';
-import 'package:cardflow/domain/generation/generation_run.dart';
-import 'package:cardflow/domain/generation/model_capabilities.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/provider_preset.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
-import 'package:cardflow/domain/text/parser_exception.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/cards/content/card_image_view.dart';
-import 'package:cardflow/ui/components/app_buttons.dart';
-import 'package:cardflow/ui/components/app_layout.dart';
-import 'package:cardflow/ui/components/app_surfaces.dart';
-import 'package:cardflow/ui/decks/deck_actions.dart' show showAppMessage;
-import 'package:cardflow/ui/settings/provider_labels.dart';
-import 'package:cardflow/ui/generation/generation_error_message.dart';
-import 'package:cardflow/ui/generation/generation_diagnostics_screen.dart';
-import 'package:cardflow/ui/generation/generation_preview_screen.dart';
-import 'package:cardflow/ui/generation/generation_v3_progress.dart';
-import 'package:cardflow/ui/generation/parser_error_message.dart';
-import 'package:cardflow/ui/router/app_router.dart';
-import 'package:cardflow/ui/state/app_providers.dart';
-import 'package:cardflow/ui/state/decks_ui_providers.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
+import 'package:tezo/api/generation/generation_runner.dart';
+import 'package:tezo/api/generation/generation_plan_builder.dart';
+import 'package:tezo/api/generation/generation_plan_entry.dart';
+import 'package:tezo/api/models/model_capability_service.dart';
+import 'package:tezo/domain/generation/model_capability_cache.dart';
+import 'package:tezo/domain/generation/model_limits.dart';
+import 'package:tezo/domain/generation/token_calibration.dart';
+import 'package:tezo/ui/generation/generation_plan_details.dart';
+import 'package:tezo/ui/generation/generation_section_label.dart';
+import 'package:tezo/ui/generation/plan_warning_message.dart';
+import 'package:tezo/ui/components/app_dialogs.dart';
+import 'package:tezo/api/parsers/file_parsing_service.dart';
+import 'package:tezo/api/parsers/pdf_page_classifier.dart';
+import 'package:tezo/api/parsers/pdf_scan_pages.dart';
+import 'package:tezo/domain/decks/deck.dart';
+import 'package:tezo/domain/generation/api_key_store.dart';
+import 'package:tezo/domain/generation/document_gateway.dart';
+import 'package:tezo/domain/generation/document_image.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/deck_name.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generated_card_image.dart';
+import 'package:tezo/domain/generation/generation_card_limit.dart';
+import 'package:tezo/domain/generation/generation_card_store.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_plan.dart';
+import 'package:tezo/domain/generation/generation_run.dart';
+import 'package:tezo/domain/generation/model_capabilities.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/provider_preset.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
+import 'package:tezo/domain/text/parser_exception.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/cards/content/card_image_view.dart';
+import 'package:tezo/ui/components/app_buttons.dart';
+import 'package:tezo/ui/components/app_layout.dart';
+import 'package:tezo/ui/components/app_surfaces.dart';
+import 'package:tezo/ui/decks/deck_actions.dart' show showAppMessage;
+import 'package:tezo/ui/settings/provider_labels.dart';
+import 'package:tezo/ui/generation/generation_error_message.dart';
+import 'package:tezo/ui/generation/generation_diagnostics_screen.dart';
+import 'package:tezo/ui/generation/generation_preview_screen.dart';
+import 'package:tezo/ui/generation/generation_v3_progress.dart';
+import 'package:tezo/ui/generation/parser_error_message.dart';
+import 'package:tezo/ui/router/app_router.dart';
+import 'package:tezo/ui/state/app_providers.dart';
+import 'package:tezo/ui/state/decks_ui_providers.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
 
 /// Порог «PDF-скан»: меньше символов текста — отправляем страницы как PNG
 /// (итерация 7.9, ADR-023).
@@ -1948,9 +1949,12 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
               children: <Widget>[
                 // Аудит 2.0 (P3-11): служебный надзаголовок «Нейросетевой
                 // модуль» дублировал H1 и занимал вертикаль — убран.
+                // P3-03 (REDESIGN-30): H1 переносится по словам, а не режется
+                // ellipsis на 320 px при 150 % («Генерация карточек с…»).
                 AppPageHeader(
                   title: l10n.generationPageTitle,
                   subtitle: Text(l10n.generationSubtitle),
+                  wrapTitle: true,
                 ),
                 if (_resumable
                     case final GenerationResumeInfo info) ...<Widget>[
@@ -1963,7 +1967,7 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
                   ),
                 ],
                 const SizedBox(height: AppSpacing.xl),
-                _GenSectionLabel(
+                GenerationSectionLabel(
                   label: l10n.generationSectionMaterials,
                   trailing: _files.isEmpty
                       ? null
@@ -1972,11 +1976,11 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
                 const SizedBox(height: AppSpacing.xs),
                 materials,
                 const SizedBox(height: AppSpacing.xl),
-                _GenSectionLabel(label: l10n.generationSectionParameters),
+                GenerationSectionLabel(label: l10n.generationSectionParameters),
                 const SizedBox(height: AppSpacing.xs),
                 parameters,
                 const SizedBox(height: AppSpacing.xl),
-                _GenSectionLabel(label: l10n.generationSectionModel),
+                GenerationSectionLabel(label: l10n.generationSectionModel),
                 const SizedBox(height: AppSpacing.xs),
                 model,
               ],
@@ -2169,46 +2173,6 @@ class _AttachHint extends StatelessWidget {
     return Text.rich(
       TextSpan(style: instruction, children: spans),
       textAlign: TextAlign.center,
-    );
-  }
-}
-
-/// Нумерованный заголовок секции формы генерации.
-///
-/// Единый стиль заголовка секции (аудит v4, V45): `titleLarge` (21) без
-/// капса — как «Внешний вид» в настройках ([AppSectionCard]); нумерация
-/// остаётся частью текста ключа ARB.
-class _GenSectionLabel extends StatelessWidget {
-  const _GenSectionLabel({required this.label, this.trailing});
-
-  final String label;
-  final String? trailing;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: <Widget>[
-        Expanded(
-          child: Text(
-            label,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.titleLarge,
-          ),
-        ),
-        if (trailing != null) ...<Widget>[
-          const SizedBox(width: AppSpacing.xs),
-          Text(
-            trailing!,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: scheme.onSurfaceVariant,
-            ),
-          ),
-        ],
-      ],
     );
   }
 }

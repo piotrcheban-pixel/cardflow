@@ -1,5 +1,5 @@
-name: cardflow
-description: "CardFlow — кроссплатформенное нативное приложение для интервального повторения."
+name: tezo
+description: "TEZO — кроссплатформенное нативное приложение для интервального повторения."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -78,6 +78,13 @@ dependencies:
   json_annotation: ^4.12.0
   unorm_dart: ^0.3.3
 
+# GH-02/RM-21: path_provider_android 2.3.x перешёл на JNI; в release APK
+# `PathProviderAndroid` (dartPluginClass) вызывает FindClass до инициализации
+# JNI и приложение падает SIGSEGV при старте (проверено на Android 17
+# эмуляторе). 2.2.23 — та же функциональность на Pigeon/platform channels.
+dependency_overrides:
+  path_provider_android: 2.2.23
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -123,6 +130,12 @@ flutter:
     - family: Inter
       fonts:
         - asset: assets/fonts/Inter-Variable.ttf
+    # Manrope (REDESIGN-04, ADR-077) — переменный файл (ось wght 200…800),
+    # SIL OFL 1.1, лицензия assets/fonts/OFL-Manrope.txt. Шрифт заголовков и
+    # цифр главной страницы; остальной интерфейс — Inter.
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/Manrope-Variable.ttf
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

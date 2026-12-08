@@ -2,14 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/components/app_surfaces.dart';
-import 'package:cardflow/ui/motion.dart';
-import 'package:cardflow/ui/router/app_router.dart';
-import 'package:cardflow/ui/settings/about_links.dart';
-import 'package:cardflow/ui/state/decks_ui_providers.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
-import 'package:cardflow/ui/theme/app_typography.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/components/app_surfaces.dart';
+import 'package:tezo/ui/motion.dart';
+import 'package:tezo/ui/router/app_router.dart';
+import 'package:tezo/ui/settings/about_links.dart';
+import 'package:tezo/ui/state/decks_ui_providers.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
+import 'package:tezo/ui/theme/app_typography.dart';
 
 /// Пункт навигации боковой панели.
 class _SidebarDestination {
@@ -34,7 +34,7 @@ class _SidebarDestination {
   bool get isBranch => branch != null;
 }
 
-/// Боковая навигация CardFlow (ADR-038): 240 px, логотип, поиск, пункты
+/// Боковая навигация TEZO (ADR-038): 240 px, логотип, поиск, пункты
 /// разделов, сводка повторений. На широком экране постоянная, на узком —
 /// содержимое выдвижного ящика (`Drawer`).
 class AppSidebar extends ConsumerWidget {
@@ -406,12 +406,20 @@ class _SidebarItem extends StatelessWidget {
   }
 }
 
-/// Компактная рейка навигации (640–1024 px): только иконки с tooltip.
+/// Компактная рейка навигации (640–1024 px) с раскрываемыми подписями.
 ///
 /// Находка N6 аудита: на 800×600 прежняя оболочка прятала разделы в `Drawer`,
 /// и путь «Статистика → Колоды» требовал двух действий и знания, что меню —
 /// за бургером. Рейка держит все разделы видимыми, как на широком экране.
-class AppNavRail extends StatelessWidget {
+///
+/// CF-19 (REDESIGN-17): на планшете hover нет, а Tooltip был единственным
+/// способом узнать назначение иконки. Теперь у рейки есть явная кнопка
+/// раскрытия: подписи становятся постоянными. По умолчанию рейка компактная —
+/// компоновка главной на 800×600 не меняется. Раскрытие не перекрывает
+/// контент: рейка остаётся элементом `Row`, контент занимает остаток ширины.
+/// Управление — мышь, касание и клавиатура (фокус + Enter/Space); Tooltip
+/// остаётся дополнением, но не единственным способом.
+class AppNavRail extends StatefulWidget {
   /// Создаёт рейку.
   const AppNavRail({
     required this.currentBranch,
@@ -428,6 +436,50 @@ class AppNavRail extends StatelessWidget {
 
   /// Открытие поиска по колодам.
   final VoidCallback? onSearch;
+
+  @override
+  State<AppNavRail> createState() => _AppNavRailState();
+}
+
+class _AppNavRailState extends State<AppNavRail> {
+  /// Раскрыта ли рейка (подписи разделов).
+  ///
+  /// По умолчанию `false`: на 640–800 px раскрытая рейка ужимает главную,
+  /// поэтому раскрытие — осознанное действие пользователя.
+  bool _expanded = false;
+
+  /// Узлы фокуса пунктов: клавиатура — равноправный способ навигации,
+  /// фокус переживает переключение веток и смену раскрытия.
+  final List<FocusNode> _itemFocus = <FocusNode>[];
+
+  final FocusNode _toggleFocus = FocusNode(debugLabel: 'shell-rail-toggle');
+
+  @override
+  void dispose() {
+    for (final FocusNode node in _itemFocus) {
+      node.dispose();
+    }
+    _toggleFocus.dispose();
+    super.dispose();
+  }
+
+  FocusNode _focusFor(int index) {
+    while (_itemFocus.length <= index) {
+      _itemFocus.add(FocusNode(debugLabel: 'shell-rail-${_itemFocus.length}'));
+    }
+    return _itemFocus[index];
+  }
+
+  void _toggle() => setState(() => _expanded = !_expanded);
+
+  void _open(_SidebarDestination destination) {
+    final String? route = destination.route;
+    if (route != null) {
+      context.push(route);
+      return;
+    }
+    widget.onSelectBranch(destination.branch!);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -480,49 +532,84 @@ class AppNavRail extends StatelessWidget {
         branch: 2,
       ),
     ];
-    // F18: подписи в компактной рейке (92 px) обрезались («ИИ-генерац…»).
-    // Рейка — только иконки с tooltip: 72 px, путь до раздела по-прежнему
-    // один клик, а подписи всегда полные в подсказке и в `Drawer`.
-    final double railWidth =
-        (AppSizes.navRailWidth *
-                AppAdaptive.factorForContext(context).clamp(1.0, 1.3))
-            .clamp(AppSizes.navRailWidth, 96.0);
+    // F18: подписи в компактной рейке (92 px) обрезались («ИИ-генерац…»),
+    // поэтому свёрнутая рейка — только иконки 72 px. CF-19: подписи вернулись
+    // не hover-подсказкой, а раскрытием до 208 px.
+    final double factor = AppAdaptive.factorForContext(context).clamp(1.0, 1.3);
+    final double railWidth = _expanded
+        ? (AppSizes.navRailExpandedWidth * factor).clamp(
+            AppSizes.navRailExpandedWidth,
+            AppSizes.navRailExpandedMaxWidth,
+          )
+        : (AppSizes.navRailWidth * factor).clamp(AppSizes.navRailWidth, 96.0);
     return Material(
       color: scheme.surfaceContainerLowest,
-      child: SizedBox(
+      child: AnimatedContainer(
+        duration: AppMotion.duration(context, AppDurations.quick),
+        curve: AppMotion.standard,
         width: railWidth,
         child: SafeArea(
           child: Column(
             children: <Widget>[
               const SizedBox(height: AppSpacing.xs),
-              if (onSearch != null)
-                IconButton(
-                  key: const ValueKey<String>('shell-rail-search'),
-                  tooltip: l10n.shellSearchAction,
-                  icon: const Icon(Icons.search, size: AppSizes.navIcon),
-                  onPressed: onSearch,
+              // CF-19: явная кнопка раскрытия — подписи не зависят от hover
+              // (на планшете его нет). Цель — стандартные 48 px `IconButton`.
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
+                child: Align(
+                  alignment: _expanded
+                      ? Alignment.centerLeft
+                      : Alignment.center,
+                  child: IconButton(
+                    key: const ValueKey<String>('shell-rail-toggle'),
+                    focusNode: _toggleFocus,
+                    tooltip: _expanded
+                        ? l10n.shellCollapseNavTooltip
+                        : l10n.shellExpandNavTooltip,
+                    icon: Icon(
+                      _expanded ? Icons.chevron_left : Icons.chevron_right,
+                      size: AppSizes.navIcon,
+                    ),
+                    onPressed: _toggle,
+                  ),
+                ),
+              ),
+              if (widget.onSearch != null)
+                Align(
+                  alignment: _expanded
+                      ? Alignment.centerLeft
+                      : Alignment.center,
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      left: _expanded ? AppSpacing.xxs : 0,
+                    ),
+                    child: IconButton(
+                      key: const ValueKey<String>('shell-rail-search'),
+                      tooltip: l10n.shellSearchAction,
+                      icon: const Icon(Icons.search, size: AppSizes.navIcon),
+                      onPressed: widget.onSearch,
+                    ),
+                  ),
                 ),
               const SizedBox(height: AppSpacing.xs),
               Expanded(
                 child: ListView(
-                  padding: EdgeInsets.zero,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: _expanded ? AppSpacing.xxs : 0,
+                  ),
                   children: <Widget>[
-                    for (final _SidebarDestination destination in destinations)
+                    for (var index = 0; index < destinations.length; index++)
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 2),
                         child: _RailItem(
-                          destination: destination,
+                          destination: destinations[index],
                           selected:
-                              destination.isBranch &&
-                              destination.branch == currentBranch,
-                          onTap: () {
-                            final String? route = destination.route;
-                            if (route != null) {
-                              context.push(route);
-                              return;
-                            }
-                            onSelectBranch(destination.branch!);
-                          },
+                              destinations[index].isBranch &&
+                              destinations[index].branch ==
+                                  widget.currentBranch,
+                          expanded: _expanded,
+                          focusNode: _focusFor(index),
+                          onTap: () => _open(destinations[index]),
                         ),
                       ),
                   ],
@@ -536,47 +623,97 @@ class AppNavRail extends StatelessWidget {
   }
 }
 
+/// Пункт рейки: свёрнуто — иконка 44×44 с подсказкой, раскрыто — иконка и
+/// постоянная подпись раздела.
 class _RailItem extends StatelessWidget {
   const _RailItem({
     required this.destination,
     required this.selected,
+    required this.expanded,
+    required this.focusNode,
     required this.onTap,
   });
 
   final _SidebarDestination destination;
   final bool selected;
+  final bool expanded;
+  final FocusNode focusNode;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = theme.colorScheme;
     final Widget icon = Icon(
       selected ? destination.selectedIcon : destination.icon,
       size: AppSizes.navIcon,
       color: selected ? scheme.primary : scheme.onSurfaceVariant,
     );
-    return Center(
+    // Подпись — постоянный текст раскрытой рейки; в семантику она попадает
+    // один раз (через `Semantics` ниже), поэтому видимый текст исключён из
+    // семантического дерева.
+    final Widget body = expanded
+        ? ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: AppSizes.minTouchTarget,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.xs + 2,
+                vertical: AppSpacing.xxs,
+              ),
+              child: Row(
+                children: <Widget>[
+                  icon,
+                  const SizedBox(width: AppSpacing.xs + 2),
+                  Expanded(
+                    child: ExcludeSemantics(
+                      child: Text(
+                        destination.label,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: selected
+                              ? scheme.primary
+                              : scheme.onSurfaceVariant,
+                          fontWeight: selected
+                              ? FontWeight.w600
+                              : FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          )
+        : SizedBox(
+            width: AppSizes.minTouchTarget,
+            height: AppSizes.minTouchTarget,
+            child: Center(child: icon),
+          );
+    final Widget material = Material(
+      color: selected ? scheme.surfaceContainerHigh : Colors.transparent,
+      borderRadius: BorderRadius.circular(AppRadii.control),
+      child: InkWell(
+        key: ValueKey<String>(
+          'shell-rail-${destination.route ?? destination.branch}',
+        ),
+        focusNode: focusNode,
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadii.control),
+        child: body,
+      ),
+    );
+    return Semantics(
+      container: true,
+      button: true,
+      selected: selected,
+      label: destination.label,
       child: Tooltip(
         message: destination.label,
         waitDuration: Duration.zero,
-        child: Material(
-          color: selected ? scheme.surfaceContainerHigh : Colors.transparent,
-          borderRadius: BorderRadius.circular(AppRadii.control),
-          child: InkWell(
-            key: ValueKey<String>(
-              'shell-rail-${destination.route ?? destination.branch}',
-            ),
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(AppRadii.control),
-            // Только иконка: подпись живёт в tooltip — раньше в 84 px
-            // она обрезалась («ИИ-генерац…», F18).
-            child: SizedBox(
-              width: AppSizes.minTouchTarget,
-              height: AppSizes.minTouchTarget,
-              child: icon,
-            ),
-          ),
-        ),
+        child: expanded ? material : Center(child: material),
       ),
     );
   }

@@ -1,0 +1,17 @@
+00:00 +0: loading C:/Users/piotr/OneDrive/Desktop/CardFlow/tool/audit18/scenarios_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: S1 create deck → classic → finish
+00:03 +1: S2 deck → feed → finish
+00:04 +2: S3 practice → finish → rerun
+00:05 +3: S4 test → results
+00:05 +4: S5 typing → finish
+00:05 +5: S6 match → finish
+00:06 +6: S7 truefalse → finish
+00:06 +7: S8 generation preview
+2026-12-05T01:11:36.481880 [run/info] Старт генерации: путь=P (единственный), файлов=1, пожелания="Только фотосинтез"
+2026-12-05T01:11:36.482879 [provider/info] провайдер=openaiCompletions, model=deepseek-flash, baseUrl=https://api.deepseek.com, strictJsonSchema=неизвестно
+2026-12-05T01:11:36.485081 [run/info] Итог: карточек=3, токенов=2140, статус=done
+00:07 +8: S9 navigation compact/expanded
+00:10 +9: S10 text scale change during work
+00:10 +10: (tearDownAll)
+00:10 +10: All tests passed!

@@ -2,15 +2,15 @@
 // (ADR-076), а отмена прерывает прогон до следующего запроса.
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/acceptance/card_validator_stages.dart';
-import 'package:cardflow/domain/generation/acceptance/pipeline.dart';
-import 'package:cardflow/domain/generation/acceptance/quota_contract.dart';
-import 'package:cardflow/domain/generation/acceptance/round_loop.dart';
-import 'package:cardflow/domain/generation/acceptance/round_progress.dart';
-import 'package:cardflow/domain/generation/acceptance/round_result.dart';
-import 'package:cardflow/domain/generation/coverage/coverage_element.dart';
-import 'package:cardflow/domain/generation/coverage/coverage_state.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
+import 'package:tezo/api/generation/acceptance/card_validator_stages.dart';
+import 'package:tezo/domain/generation/acceptance/pipeline.dart';
+import 'package:tezo/domain/generation/acceptance/quota_contract.dart';
+import 'package:tezo/domain/generation/acceptance/round_loop.dart';
+import 'package:tezo/domain/generation/acceptance/round_progress.dart';
+import 'package:tezo/domain/generation/acceptance/round_result.dart';
+import 'package:tezo/domain/generation/coverage/coverage_element.dart';
+import 'package:tezo/domain/generation/coverage/coverage_state.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
 
 const String _unitId = 'u';
 const String _unitText = 'Импульс — это произведение массы на скорость.';

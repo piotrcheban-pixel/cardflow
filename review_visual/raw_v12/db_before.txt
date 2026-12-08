@@ -1,0 +1,35 @@
+decks: 14
+cards: 392
+review_logs: 396
+media: 163
+session_presets: 0
+--- app.settings ---
+app.settings = {"version":1,"theme":"light","dynamic_color":false,"motion":"expressive","dyslexia_font":false,"text_scale":0.9,"high_contrast":false,"haptics":true,"desired_retention":0.9,"learning_steps_minutes":[1,10],"daily_new_limit":20,"daily_review_limit":200}
+generation.calibration = {"version":1,"records":[{"account_id":"openai_compatible","model":"deepseek-flash","tokens_per_card":612.1366666666667,"samples":2,"updated_at":"2026-11-22T10:41:01.026296Z"}]}
+generation.model_capabilities = {"version":1,"records":[{"account_id":"openai_compatible","protocol":"openai-completions","base_url":"https://api.deepseek.com","model":"deepseek-flash","fetched_at":"2026-11-21T14:11:35.007082Z","checked_at":"2026-11-21","source_ref":"https://api.deepseek.com/models","limits":{"context_window":{"va
+generation.openai_compatible = {"baseUrl":"https://api.deepseek.com","model":"deepseek-flash"}
+generation.providers = {"version":1,"accounts":[{"id":"openai_compatible","label":"DeepSeek","preset_id":"deepseek","protocol":"openai-completions","base_url":"https://api.deepseek.com","model":"deepseek-flash","context_tokens":16000,"requires_api_key":true}],"active_id":"openai_compatible"}
+--- basic front lengths ---
+n=361 median=73 p25=54 p75=87 <=75=56.5%
+--- nearest to 73 chars, without $ formulas ---
+LEN=73: В чём заключается специфика теплотехнического расчёта современных зданий?
+   BACK: В переходе от простого расчёта «по элементам» к комплексному расчёту энергоэффективности всего здания.
+LEN=73: Что служит потенциалом переноса водяного пара в ограждающих конструкциях?
+   BACK: Разность парциальных давлений водяного пара.
+LEN=72: Каким способом соединены электроприемники в исследуемой трехфазной цепи?
+   BACK: Звездой.
+LEN=72: Сколько векторных диаграмм строят по результатам измерений и вычислений?
+   BACK: Три.
+LEN=72: Чему равна активная мощность трёхфазной симметричной нагрузки в опыте 1?
+   BACK: 60,03 Вт.
+LEN=74: Кто, согласно норманнской теории, является основателем княжеской династии?
+   BACK: Рюрик, возглавивший варяжских правителей.
+--- last review_logs ---
+f98e3a91-c3a3-4443-ba71-431cb8ead0aa | c40dc374-14ee-458e-9482-e6b862c1effc | 1795460052733 | 1 | test | 0.0006944444444444445 | 7.053378449074074
+53c26eca-8bf2-4499-a952-ee50bc0a0e68 | c382267b-0739-45b7-b788-b330c5535db8 | 1795457678575 | 3 | classic | 0.006944444444444444 | 7.025916180555556
+921945d7-61c4-40f0-9d12-571600349085 | be9b2778-08b9-47b9-9afc-28a1a9b9d2cc | 1795457674083 | 3 | classic | 0.006944444444444444 | 7.0258761689814815
+94e41abe-7b8c-451d-80a9-8b519f21d37c | be7500c0-5ebc-4e77-a7c6-08423be571bf | 1795457669579 | 3 | classic | 0.006944444444444444 | 7.025832106481482
+4db0fa2d-0bb1-406f-9a6a-a8a7f92a85d4 | bbaca16f-a3b0-43af-a21c-c821b7e72e75 | 1795457665033 | 3 | classic | 0.006944444444444444 | 7.025794074074074
+d018c7c1-eb76-4851-9521-8395320c231b | 9f53f98a-9db7-4ce9-8a1d-484737597c4a | 1795457445899 | 3 | classic | 0.006944444444444444 | 7.023280462962963
+36606bbc-12bd-4b01-ac3e-b02f686decd1 | 9ca533ec-611b-4887-b3fc-415136836033 | 1795457417250 | 3 | classic | 0.006944444444444444 | 7.022970138888889
+b12e8dc0-9286-4124-b735-e4d5198c880e | 9d9a644f-91a5-4787-bfcc-932849bad8d9 | 1795455167259 | 3 | test | 0.006944444444444444 | 6.996917372685185

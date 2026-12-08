@@ -19,7 +19,7 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:cardflow/domain/generation/matrix_comparison.dart';
+import 'package:tezo/domain/generation/matrix_comparison.dart';
 
 /// Заказы решающих ячеек среза 15 (те же, что мерил стенд).
 const List<int> kDecisiveSizes = <int>[80, 150, 300];

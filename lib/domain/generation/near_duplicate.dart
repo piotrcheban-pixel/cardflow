@@ -10,7 +10,7 @@
 /// (10 почти-дублей находятся, 10 разных карточек одной темы — нет).
 library;
 
-import 'package:cardflow/domain/generation/text/normalize.dart';
+import 'package:tezo/domain/generation/text/normalize.dart';
 
 /// Максимальное расстояние Хэмминга, при котором карточки считаются дублем.
 const int kNearDuplicateHammingThreshold = 3;

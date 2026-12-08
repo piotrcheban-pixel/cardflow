@@ -8,14 +8,14 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/db/epoch.dart';
-import 'package:cardflow/data/transfer/media_store.dart';
-import 'package:cardflow/domain/decks/deck.dart';
-import 'package:cardflow/domain/decks/deck_query.dart';
-import 'package:cardflow/domain/decks/deck_repository.dart';
-import 'package:cardflow/domain/decks/deck_summary.dart';
-import 'package:cardflow/domain/text/normalization.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/db/epoch.dart';
+import 'package:tezo/data/transfer/media_store.dart';
+import 'package:tezo/domain/decks/deck.dart';
+import 'package:tezo/domain/decks/deck_query.dart';
+import 'package:tezo/domain/decks/deck_repository.dart';
+import 'package:tezo/domain/decks/deck_summary.dart';
+import 'package:tezo/domain/text/normalization.dart';
 
 /// Репозиторий колод поверх drift-БД.
 class DriftDeckRepository implements DeckRepository {

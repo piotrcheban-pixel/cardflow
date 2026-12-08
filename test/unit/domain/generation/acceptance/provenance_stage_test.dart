@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/acceptance/pipeline.dart';
-import 'package:cardflow/domain/generation/acceptance/provenance_stage.dart';
-import 'package:cardflow/domain/generation/card_reason_code.dart';
+import 'package:tezo/domain/generation/acceptance/pipeline.dart';
+import 'package:tezo/domain/generation/acceptance/provenance_stage.dart';
+import 'package:tezo/domain/generation/card_reason_code.dart';
 
 /// P5, п. 4: происхождение карточки определяет приложение.
 ///

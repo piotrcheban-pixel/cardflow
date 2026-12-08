@@ -94,7 +94,7 @@ enum RatingRole {
   easy,
 }
 
-/// Дизайн-токены CardFlow (ADR-038).
+/// Дизайн-токены TEZO (ADR-038).
 ///
 /// Единственное место в `lib/ui/`, где живут «сырые» цвета, радиусы, отступы и
 /// тени визуальной системы. Значения перенесены из эталонного макета
@@ -140,7 +140,7 @@ abstract final class AppColors {
   static const Color lightErrorContainer = Color(0xFFF9DEDC);
   static const Color lightOnErrorContainer = Color(0xFF410E0B);
 
-  static const Color lightSurface = Color(0xFFF6F7F9);
+  static const Color lightSurface = Color(0xFFFFFFFF);
   static const Color lightOnSurface = Color(0xFF14181F);
   static const Color lightOnSurfaceVariant = Color(0xFF4A5260);
   static const Color lightSurfaceDim = Color(0xFFD9DDE3);
@@ -437,6 +437,81 @@ abstract final class AppColors {
       scheme.brightness == Brightness.dark
       ? const Color(0xFFFFCDD2)
       : const Color(0xFFB71C1C);
+
+  // --- Главная страница «Мои колоды» (REDESIGN-04, ADR-077) ----------------
+  //
+  // Утверждённый макет Deck First (`Redesign/screens/decks/FINAL_DESIGN.md` §3).
+  // Палитра **локальная для главной страницы** (решение Q1): глобальные
+  // `lightSurface`/`lightPrimary` не меняются, чтобы редизайн не затронул
+  // остальные экраны. Тёмная пара — производная, эталоном не проектировалась;
+  // контраст проверен `test/guards/decks_contrast_test.dart`.
+
+  static bool _isDark(ColorScheme scheme) =>
+      scheme.brightness == Brightness.dark;
+
+  /// Фон страницы «Мои колоды»: чистый белый / почти чёрный.
+  static Color deckCanvas(ColorScheme scheme) =>
+      _isDark(scheme) ? const Color(0xFF0B0E13) : const Color(0xFFFFFFFF);
+
+  /// Поверхность карточки колоды и поля поиска.
+  static Color deckSurface(ColorScheme scheme) =>
+      _isDark(scheme) ? const Color(0xFF151A22) : const Color(0xFFFFFFFF);
+
+  /// Основной акцент страницы (`#315DEB`).
+  static Color deckPrimary(ColorScheme scheme) =>
+      _isDark(scheme) ? const Color(0xFF7FA5FF) : const Color(0xFF315DEB);
+
+  /// Текст/иконки на основном акценте.
+  static Color deckOnPrimary(ColorScheme scheme) =>
+      _isDark(scheme) ? const Color(0xFF06143A) : const Color(0xFFFFFFFF);
+
+  /// Слабый тинт акцента: невыбранные чипы, информационная плашка.
+  static Color deckPrimaryTint(ColorScheme scheme) =>
+      _isDark(scheme) ? const Color(0xFF1B2438) : const Color(0xFFF1F4FE);
+
+  /// Нажатие tinted-элемента (чип).
+  static Color deckPrimaryTintPressed(ColorScheme scheme) =>
+      _isDark(scheme) ? const Color(0xFF24304A) : const Color(0xFFE4E9FD);
+
+  /// Фон недоступного основного действия (эталон `#C7D3F8`).
+  static Color deckPrimaryDisabled(ColorScheme scheme) =>
+      _isDark(scheme) ? const Color(0xFF2C3A5E) : const Color(0xFFC7D3F8);
+
+  /// Мятная поверхность монограммы и круга пустого состояния.
+  static Color deckMintSurface(ColorScheme scheme) =>
+      _isDark(scheme) ? const Color(0xFF123A31) : const Color(0xFFE7F7F0);
+
+  /// Мятный текст/иконка (`#0C7057` — AA на мяте и белом).
+  static Color deckMintText(ColorScheme scheme) =>
+      _isDark(scheme) ? const Color(0xFF7FE3C4) : const Color(0xFF0C7057);
+
+  /// Заливка полосы прогресса (`#0F8A6B`).
+  static Color deckMintFill(ColorScheme scheme) =>
+      _isDark(scheme) ? const Color(0xFF5CD3BC) : const Color(0xFF0F8A6B);
+
+  /// Трек полосы прогресса: нейтральный серый без тёплого оттенка.
+  static Color deckTrack(ColorScheme scheme) =>
+      _isDark(scheme) ? const Color(0xFF2A2D33) : const Color(0xFFE7E9EE);
+
+  /// Разделитель счётчиков внутри карточки.
+  static Color deckCardDivider(ColorScheme scheme) =>
+      _isDark(scheme) ? const Color(0xFF2A2D33) : const Color(0xFFEDEFF3);
+
+  /// Разделитель строки статистики (`#E4E5EB`).
+  static Color deckRowDivider(ColorScheme scheme) =>
+      _isDark(scheme) ? const Color(0xFF2A3140) : const Color(0xFFE4E5EB);
+
+  /// Основной текст страницы (`#252A35`).
+  static Color deckTextPrimary(ColorScheme scheme) =>
+      _isDark(scheme) ? const Color(0xFFE7EAF0) : const Color(0xFF252A35);
+
+  /// Вторичный текст страницы (`#646B78`, AA на фоне и карточке).
+  static Color deckTextSecondary(ColorScheme scheme) =>
+      _isDark(scheme) ? const Color(0xFFB9C0CC) : const Color(0xFF646B78);
+
+  /// Оверлей нажатия карточки (затемнение 2 %).
+  static Color deckCardPressed(ColorScheme scheme) =>
+      _isDark(scheme) ? const Color(0xFF1B2028) : const Color(0xFFF4F6F9);
 }
 
 /// Скругления системы.
@@ -452,6 +527,9 @@ abstract final class AppRadii {
 
   /// Поля ввода и вложенные панели.
   static const double input = 12;
+
+  /// Монограмма колоды на главной (48 × 48): 14 из утверждённого макета.
+  static const double monogram = 14;
 
   /// Карточки и панели.
   static const double card = 16;
@@ -574,6 +652,30 @@ abstract final class AppSizes {
     // сохраняет поля по краям (воздух) и не превращается в «резинку».
     return (available * 0.9).clamp(contentMaxWidth, 2600.0);
   }
+
+  /// Ширина контентной области главной «Мои колоды» (REDESIGN-26).
+  ///
+  /// В отличие от [pageWidth] не оставляет «воздух» 10 % и не привязана к
+  /// минимуму 1280: сетка колод считает колонки по фактически доступной ширине.
+  /// Учитываются постоянная боковая панель или рейка, поля страницы 20/24 и
+  /// предел 1680 px (на 2560 карточки не растягиваются на весь монитор).
+  static double libraryContentWidth(BuildContext context) {
+    final double window = MediaQuery.sizeOf(context).width;
+    if (window <= 0 || !window.isFinite) return 320;
+    final double sidebar = window >= sidebarBreakpoint
+        ? sidebarWidthFor(context)
+        : 0;
+    final double rail = window >= railBreakpoint && window < sidebarBreakpoint
+        ? navRailWidth * AppAdaptive.factorForContext(context).clamp(1.0, 1.3)
+        : 0;
+    final double horizontal = libraryHorizontalPadding(window);
+    final double available = window - sidebar - rail - horizontal * 2;
+    return available.clamp(0, 1680.0);
+  }
+
+  /// Поля контента главной: 20 px на телефоне, 24 px на desktop.
+  static double libraryHorizontalPadding(double windowWidth) =>
+      windowWidth >= sidebarBreakpoint ? AppSpacing.xl : AppSpacing.lg;
 
   /// Горизонтальные поля страницы: 24 на десктопе, 16 на узком.
   static double _horizontalPagePadding(double windowWidth) =>
@@ -702,6 +804,12 @@ abstract final class AppSizes {
   /// Минимальная высота интерактивной строки (доступность).
   static const double minTouchTarget = 44;
 
+  /// Внутренний отступ карточки колоды на главной (18 из макета).
+  static const double deckCardPadding = 18;
+
+  /// Сторона монограммы колоды на витрине главной.
+  static const double deckMonogramSize = 48;
+
   /// Высота полосы прогресса.
   static const double progressHeight = 6;
 
@@ -716,6 +824,16 @@ abstract final class AppSizes {
   /// Аудит 1.0 (находка N6): на 640–1024 px постоянная панель не помещается,
   /// но и прятать разделы в бургер нельзя — путь до них становится длиннее.
   static const double navRailWidth = 72;
+
+  /// Ширина раскрытой рейки навигации (иконка + подпись раздела).
+  ///
+  /// CF-19 (REDESIGN-17): на планшете hover нет, поэтому подписи обязаны
+  /// появляться по явной кнопке. Раскрытая рейка остаётся частью `Row` —
+  /// контент занимает остаток ширины, перекрытия нет.
+  static const double navRailExpandedWidth = 208;
+
+  /// Предел раскрытой рейки с адаптивным множителем (4K: 208 → до 264).
+  static const double navRailExpandedMaxWidth = 264;
 
   /// Ширина, начиная с которой навигация — компактная рейка, а не `Drawer`.
   static const double railBreakpoint = 640;

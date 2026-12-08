@@ -3,7 +3,7 @@
 /// Домен не зависит от БД: реализация — `lib/data/generation/`.
 library;
 
-import 'package:cardflow/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
 
 /// Результат импорта карточек.
 class GenerationImportResult {

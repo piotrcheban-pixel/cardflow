@@ -7,8 +7,8 @@
 /// `https`, userinfo/query/fragment запрещены: ключ передаётся только заголовком.
 library;
 
-import 'package:cardflow/api/providers/openai_compatible_endpoint.dart';
-import 'package:cardflow/domain/generation/provider_protocol.dart';
+import 'package:tezo/api/providers/openai_compatible_endpoint.dart';
+import 'package:tezo/domain/generation/provider_protocol.dart';
 
 /// Причина, по которой базовый адрес не принят.
 enum ProviderEndpointError {

@@ -6,10 +6,10 @@
 // версионированный, разбор строгий.
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/card_reason_code.dart';
-import 'package:cardflow/domain/generation/coverage/coverage_element.dart';
-import 'package:cardflow/domain/generation/coverage/coverage_state.dart';
-import 'package:cardflow/domain/generation/persistence/coverage_state_json.dart';
+import 'package:tezo/domain/generation/card_reason_code.dart';
+import 'package:tezo/domain/generation/coverage/coverage_element.dart';
+import 'package:tezo/domain/generation/coverage/coverage_state.dart';
+import 'package:tezo/domain/generation/persistence/coverage_state_json.dart';
 
 List<CoverageElement> sampleElements() => <CoverageElement>[
   const CoverageElement(

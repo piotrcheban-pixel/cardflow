@@ -1,7 +1,8 @@
 /// Результат цикла раундов P4.
 library;
 
-import 'package:cardflow/domain/generation/card_reason_code.dart';
+import 'package:tezo/domain/generation/card_reason_code.dart';
+import 'package:tezo/domain/generation/shortfall_reason.dart';
 
 /// Причина остановки цикла.
 enum RoundStopReason {
@@ -10,6 +11,11 @@ enum RoundStopReason {
 
   /// Достигнут предел внешних раундов.
   maxRounds,
+
+  /// Волна не дала ни принятых карточек, ни нового материала для запроса:
+  /// повторять тот же запрос бессмысленно (GH-02). Причина недобора —
+  /// отказы приёмки/исчерпание, а не «дошли до предела волн».
+  noProgress,
 
   /// Все активные юниты исчерпаны.
   exhaustedMaterial,
@@ -101,8 +107,15 @@ final class GenerationRoundResult {
     this.repairCards = 0,
     this.repairAccepted = 0,
     this.repairDropped = 0,
+    this.truncatedChunks = 0,
+    this.salvagedCards = 0,
+    Map<ShortfallReason, int> modelShortfallReasons =
+        const <ShortfallReason, int>{},
   }) : rejectedByReason = Map<CardReasonCode, int>.unmodifiable(
          rejectedByReason,
+       ),
+       modelShortfallReasons = Map<ShortfallReason, int>.unmodifiable(
+         modelShortfallReasons,
        ),
        exhaustedUnits = List<String>.unmodifiable(exhaustedUnits),
        stretchUnits = List<String>.unmodifiable(stretchUnits),
@@ -208,4 +221,13 @@ final class GenerationRoundResult {
 
   /// Карточек, отброшенных после починки (повторный fix/drop/нет ответа).
   final int repairDropped;
+
+  /// Сколько ответов модели оборвано по лимиту вывода (GH-02).
+  final int truncatedChunks;
+
+  /// Сколько карточек спасено из оборванных ответов (GH-02).
+  final int salvagedCards;
+
+  /// Причины недобора, которые сообщила модель (fewFacts/duplicates/outOfScope).
+  final Map<ShortfallReason, int> modelShortfallReasons;
 }

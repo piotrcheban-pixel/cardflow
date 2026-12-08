@@ -18,7 +18,7 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:cardflow/domain/generation/matrix_comparison.dart';
+import 'package:tezo/domain/generation/matrix_comparison.dart';
 
 /// Заказы решающих ячеек среза 16.
 const List<int> kSizes = <int>[80, 150, 300];

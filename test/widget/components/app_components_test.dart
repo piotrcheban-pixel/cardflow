@@ -2,9 +2,9 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/ui/components/app_dialogs.dart';
-import 'package:cardflow/ui/components/app_layout.dart';
-import 'package:cardflow/ui/components/app_surfaces.dart';
+import 'package:tezo/ui/components/app_dialogs.dart';
+import 'package:tezo/ui/components/app_layout.dart';
+import 'package:tezo/ui/components/app_surfaces.dart';
 
 import '../../helpers/pump_app.dart';
 

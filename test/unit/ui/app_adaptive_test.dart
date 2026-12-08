@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/ui/theme/app_tokens.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
 
 /// Адаптивная ступень типографики (аудит v4, V8).
 ///

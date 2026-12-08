@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/cards/cloze_markup.dart';
+import 'package:tezo/domain/cards/cloze_markup.dart';
 
 void main() {
   test('текст и несколько пропусков разбираются по порядку', () {

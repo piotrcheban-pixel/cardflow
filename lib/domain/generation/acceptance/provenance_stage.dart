@@ -15,9 +15,9 @@
 ///   и счётчик [crossUnitLeak] (прямое доказательство утечки охвата).
 library;
 
-import 'package:cardflow/domain/generation/acceptance/pipeline.dart';
-import 'package:cardflow/domain/generation/card_reason_code.dart';
-import 'package:cardflow/domain/generation/text/normalize.dart';
+import 'package:tezo/domain/generation/acceptance/pipeline.dart';
+import 'package:tezo/domain/generation/card_reason_code.dart';
+import 'package:tezo/domain/generation/text/normalize.dart';
 
 /// Минимальная длина цитаты (после нормализации), проверяемой подстрокой.
 ///

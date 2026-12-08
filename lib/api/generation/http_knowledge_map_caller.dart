@@ -20,22 +20,22 @@
 /// Understanding, который знает блоки раздела.
 library;
 
-import 'package:cardflow/api/generation/cards_batch_engine.dart';
-import 'package:cardflow/api/generation/knowledge_map_caller.dart';
-import 'package:cardflow/api/generation/provider_result.dart';
-import 'package:cardflow/api/generation/provider_schema.dart';
-import 'package:cardflow/api/http/generation_http_client.dart';
-import 'package:cardflow/api/http/retry_policy.dart';
-import 'package:cardflow/api/prompts/understanding_prompt.dart';
-import 'package:cardflow/api/providers/generation_adapters.dart';
-import 'package:cardflow/api/providers/generation_provider_adapter.dart';
-import 'package:cardflow/domain/generation/api_key_store.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_provider.dart';
-import 'package:cardflow/domain/generation/knowledge_map.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/provider_protocol.dart';
-import 'package:cardflow/domain/generation/schema_compat_profile.dart';
+import 'package:tezo/api/generation/cards_batch_engine.dart';
+import 'package:tezo/api/generation/knowledge_map_caller.dart';
+import 'package:tezo/api/generation/provider_result.dart';
+import 'package:tezo/api/generation/provider_schema.dart';
+import 'package:tezo/api/http/generation_http_client.dart';
+import 'package:tezo/api/http/retry_policy.dart';
+import 'package:tezo/api/prompts/understanding_prompt.dart';
+import 'package:tezo/api/providers/generation_adapters.dart';
+import 'package:tezo/api/providers/generation_provider_adapter.dart';
+import 'package:tezo/domain/generation/api_key_store.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_provider.dart';
+import 'package:tezo/domain/generation/knowledge_map.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/provider_protocol.dart';
+import 'package:tezo/domain/generation/schema_compat_profile.dart';
 
 /// Схема ответа карты знаний под протокол аккаунта.
 ///

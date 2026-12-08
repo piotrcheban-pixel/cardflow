@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/image_query_normalizer.dart';
-import 'package:cardflow/domain/generation/card_image_kind.dart';
+import 'package:tezo/api/generation/image_query_normalizer.dart';
+import 'package:tezo/domain/generation/card_image_kind.dart';
 
 /// Нормализация `image`/`image_query` ответа модели (7.14).
 void main() {

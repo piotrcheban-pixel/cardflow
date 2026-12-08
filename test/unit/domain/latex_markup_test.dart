@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/cards/latex_markup.dart';
+import 'package:tezo/domain/cards/latex_markup.dart';
 
 void main() {
   test('inline и display формулы разбираются с сохранением текста', () {

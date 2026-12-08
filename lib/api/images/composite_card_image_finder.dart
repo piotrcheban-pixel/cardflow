@@ -9,9 +9,9 @@
 /// проверок: он пробрасывает запрос, запасной запрос и вид иллюстрации.
 library;
 
-import 'package:cardflow/domain/generation/card_image_finder.dart';
-import 'package:cardflow/domain/generation/card_image_kind.dart';
-import 'package:cardflow/domain/generation/generated_card_image.dart';
+import 'package:tezo/domain/generation/card_image_finder.dart';
+import 'package:tezo/domain/generation/card_image_kind.dart';
+import 'package:tezo/domain/generation/generated_card_image.dart';
 
 /// Пробует источники иллюстраций по порядку.
 class CompositeCardImageFinder implements CardImageFinder {

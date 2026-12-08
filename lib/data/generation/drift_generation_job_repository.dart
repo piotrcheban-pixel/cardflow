@@ -5,11 +5,11 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/db/epoch.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_failure_reason.dart';
-import 'package:cardflow/domain/generation/generation_job.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/db/epoch.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_failure_reason.dart';
+import 'package:tezo/domain/generation/generation_job.dart';
 
 /// Хранилище заданий поверх drift-БД.
 ///

@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/generation_plan_builder.dart';
-import 'package:cardflow/domain/generation/content_unit.dart';
-import 'package:cardflow/domain/generation/generation_chunk_planner.dart';
-import 'package:cardflow/domain/generation/generation_plan.dart';
-import 'package:cardflow/domain/generation/model_capabilities.dart';
-import 'package:cardflow/domain/generation/prompt_only_request.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
+import 'package:tezo/api/generation/generation_plan_builder.dart';
+import 'package:tezo/domain/generation/content_unit.dart';
+import 'package:tezo/domain/generation/generation_chunk_planner.dart';
+import 'package:tezo/domain/generation/generation_plan.dart';
+import 'package:tezo/domain/generation/model_capabilities.dart';
+import 'package:tezo/domain/generation/prompt_only_request.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
 
 /// TASK 03, раздел 7: распределение карточек 1…1000 (prompt-only и материалы).
 void main() {

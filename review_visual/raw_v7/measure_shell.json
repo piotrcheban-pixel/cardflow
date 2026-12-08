@@ -1,0 +1,68 @@
+[
+ {
+  "file": "2k_decks.png",
+  "viewport": "2560x1410",
+  "pane": "2200x1326",
+  "content_bbox": "1860x1269",
+  "used_pane_width_pct": 84.5,
+  "used_pane_height_pct": 95.7,
+  "left_margin_px": 176,
+  "right_margin_px": 165,
+  "bottom_margin_px": 11
+ },
+ {
+  "file": "2k_statistics.png",
+  "viewport": "2560x1410",
+  "pane": "2200x1326",
+  "content_bbox": "1848x1266",
+  "used_pane_width_pct": 84.0,
+  "used_pane_height_pct": 95.5,
+  "left_margin_px": 176,
+  "right_margin_px": 177,
+  "bottom_margin_px": 18
+ },
+ {
+  "file": "2k_settings.png",
+  "viewport": "2560x1410",
+  "pane": "2200x1326",
+  "content_bbox": "1848x1261",
+  "used_pane_width_pct": 84.0,
+  "used_pane_height_pct": 95.1,
+  "left_margin_px": 176,
+  "right_margin_px": 177,
+  "bottom_margin_px": 23
+ },
+ {
+  "file": "2k_constructor.png",
+  "viewport": "2560x1410",
+  "pane": "2200x1326",
+  "content_bbox": "1655x1298",
+  "used_pane_width_pct": 75.2,
+  "used_pane_height_pct": 97.9,
+  "left_margin_px": 104,
+  "right_margin_px": 442,
+  "bottom_margin_px": 19
+ },
+ {
+  "file": "2k_generation.png",
+  "viewport": "2560x1410",
+  "pane": "2200x1326",
+  "content_bbox": "1344x1292",
+  "used_pane_width_pct": 61.1,
+  "used_pane_height_pct": 97.4,
+  "left_margin_px": 248,
+  "right_margin_px": 609,
+  "bottom_margin_px": 25
+ },
+ {
+  "file": "2k_deck_eltech.png",
+  "viewport": "2560x1410",
+  "pane": "2200x1326",
+  "content_bbox": "1656x1316",
+  "used_pane_width_pct": 75.3,
+  "used_pane_height_pct": 99.2,
+  "left_margin_px": 80,
+  "right_margin_px": 465,
+  "bottom_margin_px": 1
+ }
+]

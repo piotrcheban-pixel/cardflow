@@ -20,7 +20,7 @@ SPEC 0.4 п.4 фиксирует: `.zip`-экспорт — **публичный
 Формат **версии 1** (каноническое описание — `docs/archive-format.md`):
 
 - zip-записи: `meta.json`, `cards.json`, `media/<media_id>` (без расширения; MIME — в `cards.json`);
-- `meta.json`: `format_version: 1` (int), `app: "CardFlow"`, `exported_at` (ISO-8601 UTC), `deck{id, name, settings, created_at, updated_at, archived_at}` (timestamps — epoch ms), `cards_count`, `media_count`;
+- `meta.json`: `format_version: 1` (int), `app: "TEZO"` (при импорте принимается и историческое `"CardFlow"`), `exported_at` (ISO-8601 UTC), `deck{id, name, settings, created_at, updated_at, archived_at}` (timestamps — epoch ms), `cards_count`, `media_count`;
 - `cards.json`: массив `cards` со всеми полями таблицы `cards` (SPEC A5): `id, deck_id, front, back, hint, card_type, tags[], media[{id,card_id,path,mime_type}], latex, occlusion, source_doc_id, source_excerpt, state, fsrs, due, suspended, buried_until, flagged, sibling_id, content_hash, created_at, updated_at`; timestamps — epoch ms, nullable — JSON `null`;
 - `review_logs`/`practice_logs`/`generation_jobs`/`app_settings` **не входят** в v1 (их нет в контракте SPEC 0.4 п.4); добавление — только в v2+ с повышением `format_version` и ADR.
 
@@ -33,7 +33,7 @@ SPEC 0.4 п.4 фиксирует: `.zip`-экспорт — **публичный
 5. Импорт — **одна транзакция**: колода + карточки + медиа-строки; при ошибке откат, файлы медиа удаляются (best effort).
 6. Предпросмотр (`previewImport`) не пишет в БД; показывает имя колоды, число карточек/медиа и число дубликатов.
 7. Отмена выбора файла/сохранения — тихий no-op (не ошибка).
-8. Имя файла экспорта предлагается как `<имя колоды>.zip`: недопустимые для ФС символы (`\ / : * ? " < > |` и управляющие) заменяются пробелом, пробельные последовательности схлопываются, имя обрезается до 80 символов; пустое/непригодное имя заменяется запасным из ARB, а если и оно непригодно — `cardflow.zip` (реализация: `lib/ui/decks/deck_archive_file_name.dart`).
+8. Имя файла экспорта предлагается как `<имя колоды>.zip`: недопустимые для ФС символы (`\ / : * ? " < > |` и управляющие) заменяются пробелом, пробельные последовательности схлопываются, имя обрезается до 80 символов; пустое/непригодное имя заменяется запасным из ARB, а если и оно непригодно — `tezo.zip` (реализация: `lib/ui/decks/deck_archive_file_name.dart`).
 9. **Сохранение файла на платформах:** контракт `FileGateway.saveZipFile({suggestedFileName, bytes})` объединяет выбор места и запись, потому что `file_picker 13.3.3` на мобильных платформах сам записывает байты и возвращает `content://`-URI, с которым `dart:io` не работает; на desktop плагин возвращает путь к файлу, и реализация дописывает байты через `dart:io`. `false` от шлюза = пользователь отменил (тихий no-op).
 10. Пустые directory-записи вида `media/` (0 байт, имя оканчивается на `/`) допускаются и игнорируются — так могут вести себя сторонние архиваторы; любые другие неизвестные записи → `invalidEntryName`.
 
@@ -68,3 +68,11 @@ SPEC 0.4 п.4 фиксирует: `.zip`-экспорт — **публичный
 3. **`content_hash` не доверяем архиву:** при импорте хеш **пересчитывается** по `front`/`back` (SPEC A5) и используется и для дедупликации, и для записи в БД; подменённое значение из `cards.json` игнорируется.
 4. **Имя колоды:** `deck.name` после trim не пустое, иначе `invalidMeta`; пользовательский override имени также trim-ится (пустой = нет override).
 5. **Удаление колоды:** строки `media` её карточек и файлы медиа-хранилища удаляются вместе с колодой (best-effort для файлов) в `DriftDeckRepository.deleteDeck`; orphans не остаются.
+
+## Addendum (ребрендинг TEZO, 2026-12-07)
+
+Ребрендинг CardFlow → TEZO не меняет структуру формата: `format_version` остаётся 1.
+
+- экспорт пишет `meta.app = "TEZO"`;
+- импорт принимает и `"TEZO"`, и историческое `"CardFlow"` — архивы, созданные до ребрендинга, открываются без ручной правки;
+- запасное имя файла экспорта — `tezo.zip` (ADR-083).

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/image_relevance.dart';
+import 'package:tezo/domain/generation/image_relevance.dart';
 
 /// Аудит 2.0 (P1-04): автопоиск прикреплял нерелевантные изображения.
 ///

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/review/review_queue.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/review/review_queue.dart';
 
 /// Красная фаза итерации 2: состав и порядок очереди классической сессии
 /// (SPEC A7.2, ADR-008).

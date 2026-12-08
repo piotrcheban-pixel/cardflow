@@ -1,0 +1,20 @@
+('771a1b86-3828-40b9-92d5-7ac04514392c', '5e9990de-0456-41b5-a8a9-b7d51637b235', 'media/771a1b86-3828-40b9-92d5-7ac04514392c.png', 'image/png', 2283004)
+   exists False
+('55729280-3e17-4df2-8ba8-d05550a13f4e', 'e0c3aceb-1ace-45c1-af7c-00688b90d1ff', 'media/55729280-3e17-4df2-8ba8-d05550a13f4e.png', 'image/png', 1570487)
+   exists False
+('312440bd-a839-4d18-9ce8-f1b3bcbc5813', '3fbf55bf-33c5-4a6d-8beb-671d8f8f0ad5', 'media/312440bd-a839-4d18-9ce8-f1b3bcbc5813.png', 'image/png', 1569649)
+   exists False
+('7cc13b90-a4b0-4375-87e6-3a592b0d0549', '1f2e4ad7-c365-44af-b544-930d5f5359f7', 'media/7cc13b90-a4b0-4375-87e6-3a592b0d0549.png', 'image/png', 1569649)
+   exists False
+('5bb39cc2-ba9f-4008-bd32-204e1a97f2cc', '83efda30-2b50-4869-a576-7664152d3c2a', 'media/5bb39cc2-ba9f-4008-bd32-204e1a97f2cc.png', 'image/png', 1569649)
+   exists False
+('e4a0885d-6bec-44e1-b861-c3fc9a06f728', 'fe2066e0-4fc0-4254-8199-055e55220486', 'media/e4a0885d-6bec-44e1-b861-c3fc9a06f728.png', 'image/png', 1568249)
+   exists False
+--- app dirs ---
+C:\Users\piotr\AppData\Roaming\ru.example\cardflow True
+    C:\Users\piotr\AppData\Roaming\ru.example\cardflow 1 files ['cardflow']
+    C:\Users\piotr\AppData\Roaming\ru.example\cardflow\cardflow 1 files ['media']
+    C:\Users\piotr\AppData\Roaming\ru.example\cardflow\cardflow\media 311 files []
+C:\Users\piotr\AppData\Local\ru.example\cardflow False
+C:\Users\piotr/Documents True
+    C:\Users\piotr/Documents 1 files ['Мои видеозаписи', 'мои рисунки', 'Моя музыка']

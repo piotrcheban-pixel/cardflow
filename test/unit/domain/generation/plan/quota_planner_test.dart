@@ -2,8 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/plan/quota_planner.dart';
-import 'package:cardflow/domain/generation/plan/unit.dart';
+import 'package:tezo/domain/generation/plan/quota_planner.dart';
+import 'package:tezo/domain/generation/plan/unit.dart';
 
 /// P2: планировщик квот без скрытого предела ёмкости.
 void main() {
@@ -77,6 +77,21 @@ void main() {
     expect(plan.entries.every((GenerationQuota q) => q.target == 1), isTrue);
     expect(plan.stretchCount, 0);
     expect(plan.totalTarget, 7);
+  });
+
+  test('заголовок без содержания (< 40 символов) не получает квоту', () {
+    final QuotaPlan plan = planOf(
+      planQuotas(
+        units: <Unit>[
+          unitOf(id: 'heading', chars: 6),
+          unitOf(id: 'body', chars: 4000),
+        ],
+        requestedCards: 5,
+      ),
+    );
+    expect(plan.forUnit('heading')!.target, 0);
+    expect(plan.forUnit('body')!.target, 5);
+    expect(plan.totalTarget, 5);
   });
 
   test('N=50, K=3, ΣcapEstimate=40: Σq=50, stretch=10, отказа нет', () {

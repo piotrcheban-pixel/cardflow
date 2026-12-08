@@ -1,10 +1,11 @@
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/decks/deck_summary.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/components/app_surfaces.dart';
-import 'package:cardflow/ui/decks/deck_screen.dart';
-import 'package:cardflow/ui/components/app_filter_chip.dart';
-import 'package:cardflow/ui/decks/decks_screen.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/decks/deck_summary.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/components/app_dialogs.dart';
+import 'package:tezo/ui/components/app_surfaces.dart';
+import 'package:tezo/ui/decks/deck_screen.dart';
+import 'package:tezo/ui/components/app_filter_chip.dart';
+import 'package:tezo/ui/decks/decks_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
@@ -73,7 +74,7 @@ void main() {
       expect(find.byType(AppSkeleton), findsWidgets);
       expect(find.text(l10n.decksTitle), findsOneWidget);
       expect(find.text(l10n.decksErrorTitle), findsNothing);
-      expect(find.text(l10n.decksWelcomeTitle), findsNothing);
+      expect(find.text(l10n.decksEmptyTitle), findsNothing);
     });
 
     testWidgets('empty: пустое состояние с кнопкой создания', (
@@ -85,24 +86,31 @@ void main() {
       await tester.pumpAndSettle();
 
       final AppLocalizations l10n = l10nOf(tester);
-      // Аудит 2.0 (P2-01): первый запуск — приветствие с путями к первой
-      // колоде (создать / импортировать / сгенерировать), а не пустая панель.
-      expect(find.text(l10n.decksWelcomeTitle), findsOneWidget);
-      expect(find.text(l10n.decksWelcomeMessage), findsOneWidget);
+      // REDESIGN-04: пустое состояние — заголовок из ARB без бренда; основная
+      // кнопка «Создать колоду» (Q3), плюс генерация и импорт.
+      expect(find.text(l10n.decksEmptyTitle), findsOneWidget);
+      expect(find.text(l10n.decksEmptyMessage), findsOneWidget);
       expect(find.text(l10n.decksWelcomeAiNote), findsOneWidget);
       expect(
-        find.widgetWithText(FilledButton, l10n.decksCreateButton),
+        find.widgetWithText(FilledButton, l10n.decksCreateDeckAction),
         findsOneWidget,
       );
       expect(
         find.byKey(const ValueKey<String>('decks-empty-create')),
         findsOneWidget,
       );
-      // Аудит 2.0 (P2-01/P2-05): «Новая колода» в шапке есть всегда —
-      // путь к первой колоде не спрятан в пустое состояние.
+      expect(
+        find.byKey(const ValueKey<String>('decks-empty-generate')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('decks-empty-import')),
+        findsOneWidget,
+      );
+      // Q3: на пустой базе кнопка шапки скрыта — дубля действия нет.
       expect(
         find.byKey(const ValueKey<String>('decks-new-deck')),
-        findsOneWidget,
+        findsNothing,
       );
     });
 
@@ -178,17 +186,39 @@ void main() {
       );
       expect(find.text('Испанский'), findsOneWidget);
       expect(find.text('История'), findsOneWidget);
-      expect(find.text(l10n.deckCardCount(12)), findsOneWidget);
-      // Находка D18: у пустой колоды одно нейтральное сообщение вместо
-      // дубля «В колоде пока нет карточек» + «Нет карточек».
-      expect(find.text(l10n.deckCardsEmpty), findsOneWidget);
-      expect(find.text(l10n.deckCardCount(0)), findsNothing);
-      expect(find.text(l10n.deckDueCount(4)), findsOneWidget);
-      expect(
-        find.text(l10n.deckDueCount(0)),
-        findsNothing,
-        reason: 'Счётчик «к повторению» показывается только при наличии due',
+      // REDESIGN-04: карточка показывает три счётчика и прогресс вместо чипа
+      // статуса и строки «N карточек».
+      Finder inTile(String id, String text) => find.descendant(
+        of: find.byKey(ValueKey<String>('deck-tile-$id')),
+        matching: find.text(text),
       );
+      expect(inTile('deck-1', '4'), findsOneWidget, reason: 'к повторению');
+      expect(
+        inTile('deck-1', '9'),
+        findsOneWidget,
+        reason: '12 − 3 в процессе',
+      );
+      expect(inTile('deck-1', '3'), findsOneWidget, reason: 'новых');
+      expect(
+        inTile('deck-1', l10n.deckCounterDue.toUpperCase()),
+        findsOneWidget,
+      );
+      expect(
+        inTile('deck-1', l10n.deckCounterInProgress.toUpperCase()),
+        findsOneWidget,
+      );
+      expect(
+        inTile('deck-1', l10n.deckCounterNew.toUpperCase()),
+        findsOneWidget,
+      );
+      expect(inTile('deck-1', l10n.deckStudiedOfTotal(9, 12)), findsOneWidget);
+      expect(inTile('deck-1', l10n.decksProgressPercent(75)), findsOneWidget);
+      expect(inTile('deck-1', l10n.deckStudyAction), findsOneWidget);
+      // Находка D18: у пустой колоды одно нейтральное сообщение; действие —
+      // «Просмотр» (Q2: семантика не меняется).
+      expect(inTile('deck-2', l10n.deckCardsEmpty), findsOneWidget);
+      expect(inTile('deck-2', l10n.deckReviewAction), findsOneWidget);
+      expect(find.text(l10n.deckCardCount(12)), findsNothing);
     });
   });
 
@@ -226,27 +256,42 @@ void main() {
       expect(tileValue('decks-kpi-due', '4'), findsOneWidget);
       // Изучено = (12-3) + (8-1) = 16.
       expect(tileValue('decks-kpi-studied', '16'), findsOneWidget);
+      // Доп. требование REDESIGN-04: четвёртый KPI сохраняется.
       expect(tileValue('decks-kpi-decks', '2'), findsOneWidget);
     });
 
-    testWidgets('подзаголовок склоняет числа (1 колода / 1 карточка)', (
+    testWidgets('KPI «Колод» склоняется по числу, подзаголовка нет', (
       WidgetTester tester,
     ) async {
-      final FakeDeckRepository repository = FakeDeckRepository(
-        summaries: <DeckSummary>[
-          makeSummary(
-            id: 'deck-1',
-            name: 'Испанский',
-            totalCards: 1,
-            dueCards: 1,
+      // REDESIGN-04.1: количество колод показывает только KPI; подпись —
+      // штатная ICU-плюрализация ARB (`decksMetricDecksLabel`).
+      for (final int count in <int>[1, 2, 5]) {
+        final FakeDeckRepository repository = FakeDeckRepository(
+          summaries: <DeckSummary>[
+            for (int index = 0; index < count; index++)
+              makeSummary(id: 'deck-$index', name: 'Колода $index'),
+          ],
+        );
+        await pumpDecks(tester, repository: repository);
+        await tester.pumpAndSettle();
+        final AppLocalizations l10n = l10nOf(tester);
+
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey<String>('decks-kpi-decks')),
+            matching: find.text(
+              l10n.decksMetricDecksLabel(count).toUpperCase(),
+            ),
           ),
-        ],
-      );
-
-      await pumpDecks(tester, repository: repository);
-      await tester.pumpAndSettle();
-
-      expect(find.text('1 колода в работе'), findsOneWidget);
+          findsOneWidget,
+          reason: 'подпись KPI для $count колод',
+        );
+        expect(
+          find.text(l10n.decksSubtitleDecks(count)),
+          findsNothing,
+          reason: 'подзаголовок с количеством колод убран',
+        );
+      }
     });
 
     testWidgets('узкий экран 360×800: без переполнений, карточка читается', (
@@ -293,8 +338,7 @@ void main() {
       await tester.pumpAndSettle();
       final AppLocalizations l10n = l10nOf(tester);
 
-      await tester.tap(find.byTooltip(l10n.decksSearchTooltip));
-      await tester.pumpAndSettle();
+      // REDESIGN-04: поле поиска видно всегда (без иконки-переключателя).
       expect(find.byType(TextField), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), 'ежики');
@@ -452,7 +496,13 @@ void main() {
         reason: 'Пустое имя не должно создавать колоду',
       );
 
-      await tester.enterText(find.byType(TextField), '  Испанский  ');
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(AppDialog),
+          matching: find.byType(TextField),
+        ),
+        '  Испанский  ',
+      );
       await tester.tap(find.byKey(const ValueKey<String>('deck-name-submit')));
       await tester.pumpAndSettle();
 
@@ -556,7 +606,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(l10n.deckRenameDialogTitle), findsOneWidget);
 
-      await tester.enterText(find.byType(TextField), 'Испанский 2');
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(AppDialog),
+          matching: find.byType(TextField),
+        ),
+        'Испанский 2',
+      );
       await tester.tap(find.byKey(const ValueKey<String>('deck-name-submit')));
       await tester.pumpAndSettle();
 
@@ -592,8 +648,8 @@ void main() {
 
       expect(repository.deletedIds, <String>['deck-1']);
       expect(find.text('Испанский'), findsNothing);
-      // Аудит 2.0 (P2-01): пустая база — приветствие с путями к первой колоде.
-      expect(find.text(l10n.decksWelcomeTitle), findsOneWidget);
+      // Q3: после удаления база пуста — пустое состояние с «Создать колоду».
+      expect(find.text(l10n.decksEmptyTitle), findsOneWidget);
     });
 
     testWidgets('отмена удаления не трогает колоду', (

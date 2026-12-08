@@ -4,16 +4,16 @@ import 'package:drift/drift.dart';
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/db/epoch.dart';
-import 'package:cardflow/data/transfer/media_store.dart';
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/cards/card_media_json.dart';
-import 'package:cardflow/domain/cards/content_hash.dart';
-import 'package:cardflow/domain/scheduling/scheduling_card.dart';
-import 'package:cardflow/domain/transfer/archive_codec.dart';
-import 'package:cardflow/domain/transfer/deck_archive.dart';
-import 'package:cardflow/domain/transfer/deck_transfer_service.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/db/epoch.dart';
+import 'package:tezo/data/transfer/media_store.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/cards/card_media_json.dart';
+import 'package:tezo/domain/cards/content_hash.dart';
+import 'package:tezo/domain/scheduling/scheduling_card.dart';
+import 'package:tezo/domain/transfer/archive_codec.dart';
+import 'package:tezo/domain/transfer/deck_archive.dart';
+import 'package:tezo/domain/transfer/deck_transfer_service.dart';
 
 /// Сервис импорта/экспорта колод `.zip` поверх drift-БД (SPEC A6.9; ADR-006).
 ///

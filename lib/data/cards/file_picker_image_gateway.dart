@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 
-import 'package:cardflow/domain/cards/card_media.dart';
+import 'package:tezo/domain/cards/card_media.dart';
 
 /// Системный picker одного PNG/JPEG через `file_picker` (ADR-017).
 class FilePickerImageGateway implements CardImageGateway {

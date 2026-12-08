@@ -7,9 +7,9 @@
 //
 // Запуск (по умолчанию skip, обычный `flutter test` и CI остаются офлайновыми):
 //   $env:DEEPSEEK_API_KEY = ...
-//   $env:CARDFLOW_LIVE_TESTS = '1'
-//   $env:CARDFLOW_LIVE_MAX_COST_USD = '1.00'
-//   $env:CARDFLOW_LIVE_MAX_REQUESTS = '40'
+//   $env:TEZO_LIVE_TESTS = '1'
+//   $env:TEZO_LIVE_MAX_COST_USD = '1.00'
+//   $env:TEZO_LIVE_MAX_REQUESTS = '40'
 //   fvm flutter test --no-pub test/live/p_pipeline_live_test.dart
 library;
 
@@ -19,41 +19,41 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/card_generation_service.dart';
-import 'package:cardflow/api/generation/generation_diagnostics.dart';
-import 'package:cardflow/api/generation/generation_p_path.dart';
-import 'package:cardflow/api/generation/generation_runner.dart';
-import 'package:cardflow/api/generation/http_image_strategy_classifier.dart';
-import 'package:cardflow/api/generation/image_stage_verifier.dart';
-import 'package:cardflow/api/http/generation_http_client.dart';
-import 'package:cardflow/api/http/retry_policy.dart';
-import 'package:cardflow/api/images/image_providers.dart';
-import 'package:cardflow/api/images/image_search_service.dart';
-import 'package:cardflow/api/parsers/txt_parser.dart';
-import 'package:cardflow/api/providers/generation_adapters.dart';
-import 'package:cardflow/data/cards/drift_card_repository.dart';
-import 'package:cardflow/data/cards/media_garbage_collector.dart';
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/generation/drift_generation_card_store.dart';
-import 'package:cardflow/data/generation/drift_generation_plan_store.dart';
-import 'package:cardflow/data/generation/drift_generation_run_store.dart';
-import 'package:cardflow/data/generation/image_stage_store.dart';
-import 'package:cardflow/data/transfer/media_store.dart';
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generation_card_store.dart';
-import 'package:cardflow/domain/generation/generation_job.dart';
-import 'package:cardflow/domain/generation/generation_report.dart';
-import 'package:cardflow/domain/generation/generation_result.dart';
-import 'package:cardflow/domain/generation/generation_run.dart';
-import 'package:cardflow/domain/generation/images/image_stage.dart';
-import 'package:cardflow/domain/generation/images/image_stage_models.dart';
-import 'package:cardflow/domain/generation/plan/unit.dart';
-import 'package:cardflow/domain/generation/plan/unit_builder.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/provider_preset.dart';
-import 'package:cardflow/domain/generation/wishes_scope.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
+import 'package:tezo/api/generation/card_generation_service.dart';
+import 'package:tezo/api/generation/generation_diagnostics.dart';
+import 'package:tezo/api/generation/generation_p_path.dart';
+import 'package:tezo/api/generation/generation_runner.dart';
+import 'package:tezo/api/generation/http_image_strategy_classifier.dart';
+import 'package:tezo/api/generation/image_stage_verifier.dart';
+import 'package:tezo/api/http/generation_http_client.dart';
+import 'package:tezo/api/http/retry_policy.dart';
+import 'package:tezo/api/images/image_providers.dart';
+import 'package:tezo/api/images/image_search_service.dart';
+import 'package:tezo/api/parsers/txt_parser.dart';
+import 'package:tezo/api/providers/generation_adapters.dart';
+import 'package:tezo/data/cards/drift_card_repository.dart';
+import 'package:tezo/data/cards/media_garbage_collector.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/generation/drift_generation_card_store.dart';
+import 'package:tezo/data/generation/drift_generation_plan_store.dart';
+import 'package:tezo/data/generation/drift_generation_run_store.dart';
+import 'package:tezo/data/generation/image_stage_store.dart';
+import 'package:tezo/data/transfer/media_store.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generation_card_store.dart';
+import 'package:tezo/domain/generation/generation_job.dart';
+import 'package:tezo/domain/generation/generation_report.dart';
+import 'package:tezo/domain/generation/generation_result.dart';
+import 'package:tezo/domain/generation/generation_run.dart';
+import 'package:tezo/domain/generation/images/image_stage.dart';
+import 'package:tezo/domain/generation/images/image_stage_models.dart';
+import 'package:tezo/domain/generation/plan/unit.dart';
+import 'package:tezo/domain/generation/plan/unit_builder.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/provider_preset.dart';
+import 'package:tezo/domain/generation/wishes_scope.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
 
 import '../helpers/generation_fakes.dart';
 import 'support/live_pricing.dart';
@@ -85,9 +85,9 @@ void main() {
   final String baseUrl = env['DEEPSEEK_BASE_URL'] ?? 'https://api.deepseek.com';
   final String model = env['DEEPSEEK_MODEL'] ?? 'deepseek-flash';
   final double maxCostUsd =
-      double.tryParse(env['CARDFLOW_LIVE_MAX_COST_USD'] ?? '') ?? 1.0;
+      double.tryParse(env['TEZO_LIVE_MAX_COST_USD'] ?? '') ?? 1.0;
   final int maxRequests =
-      int.tryParse(env['CARDFLOW_LIVE_MAX_REQUESTS'] ?? '') ?? 40;
+      int.tryParse(env['TEZO_LIVE_MAX_REQUESTS'] ?? '') ?? 40;
 
   test(
     'P-пайплайн: 50 карточек «Только Работа №5» на реальной методичке',

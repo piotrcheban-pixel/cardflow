@@ -11,12 +11,12 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 
-import 'package:cardflow/domain/generation/card_reason_code.dart';
-import 'package:cardflow/domain/generation/coverage/coverage_element.dart';
-import 'package:cardflow/domain/generation/coverage/coverage_extractor.dart';
-import 'package:cardflow/domain/generation/coverage/coverage_matcher.dart';
-import 'package:cardflow/domain/generation/plan/unit.dart';
-import 'package:cardflow/domain/text/normalization.dart';
+import 'package:tezo/domain/generation/card_reason_code.dart';
+import 'package:tezo/domain/generation/coverage/coverage_element.dart';
+import 'package:tezo/domain/generation/coverage/coverage_extractor.dart';
+import 'package:tezo/domain/generation/coverage/coverage_matcher.dart';
+import 'package:tezo/domain/generation/plan/unit.dart';
+import 'package:tezo/domain/text/normalization.dart';
 
 /// Стабильный хеш front-а для обратной связи `<coverage>`.
 ///

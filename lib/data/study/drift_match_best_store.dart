@@ -3,8 +3,8 @@ library;
 
 import 'dart:convert';
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/domain/study/match_best_store.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/domain/study/match_best_store.dart';
 
 /// JSON v1 результатов игры; схема БД не меняется.
 class DriftMatchBestStore implements MatchBestStore {

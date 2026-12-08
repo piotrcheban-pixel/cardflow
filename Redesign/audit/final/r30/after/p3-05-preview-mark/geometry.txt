@@ -1,0 +1,3 @@
+R30 NO-SOURCE production cards
+  card0 mark=1
+  card0 why=0

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/ui/theme/app_tokens.dart';
-import 'package:cardflow/ui/theme/app_typography.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
+import 'package:tezo/ui/theme/app_typography.dart';
 
 /// Каркас страницы: шапка с заголовком и действиями + прокручиваемый контент
 /// одной колонкой с адаптивной шириной ([AppSizes.pageWidth]).
@@ -16,6 +16,8 @@ class AppPageScaffold extends StatelessWidget {
     required this.slivers,
     this.maxWidth,
     this.bottomPadding = AppSpacing.xxl,
+    this.horizontalPadding,
+    this.headerPadding,
     super.key,
   });
 
@@ -31,20 +33,35 @@ class AppPageScaffold extends StatelessWidget {
   /// Нижний отступ списка.
   final double bottomPadding;
 
+  /// Горизонтальные поля страницы; `null` — адаптивные 16/24.
+  ///
+  /// Главная страница «Мои колоды» передаёт 20 (margin.page макета), не меняя
+  /// поведение остальных экранов (REDESIGN-04).
+  final double? horizontalPadding;
+
+  /// Поля шапки; `null` — прежние `24/16` сверху и снизу.
+  ///
+  /// REDESIGN-26: на главной заголовок уже в верхней панели оболочки, поэтому
+  /// шапка страницы нулевая и контент начинается сразу под ней.
+  final EdgeInsetsGeometry? headerPadding;
+
   @override
   Widget build(BuildContext context) {
     final double width = maxWidth ?? AppSizes.pageWidth(context);
+    final double horizontal = horizontalPadding ?? _horizontalPadding(context);
     return CustomScrollView(
       slivers: <Widget>[
         SliverToBoxAdapter(
           child: AppContentWidth(
             maxWidth: width,
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.md,
-              AppSpacing.xl,
-              AppSpacing.md,
-              AppSpacing.md,
-            ),
+            padding:
+                headerPadding ??
+                EdgeInsets.fromLTRB(
+                  horizontal,
+                  AppSpacing.xl,
+                  horizontal,
+                  AppSpacing.md,
+                ),
             child: header,
           ),
         ),
@@ -56,9 +73,9 @@ class AppPageScaffold extends StatelessWidget {
               AppContentWidth(
                 maxWidth: width,
                 padding: EdgeInsets.fromLTRB(
-                  _horizontalPadding(context),
+                  horizontal,
                   0,
-                  _horizontalPadding(context),
+                  horizontal,
                   AppSpacing.md,
                 ),
                 child: sliver,
@@ -120,6 +137,7 @@ class AppPageHeader extends StatelessWidget {
     this.subtitle,
     this.actions = const <Widget>[],
     this.titleTrailing,
+    this.wrapTitle = false,
     super.key,
   });
 
@@ -140,6 +158,13 @@ class AppPageHeader extends StatelessWidget {
 
   /// Элемент рядом с заголовком (например, чип версии).
   final Widget? titleTrailing;
+
+  /// Заголовок переносится по словам без ellipsis (P3-03, REDESIGN-30).
+  ///
+  /// По умолчанию `false`: H1 остаётся двухстрочным с ellipsis, как на
+  /// остальных страницах. Экраны, где H1 — навигационный ориентир и не должен
+  /// терять смысл на 320 px при 150 %, передают `true`.
+  final bool wrapTitle;
 
   @override
   Widget build(BuildContext context) {
@@ -166,8 +191,11 @@ class AppPageHeader extends StatelessWidget {
             Flexible(
               child: Text(
                 title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+                // P3-03 (REDESIGN-30): H1 не обрезается ellipsis, если экран
+                // объявил перенос. Остальные страницы сохраняют прежний
+                // двухстрочный заголовок с ellipsis.
+                maxLines: wrapTitle ? null : 2,
+                overflow: wrapTitle ? null : TextOverflow.ellipsis,
                 // F10: заголовок страницы — из адаптивной шкалы темы и всегда
                 // крупнее KPI (displayLarge 38 против displayMedium 30).
                 style:

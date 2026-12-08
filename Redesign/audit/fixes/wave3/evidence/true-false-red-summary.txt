@@ -1,0 +1,29 @@
+True/False (CF-17) — RED, 2026-12-04 (MSK)
+Команда: fvm flutter test test/widget/study/true_false_mode_redesign_test.dart --no-pub
+Первый RED: 5 passed / 29 failed (34 теста), exit 1.
+Лог: evidence/true-false-red.log.
+Финальный контракт после уточнения helper-ов (Semantics flag, ширина CardText)
+на старом экране: 7 passed / 27 failed, exit 1.
+Лог: evidence/true-false-red-final.log.
+
+Ожидаемые контракты, по которым падал RED:
+- ClassicStudyAppBar/StudyScene ещё не используются; шапка ReviewSessionAppBar,
+  StudyWorkspace/StudyProgressBar/StudyFooterAction;
+- вопрос центрирован, большая пустота над ним; нет верхней привязки;
+- нет счётчика позиции в Study-шапке; D20 ждёт 1 / 6;
+- кнопки всегда в Row, на 360 × 130/150 % подпись «Неверно» ломается;
+- после ответа кнопки исчезают: нет выбранного/правильного/неправильного
+  визуального состояния;
+- нет StudyFeedbackPanel/liveRegion, вердикт «Ошибка» вместо «Неверно»;
+- нет tf-true-face/tf-false-face для проверки заливки/рамки.
+
+Файлы, которые были изменены после RED:
+- lib/ui/study/true_false_screen.dart
+- lib/l10n/app_ru.arb (+ gen-l10n: app_localizations*.dart)
+- test/widget/study/true_false_mode_redesign_test.dart (новый контракт)
+- test/widget/study/match_and_true_false_test.dart (точечная адаптация
+  счётчика/поиска вердикта под новый каркас)
+- tool/audit17/shots_wave3_test.dart, tool/audit17/contact_sheet.py
+  (аудит-рендеры и контактные листы)
+
+GREEN: evidence/true-false-green.log — 34/34 passed.

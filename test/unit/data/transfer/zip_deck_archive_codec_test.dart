@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart' hide ArchiveException;
-import 'package:cardflow/data/transfer/zip_deck_archive_codec.dart';
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/transfer/deck_archive.dart';
+import 'package:tezo/data/transfer/zip_deck_archive_codec.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/transfer/deck_archive.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Тесты публичного `.zip`-формата колоды v1 (SPEC 0.4.4, A6.9; ADR-006).
@@ -392,7 +392,7 @@ void main() {
         'media_count',
       });
       expect(meta['format_version'], 1);
-      expect(meta['app'], 'CardFlow');
+      expect(meta['app'], 'TEZO');
       expect(DateTime.parse(meta['exported_at'] as String), _exportedAt);
       expect(meta['cards_count'], 3);
       expect(meta['media_count'], 2);
@@ -767,13 +767,22 @@ void main() {
       );
     });
 
-    test('app не "CardFlow" → invalidMeta', () {
+    test('app не "TEZO" и не "CardFlow" → invalidMeta', () {
       final bytes = _validZip(meta: _metaMap(app: 'OtherApp'));
 
       expect(
         () => _codec.decode(bytes),
         _throwsArchiveError(ArchiveErrorCode.invalidMeta),
       );
+    });
+
+    test('архив предыдущей версии (app = "CardFlow") читается', () {
+      final bytes = _validZip(meta: _metaMap(app: deckArchiveLegacyAppName));
+
+      final decoded = _codec.decode(bytes);
+
+      expect(decoded.deck.id, 'deck-1');
+      expect(decoded.formatVersion, deckArchiveFormatVersion);
     });
 
     test('exported_at не ISO-8601 → invalidMeta', () {

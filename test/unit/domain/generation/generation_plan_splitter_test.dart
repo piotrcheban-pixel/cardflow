@@ -2,12 +2,12 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/content_token_estimator.dart';
-import 'package:cardflow/domain/generation/document_image.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/generation/generation_plan.dart';
-import 'package:cardflow/domain/generation/generation_plan_splitter.dart';
-import 'package:cardflow/domain/generation/model_capabilities.dart';
+import 'package:tezo/domain/generation/content_token_estimator.dart';
+import 'package:tezo/domain/generation/document_image.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/generation_plan.dart';
+import 'package:tezo/domain/generation/generation_plan_splitter.dart';
+import 'package:tezo/domain/generation/model_capabilities.dart';
 
 /// F.3: дробление только проблемного фрагмента с сохранением единиц и связей.
 void main() {

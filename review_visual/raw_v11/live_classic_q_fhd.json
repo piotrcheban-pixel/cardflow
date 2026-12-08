@@ -1,0 +1,16 @@
+[
+ {
+  "file": "live_v11_16_classic_Q_1920x1080.png",
+  "viewport": "1920x1080",
+  "card": "1378x642",
+  "card_share_width": 71.8,
+  "card_share_height": 59.4,
+  "empty_bbox": 33.9,
+  "ink_share": 17.03,
+  "empty_rows_share": 70.2,
+  "longest_empty_band_px": 112,
+  "longest_empty_band_share": 18.1,
+  "longest_empty_band_card_share": 17.4,
+  "card_h": 642
+ }
+]

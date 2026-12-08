@@ -1,10 +1,10 @@
-import 'package:cardflow/domain/generation/document_image.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/generation/generation_budget.dart';
-import 'package:cardflow/domain/generation/generation_chunker.dart';
-import 'package:cardflow/domain/generation/generation_plan.dart';
-import 'package:cardflow/domain/generation/generation_pricing.dart';
-import 'package:cardflow/domain/generation/model_capabilities.dart';
+import 'package:tezo/domain/generation/document_image.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/generation_budget.dart';
+import 'package:tezo/domain/generation/generation_chunker.dart';
+import 'package:tezo/domain/generation/generation_plan.dart';
+import 'package:tezo/domain/generation/generation_pricing.dart';
+import 'package:tezo/domain/generation/model_capabilities.dart';
 
 /// Строит [GenerationPlan] из старого списка [GenerationChunk] для тестов
 /// пайплайна (production строит план планировщиком, старый чанкер не

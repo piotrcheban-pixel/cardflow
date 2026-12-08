@@ -1,0 +1,44 @@
+00:00 +0: loading C:/Users/piotr/OneDrive/Desktop/CardFlow/review_final/tools_audit_v2/render_images_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: image tall_960x1371 2k150
+IMG 2k150|tall_960x1371|image=197x281 ar=0.700 source_ar=0.700 card=1229x541 shareCard=8.3% shareCardW=16.0%
+SHOT img_2k150_tall_960x1371 1707x940
+00:01 +1: image wide_1500x511 2k150
+IMG 2k150|wide_1500x511|image=825x281 ar=2.935 source_ar=2.935 card=1229x541 shareCard=34.9% shareCardW=67.1%
+SHOT img_2k150_wide_1500x511 1707x940
+00:01 +2: image photo_1200x900 2k150
+IMG 2k150|photo_1200x900|image=375x281 ar=1.333 source_ar=1.333 card=1229x541 shareCard=15.8% shareCardW=30.5%
+SHOT img_2k150_photo_1200x900 1707x940
+00:02 +3: image tall_960x1371 4k100
+IMG 4k100|tall_960x1371|image=670x957 ar=0.700 source_ar=0.700 card=2600x1298 shareCard=19.0% shareCardW=25.8%
+SHOT img_4k100_tall_960x1371 3840x2160
+00:02 +4: image wide_1500x511 4k100
+IMG 4k100|wide_1500x511|image=1305x445 ar=2.935 source_ar=2.935 card=2600x1298 shareCard=17.2% shareCardW=50.2%
+SHOT img_4k100_wide_1500x511 3840x2160
+00:03 +5: image photo_1200x900 4k100
+IMG 4k100|photo_1200x900|image=1275x957 ar=1.333 source_ar=1.333 card=2600x1298 shareCard=36.2% shareCardW=49.1%
+SHOT img_4k100_photo_1200x900 3840x2160
+00:03 +6: image tall_960x1371 fhd150
+IMG fhd150|tall_960x1371|image=154x220 ar=0.700 source_ar=0.700 card=922x412 shareCard=8.9% shareCardW=16.7%
+SHOT img_fhd150_tall_960x1371 1280x720
+00:03 +7: image wide_1500x511 fhd150
+IMG fhd150|wide_1500x511|image=646x220 ar=2.935 source_ar=2.935 card=922x412 shareCard=37.4% shareCardW=70.1%
+SHOT img_fhd150_wide_1500x511 1280x720
+00:04 +8: image photo_1200x900 fhd150
+IMG fhd150|photo_1200x900|image=293x220 ar=1.333 source_ar=1.333 card=922x412 shareCard=17.0% shareCardW=31.8%
+SHOT img_fhd150_photo_1200x900 1280x720
+00:04 +9: image tall_960x1371 m390
+IMG m390|tall_960x1371|image=154x220 ar=0.700 source_ar=0.700 card=358x489 shareCard=19.4% shareCardW=43.0%
+SHOT img_m390_tall_960x1371 390x844
+00:04 +10: image wide_1500x511 m390
+IMG m390|wide_1500x511|image=316x108 ar=2.917 source_ar=2.935 card=358x489 shareCard=19.6% shareCardW=88.3%
+SHOT img_m390_wide_1500x511 390x844
+00:05 +11: image photo_1200x900 m390
+IMG m390|photo_1200x900|image=293x220 ar=1.333 source_ar=1.333 card=358x489 shareCard=36.9% shareCardW=81.9%
+SHOT img_m390_photo_1200x900 390x844
+00:05 +12: two images 2k150
+IMG2 media-1=554x211@295,401
+IMG2 media-2=554x211@857,401
+SHOT img_2k150_two_images 1707x940
+00:05 +13: (tearDownAll)
+00:05 +13: All tests passed!

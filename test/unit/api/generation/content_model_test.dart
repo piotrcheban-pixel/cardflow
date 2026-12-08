@@ -1,7 +1,7 @@
-import 'package:cardflow/api/generation/content_model.dart';
-import 'package:cardflow/api/generation/content_model_builder.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
+import 'package:tezo/api/generation/content_model.dart';
+import 'package:tezo/api/generation/content_model_builder.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Контракт модели содержимого: Document → Section → Block с якорями

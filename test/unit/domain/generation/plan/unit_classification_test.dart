@@ -2,10 +2,10 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/plan/unit.dart';
-import 'package:cardflow/domain/generation/plan/unit_builder.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
+import 'package:tezo/domain/generation/plan/unit.dart';
+import 'package:tezo/domain/generation/plan/unit_builder.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
 
 /// P1, п.6: «Контрольные вопросы»/«Вопросы к работе» — ценный материал,
 /// «Порядок выполнения работы» — процедура с массой меньше 1.

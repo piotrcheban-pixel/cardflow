@@ -7,25 +7,25 @@
 // Группа «б» (правило плана и фактический `<coverage>`) — ниже, в конце файла.
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/acceptance/card_validator_stages.dart';
-import 'package:cardflow/api/generation/validation/card_validator.dart'
+import 'package:tezo/api/generation/acceptance/card_validator_stages.dart';
+import 'package:tezo/api/generation/validation/card_validator.dart'
     hide CardVerdict;
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/cards/content_hash.dart';
-import 'package:cardflow/domain/generation/acceptance/critic_stage.dart';
-import 'package:cardflow/domain/generation/acceptance/pipeline.dart';
-import 'package:cardflow/domain/generation/acceptance/quota_contract.dart';
-import 'package:cardflow/domain/generation/acceptance/round_loop.dart';
-import 'package:cardflow/domain/generation/acceptance/round_result.dart';
-import 'package:cardflow/domain/generation/coverage/coverage_element.dart';
-import 'package:cardflow/domain/generation/coverage/coverage_state.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generation_job.dart';
-import 'package:cardflow/domain/generation/persistence/generation_plan_snapshot.dart';
-import 'package:cardflow/domain/generation/persistence/plan_card_id.dart';
-import 'package:cardflow/domain/generation/persistence/plan_unit_round_update.dart';
-import 'package:cardflow/domain/generation/persistence/plan_unit_status.dart';
-import 'package:cardflow/domain/generation/persistence/unit_json.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/cards/content_hash.dart';
+import 'package:tezo/domain/generation/acceptance/critic_stage.dart';
+import 'package:tezo/domain/generation/acceptance/pipeline.dart';
+import 'package:tezo/domain/generation/acceptance/quota_contract.dart';
+import 'package:tezo/domain/generation/acceptance/round_loop.dart';
+import 'package:tezo/domain/generation/acceptance/round_result.dart';
+import 'package:tezo/domain/generation/coverage/coverage_element.dart';
+import 'package:tezo/domain/generation/coverage/coverage_state.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generation_job.dart';
+import 'package:tezo/domain/generation/persistence/generation_plan_snapshot.dart';
+import 'package:tezo/domain/generation/persistence/plan_card_id.dart';
+import 'package:tezo/domain/generation/persistence/plan_unit_round_update.dart';
+import 'package:tezo/domain/generation/persistence/plan_unit_status.dart';
+import 'package:tezo/domain/generation/persistence/unit_json.dart';
 
 const String _jobId = 'job-p7-2';
 final DateTime _now = DateTime.utc(2026, 12, 1, 9);

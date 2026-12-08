@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/card_trivia.dart';
+import 'package:tezo/domain/generation/card_trivia.dart';
 
 /// Итерация «Качество карточек и изображения»: служебные вопросы о документе
 /// (номер работы в журнале, страница, название, объём, оформление) не должны

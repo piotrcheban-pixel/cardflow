@@ -2,9 +2,9 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/cards/card_draft.dart';
-import 'package:cardflow/domain/cards/card_media.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/cards/card_draft.dart';
+import 'package:tezo/domain/cards/card_media.dart';
 
 /// Красная фаза итерации 2: валидация и нормализация черновика ручной формы
 /// (SPEC A8.4, ADR-009). Ожидаемое поведение — в expect до реализации.

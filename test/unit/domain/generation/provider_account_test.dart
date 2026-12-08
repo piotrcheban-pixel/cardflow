@@ -2,11 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/generation_fakes.dart';
 
-import 'package:cardflow/domain/generation/generation_pricing.dart';
-import 'package:cardflow/domain/generation/model_capabilities.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/provider_preset.dart';
-import 'package:cardflow/domain/generation/provider_protocol.dart';
+import 'package:tezo/domain/generation/generation_pricing.dart';
+import 'package:tezo/domain/generation/model_capabilities.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/provider_preset.dart';
+import 'package:tezo/domain/generation/provider_protocol.dart';
 
 /// Итерация 7.5, шаг 2 (ADR-020): аккаунт провайдера и список аккаунтов.
 void main() {

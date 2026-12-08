@@ -4,19 +4,19 @@
 /// `lib/api/generation/`.
 library;
 
-import 'package:cardflow/domain/generation/completion_verdict.dart';
-import 'package:cardflow/domain/generation/document_image.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_failure_reason.dart';
-import 'package:cardflow/domain/generation/generation_job.dart';
-import 'package:cardflow/domain/generation/generation_metrics.dart';
-import 'package:cardflow/domain/generation/generation_plan.dart';
-import 'package:cardflow/domain/generation/generation_report.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/token_accounting.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
+import 'package:tezo/domain/generation/completion_verdict.dart';
+import 'package:tezo/domain/generation/document_image.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_failure_reason.dart';
+import 'package:tezo/domain/generation/generation_job.dart';
+import 'package:tezo/domain/generation/generation_metrics.dart';
+import 'package:tezo/domain/generation/generation_plan.dart';
+import 'package:tezo/domain/generation/generation_report.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/token_accounting.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
 
 /// Запрос на генерацию карточек из разобранных документов.
 class GenerationRunRequest {
@@ -297,7 +297,15 @@ class GenerationRunResult {
     this.metrics = GenerationMetrics.empty,
     this.possibleDuplicates = 0,
     this.report,
+    this.requestedCardsOverride,
+    this.achievableCardsOverride,
   });
+
+  /// Явный заказ пользователя, если план не несёт его (P-путь).
+  final int? requestedCardsOverride;
+
+  /// Явная достижимая цель плана (P-путь).
+  final int? achievableCardsOverride;
 
   /// Идентификатор задания `generation_jobs`.
   final String jobId;
@@ -460,10 +468,14 @@ class GenerationRunResult {
       plan?.validity.warnings ?? const <PlanWarningCode>[];
 
   /// Запрошенное пользователем число карточек (0 — не задано/нет плана).
-  int get requestedCards => plan?.requestedCards ?? 0;
+  ///
+  /// P-путь не собирает `GenerationPlan` целиком, поэтому заказ передаётся
+  /// явно: иначе диалог «Создано меньше, чем запрошено» недостижим (GH-02).
+  int get requestedCards => requestedCardsOverride ?? plan?.requestedCards ?? 0;
 
   /// Достижимое по плану число карточек (0 — нет плана).
-  int get achievableCards => plan?.achievableCards ?? 0;
+  int get achievableCards =>
+      achievableCardsOverride ?? plan?.achievableCards ?? 0;
 
   /// true, если генерация шла без материалов (prompt-only, ADR-024).
   bool get promptOnly => plan?.isPromptOnly ?? false;

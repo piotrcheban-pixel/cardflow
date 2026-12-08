@@ -3,8 +3,8 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/data/cards/file_picker_image_gateway.dart';
-import 'package:cardflow/domain/cards/card_media.dart';
+import 'package:tezo/data/cards/file_picker_image_gateway.dart';
+import 'package:tezo/domain/cards/card_media.dart';
 
 base class _FakePlatformFile extends PlatformFile {
   _FakePlatformFile({

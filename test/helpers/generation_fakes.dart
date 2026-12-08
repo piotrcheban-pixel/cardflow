@@ -3,33 +3,33 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
-import 'package:cardflow/api/generation/generation_caller.dart';
-import 'package:cardflow/api/generation/generation_cancellation.dart';
-import 'package:cardflow/api/generation/generation_runner.dart';
-import 'package:cardflow/api/http/generation_http_client.dart';
-import 'package:cardflow/api/providers/generation_provider_adapter.dart';
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/generation/api_key_store.dart';
-import 'package:cardflow/domain/generation/card_image_finder.dart';
-import 'package:cardflow/domain/generation/card_image_kind.dart';
-import 'package:cardflow/domain/generation/document_gateway.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generated_card_image.dart';
-import 'package:cardflow/domain/generation/generated_card_image_side.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/generation/generation_card_store.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_job.dart';
-import 'package:cardflow/domain/generation/generation_provider.dart';
-import 'package:cardflow/domain/generation/generation_request.dart';
-import 'package:cardflow/domain/generation/generation_result.dart';
-import 'package:cardflow/domain/generation/generation_run.dart';
-import 'package:cardflow/domain/generation/generation_settings_store.dart';
-import 'package:cardflow/domain/generation/openai_compatible_settings.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/provider_accounts_store.dart';
-import 'package:cardflow/domain/generation/provider_preset.dart';
-import 'package:cardflow/domain/generation/provider_protocol.dart';
+import 'package:tezo/api/generation/generation_caller.dart';
+import 'package:tezo/api/generation/generation_cancellation.dart';
+import 'package:tezo/api/generation/generation_runner.dart';
+import 'package:tezo/api/http/generation_http_client.dart';
+import 'package:tezo/api/providers/generation_provider_adapter.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/generation/api_key_store.dart';
+import 'package:tezo/domain/generation/card_image_finder.dart';
+import 'package:tezo/domain/generation/card_image_kind.dart';
+import 'package:tezo/domain/generation/document_gateway.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generated_card_image.dart';
+import 'package:tezo/domain/generation/generated_card_image_side.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/generation_card_store.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_job.dart';
+import 'package:tezo/domain/generation/generation_provider.dart';
+import 'package:tezo/domain/generation/generation_request.dart';
+import 'package:tezo/domain/generation/generation_result.dart';
+import 'package:tezo/domain/generation/generation_run.dart';
+import 'package:tezo/domain/generation/generation_settings_store.dart';
+import 'package:tezo/domain/generation/openai_compatible_settings.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/provider_accounts_store.dart';
+import 'package:tezo/domain/generation/provider_preset.dart';
+import 'package:tezo/domain/generation/provider_protocol.dart';
 
 /// In-memory хранилище ключей API для тестов (без платформы).
 ///
@@ -355,6 +355,7 @@ GeneratedCard makeGeneratedCard({
   String front = 'Что такое FSRS?',
   String back = 'Алгоритм интервального повторения.',
   CardType cardType = CardType.basic,
+  String? hint,
   List<String> tags = const <String>['fsrs'],
   String? sourceExcerpt,
   List<CardIssueCode> issues = const <CardIssueCode>[],
@@ -373,6 +374,7 @@ GeneratedCard makeGeneratedCard({
     front: front,
     back: back,
     cardType: cardType,
+    hint: hint,
     tags: tags,
     sourceExcerpt: sourceExcerpt,
     issues: issues,

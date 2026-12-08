@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/providers/openai_compatible_endpoint.dart';
+import 'package:tezo/api/providers/openai_compatible_endpoint.dart';
 
 /// Разбор и нормализация `base_url` OpenAI-совместимого сервера (ADR-013).
 void main() {

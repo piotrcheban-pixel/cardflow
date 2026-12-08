@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/ui/settings/about_links.dart';
+import 'package:tezo/ui/settings/about_links.dart';
 
 void main() {
   group('О приложении (SPEC A6.6)', () {

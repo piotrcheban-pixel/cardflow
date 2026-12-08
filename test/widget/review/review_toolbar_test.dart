@@ -2,10 +2,10 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/domain/scheduling/rating.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/review/review_toolbar.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
+import 'package:tezo/domain/scheduling/rating.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/review/review_toolbar.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
 
 import '../../helpers/pump_app.dart';
 

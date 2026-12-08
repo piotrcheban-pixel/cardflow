@@ -8,11 +8,11 @@ library;
 
 import 'dart:typed_data';
 
-import 'package:cardflow/api/parsers/docx_parser.dart';
-import 'package:cardflow/api/parsers/pdf_parser.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
+import 'package:tezo/api/parsers/docx_parser.dart';
+import 'package:tezo/api/parsers/pdf_parser.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
 
 import '../../unit/api/parsers/fixtures/document_fixtures.dart';
 

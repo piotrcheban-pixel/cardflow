@@ -2,14 +2,17 @@
 ///
 /// Ключи никогда не попадают в БД, экспорт, логи и `generation_jobs`.
 /// Android Auto Backup отключён в manifest (`allowBackup="false"`).
-/// Имя ключа хранилища — `cardflow.api_key.<id аккаунта>`; legacy-имена
+/// Имя ключа хранилища — `cardflow.api_key.<id аккаунта>`; префикс сохранён
+/// как идентификатор совместимости TEZO: его смена сделала бы ключи API
+/// существующих установок невидимыми (пользователю пришлось бы вводить их
+/// заново), а сам префикс в интерфейсе не отображается. Legacy-имена
 /// (`openai`, `gemini`, `anthropic`, `openai_compatible`) совпадают с id
-/// аккаунтов, мигрируемых из старых настроек (ADR-020 §4).
+/// аккаунтов, мигрируемых из старых настроек (ADR-020 §4). См. ADR-083.
 library;
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-import 'package:cardflow/domain/generation/api_key_store.dart';
+import 'package:tezo/domain/generation/api_key_store.dart';
 
 /// Узкий контракт safe-storage (для тестов и подмены платформы).
 abstract interface class SecureKeyValueStore {
@@ -43,7 +46,7 @@ class FlutterSecureKeyValueStore implements SecureKeyValueStore {
   Future<void> delete(String key) => storage.delete(key: key);
 }
 
-/// Хранилище ключей API CardFlow в secure storage.
+/// Хранилище ключей API TEZO в secure storage.
 class SecureApiKeyStore implements ApiKeyStore {
   /// Создаёт хранилище поверх [store].
   SecureApiKeyStore(this.store);
@@ -52,6 +55,8 @@ class SecureApiKeyStore implements ApiKeyStore {
   final SecureKeyValueStore store;
 
   /// Ключ в secure storage для аккаунта [providerId].
+  ///
+  /// `cardflow.` — исторический префикс (идентификатор совместимости, ADR-083).
   static String storageKey(String providerId) => 'cardflow.api_key.$providerId';
 
   @override

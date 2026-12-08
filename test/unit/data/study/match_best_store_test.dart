@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/study/drift_match_best_store.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/study/drift_match_best_store.dart';
 
 /// Лучшее время «Подбора пар» в app_settings (7.16).
 void main() {
@@ -34,6 +34,13 @@ void main() {
     expect(await store.bestMs('deck-1'), 9000);
     await store.saveIfBetter('deck-1', 7000);
     expect(await store.bestMs('deck-1'), 7000);
+  });
+
+  test('одинаковый результат не перезаписывает рекорд повторно', () async {
+    final store = DriftMatchBestStore(db);
+    await store.saveIfBetter('deck-1', 9000);
+    await store.saveIfBetter('deck-1', 9000);
+    expect(await store.bestMs('deck-1'), 9000);
   });
 
   test('битый JSON и неизвестная версия → пусто', () async {

@@ -4,9 +4,9 @@ library;
 
 import 'dart:convert';
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/domain/generation/generation_settings_store.dart';
-import 'package:cardflow/domain/generation/openai_compatible_settings.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/domain/generation/generation_settings_store.dart';
+import 'package:tezo/domain/generation/openai_compatible_settings.dart';
 
 /// Хранит адрес и модель OpenAI-совместимого сервера в одной строке
 /// `app_settings` с ключом [settingKey] и JSON-значением.

@@ -5,7 +5,7 @@
 // чтобы тестировать репозитории на «боевой» схеме, а не на фейковых строках.
 import 'package:drift/drift.dart';
 
-import 'package:cardflow/data/db/app_database.dart';
+import 'package:tezo/data/db/app_database.dart';
 
 /// Вставляет строку колоды напрямую в БД.
 Future<void> insertDeckRow(

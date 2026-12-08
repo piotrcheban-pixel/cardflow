@@ -8,7 +8,7 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:cardflow/domain/generation/model_limits.dart';
+import 'package:tezo/domain/generation/model_limits.dart';
 
 /// Конфигурация бюджета вывода и запаса точности.
 final class GenerationPlanningConfig {

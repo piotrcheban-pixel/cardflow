@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/generation_card_limit.dart';
+import 'package:tezo/domain/generation/generation_card_limit.dart';
 
 /// Разбор заказа карточек из пожеланий без искусственного потолка 200 (L-24).
 ///

@@ -1,25 +1,26 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:cardflow/domain/session/session_plan.dart';
-import 'package:cardflow/ui/cards/card_form_screen.dart';
-import 'package:cardflow/ui/decks/archive_screen.dart';
-import 'package:cardflow/ui/decks/deck_screen.dart';
-import 'package:cardflow/ui/decks/decks_screen.dart';
-import 'package:cardflow/ui/generation/generation_diagnostics_screen.dart';
-import 'package:cardflow/ui/generation/generation_screen.dart';
-import 'package:cardflow/ui/review/feed_session_screen.dart';
-import 'package:cardflow/ui/review/practice_session_screen.dart';
-import 'package:cardflow/ui/review/review_session_screen.dart';
-import 'package:cardflow/ui/study/match_screen.dart';
-import 'package:cardflow/ui/study/multiple_choice_screen.dart';
-import 'package:cardflow/ui/study/true_false_screen.dart';
-import 'package:cardflow/ui/study/typing_screen.dart';
-import 'package:cardflow/ui/session/session_constructor_screen.dart';
-import 'package:cardflow/ui/settings/generation_settings_screen.dart';
-import 'package:cardflow/ui/settings/settings_screen.dart';
-import 'package:cardflow/ui/shell/app_shell.dart';
-import 'package:cardflow/ui/statistics/statistics_screen.dart';
+import 'package:tezo/domain/session/session_plan.dart';
+import 'package:tezo/ui/cards/card_form_screen.dart';
+import 'package:tezo/ui/decks/archive_screen.dart';
+import 'package:tezo/ui/decks/deck_screen.dart';
+import 'package:tezo/ui/decks/decks_screen.dart';
+import 'package:tezo/ui/generation/generation_diagnostics_screen.dart';
+import 'package:tezo/ui/generation/generation_screen.dart';
+import 'package:tezo/ui/review/feed_session_screen.dart';
+import 'package:tezo/ui/review/practice_session_screen.dart';
+import 'package:tezo/ui/review/review_session_screen.dart';
+import 'package:tezo/ui/router/route_not_found_screen.dart';
+import 'package:tezo/ui/study/match_screen.dart';
+import 'package:tezo/ui/study/multiple_choice_screen.dart';
+import 'package:tezo/ui/study/true_false_screen.dart';
+import 'package:tezo/ui/study/typing_screen.dart';
+import 'package:tezo/ui/session/session_constructor_screen.dart';
+import 'package:tezo/ui/settings/generation_settings_screen.dart';
+import 'package:tezo/ui/settings/settings_screen.dart';
+import 'package:tezo/ui/shell/app_shell.dart';
+import 'package:tezo/ui/statistics/statistics_screen.dart';
 
 /// Имена маршрутов приложения (для тестов и навигации).
 abstract final class AppRoutes {
@@ -193,6 +194,11 @@ GoRouter createAppRouter({
   return GoRouter(
     initialLocation: initialLocation,
     navigatorKey: navigatorKey,
+    // CF-04: неизвестный адрес — русская страница продукта, а не английская
+    // «Page Not Found» с сырым `GoException` (правила «локаль только ru» и
+    // «сырые исключения пользователю не показывать»).
+    errorBuilder: (BuildContext context, GoRouterState state) =>
+        const RouteNotFoundScreen(),
     routes: <RouteBase>[
       StatefulShellRoute.indexedStack(
         builder: (

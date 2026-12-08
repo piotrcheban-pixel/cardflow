@@ -6,8 +6,8 @@
 // план восстанавливается из него, «примерно такой» объект не подставляется.
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/persistence/unit_json.dart';
-import 'package:cardflow/domain/generation/plan/unit.dart';
+import 'package:tezo/domain/generation/persistence/unit_json.dart';
+import 'package:tezo/domain/generation/plan/unit.dart';
 
 /// Сверяет все поля [Unit] (у Unit нет value-equality: id — хэш, но текст
 /// в id не входит).

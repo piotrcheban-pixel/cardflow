@@ -4,11 +4,10 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/decks/deck_summary.dart';
-import 'package:cardflow/ui/review/review_card_view.dart';
-import 'package:cardflow/ui/review/review_toolbar.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/decks/deck_summary.dart';
+import 'package:tezo/ui/review/classic/classic_study_card.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
 
 import '../../helpers/decks_fakes.dart';
 import '../../helpers/pump_app.dart';
@@ -100,10 +99,9 @@ void main() {
     );
   });
 
-  // Аудит 2.0 (P1-05/P2-27): единая шкала «вопрос карточки» — 34 px на
-  // FullHD (вместо 46,4, которые не влезали в текстовую колонку), ответ —
-  // 0,88 вопроса, повтор вопроса на обороте — 0,74 вопроса.
-  testWidgets('P1-05: вопрос 32–36 px, ответ 28–32 px, кегль стабилен', (
+  // B+ (REDESIGN-08): единая шкала «вопрос карточки» — Manrope 31/42, ответ —
+  // Inter 22/33, повтор вопроса — 17/24. Это осознанно новая иерархия B+.
+  testWidgets('P1-05: вопрос 31–36 px, ответ 22–28 px, кегль стабилен', (
     WidgetTester tester,
   ) async {
     await pumpAt(tester, const Size(1280, 720));
@@ -120,20 +118,20 @@ void main() {
     }
 
     final double questionSize = renderedFontSize('Сформулируйте закон Ома');
-    expect(questionSize, inInclusiveRange(32, 36));
+    expect(questionSize, inInclusiveRange(31, 36));
 
     await tester.tap(find.byKey(const ValueKey<String>('review-card')));
     await tester.pumpAndSettle();
 
     final double answerSize = renderedFontSize('Сила тока на участке');
-    expect(answerSize, inInclusiveRange(28, 32));
+    expect(answerSize, inInclusiveRange(22, 28));
     // Ответ не крупнее вопроса: иерархия не инвертируется после переворота.
     expect(answerSize, lessThanOrEqualTo(questionSize));
-    // Повторённый вопрос на обороте не «схлопывается» до 21 px: 0,74 кегля.
+    // Повторённый вопрос на обороте — 17/24; он не должен «схлопываться».
     final double echoSize = renderedFontSize(
       'Сформулируйте закон Ома для участка цепи',
     );
-    expect(echoSize, greaterThan(questionSize * 0.6));
+    expect(echoSize, greaterThan(questionSize * 0.5));
   });
 
   testWidgets('D3: раскрытая карточка показывает вопрос и ответ', (
@@ -158,7 +156,7 @@ void main() {
     );
   });
 
-  testWidgets('G2/G3: оценки находятся внутри карточки, а не полосой под ней', (
+  testWidgets('G2/G3: оценки в нижнем доке под карточкой, не перекрывают её', (
     WidgetTester tester,
   ) async {
     await pumpAt(tester, const Size(800, 600), reveal: true);
@@ -166,18 +164,23 @@ void main() {
     final Rect card = tester.getRect(
       find.byKey(const ValueKey<String>('review-card')),
     );
-    final Rect toolbar = tester.getRect(find.byType(ReviewToolbar));
+    final Rect dock = tester.getRect(
+      find.byKey(const ValueKey<String>('review-dock')),
+    );
+    final Rect panel = tester.getRect(
+      find.byKey(const ValueKey<String>('review-rating-panel')),
+    );
 
     expect(card.height, greaterThanOrEqualTo(250));
     expect(
-      toolbar.top,
-      greaterThanOrEqualTo(card.top),
-      reason: 'панель оценок — часть карточки (низ), а не отдельный блок',
+      dock.top,
+      greaterThanOrEqualTo(card.bottom),
+      reason: 'док — отдельная зона под карточкой, а не footer поверх текста',
     );
     expect(
-      toolbar.bottom,
-      lessThanOrEqualTo(card.bottom + 0.5),
-      reason: 'панель не выходит за нижнюю кромку карточки',
+      panel.bottom,
+      lessThanOrEqualTo(dock.bottom + 0.5),
+      reason: 'панель оценок целиком помещается в док',
     );
     expect(tester.takeException(), isNull);
   });
@@ -212,7 +215,10 @@ void main() {
   testWidgets('переворот длится 250–350 мс (SPEC A7.2 / D1)', (
     WidgetTester tester,
   ) async {
-    expect(kReviewCardFlipDuration.inMilliseconds, inInclusiveRange(250, 350));
+    expect(
+      kClassicStudyFlipDuration.inMilliseconds,
+      inInclusiveRange(250, 350),
+    );
     await pumpAt(tester, const Size(1280, 720));
     await tester.tap(find.byKey(const ValueKey<String>('review-card')));
     await tester.pump();
@@ -233,11 +239,13 @@ void main() {
     );
     expect(card.width, lessThanOrEqualTo(390));
     expect(tester.takeException(), isNull);
-    final Rect toolbar = tester.getRect(find.byType(ReviewToolbar));
+    final Rect dock = tester.getRect(
+      find.byKey(const ValueKey<String>('review-dock')),
+    );
     expect(
-      toolbar.bottom,
-      lessThanOrEqualTo(card.bottom + 0.5),
-      reason: 'панель оценок внутри карточки',
+      dock.top,
+      greaterThanOrEqualTo(card.bottom),
+      reason: 'панель оценок в нижнем доке, под карточкой',
     );
   });
 

@@ -6,10 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/ui/cards/content/card_content_view.dart';
-import 'package:cardflow/ui/review/feed_card_view.dart';
-import 'package:cardflow/ui/review/review_card_view.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/ui/cards/content/card_content_view.dart';
+import 'package:tezo/ui/review/feed_card_view.dart';
+import 'package:tezo/ui/review/review_card_view.dart';
 
 import '../../helpers/decks_fakes.dart';
 import '../../helpers/pump_app.dart';
@@ -186,24 +186,29 @@ void main() {
   ) async {
     await pumpFeed(tester);
     final Finder cardFinder = find.byType(FeedCardView);
+    final Finder frontContent = find.descendant(
+      of: find.byKey(const ValueKey<String>('feed-flip-front')),
+      matching: find.byType(CardContentView),
+    );
+    expect(frontContent, findsOneWidget);
     expect(
       find.descendant(
         of: cardFinder,
         matching: find.ancestor(
-          of: find.byType(CardContentView),
+          of: frontContent,
           matching: find.byType(RepaintBoundary),
         ),
       ),
       findsWidgets,
     );
-    await tester.tap(find.text(question));
+    await tester.tap(find.byKey(const ValueKey<String>('feed-card-reveal')));
     await tester.pump();
     final CardContentView frameOne = tester.widget<CardContentView>(
-      cardContentIn(cardFinder),
+      frontContent,
     );
     await tester.pump(const Duration(milliseconds: 40));
     final CardContentView frameTwo = tester.widget<CardContentView>(
-      cardContentIn(cardFinder),
+      frontContent,
     );
     expect(
       identical(frameOne, frameTwo),
@@ -213,19 +218,19 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('лента: тень выключена в движении и есть в покое', (
+  testWidgets('лента: внешняя тень постоянна и в движении, и в покое', (
     WidgetTester tester,
   ) async {
     await pumpFeed(tester);
     final Finder cardFinder = find.byType(FeedCardView);
     expect(shadowsIn(tester, cardFinder), isNotEmpty);
-    await tester.tap(find.text(question));
+    await tester.tap(find.byKey(const ValueKey<String>('feed-card-reveal')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 60));
     expect(
       shadowsIn(tester, cardFinder),
-      isEmpty,
-      reason: 'лента тоже не рисует тень каждый кадр',
+      isNotEmpty,
+      reason: 'Q5: тень остаётся на внешней оболочке во время переворота',
     );
     await tester.pumpAndSettle();
     expect(shadowsIn(tester, cardFinder), isNotEmpty);

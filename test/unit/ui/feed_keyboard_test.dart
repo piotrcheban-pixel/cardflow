@@ -2,9 +2,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/ui/review/feed_keyboard.dart';
+import 'package:tezo/ui/review/feed_keyboard.dart';
 
-/// Раскладка клавиатуры ленты (ADR-044): навигация и раскрытие без оценок.
+/// Раскладка клавиатуры ленты (ADR-044, ADR-080): навигация и раскрытие без
+/// оценок. У бесконечной ленты нет «последней» карточки, поэтому `End`
+/// не обрабатывается.
 void main() {
   KeyEvent down(LogicalKeyboardKey key) => KeyDownEvent(
     physicalKey: PhysicalKeyboardKey.arrowDown,
@@ -22,7 +24,6 @@ void main() {
       onPrevious: () => onAction('previous'),
       onReveal: () => onAction('reveal'),
       onFirst: () => onAction('first'),
-      onLast: () => onAction('last'),
       onClose: () => onAction('close'),
     );
   }
@@ -49,7 +50,7 @@ void main() {
     }
   });
 
-  test('Home/End/пробел/Enter/Esc', () {
+  test('Home/пробел/Enter/Esc; End у бесконечной ленты не обрабатывается', () {
     final List<String> actions = <String>[];
     expect(
       run(LogicalKeyboardKey.home, onAction: actions.add),
@@ -57,7 +58,8 @@ void main() {
     );
     expect(
       run(LogicalKeyboardKey.end, onAction: actions.add),
-      KeyEventResult.handled,
+      KeyEventResult.ignored,
+      reason: 'последней карточки нет',
     );
     expect(
       run(LogicalKeyboardKey.space, onAction: actions.add),
@@ -71,7 +73,7 @@ void main() {
       run(LogicalKeyboardKey.escape, onAction: actions.add),
       KeyEventResult.handled,
     );
-    expect(actions, <String>['first', 'last', 'reveal', 'reveal', 'close']);
+    expect(actions, <String>['first', 'reveal', 'reveal', 'close']);
   });
 
   test('цифры 1–4 в ленте ничего не делают: оценок здесь нет', () {

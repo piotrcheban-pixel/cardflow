@@ -6,8 +6,8 @@ library;
 
 import 'package:dio/dio.dart';
 
-import 'package:cardflow/domain/generation/generation_request.dart';
-import 'package:cardflow/domain/generation/generation_result.dart';
+import 'package:tezo/domain/generation/generation_request.dart';
+import 'package:tezo/domain/generation/generation_result.dart';
 
 /// Вызов модели на один фрагмент материалов.
 abstract interface class GenerationCaller {

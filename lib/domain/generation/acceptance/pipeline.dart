@@ -5,7 +5,7 @@
 /// не знает провайдеров: проверки приходят реализациями [CardAcceptanceStage].
 library;
 
-import 'package:cardflow/domain/generation/card_reason_code.dart';
+import 'package:tezo/domain/generation/card_reason_code.dart';
 
 /// Карточка на входе конвейера: сырой payload ответа модели.
 final class AcceptanceCard {

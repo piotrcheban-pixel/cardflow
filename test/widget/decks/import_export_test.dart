@@ -1,9 +1,9 @@
-import 'package:cardflow/domain/decks/deck_summary.dart';
-import 'package:cardflow/domain/transfer/deck_archive.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/l10n/app_localizations_ru.dart';
-import 'package:cardflow/ui/decks/deck_screen.dart';
-import 'package:cardflow/ui/decks/decks_screen.dart';
+import 'package:tezo/domain/decks/deck_summary.dart';
+import 'package:tezo/domain/transfer/deck_archive.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/l10n/app_localizations_ru.dart';
+import 'package:tezo/ui/decks/deck_screen.dart';
+import 'package:tezo/ui/decks/decks_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -36,7 +36,24 @@ void main() {
   }
 
   Future<void> startImport(WidgetTester tester) async {
-    await tester.tap(find.byKey(const ValueKey<String>('decks-import')));
+    // REDESIGN-04: на непустой базе импорт живёт в листе «⋯»; на пустой —
+    // в пустом состоянии (кнопка шапки там скрыта).
+    final Finder menu = find.byKey(
+      const ValueKey<String>('decks-controls-menu'),
+    );
+    if (menu.evaluate().isNotEmpty) {
+      await tester.tap(menu);
+      await tester.pumpAndSettle();
+    }
+    final Finder importItem = find.byKey(
+      const ValueKey<String>('decks-import'),
+    );
+    final Finder importFromEmpty = find.byKey(
+      const ValueKey<String>('decks-empty-import'),
+    );
+    await tester.tap(
+      importItem.evaluate().isNotEmpty ? importItem : importFromEmpty,
+    );
     await tester.pumpAndSettle();
   }
 

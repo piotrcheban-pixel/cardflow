@@ -13,11 +13,11 @@ library;
 
 import 'package:drift/drift.dart';
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/db/epoch.dart';
-import 'package:cardflow/domain/generation/knowledge_map.dart';
-import 'package:cardflow/domain/generation/knowledge_map_json.dart';
-import 'package:cardflow/domain/generation/ports.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/db/epoch.dart';
+import 'package:tezo/domain/generation/knowledge_map.dart';
+import 'package:tezo/domain/generation/knowledge_map_json.dart';
+import 'package:tezo/domain/generation/ports.dart';
 
 /// Кэш карт знаний поверх drift-БД.
 class DriftKnowledgeMapCache implements KnowledgeMapCache<KnowledgeMap> {

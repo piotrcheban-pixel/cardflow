@@ -1,0 +1,7 @@
+CF-17 · Match — RED (2026-12-04, MSK)
+HEAD: c00a46bfd1d04c0acf02c38fde4c18b153545098 (без коммитов)
+Baseline full: 3972 passed + 1 skipped (exclude-tags golden,live), exit 0
+Red file: test/widget/study/match_mode_redesign_test.dart (31 testWidgets)
+Red result: 13 passed / 18 failed, exit 1; assertion-level
+Log: red-match.log; failed list: red-match-failures.txt
+Production code not changed before this RED.

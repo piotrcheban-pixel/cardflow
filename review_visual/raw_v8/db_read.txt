@@ -1,0 +1,13 @@
+db: C:\Users\piotr\AppData\Roaming\ru.example\cardflow\cardflow\cardflow.sqlite exists: True
+app.settings text_scale = 0.9 theme = light
+decks: 14
+cards: 392
+media: 163
+review_logs last 24h: 0
+last 6 review_logs:
+   ('fe74f65f-615b-484e-ac79-f992d048f64b', '49e9893e-fc16-4747-b0e9-52d0bdaad779', 3, 'classic', 1795098966449)
+   ('fe00a893-b70b-4874-852c-3e0c17d74264', 'c7329a86-4c0d-477f-a23d-cf62455fbada', 2, 'feed', 1794850643077)
+   ('fdc6c007-1fd7-4b4d-99d1-4291e7932dd9', '3dbfec83-3494-4dee-b0a4-669f1de90c68', 2, 'feed', 1795344200871)
+   ('fd21c0ab-a171-48c7-b322-4a61ebb2763b', '5b7f409d-719e-4cc1-a12b-2686376f9af4', 2, 'feed', 1795383004108)
+   ('fc658119-bd4c-44aa-a594-160b761e04c2', 'd00cc65d-ac73-4d35-b825-1cfbb6d4775f', 2, 'feed', 1794850644412)
+   ('fb0808d2-1dab-4451-bfdd-37796c1d36cd', '0e2ff55b-efbc-4ba5-8f72-79b235f9ae69', 2, 'feed', 1794859385346)

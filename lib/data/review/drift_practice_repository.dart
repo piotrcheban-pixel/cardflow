@@ -7,11 +7,11 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/db/epoch.dart';
-import 'package:cardflow/domain/review/practice_repository.dart';
-import 'package:cardflow/domain/review/review.dart';
-import 'package:cardflow/domain/scheduling/rating.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/db/epoch.dart';
+import 'package:tezo/domain/review/practice_repository.dart';
+import 'package:tezo/domain/review/review.dart';
+import 'package:tezo/domain/scheduling/rating.dart';
 
 /// Запись оценок тренировки поверх drift-БД.
 class DriftPracticeRepository implements PracticeRepository {

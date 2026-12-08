@@ -2,9 +2,9 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/generation_chunker.dart';
-import 'package:cardflow/domain/generation/generation_ledger.dart';
-import 'package:cardflow/domain/generation/generation_plan.dart';
+import 'package:tezo/domain/generation/generation_chunker.dart';
+import 'package:tezo/domain/generation/generation_ledger.dart';
+import 'package:tezo/domain/generation/generation_plan.dart';
 
 import '../../../helpers/generation_plan_fakes.dart';
 
@@ -45,7 +45,7 @@ void main() {
 
   group('ShortfallKind', () {
     test('wire-имена классов недобора — как в TASK.txt (срез 10: дубли)', () {
-      expect(ShortfallKind.values.length, 6);
+      expect(ShortfallKind.values.length, 8);
       expect(
         ShortfallKind.values
             .map((ShortfallKind kind) => kind.wireName)
@@ -56,6 +56,8 @@ void main() {
           'truncated',
           'validation_rejects',
           'duplicates',
+          'rounds_exhausted',
+          'no_progress',
           'cancelled',
         ],
       );

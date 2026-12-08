@@ -3,18 +3,18 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/decks/deck_summary.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/cards/card_form_screen.dart';
-import 'package:cardflow/ui/decks/deck_screen.dart';
-import 'package:cardflow/ui/decks/decks_screen.dart';
-import 'package:cardflow/ui/generation/generation_screen.dart';
-import 'package:cardflow/ui/review/review_session_screen.dart';
-import 'package:cardflow/ui/settings/generation_settings_screen.dart';
-import 'package:cardflow/ui/settings/settings_screen.dart';
-import 'package:cardflow/ui/statistics/statistics_screen.dart';
-import 'package:cardflow/ui/theme/app_contrast.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/decks/deck_summary.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/cards/card_form_screen.dart';
+import 'package:tezo/ui/decks/deck_screen.dart';
+import 'package:tezo/ui/decks/decks_screen.dart';
+import 'package:tezo/ui/generation/generation_screen.dart';
+import 'package:tezo/ui/review/review_session_screen.dart';
+import 'package:tezo/ui/settings/generation_settings_screen.dart';
+import 'package:tezo/ui/settings/settings_screen.dart';
+import 'package:tezo/ui/statistics/statistics_screen.dart';
+import 'package:tezo/ui/theme/app_contrast.dart';
 
 import '../../helpers/decks_fakes.dart';
 import '../../helpers/pump_app.dart';
@@ -273,7 +273,9 @@ void main() {
         await openSession(tester);
         final AppLocalizations strings = l10n(tester);
 
-        for (final String name in <String>['good', 'good']) {
+        // Easy переводит карточку в Review: иначе SM-007 оставляет Learning и
+        // сессия переходит в ожидание повтора, а не в завершённое состояние.
+        for (final String name in <String>['easy', 'easy']) {
           // Фейк возвращает снимок карточки в токене undo — иначе запись падает
           // и сессия не доходит до итогов.
           reviews.previousCard = allCards.first;
@@ -282,16 +284,14 @@ void main() {
           await tester.tap(find.byKey(ValueKey<String>('review-rating-$name')));
           await tester.pumpAndSettle();
         }
-        expect(find.text(strings.reviewCompletedTitle), findsOneWidget);
+        expect(find.text(strings.sessionCompletionTitle), findsOneWidget);
         // F13: в состоянии «завершено» крестика нет — выход один.
         expect(
           find.byKey(const ValueKey<String>('review-close')),
           findsNothing,
         );
 
-        await tester.tap(
-          find.byKey(const ValueKey<String>('review-completed-done')),
-        );
+        await tester.tap(find.byKey(const ValueKey<String>('completion-cta')));
         await tester.pumpAndSettle();
         expect(find.text(strings.reviewExitDialogTitle), findsNothing);
         expect(find.byType(DeckScreen), findsOneWidget);

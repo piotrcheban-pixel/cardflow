@@ -3,8 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/domain/cards/occlusion.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
+import 'package:tezo/domain/cards/occlusion.dart';
+import 'package:tezo/l10n/app_localizations.dart';
 
 /// Изображение и интерактивные маски Occlusion.
 class OcclusionImageView extends StatefulWidget {

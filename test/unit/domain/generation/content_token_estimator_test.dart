@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/content_token_estimator.dart';
-import 'package:cardflow/domain/generation/model_capabilities.dart';
+import 'package:tezo/domain/generation/content_token_estimator.dart';
+import 'package:tezo/domain/generation/model_capabilities.dart';
 
 /// TASK 02B: минимальный контракт оценки единиц содержимого.
 ///

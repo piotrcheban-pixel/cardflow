@@ -1,5 +1,5 @@
-import 'package:cardflow/domain/scheduling/fsrs_mapper.dart';
-import 'package:cardflow/domain/scheduling/rating.dart';
+import 'package:tezo/domain/scheduling/fsrs_mapper.dart';
+import 'package:tezo/domain/scheduling/rating.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fsrs/fsrs.dart' as fsrs;
 

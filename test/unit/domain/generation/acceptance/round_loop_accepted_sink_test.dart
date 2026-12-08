@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/acceptance/card_validator_stages.dart';
-import 'package:cardflow/domain/generation/acceptance/pipeline.dart';
-import 'package:cardflow/domain/generation/acceptance/quota_contract.dart';
-import 'package:cardflow/domain/generation/acceptance/round_loop.dart';
-import 'package:cardflow/domain/generation/acceptance/round_result.dart';
+import 'package:tezo/api/generation/acceptance/card_validator_stages.dart';
+import 'package:tezo/domain/generation/acceptance/pipeline.dart';
+import 'package:tezo/domain/generation/acceptance/quota_contract.dart';
+import 'package:tezo/domain/generation/acceptance/round_loop.dart';
+import 'package:tezo/domain/generation/acceptance/round_result.dart';
 
 /// P4 → persistence: принятая карточка отдаётся приёмнику **в момент
 /// принятия**, а не после цикла. Без этого падение на следующей волне теряло

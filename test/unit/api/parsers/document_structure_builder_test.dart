@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/parsers/parsed_document_builder.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
+import 'package:tezo/api/parsers/parsed_document_builder.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
 
 /// Итерация «Качество карточек и изображения»: сборщик документа выводит
 /// структуру из текста, когда формат не даёт стилей заголовков (PDF/TXT/RTF).

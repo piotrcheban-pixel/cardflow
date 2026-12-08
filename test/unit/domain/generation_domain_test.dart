@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_provider.dart';
-import 'package:cardflow/domain/generation/generation_request.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/provider_protocol.dart';
-import 'package:cardflow/domain/generation/generation_result.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_provider.dart';
+import 'package:tezo/domain/generation/generation_request.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/provider_protocol.dart';
+import 'package:tezo/domain/generation/generation_result.dart';
 
 /// Красная фаза итерации 3b: доменные модели слоя генерации (SPEC A8.2, A8.4, A8.6).
 void main() {
@@ -73,6 +73,7 @@ void main() {
         GenerationErrorCode.wishesScopeNotFound,
         GenerationErrorCode.scanScopeUnsupported,
         GenerationErrorCode.wishesAmbiguous,
+        GenerationErrorCode.extractionNotFound,
       });
     });
 

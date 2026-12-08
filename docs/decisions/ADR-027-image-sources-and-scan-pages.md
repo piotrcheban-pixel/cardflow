@@ -34,7 +34,7 @@ Owner note 7.11: «Картинки не отображаются в предп�
 1. **Новый источник.** `WikimediaImageSearchService` (`lib/api/images/`): GET
    `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=…&gsrnamespace=6&gsrlimit=5&prop=imageinfo&iiprop=url|mime|extmetadata&iiurlwidth=800`,
    thumbnail 800 px (fallback — оригинал), только `image/jpeg|image/png` (PDF/DJVU/SVG
-   отбрасываются), сигнатура JPEG/PNG, ≤ 5 МБ, User-Agent `CardFlow/1.0 (…repo…)`.
+   отбрасываются), сигнатура JPEG/PNG, ≤ 5 МБ, User-Agent `TEZO/1.0 (…repo…)`.
    Атрибуция — `title · artist · license` из `extmetadata` (HTML вычищается).
    Таймаут запроса — 8 с, ошибка → `null` + debug-диагностика (ADR-024).
 2. **Композитный поиск.** `CompositeCardImageFinder` перебирает источники по порядку:

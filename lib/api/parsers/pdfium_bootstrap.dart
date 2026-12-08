@@ -26,7 +26,7 @@ import 'package:pdfrx/pdfrx.dart';
 /// был неявный `HOME` из pdfrx, из-за чего Android не мог инициализировать
 /// PDFium.
 String defaultPdfiumCacheDirectory() =>
-    '${Directory.systemTemp.path}${Platform.pathSeparator}cardflow-pdf';
+    '${Directory.systemTemp.path}${Platform.pathSeparator}tezo-pdf';
 
 /// Действующий каталог кэша PDFium для переданного значения.
 ///

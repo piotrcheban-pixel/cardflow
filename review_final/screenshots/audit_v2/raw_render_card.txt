@@ -1,0 +1,233 @@
+Microsoft (R) C/C++ Optimizing Compiler Version 19.52.37029 for x64
+(C) Р‰В®Р°Р‡В®Р°В Р¶РЃРї РЉВ В©Р„Р°В®Р±В®РґРІ (Microsoft Corporation).  вЂљР±Тђ Р‡Р°В СћВ  В§В Р№РЃР№ТђВ­Р».
+
+
+
+Microsoft (R) C/C++ Optimizing Compiler Version 19.52.37029 for x64
+(C) Р‰В®Р°Р‡В®Р°В Р¶РЃРї РЉВ В©Р„Р°В®Р±В®РґРІ (Microsoft Corporation).  вЂљР±Тђ Р‡Р°В СћВ  В§В Р№РЃР№ТђВ­Р».
+
+
+
+00:00 +0: loading C:/Users/piotr/OneDrive/Desktop/CardFlow/review_final/tools_audit_v2/render_card_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: classic Q 4k100
+MEAS classicQ|4k100|viewport=3840.0x2160.0 factor=1.45 text=1.0 card=2600x1298 shareW=67.7% shareBodyH=61.7% empty=93.6% reveal=432x73 rating=none gap=none fonts=[21.0:"ВОПРОС";52.0:"Между какими проводниками …";22.1:"Показать ответ"]
+RECT classicQ|4k100|review-reveal=432x73@1704,1676 review-rating-again=absent review-rating-good=absent review-close=57x56@4,0
+FONTS classicQ|4k100|21.8x2 21.0x2 52.0x1 22.1x1 20.0x1 26.1x1
+SHOT card_classic_Q_4k100 3840x2160
+00:01 +1: classic A 4k100
+MEAS classicA|4k100|viewport=3840.0x2160.0 factor=1.45 text=1.0 card=2600x1298 shareW=67.7% shareBodyH=61.7% empty=92.7% reveal=none rating=618x68 gap=19 fonts=[21.0:"ВОПРОС";24.9:"Между какими проводниками …";21.0:"ОТВЕТ";38.3:"Между линейными проводами.";21.0:"1 мин";21.6:"Не знаю";21.0:"1";21.0:"6 мин";21.6:"Сложно";21.0:"2";21.0:"10 мин";21.6:"Знаю";21.0:"3";21.0:"16 д";21.6:"Легко";21.0:"4"]
+RECT classicA|4k100|review-reveal=absent review-rating-again=618x68@656,1681 review-rating-easy=618x68@2566,1681
+SHOT card_classic_A_4k100 3840x2160
+00:01 +2: classic Q 4k150
+MEAS classicQ|4k150|viewport=2560.0x1440.0 factor=1.45 text=1.0 card=1843x851 shareW=72.0% shareBodyH=61.5% empty=86.4% reveal=432x73 rating=none gap=none fonts=[21.0:"ВОПРОС";52.0:"Между какими проводниками …";22.1:"Показать ответ"]
+RECT classicQ|4k150|review-reveal=432x73@1064,1093 review-rating-again=absent review-rating-good=absent review-close=57x56@4,0
+FONTS classicQ|4k150|21.8x2 21.0x2 52.0x1 22.1x1 20.0x1 26.1x1
+SHOT card_classic_Q_4k150 2560x1440
+00:01 +3: classic A 4k150
+MEAS classicA|4k150|viewport=2560.0x1440.0 factor=1.45 text=1.0 card=1843x851 shareW=72.0% shareBodyH=61.5% empty=88.2% reveal=none rating=429x68 gap=19 fonts=[21.0:"ВОПРОС";24.9:"Между какими проводниками …";21.0:"ОТВЕТ";38.3:"Между линейными проводами.";21.0:"1 мин";21.6:"Не знаю";21.0:"1";21.0:"6 мин";21.6:"Сложно";21.0:"2";21.0:"10 мин";21.6:"Знаю";21.0:"3";21.0:"16 д";21.6:"Легко";21.0:"4"]
+RECT classicA|4k150|review-reveal=absent review-rating-again=429x68@394,1098 review-rating-easy=428x68@1737,1098
+SHOT card_classic_A_4k150 2560x1440
+00:02 +4: classic Q 2k100
+MEAS classicQ|2k100|viewport=2560.0x1440.0 factor=1.24 text=1.0 card=1843x851 shareW=72.0% shareBodyH=61.5% empty=89.5% reveal=432x69 rating=none gap=none fonts=[18.0:"ВОПРОС";44.4:"Между какими проводниками …";21.1:"Показать ответ"]
+RECT classicQ|2k100|review-reveal=432x69@1064,1099 review-rating-again=absent review-rating-good=absent review-close=55x55@4,1
+FONTS classicQ|2k100|18.6x2 18.0x2 44.4x1 21.1x1 20.0x1 22.3x1
+SHOT card_classic_Q_2k100 2560x1440
+00:02 +5: classic A 2k100
+MEAS classicA|2k100|viewport=2560.0x1440.0 factor=1.24 text=1.0 card=1843x851 shareW=72.0% shareBodyH=61.5% empty=88.9% reveal=none rating=431x68 gap=19 fonts=[18.0:"ВОПРОС";21.3:"Между какими проводниками …";18.0:"ОТВЕТ";32.7:"Между линейными проводами.";18.0:"1 мин";21.6:"Не знаю";18.0:"1";18.0:"6 мин";21.6:"Сложно";18.0:"2";18.0:"10 мин";21.6:"Знаю";18.0:"3";18.0:"16 д";21.6:"Легко";18.0:"4"]
+RECT classicA|2k100|review-reveal=absent review-rating-again=431x68@389,1100 review-rating-easy=431x68@1740,1100
+SHOT card_classic_A_2k100 2560x1440
+00:02 +6: classic Q 2k150
+MEAS classicQ|2k150|viewport=1706.7x940.0 factor=1.24 text=0.9 card=1229x541 shareW=72.0% shareBodyH=61.2% empty=77.1% reveal=432x69 rating=none gap=none fonts=[16.2:"ВОПРОС";40.0:"Между какими проводниками …";19.0:"Показать ответ"]
+RECT classicQ|2k150|review-reveal=432x69@637,693 review-rating-again=absent review-rating-good=absent review-close=55x55@4,1
+FONTS classicQ|2k150|16.7x2 16.2x2 40.0x1 19.0x1 18.0x1 20.1x1
+SHOT card_classic_Q_2k150 1707x940
+00:02 +7: classic A 2k150
+MEAS classicA|2k150|viewport=1706.7x940.0 factor=1.24 text=0.9 card=1229x541 shareW=72.0% shareBodyH=61.2% empty=82.3% reveal=none rating=277x68 gap=19 fonts=[16.2:"ВОПРОС";19.2:"Между какими проводниками …";16.2:"ОТВЕТ";29.5:"Между линейными проводами.";16.2:"1 мин";19.4:"Не знаю";16.2:"1";16.2:"6 мин";19.4:"Сложно";16.2:"2";16.2:"10 мин";19.4:"Знаю";16.2:"3";16.2:"16 д";19.4:"Легко";16.2:"4"]
+RECT classicA|2k150|review-reveal=absent review-rating-again=277x68@270,694 review-rating-easy=277x68@1160,694
+SHOT card_classic_A_2k150 1707x940
+00:02 +8: classic Q fhd100
+MEAS classicQ|fhd100|viewport=1920.0x1080.0 factor=1.0 text=1.0 card=1382x635 shareW=72.0% shareBodyH=62.0% empty=87.7% reveal=360x56 rating=none gap=none fonts=[14.5:"ВОПРОС";35.8:"Между какими проводниками …";17.0:"Показать ответ"]
+RECT classicQ|fhd100|review-reveal=360x56@780,827 review-rating-again=absent review-rating-good=absent review-close=48x48@4,4
+FONTS classicQ|fhd100|15.0x2 14.5x2 35.8x1 17.0x1 20.0x1 18.0x1
+SHOT card_classic_Q_fhd100 1920x1080
+00:02 +9: classic A fhd100
+MEAS classicA|fhd100|viewport=1920.0x1080.0 factor=1.0 text=1.0 card=1382x635 shareW=72.0% shareBodyH=62.0% empty=87.2% reveal=none rating=321x60 gap=16 fonts=[14.5:"ВОПРОС";18.0:"Между какими проводниками …";14.5:"ОТВЕТ";26.4:"Между линейными проводами.";14.5:"1 мин";18.0:"Не знаю";14.5:"1";14.5:"6 мин";18.0:"Сложно";14.5:"2";14.5:"10 мин";18.0:"Знаю";14.5:"3";14.5:"16 д";18.0:"Легко";14.5:"4"]
+RECT classicA|fhd100|review-reveal=absent review-rating-again=321x60@294,823 review-rating-easy=321x60@1305,823
+SHOT card_classic_A_fhd100 1920x1080
+00:03 +10: classic Q fhd150
+MEAS classicQ|fhd150|viewport=1280.0x720.0 factor=1.0 text=0.9 card=922x412 shareW=72.0% shareBodyH=62.0% empty=74.9% reveal=360x56 rating=none gap=none fonts=[13.1:"ВОПРОС";32.3:"Между какими проводниками …";15.3:"Показать ответ"]
+RECT classicQ|fhd150|review-reveal=360x56@460,535 review-rating-again=absent review-rating-good=absent review-close=48x48@4,4
+FONTS classicQ|fhd150|13.5x2 13.1x2 32.3x1 15.3x1 18.0x1 16.2x1
+SHOT card_classic_Q_fhd150 1280x720
+00:03 +11: classic A fhd150
+MEAS classicA|fhd150|viewport=1280.0x720.0 factor=1.0 text=0.9 card=922x412 shareW=72.0% shareBodyH=62.0% empty=79.0% reveal=none rating=206x60 gap=16 fonts=[13.1:"ВОПРОС";16.2:"Между какими проводниками …";13.1:"ОТВЕТ";23.8:"Между линейными проводами.";13.1:"1 мин";16.2:"Не знаю";13.1:"1";13.1:"6 мин";16.2:"Сложно";13.1:"2";13.1:"10 мин";16.2:"Знаю";13.1:"3";13.1:"16 д";16.2:"Легко";13.1:"4"]
+RECT classicA|fhd150|review-reveal=absent review-rating-again=206x60@204,531 review-rating-easy=206x60@870,531
+SHOT card_classic_A_fhd150 1280x720
+00:03 +12: classic Q wuxga
+MEAS classicQ|wuxga|viewport=1280.0x1024.0 factor=1.0 text=1.0 card=922x600 shareW=72.0% shareBodyH=62.0% empty=81.3% reveal=360x56 rating=none gap=none fonts=[14.5:"ВОПРОС";35.8:"Между какими проводниками …";17.0:"Показать ответ"]
+RECT classicQ|wuxga|review-reveal=360x56@460,782 review-rating-again=absent review-rating-good=absent review-close=48x48@4,4
+FONTS classicQ|wuxga|15.0x2 14.5x2 35.8x1 17.0x1 20.0x1 18.0x1
+SHOT card_classic_Q_wuxga 1280x1024
+00:03 +13: classic A wuxga
+MEAS classicA|wuxga|viewport=1280.0x1024.0 factor=1.0 text=1.0 card=922x600 shareW=72.0% shareBodyH=62.0% empty=84.3% reveal=none rating=206x60 gap=16 fonts=[14.5:"ВОПРОС";18.0:"Между какими проводниками …";14.5:"ОТВЕТ";26.4:"Между линейными проводами.";14.5:"1 мин";18.0:"Не знаю";14.5:"1";14.5:"6 мин";18.0:"Сложно";14.5:"2";14.5:"10 мин";18.0:"Знаю";14.5:"3";14.5:"16 д";18.0:"Легко";14.5:"4"]
+RECT classicA|wuxga|review-reveal=absent review-rating-again=206x60@204,778 review-rating-easy=206x60@870,778
+SHOT card_classic_A_wuxga 1280x1024
+00:03 +14: classic Q xga
+MEAS classicQ|xga|viewport=853.3x682.7 factor=1.0 text=1.0 card=821x389 shareW=96.2% shareBodyH=62.0% empty=70.1% reveal=360x56 rating=none gap=none fonts=[14.5:"ВОПРОС";35.8:"Между какими проводниками …";17.0:"Показать ответ"]
+RECT classicQ|xga|review-reveal=360x56@247,506 review-rating-again=absent review-rating-good=absent review-close=48x48@4,4
+FONTS classicQ|xga|15.0x2 14.5x2 35.8x1 17.0x1 20.0x1 18.0x1
+SHOT card_classic_Q_xga 854x683
+00:03 +15: classic A xga
+MEAS classicA|xga|viewport=853.3x682.7 factor=1.0 text=1.0 card=821x389 shareW=96.2% shareBodyH=62.0% empty=75.4% reveal=none rating=181x60 gap=16 fonts=[14.5:"ВОПРОС";18.0:"Между какими проводниками …";14.5:"ОТВЕТ";26.4:"Между линейными проводами.";14.5:"1 мин";18.0:"Не знаю";14.5:"1";14.5:"6 мин";18.0:"Сложно";14.5:"2";14.5:"10 мин";18.0:"Знаю";14.5:"3";14.5:"16 д";18.0:"Легко";14.5:"4"]
+RECT classicA|xga|review-reveal=absent review-rating-again=181x60@41,502 review-rating-easy=181x60@631,502
+SHOT card_classic_A_xga 854x683
+00:03 +16: classic Q 1680
+MEAS classicQ|1680|viewport=1120.0x700.0 factor=1.0 text=1.0 card=806x399 shareW=72.0% shareBodyH=62.0% empty=71.3% reveal=360x56 rating=none gap=none fonts=[14.5:"ВОПРОС";35.8:"Между какими проводниками …";17.0:"Показать ответ"]
+RECT classicQ|1680|review-reveal=360x56@380,520 review-rating-again=absent review-rating-good=absent review-close=48x48@4,4
+FONTS classicQ|1680|15.0x2 14.5x2 35.8x1 17.0x1 20.0x1 18.0x1
+SHOT card_classic_Q_1680 1120x700
+00:03 +17: classic A 1680
+MEAS classicA|1680|viewport=1120.0x700.0 factor=1.0 text=1.0 card=806x399 shareW=72.0% shareBodyH=62.0% empty=76.0% reveal=none rating=177x60 gap=16 fonts=[14.5:"ВОПРОС";18.0:"Между какими проводниками …";14.5:"ОТВЕТ";26.4:"Между линейными проводами.";14.5:"1 мин";18.0:"Не знаю";14.5:"1";14.5:"6 мин";18.0:"Сложно";14.5:"2";14.5:"10 мин";18.0:"Знаю";14.5:"3";14.5:"16 д";18.0:"Легко";14.5:"4"]
+RECT classicA|1680|review-reveal=absent review-rating-again=177x60@182,516 review-rating-easy=177x60@761,516
+SHOT card_classic_A_1680 1120x700
+00:03 +18: classic Q 1440
+MEAS classicQ|1440|viewport=960.0x600.0 factor=1.0 text=1.0 card=691x337 shareW=72.0% shareBodyH=62.0% empty=64.5% reveal=360x56 rating=none gap=none fonts=[14.5:"ВОПРОС";35.8:"Между какими проводниками …";17.0:"Показать ответ"]
+RECT classicQ|1440|review-reveal=360x56@300,439 review-rating-again=absent review-rating-good=absent review-close=48x48@4,4
+FONTS classicQ|1440|15.0x2 14.5x2 35.8x1 17.0x1 20.0x1 18.0x1
+SHOT card_classic_Q_1440 960x600
+00:04 +19: classic A 1440
+MEAS classicA|1440|viewport=960.0x600.0 factor=1.0 text=1.0 card=691x337 shareW=72.0% shareBodyH=62.0% empty=69.9% reveal=none rating=148x60 gap=16 fonts=[14.5:"ВОПРОС";18.0:"Между какими проводниками …";14.5:"ОТВЕТ";26.4:"Между линейными проводами.";14.5:"1 мин";18.0:"Не знаю";14.5:"1";14.5:"6 мин";18.0:"Сложно";14.5:"2";14.5:"10 мин";18.0:"Знаю";14.5:"3";14.5:"16 д";18.0:"Легко";14.5:"4"]
+RECT classicA|1440|review-reveal=absent review-rating-again=148x60@159,435 review-rating-easy=148x60@652,435
+SHOT card_classic_A_1440 960x600
+00:04 +20: classic Q 1366
+MEAS classicQ|1366|viewport=910.7x512.0 factor=1.0 text=1.0 card=656x283 shareW=72.0% shareBodyH=62.0% empty=42.4% reveal=360x56 rating=none gap=none fonts=[14.5:"ВОПРОС";35.8:"Между какими проводниками …";17.0:"Показать ответ"]
+RECT classicQ|1366|review-reveal=360x56@275,367 review-rating-again=absent review-rating-good=absent review-close=48x48@4,4
+FONTS classicQ|1366|15.0x2 14.5x2 35.8x1 17.0x1 20.0x1 18.0x1
+SHOT card_classic_Q_1366 911x512
+00:04 +21: classic A 1366
+MEAS classicA|1366|viewport=910.7x512.0 factor=1.0 text=1.0 card=656x283 shareW=72.0% shareBodyH=62.0% empty=48.0% reveal=none rating=295x60 gap=16 fonts=[14.5:"ВОПРОС";18.0:"Между какими проводниками …";14.5:"ОТВЕТ";26.4:"Между линейными проводами.";14.5:"1 мин";18.0:"Не знаю";14.5:"1";14.5:"6 мин";18.0:"Сложно";14.5:"2";14.5:"10 мин";18.0:"Знаю";14.5:"3";14.5:"16 д";18.0:"Легко";14.5:"4"]
+RECT classicA|1366|review-reveal=absent review-rating-again=295x60@152,261 review-rating-easy=295x60@463,363
+SHOT card_classic_A_1366 911x512
+00:04 +22: classic Q 1024
+MEAS classicQ|1024|viewport=682.7x512.0 factor=1.0 text=1.0 card=651x283 shareW=95.3% shareBodyH=62.0% empty=42.3% reveal=360x56 rating=none gap=none fonts=[14.5:"ВОПРОС";35.8:"Между какими проводниками …";17.0:"Показать ответ"]
+RECT classicQ|1024|review-reveal=360x56@161,367 review-rating-again=absent review-rating-good=absent review-close=48x48@4,4
+FONTS classicQ|1024|15.0x2 14.5x2 35.8x1 17.0x1 20.0x1 18.0x1
+SHOT card_classic_Q_1024 683x512
+00:04 +23: classic A 1024
+MEAS classicA|1024|viewport=682.7x512.0 factor=1.0 text=1.0 card=651x283 shareW=95.3% shareBodyH=62.0% empty=48.1% reveal=none rating=292x60 gap=16 fonts=[14.5:"ВОПРОС";18.0:"Между какими проводниками …";14.5:"ОТВЕТ";26.4:"Между линейными проводами.";14.5:"1 мин";18.0:"Не знаю";14.5:"1";14.5:"6 мин";18.0:"Сложно";14.5:"2";14.5:"10 мин";18.0:"Знаю";14.5:"3";14.5:"16 д";18.0:"Легко";14.5:"4"]
+RECT classicA|1024|review-reveal=absent review-rating-again=292x60@41,261 review-rating-easy=292x60@349,363
+SHOT card_classic_A_1024 683x512
+00:04 +24: classic Q 800
+MEAS classicQ|800|viewport=533.3x400.0 factor=1.0 text=1.0 card=501x240 shareW=94.0% shareBodyH=69.8% empty=54.3% reveal=360x56 rating=none gap=none fonts=[14.5:"ВОПРОС";26.0:"Между какими проводниками …";17.0:"Показать ответ"]
+RECT classicQ|800|review-reveal=360x56@87,310 review-rating-again=absent review-rating-good=absent review-close=48x48@4,4
+FONTS classicQ|800|15.0x2 14.5x2 26.0x1 17.0x1 20.0x1 18.0x1
+SHOT card_classic_Q_800 534x400
+00:04 +25: classic A 800
+MEAS classicA|800|viewport=533.3x400.0 factor=1.0 text=1.0 card=501x240 shareW=94.0% shareBodyH=69.8% empty=53.6% reveal=none rating=103x56 gap=16 fonts=[14.5:"ВОПРОС";17.0:"Между какими проводниками …";14.5:"ОТВЕТ";20.0:"Между линейными проводами.";18.0:"Не знаю";18.0:"Сложно";18.0:"Знаю";18.0:"Легко"]
+RECT classicA|800|review-reveal=absent review-rating-again=103x56@37,310 review-rating-easy=103x56@393,310
+SHOT card_classic_A_800 534x400
+00:04 +26: classic Q w21x9
+MEAS classicQ|w21x9|viewport=1706.7x720.0 factor=1.11 text=1.0 card=1229x408 shareW=72.0% shareBodyH=61.4% empty=73.4% reveal=400x62 rating=none gap=none fonts=[16.1:"ВОПРОС";39.8:"Между какими проводниками …";18.9:"Показать ответ"]
+RECT classicQ|w21x9|review-reveal=400x62@654,526 review-rating-again=absent review-rating-good=absent review-close=49x49@4,4
+FONTS classicQ|w21x9|16.7x2 16.1x2 39.8x1 18.9x1 20.0x2
+SHOT card_classic_Q_w21x9 1707x720
+00:04 +27: classic A w21x9
+MEAS classicA|w21x9|viewport=1706.7x720.0 factor=1.11 text=1.0 card=1229x408 shareW=72.0% shareBodyH=61.4% empty=76.9% reveal=none rating=280x67 gap=18 fonts=[16.1:"ВОПРОС";19.1:"Между какими проводниками …";16.1:"ОТВЕТ";29.3:"Между линейными проводами.";16.1:"1 мин";20.0:"Не знаю";16.1:"1";16.1:"6 мин";20.0:"Сложно";16.1:"2";16.1:"10 мин";20.0:"Знаю";16.1:"3";16.1:"16 д";20.0:"Легко";16.1:"4"]
+RECT classicA|w21x9|review-reveal=absent review-rating-again=280x67@267,522 review-rating-easy=280x67@1160,522
+SHOT card_classic_A_w21x9 1707x720
+00:04 +28: classic Q m390
+MEAS classicQ|m390|viewport=390.0x844.0 factor=1.0 text=1.0 card=358x489 shareW=91.8% shareBodyH=62.0% empty=61.9% reveal=316x56 rating=none gap=none fonts=[14.5:"ВОПРОС";28.0:"Между какими проводниками …";17.0:"Показать ответ"]
+RECT classicQ|m390|review-reveal=316x56@37,636 review-rating-again=absent review-rating-good=absent review-close=48x48@4,4
+FONTS classicQ|m390|15.0x2 14.5x2 28.0x1 17.0x1 20.0x1 18.0x1
+SHOT card_classic_Q_m390 390x844
+00:04 +29: classic A m390
+MEAS classicA|m390|viewport=390.0x844.0 factor=1.0 text=1.0 card=358x489 shareW=91.8% shareBodyH=62.0% empty=57.0% reveal=none rating=150x60 gap=16 fonts=[14.5:"ВОПРОС";17.0:"Между какими проводниками …";14.5:"ОТВЕТ";22.0:"Между линейными проводами.";14.5:"1 мин";18.0:"Не знаю";14.5:"1";14.5:"6 мин";18.0:"Сложно";14.5:"2";14.5:"10 мин";18.0:"Знаю";14.5:"3";14.5:"16 д";18.0:"Легко";14.5:"4"]
+RECT classicA|m390|review-reveal=absent review-rating-again=150x60@37,530 review-rating-easy=150x60@203,632
+SHOT card_classic_A_m390 390x844
+00:05 +30: classic Q m844
+MEAS classicQ|m844|viewport=844.0x390.0 factor=1.0 text=1.0 card=812x240 shareW=96.2% shareBodyH=71.9% empty=58.2% reveal=360x56 rating=none gap=none fonts=[14.5:"ВОПРОС";28.0:"Между какими проводниками …";17.0:"Показать ответ"]
+RECT classicQ|m844|review-reveal=360x56@242,305 review-rating-again=absent review-rating-good=absent review-close=48x48@4,4
+FONTS classicQ|m844|15.0x2 14.5x2 28.0x1 17.0x1 20.0x1 18.0x1
+SHOT card_classic_Q_m844 844x390
+00:05 +31: classic A m844
+MEAS classicA|m844|viewport=844.0x390.0 factor=1.0 text=1.0 card=812x240 shareW=96.2% shareBodyH=71.9% empty=63.7% reveal=none rating=187x56 gap=16 fonts=[14.5:"ВОПРОС";18.0:"Между какими проводниками …";14.5:"ОТВЕТ";20.0:"Между линейными проводами.";18.0:"Не знаю";18.0:"Сложно";18.0:"Знаю";18.0:"Легко"]
+RECT classicA|m844|review-reveal=absent review-rating-again=187x56@25,305 review-rating-easy=187x56@633,305
+SHOT card_classic_A_m844 844x390
+00:05 +32: feed Q 2k150
+MEAS feedQ|2k150|card=absent
+FEEDRECT feedQ|2k150|card=1675x756@16,101
+RECT feedQ|2k150|feed-rate-hint=absent feed-toolbar=absent feed-pause=106x55@1589,873
+SHOT card_feed_Q_2k150 1707x940
+00:05 +33: feed A 2k150
+FEEDTOOLBAR feedA|2k150|toolbar=1203x98@252,746 again=286x68@252
+MEAS feedA|2k150|card=absent
+SHOT card_feed_A_2k150 1707x940
+00:05 +34: feed Q fhd150
+MEAS feedQ|fhd150|card=absent
+FEEDRECT feedQ|fhd150|card=1248x548@16,96
+RECT feedQ|fhd150|feed-rate-hint=absent feed-toolbar=absent feed-pause=96x48@1172,660
+SHOT card_feed_Q_fhd150 1280x720
+00:05 +35: feed A fhd150
+FEEDTOOLBAR feedA|fhd150|toolbar=896x86@192,545 again=212x60@192
+MEAS feedA|fhd150|card=absent
+SHOT card_feed_A_fhd150 1280x720
+00:05 +36: feed Q xga
+MEAS feedQ|xga|card=absent
+FEEDRECT feedQ|xga|card=821x509@16,98
+RECT feedQ|xga|feed-rate-hint=absent feed-toolbar=absent feed-pause=101x48@740,623
+SHOT card_feed_Q_xga 854x683
+00:05 +37: feed A xga
+FEEDTOOLBAR feedA|xga|toolbar=787x86@33,508 again=185x60@33
+MEAS feedA|xga|card=absent
+SHOT card_feed_A_xga 854x683
+00:05 +38: feed Q 1440
+MEAS feedQ|1440|card=absent
+FEEDRECT feedQ|1440|card=928x426@16,98
+RECT feedQ|1440|feed-rate-hint=absent feed-toolbar=absent feed-pause=101x48@847,540
+SHOT card_feed_Q_1440 960x600
+00:05 +39: feed A 1440
+FEEDTOOLBAR feedA|1440|toolbar=665x86@147,425 again=154x60@147
+MEAS feedA|1440|card=absent
+SHOT card_feed_A_1440 960x600
+00:06 +40: feed Q 1366
+MEAS feedQ|1366|card=absent
+FEEDRECT feedQ|1366|card=895x362@8,94
+RECT feedQ|1366|feed-rate-hint=absent feed-toolbar=absent feed-pause=101x48@802,462
+SHOT card_feed_Q_1366 911x512
+00:06 +41: feed A 1366
+FEEDTOOLBAR feedA|1366|toolbar=630x60@140,379 again=145x56@140
+MEAS feedA|1366|card=absent
+SHOT card_feed_A_1366 911x512
+00:06 +42: feed Q 1024
+MEAS feedQ|1024|card=absent
+FEEDRECT feedQ|1024|card=667x362@8,94
+RECT feedQ|1024|feed-rate-hint=absent feed-toolbar=absent feed-pause=101x48@574,462
+SHOT card_feed_Q_1024 683x512
+00:06 +43: feed A 1024
+FEEDTOOLBAR feedA|1024|toolbar=617x60@33,379 again=142x56@33
+MEAS feedA|1024|card=absent
+SHOT card_feed_A_1024 683x512
+00:06 +44: feed Q w21x9
+MEAS feedQ|w21x9|card=absent
+FEEDRECT feedQ|w21x9|card=1675x542@16,100
+RECT feedQ|w21x9|feed-rate-hint=absent feed-toolbar=absent feed-pause=106x49@1589,659
+SHOT card_feed_Q_w21x9 1707x720
+00:06 +45: feed A w21x9
+FEEDTOOLBAR feedA|w21x9|toolbar=1203x95@252,534 again=287x67@252
+MEAS feedA|w21x9|card=absent
+SHOT card_feed_A_w21x9 1707x720
+00:06 +46: feed Q m390
+MEAS feedQ|m390|card=absent
+FEEDRECT feedQ|m390|card=358x670@16,98
+RECT feedQ|m390|feed-rate-hint=absent feed-toolbar=absent feed-pause=101x48@277,784
+SHOT card_feed_Q_m390 390x844
+00:06 +47: feed A m390
+FEEDTOOLBAR feedA|m390|toolbar=324x188@33,567 again=154x60@33
+MEAS feedA|m390|card=absent
+SHOT card_feed_A_m390 390x844
+00:06 +48: classic A dark 2k150
+MEAS classicA-dark|2k150|viewport=1706.7x940.0 factor=1.24 text=0.9 card=1229x541 shareW=72.0% shareBodyH=61.2% empty=82.3% reveal=none rating=277x68 gap=19 fonts=[16.2:"ВОПРОС";19.2:"Между какими проводниками …";16.2:"ОТВЕТ";29.5:"Между линейными проводами.";16.2:"1 мин";19.4:"Не знаю";16.2:"1";16.2:"6 мин";19.4:"Сложно";16.2:"2";16.2:"10 мин";19.4:"Знаю";16.2:"3";16.2:"16 д";19.4:"Легко";16.2:"4"]
+SHOT card_classic_A_dark_2k150 1707x940
+00:06 +49: (tearDownAll)
+00:06 +49: All tests passed!

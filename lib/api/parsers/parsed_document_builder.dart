@@ -1,9 +1,9 @@
-import 'package:cardflow/domain/generation/document_image.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/document_structure.dart';
-import 'package:cardflow/domain/text/document_text_normalization.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
-import 'package:cardflow/domain/text/parser_exception.dart';
+import 'package:tezo/domain/generation/document_image.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/document_structure.dart';
+import 'package:tezo/domain/text/document_text_normalization.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
+import 'package:tezo/domain/text/parser_exception.dart';
 
 /// Собирает [ParsedDocument] из логических разделов парсера.
 ///

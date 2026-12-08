@@ -2,9 +2,9 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/components/app_dialogs.dart';
-import 'package:cardflow/ui/decks/deck_modes_sheet.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/components/app_dialogs.dart';
+import 'package:tezo/ui/decks/deck_modes_sheet.dart';
 
 import '../../helpers/pump_app.dart';
 

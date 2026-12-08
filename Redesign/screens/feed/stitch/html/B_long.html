@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>B · длинный текст</title>
+<style>
+@font-face { font-family: 'ManropeLocal'; src: url('file:///C:/Users/piotr/OneDrive/Desktop/CardFlow/assets/fonts/Manrope-Variable.ttf') format('truetype'); font-weight: 200 800; }
+@font-face { font-family: 'InterLocal'; src: url('file:///C:/Users/piotr/OneDrive/Desktop/CardFlow/assets/fonts/Inter-Variable.ttf') format('truetype'); font-weight: 100 900; }
+:root {
+  --canvas: #F8F7F2;
+  --paper: #FFFFFF;
+  --ink: #252A35;
+  --muted: #646B78;
+  --tertiary: #8B919C;
+  --primary: #315DEB;
+  --primary-pressed: #2447C4;
+  --primary-soft: #F1F4FE;
+  --primary-line: #DCE4FB;
+  --mint: #0F8A6B;
+  --mint-soft: #E7F7F0;
+  --mint-line: #CFEADD;
+  --track: #ECEBE6;
+  --divider: #F0EFEA;
+  --sand: #F4F1EB;
+  --sand-line: #E8E2D8;
+  --shadow: 0 8px 26px rgba(37, 42, 53, .07);
+  --shadow-soft: 0 6px 20px rgba(37, 42, 53, .06);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 390px; height: 844px; overflow: hidden; }
+body {
+  font-family: 'InterLocal', Inter, sans-serif;
+  color: var(--ink);
+  background: var(--canvas);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+.screen { position: relative; width: 390px; height: 844px; overflow: hidden; background: var(--canvas); }
+.manrope { font-family: 'ManropeLocal', Manrope, sans-serif; }
+.icon { display: block; flex: none; }
+.muted { color: var(--muted); }
+.tertiary { color: var(--tertiary); }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* shared chrome */
+.back { width: 44px; height: 44px; border: 0; background: transparent; display: grid;
+  place-items: center; color: var(--muted); padding: 0; margin-left: 2px; }
+.back svg { width: 20px; height: 20px; }
+.counter { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--muted);
+  font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+
+.kicker { display: flex; align-items: center; gap: 8px; font-size: 11px; line-height: 14px;
+  font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--mint); }
+.kicker i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.kicker.question { color: var(--mint); }
+.kicker.answer { color: var(--mint); }
+.kicker .line { width: 24px; height: 2px; border-radius: 2px; background: var(--mint-line); }
+
+.hint { display: flex; align-items: center; justify-content: center; gap: 7px;
+  font-size: 12px; line-height: 16px; font-weight: 500; color: var(--tertiary); }
+.hint .icon { color: var(--tertiary); }
+.hint b { font-weight: 600; color: var(--muted); }
+
+.btn { height: 48px; border: 0; border-radius: 12px; display: flex; align-items: center;
+  justify-content: center; gap: 8px; font-family: 'InterLocal', Inter, sans-serif;
+  font-size: 15px; line-height: 20px; font-weight: 600; letter-spacing: -.05px; width: 100%; }
+.btn.primary { background: var(--primary); color: #fff; }
+.btn.tonal { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-line); }
+.btn.mint { background: var(--mint); color: #fff; }
+.btn.ghost { background: transparent; color: var(--primary); }
+
+.media { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.media img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.fade { position: absolute; left: 0; right: 0; bottom: 0; height: 92px; pointer-events: none; }
+.formula { font-family: 'Cambria', 'Times New Roman', serif; font-style: italic;
+  letter-spacing: .01em; color: var(--ink); }
+.formula sub, .formula sup { font-size: .55em; font-style: normal; }
+
+.b-topbar { height: 56px; display: flex; align-items: center; gap: 4px; padding: 0 14px; }
+.b-deck { flex: 1; min-width: 0; text-align: center; font-family: 'ManropeLocal', Manrope, sans-serif;
+  font-weight: 700; font-size: 17px; line-height: 22px; letter-spacing: -.3px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; }
+.b-topbar .back { margin-left: -8px; }
+.b-topbar .counter { width: 46px; text-align: right; }
+.b-segs { display: flex; gap: 4px; padding: 0 20px; margin: 2px 0 12px; flex: none; }
+.b-segs i { display: block; height: 4px; flex: 1; border-radius: 99px; background: var(--track); }
+.b-segs i.on { background: var(--primary); }
+.b-segs i.done { background: var(--mint); }
+.b-card { position: absolute; left: 20px; right: 20px; top: 86px; bottom: 20px;
+  background: var(--paper); border-radius: 20px; box-shadow: var(--shadow-soft);
+  overflow: hidden; display: flex; flex-direction: column; }
+.b-pad { padding: 22px 20px 20px; display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.b-chip { align-self: flex-start; display: inline-flex; align-items: center; gap: 7px;
+  height: 28px; padding: 0 10px; border-radius: 8px; background: var(--mint-soft);
+  color: var(--mint); font-size: 11px; line-height: 14px; font-weight: 700;
+  letter-spacing: .09em; text-transform: uppercase; }
+.b-chip i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.b-q { font-family: 'ManropeLocal', Manrope, sans-serif; font-weight: 700;
+  font-size: 30px; line-height: 42px; letter-spacing: -.7px; margin: 18px 0 0; }
+.b-a { font-size: 21px; line-height: 32px; letter-spacing: -.15px; margin: 18px 0 0; }
+.b-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.b-action { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--divider); }
+.b-action .btn { height: 48px; }
+.b-caption { font-size: 12px; line-height: 16px; color: var(--tertiary); text-align: center; margin-top: 8px; }
+.b-hints { display: flex; align-items: center; justify-content: space-between; margin-top: auto;
+  padding-top: 14px; border-top: 1px solid var(--divider); }
+.b-hint { display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px;
+  font-weight: 500; color: var(--tertiary); }
+.b-hint .icon { color: var(--muted); }
+.b-media { height: 376px; flex: none; margin: 18px 20px 0; border-radius: 14px; background: #FCFBF8;
+  border: 1px solid var(--divider); }
+.b-media.small { height: 250px; }
+.b-image-body { padding: 18px 20px 20px; display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.b-image-q { font-family: 'ManropeLocal', Manrope, sans-serif; font-weight: 700;
+  font-size: 25px; line-height: 35px; letter-spacing: -.5px; margin: 14px 0 0; }
+.b-image-a { font-size: 19px; line-height: 29px; margin: 12px 0 0; }
+.b-long-wrap { position: relative; margin-top: 14px; }
+.b-long { font-size: 16px; line-height: 28px; margin: 0; max-height: 448px; overflow: hidden; }
+.b-long-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 70px;
+  background: linear-gradient(to bottom, rgba(255,255,255,0), #fff); pointer-events: none; }
+.b-formula { background: var(--mint-soft); border-radius: 14px; padding: 26px 18px 22px;
+  text-align: center; margin-top: 20px; }
+.b-formula .formula { font-size: 38px; line-height: 46px; }
+.b-caption2 { font-size: 13px; line-height: 20px; color: var(--muted); text-align: center; margin-top: 6px; }
+.b-next { position: absolute; left: 20px; right: 20px; top: 704px; bottom: -120px;
+  background: var(--paper); border-radius: 20px; box-shadow: var(--shadow-soft);
+  padding: 18px 20px; overflow: hidden; }
+.b-next .b-chip { height: 24px; }
+.b-next-q { font-family: 'ManropeLocal', Manrope, sans-serif; font-weight: 700;
+  font-size: 23px; line-height: 32px; letter-spacing: -.5px; margin-top: 10px; }
+.b-pull { position: absolute; left: 50%; transform: translateX(-50%); top: 688px;
+  width: 38px; height: 4px; border-radius: 99px; background: #D8D6CF; }
+.b-next-label { position: absolute; left: 0; right: 0; top: 668px; text-align: center;
+  font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--tertiary); }
+.b-end { align-items: center; text-align: center; padding: 24px 24px 24px; }
+.b-end-main { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.b-end .badge { width: 64px; height: 64px; border-radius: 50%; background: var(--mint-soft);
+  display: grid; place-items: center; color: var(--mint); margin: 4px auto 18px; }
+.b-end-title { font-family: 'ManropeLocal', Manrope, sans-serif; font-weight: 700;
+  font-size: 30px; line-height: 38px; letter-spacing: -.7px; margin: 0; }
+.b-end-metric { font-family: 'ManropeLocal', Manrope, sans-serif; font-weight: 700;
+  font-size: 52px; line-height: 60px; color: var(--primary); margin: 18px 0 0; }
+.b-end-metric small { font-size: 14px; font-weight: 600; color: var(--muted); }
+.b-end-msg { font-size: 14px; line-height: 22px; color: var(--muted); margin: 6px 0 0; }
+.b-end-note { font-size: 12px; line-height: 18px; color: var(--tertiary); margin-top: 14px;
+  padding-top: 14px; border-top: 1px solid var(--divider); width: 100%; }
+.b-end .btn { margin-top: auto; }
+</style></head>
+<body><div class="screen">
+<div class="b-topbar">
+  <button class="back" aria-label="Назад"><svg class="icon " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg></button>
+  <div class="b-deck">Биология клетки</div>
+  <div class="counter">1 / 9</div>
+</div>
+<div class="b-segs"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div>
+<div class="b-card"><div class="b-pad">
+  <div class="b-chip"><i></i>Ответ</div>
+  <div class="b-long-wrap"><div class="b-long">При симметричной нагрузке фазные токи равны по действующему значению и сдвинуты друг относительно друга на 120 градусов. Векторная сумма трёх таких токов равна нулю, поэтому в нейтральном проводе ток отсутствует. Это позволяет выполнять нейтральный провод без изоляции в сетях с глухозаземлённой нейтралью и снижает потери. При несимметричной нагрузке равенство нарушается: появляется ток несимметрии, который протекает по нейтральному проводу. Поэтому предохранитель в нейтральном проводе не устанавливают — его перегорание привело бы к опасному смещению нейтрали и перенапряжению на менее загруженных фазах.</div><div class="b-long-fade"></div></div>
+  <div class="b-action">
+    <button class="btn tonal"><svg class="icon " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a3 3 0 0 1 3-3h13v18H7a3 3 0 0 0-3 3z" /><path d="M4 19a3 3 0 0 1 3-3h13" /></svg>Читать целиком</button>
+    <div class="b-caption">Полный текст откроется в читаемом листе</div>
+  </div>
+</div></div>
+</div></body></html>

@@ -1,8 +1,9 @@
 import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/domain/cards/latex_markup.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
+import 'package:tezo/domain/cards/latex_markup.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/cards/content/math_formula_view.dart';
 
 /// Нативный LaTeX-рендер с последовательным раскрытием формул.
 class LatexText extends StatefulWidget {
@@ -87,12 +88,19 @@ class _LatexTextState extends State<LatexText> {
         children.add(
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
-            child: math,
+            // AUD-18-02: display-формула вписывается/прокручивается локально,
+            // а не обрезается правым краем карточки.
+            child: MathFormulaView(child: math),
           ),
         );
       } else {
         inline.add(
-          WidgetSpan(alignment: PlaceholderAlignment.middle, child: math),
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            // AUD-18-02: inline-формула получает ту же адаптацию; внутри
+            // `Text.rich` Flutter сам масштабирует WidgetSpan на кегль.
+            child: MathFormulaView(child: math),
+          ),
         );
       }
     }

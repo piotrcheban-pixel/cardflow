@@ -6,10 +6,10 @@
 /// Домен не зависит от Flutter.
 library;
 
-import 'package:cardflow/domain/generation/generation_pricing.dart';
-import 'package:cardflow/domain/generation/model_capabilities.dart';
-import 'package:cardflow/domain/generation/sourced.dart';
-export 'package:cardflow/domain/generation/sourced.dart'
+import 'package:tezo/domain/generation/generation_pricing.dart';
+import 'package:tezo/domain/generation/model_capabilities.dart';
+import 'package:tezo/domain/generation/sourced.dart';
+export 'package:tezo/domain/generation/sourced.dart'
     show CapabilitySource, ContextSemantics, Sourced;
 
 /// Возможности модели: каждое поле — [Sourced], «неизвестно» — `null`.

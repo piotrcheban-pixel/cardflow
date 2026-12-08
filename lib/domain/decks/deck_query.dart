@@ -1,4 +1,4 @@
-import 'package:cardflow/domain/text/normalization.dart';
+import 'package:tezo/domain/text/normalization.dart';
 
 /// Поиск/фильтр списка колод (SPEC A6.2, семантика — ADR-007).
 enum DeckFilter {

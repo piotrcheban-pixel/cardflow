@@ -2,15 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/domain/decks/deck_summary.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/app.dart';
-import 'package:cardflow/ui/decks/archive_screen.dart';
-import 'package:cardflow/ui/decks/decks_screen.dart';
-import 'package:cardflow/ui/settings/settings_screen.dart';
-import 'package:cardflow/ui/shell/app_sidebar.dart';
-import 'package:cardflow/ui/shell/app_top_header.dart';
-import 'package:cardflow/ui/statistics/statistics_screen.dart';
+import 'package:tezo/domain/decks/deck_summary.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/app.dart';
+import 'package:tezo/ui/decks/archive_screen.dart';
+import 'package:tezo/ui/decks/decks_screen.dart';
+import 'package:tezo/ui/settings/settings_screen.dart';
+import 'package:tezo/ui/shell/app_sidebar.dart';
+import 'package:tezo/ui/shell/app_top_header.dart';
+import 'package:tezo/ui/statistics/statistics_screen.dart';
 
 import '../helpers/decks_fakes.dart';
 import '../helpers/pump_app.dart';
@@ -31,7 +31,7 @@ void main() {
         ),
         statisticsRepository: FakeStatisticsRepository(),
       ),
-      child: const CardFlowApp(),
+      child: const TezoApp(),
     );
   }
 
@@ -159,24 +159,22 @@ void main() {
     expect(find.byType(ArchiveScreen), findsOneWidget);
   });
 
-  testWidgets('глобальное действие «Новая карточка»: выбор колоды', (
+  testWidgets('верхняя панель не дублирует создание колоды', (
     WidgetTester tester,
   ) async {
     await setSize(tester, const Size(1200, 800));
     await tester.pumpWidget(appWidget(decks: 2));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const ValueKey<String>('shell-new-card')));
-    await tester.pumpAndSettle();
-
+    // REDESIGN-04.1: действие «Новая карточка» убрано из шапки — на главной
+    // создание предлагает крупная кнопка «Новая колода», дубля нет.
+    expect(find.byKey(const ValueKey<String>('shell-new-card')), findsNothing);
     expect(
-      find.byKey(const ValueKey<String>('shell-new-card-deck-deck-1')),
+      find.byKey(const ValueKey<String>('decks-new-deck')),
       findsOneWidget,
     );
-    expect(
-      find.byKey(const ValueKey<String>('shell-new-card-deck-deck-2')),
-      findsOneWidget,
-    );
+    // Боковая навигация сохранена.
+    expect(find.byType(AppSidebar), findsOneWidget);
   });
 
   testWidgets('поиск в панели открывает поле поиска колод', (

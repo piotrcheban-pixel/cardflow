@@ -9,8 +9,8 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:cardflow/domain/generation/input_planner.dart' show SectionKind;
-export 'package:cardflow/domain/generation/input_planner.dart' show SectionKind;
+import 'package:tezo/domain/generation/input_planner.dart' show SectionKind;
+export 'package:tezo/domain/generation/input_planner.dart' show SectionKind;
 
 /// Признаки раздела для распределения (density/weight/capacity).
 final class SectionFeatures {

@@ -3,12 +3,12 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/api/parsers/file_parsing_service.dart';
-import 'package:cardflow/domain/decks/deck_summary.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/ui/generation/generation_screen.dart';
-import 'package:cardflow/ui/settings/generation_settings_screen.dart';
-import 'package:cardflow/ui/state/app_providers.dart';
+import 'package:tezo/api/parsers/file_parsing_service.dart';
+import 'package:tezo/domain/decks/deck_summary.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/ui/generation/generation_screen.dart';
+import 'package:tezo/ui/settings/generation_settings_screen.dart';
+import 'package:tezo/ui/state/app_providers.dart';
 
 import '../../helpers/decks_fakes.dart';
 import '../../helpers/generation_fakes.dart';

@@ -1,14 +1,14 @@
 import 'dart:typed_data';
 
-import 'package:cardflow/api/parsers/document_images.dart';
-import 'package:cardflow/api/parsers/document_parser.dart';
-import 'package:cardflow/api/parsers/parsed_document_builder.dart';
-import 'package:cardflow/api/parsers/xml_local_names.dart';
-import 'package:cardflow/api/parsers/zip_xml.dart';
-import 'package:cardflow/domain/generation/document_image.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
-import 'package:cardflow/domain/text/parser_exception.dart';
+import 'package:tezo/api/parsers/document_images.dart';
+import 'package:tezo/api/parsers/document_parser.dart';
+import 'package:tezo/api/parsers/parsed_document_builder.dart';
+import 'package:tezo/api/parsers/xml_local_names.dart';
+import 'package:tezo/api/parsers/zip_xml.dart';
+import 'package:tezo/domain/generation/document_image.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
+import 'package:tezo/domain/text/parser_exception.dart';
 import 'package:xml/xml.dart';
 
 /// Парсер DOCX: `archive` + `xml`, `word/document.xml` (SPEC A8.3).

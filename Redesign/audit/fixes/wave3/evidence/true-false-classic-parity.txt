@@ -1,0 +1,10 @@
+Classic pixel-parity — проверка на этапе True/False (2026-12-04, MSK)
+Команда: fvm flutter test tool/audit17/classic_parity_test.dart --no-pub --update-goldens --tags golden
+Рендеры: evidence/classic-after/classic_390x844_{question,answer}.png (DPR 2, 780×1688)
+Эталон "до": Redesign/audit/final/screenshots/classic/classic_390x844_{question,answer}.png
+
+question: size=(780, 1688); full_changed=1202; bbox=(605, 46, 744, 69); below_appbar_changed=0; max_delta_below_appbar=0
+answer: size=(780, 1688); full_changed=1202; bbox=(605, 46, 744, 69); below_appbar_changed=0; max_delta_below_appbar=0
+
+Вывод: сцена ниже шапки пиксельно идентична (0 изменённых пикселей).
+True/False не затронул Classic, StudyFrame, общие токены и глобальную тему.

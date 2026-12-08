@@ -344,12 +344,12 @@ salvagedCards`; недостача уходит в существующие ра
 Платные запросы **не** входят в обычный прогон и в CI. Инфраструктура —
 `test/live/support/`, управляемый набор — `test/live/adaptive_generation_live_test.dart`.
 
-- **По умолчанию запросы запрещены:** тег `live` + `CARDFLOW_LIVE_TESTS=1`;
+- **По умолчанию запросы запрещены:** тег `live` + `TEZO_LIVE_TESTS=1`;
   без него тесты пропускаются даже при наличии ключа. `maxRequests=0` и
-  `maxCost=0` по умолчанию — запуск невозможен. `CARDFLOW_LIVE_SCENARIOS`
+  `maxCost=0` по умолчанию — запуск невозможен. `TEZO_LIVE_SCENARIOS`
   (id через запятую) дополнительно ограничивает набор: C и D делят флаг
   `_ENABLE_MATERIALS`, поэтому для A–C список обязателен.
-- **Параметры:** `CARDFLOW_LIVE_PROVIDER`/`_MODEL`/`_BASE_URL`, `_MAX_REQUESTS`,
+- **Параметры:** `TEZO_LIVE_PROVIDER`/`_MODEL`/`_BASE_URL`, `_MAX_REQUESTS`,
   `_MAX_COST_USD`, `_ALLOW_UNKNOWN_COST`, `_TIMEOUT_SEC`,
   `_ENABLE_PROMPT_ONLY`/`_MATERIALS`/`_IMAGES`/`_RECOVERY`, `_VISION`, `_REPORT`.
   Отсутствие ключа (`DEEPSEEK_API_KEY`, `OPENAI_API_KEY`, …) — безопасный skip.
@@ -365,7 +365,7 @@ salvagedCards`; недостача уходит в существующие ра
   подставляется. `LiveCostGuard` в `LiveAttemptLimiter` резервирует
   предварительную оценку **каждой физической попытки** до отправки и
   засчитывает факт из `usage` после ответа; strict-400 освобождает резерв;
-  превышение `CARDFLOW_LIVE_MAX_COST_USD` блокирует запрос до отправки.
+  превышение `TEZO_LIVE_MAX_COST_USD` блокирует запрос до отправки.
 - **Отчёт:** `LiveRunRecord` (JSON Lines, `build/live/live-runs.jsonl`) —
   провайдер, модель, версия оценщика, `logicalRequests`/`httpRequests`/
   `httpAttempts`/`retries`/`recoveryRequests`, оценки/факты токенов, цены и

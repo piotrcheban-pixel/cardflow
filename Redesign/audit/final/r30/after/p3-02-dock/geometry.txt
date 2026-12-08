@@ -1,0 +1,24 @@
+R30 DOCK 320×720@100 %
+  prompt: box=280.0 painted=203.2 height=18.0 lines=1
+  dock: height=168.0
+R30 DOCK 320×720@130 %
+  prompt: box=280.0 painted=264.1 height=23.0 lines=1
+  dock: height=168.0
+R30 DOCK 320×720@150 %
+  prompt: box=280.0 painted=166.5 height=54.0 lines=2
+  dock: height=188.0
+R30 DOCK 360×800@100 %
+  prompt: box=320.0 painted=203.2 height=18.0 lines=1
+  dock: height=168.0
+R30 DOCK 360×800@150 %
+  prompt: box=320.0 painted=304.8 height=27.0 lines=1
+  dock: height=168.0
+R30 DOCK 390×844@100 %
+  prompt: box=350.0 painted=203.2 height=18.0 lines=1
+  dock: height=168.0
+R30 DOCK 390×844@150 %
+  prompt: box=350.0 painted=304.8 height=27.0 lines=1
+  dock: height=168.0
+R30 DOCK 800×600@100 %
+  prompt: box=768.0 painted=203.2 height=18.0 lines=1
+  dock: height=168.0

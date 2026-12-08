@@ -1,4 +1,4 @@
-import 'package:cardflow/ui/decks/deck_archive_file_name.dart';
+import 'package:tezo/ui/decks/deck_archive_file_name.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Красная фаза: безопасное имя файла для экспорта колоды в ZIP (SPEC A6.9).
@@ -52,7 +52,7 @@ void main() {
     });
 
     test('непригодное запасное имя заменяется брендовым fallback', () {
-      expect(deckArchiveFileName('   ', fallbackName: '   '), 'cardflow.zip');
+      expect(deckArchiveFileName('   ', fallbackName: '   '), 'tezo.zip');
     });
 
     test('имя только из недопустимых символов заменяется запасным', () {

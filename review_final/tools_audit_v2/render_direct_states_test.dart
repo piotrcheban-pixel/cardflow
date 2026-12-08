@@ -9,10 +9,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/review/review_chrome.dart';
-import 'package:cardflow/ui/theme/app_theme.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/review/completion/session_completion_data.dart';
+import 'package:tezo/ui/review/completion/session_completion_view.dart';
+import 'package:tezo/ui/review/review_chrome.dart';
+import 'package:tezo/ui/theme/app_theme.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
 
 import '../../test/helpers/pump_app.dart' show ruLocalizationDelegates;
 
@@ -91,7 +93,16 @@ void main() {
   testWidgets('completed light', (WidgetTester tester) async {
     await _pump(
       tester,
-      ReviewCompletedView(ratedCount: 24, onDone: () {}),
+      SessionCompletionView(
+        data: ClassicCompletion(
+          ratedCount: 24,
+          totalCount: 24,
+          ratingCounts: const SessionRatingCounts(good: 24),
+          elapsed: Duration.zero,
+          origin: SessionCompletionOrigin.deck,
+        ),
+        onPrimary: () {},
+      ),
       Brightness.light,
     );
     await _shoot(tester, 'direct_completed_light_2k150');
@@ -100,7 +111,16 @@ void main() {
   testWidgets('completed dark', (WidgetTester tester) async {
     await _pump(
       tester,
-      ReviewCompletedView(ratedCount: 24, onDone: () {}),
+      SessionCompletionView(
+        data: ClassicCompletion(
+          ratedCount: 24,
+          totalCount: 24,
+          ratingCounts: const SessionRatingCounts(good: 24),
+          elapsed: Duration.zero,
+          origin: SessionCompletionOrigin.deck,
+        ),
+        onPrimary: () {},
+      ),
       Brightness.dark,
     );
     await _shoot(tester, 'direct_completed_dark_2k150');
@@ -109,7 +129,16 @@ void main() {
   testWidgets('time up light', (WidgetTester tester) async {
     await _pump(
       tester,
-      ReviewTimeUpView(ratedCount: 12, onDone: () {}),
+      SessionCompletionView(
+        data: ClassicTimeUpCompletion(
+          ratedCount: 12,
+          totalCount: 20,
+          ratingCounts: const SessionRatingCounts(good: 12),
+          elapsed: Duration.zero,
+          origin: SessionCompletionOrigin.deck,
+        ),
+        onPrimary: () {},
+      ),
       Brightness.light,
     );
     await _shoot(tester, 'direct_timeup_light_2k150');

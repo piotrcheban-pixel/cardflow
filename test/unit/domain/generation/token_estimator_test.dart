@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/token_estimator.dart';
+import 'package:tezo/domain/generation/token_estimator.dart';
 
 void main() {
   const estimator = TokenEstimator();

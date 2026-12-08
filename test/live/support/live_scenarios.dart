@@ -12,7 +12,7 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:cardflow/api/http/retry_policy.dart';
+import 'package:tezo/api/http/retry_policy.dart';
 
 import 'live_cost.dart';
 import 'live_pricing.dart';

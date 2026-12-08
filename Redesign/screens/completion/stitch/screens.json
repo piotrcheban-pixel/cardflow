@@ -1,0 +1,46 @@
+{
+  "project": "projects/5894572234049879537",
+  "projectUrl": "https://stitch.google.com/projects/5894572234049879537",
+  "designSystem": "assets/9044246302736534310",
+  "canonicalSize": "390x844 @2x",
+  "note": "Stitch screens use the exact local HTML/PNG sources. Local states/ contains all eight states per concept; adaptive/ contains 360x800, 390x844, 430x932, 130% and 150% checks.",
+  "concepts": {
+    "A": {
+      "title": "Calm Achievement",
+      "primaryScreen": "projects/5894572234049879537/screens/8a42b2b0128c4065a9d0a3b5ddf9e4c0",
+      "screenshot": "A_calm_achievement_390x844.png",
+      "html": "html/A_standard.html",
+      "additionalScreens": {
+        "low": "projects/5894572234049879537/screens/898470ecc013462cbadf5d9f1f3de6bb",
+        "timeup": "projects/5894572234049879537/screens/a0689feca6d14b638487d3cf94762b69"
+      }
+    },
+    "B": {
+      "title": "Progress Summary",
+      "primaryScreen": "projects/5894572234049879537/screens/a80a7fe6bbe6496eb72acb06b0a8211f",
+      "screenshot": "B_progress_summary_390x844.png",
+      "html": "html/B_standard.html",
+      "additionalScreens": {
+        "low": "projects/5894572234049879537/screens/30caca2e2eb94b08a745be78929dae86",
+        "timeup": "projects/5894572234049879537/screens/aad88e143e4d4232a5798424eac7f594"
+      }
+    },
+    "C": {
+      "title": "Motivational Finish",
+      "primaryScreen": "projects/5894572234049879537/screens/678625d95886475d889c34f783d86357",
+      "screenshot": "C_motivational_finish_390x844.png",
+      "html": "html/C_standard.html",
+      "additionalScreens": {
+        "low": "projects/5894572234049879537/screens/396586cb027e4517ab841a873f43bb3c",
+        "timeup": "projects/5894572234049879537/screens/3309ee4667084e369b75345fa09c24c8"
+      }
+    }
+  },
+  "localStates": {
+    "A": ["standard", "low", "high", "small", "large", "timeup", "feed", "empty"],
+    "B": ["standard", "low", "high", "small", "large", "timeup", "feed", "empty"],
+    "C": ["standard", "low", "high", "small", "large", "timeup", "feed", "empty"]
+  },
+  "localStateFiles": "states/{concept}_{state}.png",
+  "htmlFiles": "html/{concept}_{state}.html"
+}

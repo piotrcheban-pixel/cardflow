@@ -38,59 +38,70 @@ library;
 import 'dart:collection';
 import 'dart:math' as math;
 
-import 'package:cardflow/api/generation/acceptance/card_validator_stages.dart';
-import 'package:cardflow/api/generation/card_content_validator.dart';
-import 'package:cardflow/api/generation/generation_audit.dart';
-import 'package:cardflow/api/generation/generation_cancellation.dart';
-import 'package:cardflow/api/generation/generation_diagnostics.dart';
-import 'package:cardflow/api/generation/generation_plan_builder.dart';
-import 'package:cardflow/api/generation/generation_plan_entry.dart';
-import 'package:cardflow/api/generation/payload_card_caller.dart';
-import 'package:cardflow/api/generation/prompt_only_cards_generator.dart';
-import 'package:cardflow/api/generation/unit_cards_generator.dart';
-import 'package:cardflow/api/generation/validation/card_validator.dart';
-import 'package:cardflow/api/prompts/critic_prompt.dart';
-import 'package:cardflow/api/prompts/intent_router_prompt.dart';
-import 'package:cardflow/data/generation/drift_generation_plan_store.dart';
-import 'package:cardflow/data/generation/drift_generation_run_store.dart';
-import 'package:cardflow/domain/generation/acceptance/critic_stage.dart';
-import 'package:cardflow/domain/generation/acceptance/pipeline.dart';
-import 'package:cardflow/domain/generation/acceptance/provenance_stage.dart';
-import 'package:cardflow/domain/generation/acceptance/quota_contract.dart';
-import 'package:cardflow/domain/generation/acceptance/round_loop.dart';
-import 'package:cardflow/domain/generation/acceptance/round_progress.dart';
-import 'package:cardflow/domain/generation/acceptance/round_result.dart';
-import 'package:cardflow/domain/generation/completion_verdict.dart';
-import 'package:cardflow/domain/generation/coverage/coverage_state.dart';
-import 'package:cardflow/domain/generation/card_order.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generation_budget.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/generation/generation_card_limit.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_failure_reason.dart';
-import 'package:cardflow/domain/generation/generation_job.dart';
-import 'package:cardflow/domain/generation/generation_plan.dart';
-import 'package:cardflow/domain/generation/generation_report.dart';
-import 'package:cardflow/domain/generation/generation_result.dart';
-import 'package:cardflow/domain/generation/generation_run.dart';
-import 'package:cardflow/domain/generation/images/image_stage.dart';
-import 'package:cardflow/domain/generation/images/image_stage_models.dart';
-import 'package:cardflow/domain/generation/intent_resolver.dart';
-import 'package:cardflow/domain/generation/model_capabilities.dart';
-import 'package:cardflow/domain/generation/persistence/generation_plan_snapshot.dart';
-import 'package:cardflow/domain/generation/persistence/plan_card_id.dart';
-import 'package:cardflow/domain/generation/plan/quota_planner.dart';
-import 'package:cardflow/domain/generation/plan/selected_units.dart';
-import 'package:cardflow/domain/generation/plan/unit.dart';
-import 'package:cardflow/domain/generation/plan/unit_builder.dart';
-import 'package:cardflow/domain/generation/plan/unit_documents.dart';
-import 'package:cardflow/domain/generation/ports.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/generation_ledger.dart';
-import 'package:cardflow/domain/generation/replenish_stage.dart';
-import 'package:cardflow/domain/generation/wishes_scope.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
+import 'package:tezo/api/generation/acceptance/card_validator_stages.dart';
+import 'package:tezo/api/generation/card_content_validator.dart';
+import 'package:tezo/api/generation/generation_audit.dart';
+import 'package:tezo/api/generation/generation_cancellation.dart';
+import 'package:tezo/api/generation/generation_diagnostics.dart';
+import 'package:tezo/api/generation/generation_images.dart';
+import 'package:tezo/api/generation/generation_plan_builder.dart';
+import 'package:tezo/api/generation/generation_plan_entry.dart';
+import 'package:tezo/api/generation/payload_card_caller.dart';
+import 'package:tezo/api/generation/prompt_only_cards_generator.dart';
+import 'package:tezo/api/generation/unit_cards_generator.dart';
+import 'package:tezo/api/generation/validation/card_validator.dart';
+import 'package:tezo/api/prompts/critic_prompt.dart';
+import 'package:tezo/api/prompts/intent_router_prompt.dart';
+import 'package:tezo/data/generation/drift_generation_plan_store.dart';
+import 'package:tezo/data/generation/drift_generation_run_store.dart';
+import 'package:tezo/domain/generation/acceptance/critic_stage.dart';
+import 'package:tezo/domain/generation/acceptance/pipeline.dart';
+import 'package:tezo/domain/generation/acceptance/provenance_stage.dart';
+import 'package:tezo/domain/generation/acceptance/quota_contract.dart';
+import 'package:tezo/domain/generation/acceptance/round_loop.dart';
+import 'package:tezo/domain/generation/acceptance/round_progress.dart';
+import 'package:tezo/domain/generation/acceptance/round_result.dart';
+import 'package:tezo/domain/generation/completion_verdict.dart';
+import 'package:tezo/domain/generation/coverage/coverage_state.dart';
+import 'package:tezo/domain/generation/card_image_kind.dart';
+import 'package:tezo/domain/generation/card_order.dart';
+import 'package:tezo/domain/generation/document_image.dart';
+import 'package:tezo/domain/generation/extraction/extraction_cards.dart';
+import 'package:tezo/domain/generation/extraction/extraction_intent.dart';
+import 'package:tezo/domain/generation/extraction/extraction_report.dart';
+import 'package:tezo/domain/generation/extraction/qa_extractor.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generated_card_image.dart';
+import 'package:tezo/domain/generation/generation_budget.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/generation_card_limit.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_failure_reason.dart';
+import 'package:tezo/domain/generation/generation_job.dart';
+import 'package:tezo/domain/generation/generation_plan.dart';
+import 'package:tezo/domain/generation/generation_report.dart';
+import 'package:tezo/domain/generation/generation_result.dart';
+import 'package:tezo/domain/generation/generation_run.dart';
+import 'package:tezo/domain/generation/images/image_stage.dart';
+import 'package:tezo/domain/generation/images/image_stage_models.dart';
+import 'package:tezo/domain/generation/intent_resolver.dart';
+import 'package:tezo/domain/generation/model_capabilities.dart';
+import 'package:tezo/domain/generation/persistence/generation_plan_snapshot.dart';
+import 'package:tezo/domain/generation/persistence/plan_card_id.dart';
+import 'package:tezo/domain/generation/plan/quota_planner.dart';
+import 'package:tezo/domain/generation/plan/selected_units.dart';
+import 'package:tezo/domain/generation/plan/unit.dart';
+import 'package:tezo/domain/generation/plan/unit_builder.dart';
+import 'package:tezo/domain/generation/plan/unit_document_images.dart';
+import 'package:tezo/domain/generation/plan/unit_documents.dart';
+import 'package:tezo/domain/generation/ports.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/generation_ledger.dart';
+import 'package:tezo/domain/generation/replenish_stage.dart';
+import 'package:tezo/domain/generation/shortfall_reason.dart';
+import 'package:tezo/domain/generation/source_anchor_text.dart';
+import 'package:tezo/domain/generation/wishes_scope.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
 
 /// id единственной квоты прогона без текстового материала.
 const String kPromptOnlyUnitId = 'prompt-only';
@@ -116,7 +127,18 @@ final class RoundGenerationScope {
     this.attachments = const <GenerationAttachment>[],
     this.outputTokensPerCard = kRoundDefaultOutputTokensPerCard,
     this.promptOnly = false,
-  }) : units = Map<String, Unit>.unmodifiable(units);
+    Map<String, List<DocumentImage>> unitDocumentImages =
+        const <String, List<DocumentImage>>{},
+    List<DocumentImage> documentImages = const <DocumentImage>[],
+  }) : units = Map<String, Unit>.unmodifiable(units),
+       unitDocumentImages = Map<String, List<DocumentImage>>.unmodifiable(
+         <String, List<DocumentImage>>{
+           for (final MapEntry<String, List<DocumentImage>> entry
+               in unitDocumentImages.entries)
+             entry.key: List<DocumentImage>.unmodifiable(entry.value),
+         },
+       ),
+       documentImages = List<DocumentImage>.unmodifiable(documentImages);
 
   /// Юниты по id (материал запросов).
   final Map<String, Unit> units;
@@ -135,6 +157,15 @@ final class RoundGenerationScope {
 
   /// true — материал без текста (тема/скан, одна квота).
   final bool promptOnly;
+
+  /// Каталог изображений документа по юнитам (GH-04).
+  ///
+  /// Собственные изображения файла + связанные по смыслу изображения других
+  /// файлов; байты не копируются, id назначает сервис при сборке запроса.
+  final Map<String, List<DocumentImage>> unitDocumentImages;
+
+  /// Изображения без текстового материала (prompt-only/сканы).
+  final List<DocumentImage> documentImages;
 }
 
 /// Фабрика генератора раундов (тестовый шов production-проводки).
@@ -287,6 +318,18 @@ class GenerationPPathRunner {
     required DateTime startedAt,
     required void Function(String? jobId) onPlanOpened,
   }) async {
+    // GH-03: просьба «извлеки вопросы и ответы дословно» — отдельный
+    // детерминированный режим до роутера/плана/модели. Генерация «других»
+    // вопросов вместо извлечения — подмена намерения пользователя.
+    if (detectExtractionIntent(request.wishes) != null) {
+      return _runExtraction(
+        request,
+        runId: runId,
+        onProgress: onProgress,
+        cancellation: cancellation,
+        startedAt: startedAt,
+      );
+    }
     final Stopwatch routerWatch = Stopwatch()..start();
     final _SelectedMaterial material = await _selectUnits(request);
     routerWatch.stop();
@@ -391,6 +434,96 @@ class GenerationPPathRunner {
     final Map<String, String> unitTexts = <String, String>{
       for (final Unit unit in units.units) unit.id: unit.text,
     };
+    // GH-04: изображения документов попадают в каталог `<images>` и Vision-части
+    // запроса своего юнита. Источник — `request.documentImages` (все форматы,
+    // не только сканы); при его отсутствии — изображения плана.
+    final List<DocumentImage> documentImageCatalog =
+        request.documentImages.isNotEmpty
+        ? request.documentImages
+        : <DocumentImage>[
+            for (final ParsedDocument document in request.documents)
+              ...document.images,
+            for (final ParsedDocument document in material.documents)
+              ...document.images,
+          ];
+    // GH-04/B2: секционные смещения должны быть из того буфера, в котором
+    // построены юниты. Router-resolved сохраняет offsets исходных документов
+    // (`request.documents`), а legacy-WishesScope пересобирает и документы, и
+    // юниты — тогда offsets относятся к `material.documents`.
+    final Map<String, ParsedDocument> documentsByFileName =
+        <String, ParsedDocument>{
+          if (material.documentsMatchUnitOffsets)
+            for (final ParsedDocument document in material.documents)
+              document.fileName: document
+          else
+            for (final ParsedDocument document in request.documents)
+              document.fileName: document,
+          for (final ParsedDocument document in material.documents)
+            if (!material.documentsMatchUnitOffsets &&
+                !request.documents.any(
+                  (ParsedDocument original) =>
+                      original.fileName == document.fileName,
+                ))
+              document.fileName: document,
+          for (final ParsedDocument document in request.documents)
+            if (material.documentsMatchUnitOffsets &&
+                !material.documents.any(
+                  (ParsedDocument scoped) =>
+                      scoped.fileName == document.fileName,
+                ))
+              document.fileName: document,
+        };
+    final Map<String, List<DocumentImage>> unitImages =
+        <String, List<DocumentImage>>{
+          ...unitDocumentImages(
+            units: units.units,
+            images: documentImageCatalog,
+            documents: documentsByFileName,
+          ),
+        };
+    // GH-04/B3: отдельные JPG/PNG и страницы скана не имеют собственного юнита
+    // (в смешанном прогоне текст из А, картинки из Б). Раньше они молча
+    // отбрасывались фильтром вложений по имени файла; теперь входят в каталог
+    // каждого юнита как изображения пользователя — модель выбирает нужные,
+    // привязка идёт через `image_id`, а не по догадке.
+    final Set<String> unitFileNames = <String>{
+      for (final Unit unit in units.units) unit.fileName,
+    };
+    final List<DocumentImage> orphanImages = <DocumentImage>[
+      for (final GenerationAttachment attachment in request.images)
+        if (attachment.mediaType == AttachmentMediaType.jpeg ||
+            attachment.mediaType == AttachmentMediaType.png)
+          if (!unitFileNames.contains(attachment.fileName))
+            DocumentImage(
+              fileName: attachment.fileName,
+              bytes: attachment.bytes,
+              mediaType: attachment.mediaType,
+              caption: attachment.fileName,
+              context: 'Изображение, приложенное пользователем',
+              page: attachment.pageNumber,
+              order: 0,
+            ),
+    ];
+    if (orphanImages.isNotEmpty) {
+      for (final MapEntry<String, List<DocumentImage>> entry
+          in unitImages.entries.toList()) {
+        unitImages[entry.key] = List<DocumentImage>.unmodifiable(
+          <DocumentImage>[
+            ...entry.value,
+            ...orphanImages,
+          ].take(kMaxDocumentImagesPerUnit),
+        );
+      }
+    }
+    // Id каталога назначает приложение в том же порядке, в каком их назначит
+    // `CardGenerationService`: проверка `image_id` и привязка байтов к стороне
+    // обязаны видеть ровно этот каталог (GH-04, C6/C7).
+    final Map<String, List<DocumentImage>> unitCatalogs =
+        <String, List<DocumentImage>>{
+          for (final MapEntry<String, List<DocumentImage>> entry
+              in unitImages.entries)
+            entry.key: withCatalogIds(entry.value),
+        };
     final SourceProvenanceStage provenance = SourceProvenanceStage(
       unitTexts: unitTexts,
     );
@@ -411,6 +544,7 @@ class GenerationPPathRunner {
         wishes: request.wishes,
         attachments: request.images,
         outputTokensPerCard: outputTokensPerCard,
+        unitDocumentImages: unitImages,
       ),
     );
     final GenerationRunCardSink sink = GenerationRunCardSink(
@@ -439,8 +573,9 @@ class GenerationPPathRunner {
       onAccepted: (String unitId, AcceptanceCard card, String cardId) async {
         final GeneratedCard generated = _cardFromPayload(
           card,
-          unitText: unitTexts[unitId] ?? '',
+          unit: unitsById[unitId],
           unitId: unitId,
+          documentImages: unitCatalogs[unitId] ?? const <DocumentImage>[],
         );
         accepted.add(generated);
         acceptedById[cardId] = generated;
@@ -514,6 +649,8 @@ class GenerationPPathRunner {
       crossUnitLeak: provenance.crossUnitLeak,
       images: images?.report,
       startedAt: startedAt,
+      requestedCards: requested,
+      materialCapacity: quotaPlan.estimatedCapacity,
     );
     await _saveJobMetricsBestEffort(
       runId: runId,
@@ -539,6 +676,126 @@ class GenerationPPathRunner {
       chunkCount: quotas.units.length,
       crossUnitLeak: provenance.crossUnitLeak,
       excerptNotInUnitDropped: provenance.excerptNotInUnitDropped,
+      requestedCards: requested,
+      achievableCards: planned,
+    );
+  }
+
+  /// Дословное извлечение существующих вопросов и ответов (GH-03).
+  ///
+  /// Модель не вызывается: вопросы и ответы уже есть в документах. Порядок
+  /// документа сохраняется (перемешивания нет), формулировки не нормализуются
+  /// (`CardContentValidator` обойдён), provenance — вопрос как цитата.
+  Future<GenerationRunResult> _runExtraction(
+    GenerationRunRequest request, {
+    required String runId,
+    required GenerationProgressCallback? onProgress,
+    required GenerationCancellation? cancellation,
+    required DateTime startedAt,
+  }) async {
+    _throwIfCancelled(cancellation);
+    final List<ParsedDocument> documents = <ParsedDocument>[
+      for (final ParsedDocument document in request.documents)
+        if (document.text.trim().isNotEmpty) document,
+    ];
+    if (documents.isEmpty) {
+      throw const GenerationException(GenerationErrorCode.extractionNotFound);
+    }
+    final GenerationRunCardSink sink = GenerationRunCardSink(
+      store: runStore,
+      runId: runId,
+      clock: clock.now,
+    );
+    final List<GeneratedCard> cards = <GeneratedCard>[];
+    var unpairedQuestions = 0;
+    var unpairedAnswers = 0;
+    var sawPairs = false;
+    // «Извлеки вопросы работы 5» — строгое ограничение: пары других работ не
+    // попадают в результат (ADR-060/061). Без него extraction вернул бы весь
+    // документ, что и было регрессией.
+    final int? workScope = extractionWorkScope(request.wishes);
+    for (var index = 0; index < documents.length; index++) {
+      _throwIfCancelled(cancellation);
+      final ParsedDocument document = documents[index];
+      final QaExtraction extraction = extractQuestionAnswerPairs(document.text);
+      unpairedQuestions += extraction.unpairedQuestions;
+      unpairedAnswers += extraction.unpairedAnswers;
+      final List<QaPair> scoped = workScope == null
+          ? extraction.pairs
+          : <QaPair>[
+              for (final QaPair pair in extraction.pairs)
+                if (pair.workNumber == workScope) pair,
+            ];
+      sawPairs = sawPairs || extraction.pairs.isNotEmpty;
+      final QaExtraction scopedExtraction = QaExtraction(
+        pairs: scoped,
+        unpairedQuestions: extraction.unpairedQuestions,
+        unpairedAnswers: extraction.unpairedAnswers,
+        hasQuestionBlock: extraction.hasQuestionBlock,
+        hasAnswerBlock: extraction.hasAnswerBlock,
+      );
+      final List<GeneratedCard> documentCards = extractionCardsOf(
+        sourceFile: document.fileName,
+        extraction: scopedExtraction,
+      );
+      for (final GeneratedCard card in documentCards) {
+        cards.add(card);
+        await sink.save(card, batchIndex: index);
+      }
+    }
+    if (cards.isEmpty) {
+      throw GenerationException(
+        workScope != null && sawPairs
+            ? GenerationErrorCode.wishesScopeNotFound
+            : GenerationErrorCode.extractionNotFound,
+      );
+    }
+    final GenerationReport report = GenerationReport(
+      requested: cards.length,
+      accepted: cards.length,
+      stage: GenerationStage.ready,
+      reason: ReplenishStopReason.complete,
+      reasons: const <String>[],
+      unitCoverage: const <UnitCoverage>[],
+      tokensByStage: const <GenerationStage, TokenUsage>{},
+      promptVersions: const <String, String>{'extraction': 'extraction-v1'},
+      duration: clock.now().difference(startedAt),
+      passes: 0,
+      requests: 0,
+      generated: cards.length,
+      extraction: ExtractionReport(
+        documents: documents.length,
+        pairs: cards.length,
+        unpairedQuestions: unpairedQuestions,
+        unpairedAnswers: unpairedAnswers,
+      ),
+    );
+    await _saveStageBestEffort(runId, GenerationStage.ready);
+    final List<GeneratedCard> immutableCards = List<GeneratedCard>.unmodifiable(
+      cards,
+    );
+    onProgress?.call(
+      GenerationProgress(
+        phase: GenerationProgressPhase.receiving,
+        cards: immutableCards,
+        requestedCards: immutableCards.length,
+      ),
+    );
+    final CompletionVerdict verdict = CompletionVerdict.fromReport(report);
+    return GenerationRunResult(
+      jobId: runId,
+      status: verdict.jobStatus,
+      cards: immutableCards,
+      failures: const <GenerationChunkFailure>[],
+      tokensUsed: 0,
+      estimatedTokens: 0,
+      duplicatesRemoved: 0,
+      chunkCount: documents.length,
+      cancelled: false,
+      requestedCardsOverride: immutableCards.length,
+      achievableCardsOverride: immutableCards.length,
+      verdict: verdict,
+      report: report,
     );
   }
 
@@ -554,6 +811,11 @@ class GenerationPPathRunner {
     required GenerationCancellation? cancellation,
     required DateTime startedAt,
   }) async {
+    if (detectExtractionIntent(request.wishes) != null) {
+      // Дословное извлечение требует текста: сканы без текстового слоя дают
+      // честную ошибку, а не выдуманные вопросы (GH-03).
+      throw const GenerationException(GenerationErrorCode.extractionNotFound);
+    }
     final String? wishes = request.wishes?.trim();
     final bool hasWishes = wishes != null && wishes.isNotEmpty;
     if (!hasWishes &&
@@ -594,6 +856,7 @@ class GenerationPPathRunner {
         account: request.account,
         wishes: request.wishes,
         attachments: request.images,
+        documentImages: request.documentImages,
         outputTokensPerCard: outputTokensPerCard,
         promptOnly: true,
       ),
@@ -606,6 +869,9 @@ class GenerationPPathRunner {
       runId: runId,
       clock: clock.now,
     );
+    final List<DocumentImage> promptOnlyCatalog = withCatalogIds(
+      request.documentImages,
+    );
     final List<GeneratedCard> accepted = <GeneratedCard>[];
     final GenerationRoundLoop loop = GenerationRoundLoop(
       quotas: quotas,
@@ -615,8 +881,11 @@ class GenerationPPathRunner {
       onAccepted: (String unitId, AcceptanceCard card, String cardId) async {
         final GeneratedCard generated = _cardFromPayload(
           card,
-          unitText: '',
+          unit: null,
           unitId: unitId,
+          // Сканы/визуальные области: `image_id` модели обязан разрешиться
+          // в байты и на prompt-only пути (GH-04, B1).
+          documentImages: promptOnlyCatalog,
         );
         accepted.add(generated);
         await sink.save(generated, batchIndex: 0);
@@ -669,6 +938,7 @@ class GenerationPPathRunner {
       crossUnitLeak: 0,
       images: images?.report,
       startedAt: startedAt,
+      requestedCards: requested,
     );
     await _saveJobMetricsBestEffort(
       runId: runId,
@@ -690,6 +960,8 @@ class GenerationPPathRunner {
       cards: finalCards,
       result: result,
       chunkCount: 1,
+      requestedCards: requested,
+      achievableCards: requested,
     );
   }
 
@@ -772,6 +1044,16 @@ class GenerationPPathRunner {
         snapshot.units.length == 1 &&
         snapshot.units.single.unitId == kPromptOnlyUnitId;
     final Map<String, Unit> unitsById = <String, Unit>{};
+    final Map<String, ParsedDocument> resumeDocuments =
+        <String, ParsedDocument>{
+          for (final ParsedDocument document in request.documents)
+            document.fileName: document,
+        };
+    // GH-04 resume: снимок не хранит offsets. Восстанавливаем диапазон по
+    // точному тексту юнита; если текст не найден, каталог изображений НЕ
+    // строим вовсе — иначе фиктивные 0..len притянули бы картинки чужого
+    // раздела (лучше без картинки, чем неверная).
+    bool resumeOffsetsExact = true;
     if (!promptOnly) {
       for (final PlanUnitState saved in snapshot.units) {
         if (saved.text.trim().isEmpty) {
@@ -780,6 +1062,9 @@ class GenerationPPathRunner {
             details: 'Снимок плана без текста юнита ${saved.unitId}',
           );
         }
+        final ParsedDocument? source = resumeDocuments[saved.fileName];
+        final int recovered = source?.text.indexOf(saved.text) ?? -1;
+        if (recovered < 0) resumeOffsetsExact = false;
         unitsById[saved.unitId] = Unit(
           id: saved.unitId,
           fileId: saved.fileName,
@@ -787,8 +1072,10 @@ class GenerationPPathRunner {
           headingPath: saved.headingPath,
           pageFrom: null,
           pageTo: null,
-          charStart: 0,
-          charEnd: saved.text.length,
+          charStart: recovered < 0 ? 0 : recovered,
+          charEnd: recovered < 0
+              ? saved.text.length
+              : recovered + saved.text.length,
           tokenEstimate: 0,
           mass: 1,
           kind: UnitKind.theory,
@@ -800,6 +1087,38 @@ class GenerationPPathRunner {
       for (final PlanUnitState saved in snapshot.units)
         saved.unitId: promptOnly ? '' : saved.text,
     };
+    // GH-04/M6: при resume новые карточки тоже должны получать изображения
+    // документа. Снимок плана не хранит байты (L290), но запрос их несёт;
+    // каталожные id назначаем тем же порядком, что и сервис.
+    // Источник изображений resume: переданный каталог и/или сами документы
+    // запроса (экран передаёт документы при «Продолжить»).
+    final List<DocumentImage> resumeImages = <DocumentImage>[
+      ...request.documentImages,
+      for (final ParsedDocument document in request.documents)
+        ...document.images,
+    ];
+    final Map<String, List<DocumentImage>> resumeUnitImages =
+        resumeImages.isEmpty || !resumeOffsetsExact
+        ? const <String, List<DocumentImage>>{}
+        : unitDocumentImages(
+            units: <Unit>[...unitsById.values],
+            images: resumeImages,
+            documents: resumeDocuments,
+          );
+    if (!resumeOffsetsExact && resumeImages.isNotEmpty) {
+      _audit(
+        'resume',
+        'offsets юнитов не восстановлены по тексту: каталог изображений '
+            'отключён, чтобы не привязать картинку чужого раздела',
+        level: GenerationAuditLevel.warning,
+      );
+    }
+    final Map<String, List<DocumentImage>> resumeCatalogs =
+        <String, List<DocumentImage>>{
+          for (final MapEntry<String, List<DocumentImage>> entry
+              in resumeUnitImages.entries)
+            entry.key: withCatalogIds(entry.value),
+        };
     final List<UnitQuota> unitQuotas = <UnitQuota>[
       for (final PlanUnitState saved in snapshot.units)
         if (saved.quotaTarget > 0)
@@ -838,6 +1157,8 @@ class GenerationPPathRunner {
             ? (request.wishes ?? snapshot.units.single.text)
             : request.wishes,
         attachments: request.images,
+        unitDocumentImages: resumeUnitImages,
+        documentImages: request.documentImages,
         outputTokensPerCard: outputTokensPerCard,
         promptOnly: promptOnly,
       ),
@@ -848,7 +1169,8 @@ class GenerationPPathRunner {
       clock: clock.now,
     );
     final List<GeneratedCard> accepted = <GeneratedCard>[
-      for (final PlanAcceptedCard card in snapshot.acceptedCards) card.card,
+      for (final PlanAcceptedCard saved in snapshot.acceptedCards)
+        _restoredCard(saved, unit: unitsById[saved.unitId]),
     ];
     final int restored = accepted.length;
     // Восстановленные карточки видны сразу: «Продолжить (N из M)» не должно
@@ -876,10 +1198,13 @@ class GenerationPPathRunner {
       critic: critic,
       unitTexts: unitTexts,
       onAccepted: (String unitId, AcceptanceCard card, String cardId) async {
+        // Восстановленные карточки снимок хранит без байтов (L290), но новые
+        // карточки resume получают изображения из текущего запроса.
         final GeneratedCard generated = _cardFromPayload(
           card,
-          unitText: unitTexts[unitId] ?? '',
+          unit: unitsById[unitId],
           unitId: unitId,
+          documentImages: resumeCatalogs[unitId] ?? const <DocumentImage>[],
         );
         accepted.add(generated);
         acceptedById[cardId] = generated;
@@ -946,6 +1271,7 @@ class GenerationPPathRunner {
       crossUnitLeak: provenance?.crossUnitLeak ?? 0,
       images: images?.report,
       startedAt: startedAt,
+      requestedCards: quotas.plannedCards,
     );
     await _saveJobMetricsBestEffort(
       runId: runId,
@@ -970,6 +1296,8 @@ class GenerationPPathRunner {
       chunkCount: quotas.units.length,
       crossUnitLeak: provenance?.crossUnitLeak ?? 0,
       excerptNotInUnitDropped: provenance?.excerptNotInUnitDropped ?? 0,
+      requestedCards: quotas.plannedCards,
+      achievableCards: quotas.plannedCards,
     );
   }
 
@@ -983,6 +1311,7 @@ class GenerationPPathRunner {
         account: scope.account,
         wishes: scope.wishes,
         attachments: scope.attachments,
+        documentImages: scope.documentImages,
         outputTokensPerCard: scope.outputTokensPerCard,
       );
     }
@@ -992,6 +1321,7 @@ class GenerationPPathRunner {
       units: scope.units,
       wishes: scope.wishes,
       attachments: scope.attachments,
+      documentImagesByUnit: scope.unitDocumentImages,
       outputTokensPerCard: scope.outputTokensPerCard,
     );
   }
@@ -1333,7 +1663,11 @@ class GenerationPPathRunner {
           'юнитов после regex=${scopedUnits.length}',
       level: GenerationAuditLevel.warning,
     );
-    return _SelectedMaterial(units: scopedUnits, documents: scoped.documents);
+    return _SelectedMaterial(
+      units: scopedUnits,
+      documents: scoped.documents,
+      documentsMatchUnitOffsets: true,
+    );
   }
 
   /// Карточка payload → доменная модель (нормализация, пометки качества).
@@ -1342,22 +1676,101 @@ class GenerationPPathRunner {
   /// A8.4 (пометки, а не отбрасывание). Пустой результат — противоречие
   /// конвейера: карточка прошла стадии, но не нормализуется — это ошибка, а не
   /// «тихо потерянная карточка».
+  ///
+  /// [unit] — юнит, для которого запрошена карточка: его текст проверяет
+  /// `source_excerpt` (SPEC A8.4), а заголовок даёт раздел источника. Якорь
+  /// «Почему?» (`sourceAnchorText`) заполняется только из проверенной цитаты
+  /// этого юнита; `null` (prompt-only/скан) — якоря нет, выдуманный текст не
+  /// подставляется.
   GeneratedCard _cardFromPayload(
     AcceptanceCard card, {
-    required String unitText,
+    required Unit? unit,
     required String unitId,
+    List<DocumentImage> documentImages = const <DocumentImage>[],
   }) {
+    final List<DocumentImage> catalog = withCatalogIds(documentImages);
+    final Set<String> catalogIds = <String>{
+      for (final DocumentImage image in catalog) image.id,
+    };
     final CardValidationOutcome outcome = contentValidator
-        .validateResponseWithRejects(<String, Object?>{
-          'cards': <Object?>[card.payload],
-        }, sourceText: unitText);
+        .validateResponseWithRejects(
+          <String, Object?>{
+            'cards': <Object?>[card.payload],
+          },
+          sourceText: unit?.text ?? '',
+          imageIds: catalogIds,
+        );
     if (outcome.cards.isEmpty) {
       throw StateError(
         'Карточка юнита $unitId прошла приёмку, но не нормализуется '
         'контентными правилами',
       );
     }
-    return outcome.cards.single.copyWith(unitId: unitId);
+    final GeneratedCard validated = _withDocumentImages(
+      outcome.cards.single.copyWith(unitId: unitId),
+      catalog,
+    );
+    if (unit == null) return validated;
+    return withVerifiedSourceAnchor(validated, unit);
+  }
+
+  /// Привязывает байты изображений документа к сторонам карточки (GH-04).
+  ///
+  /// Модель возвращает `image_id` из каталога `<images>`; сервис проверяет id,
+  /// но байты живут только в `DocumentImage`. Без этого шага карточка
+  /// сохранялась бы с id и без иллюстрации (C7): импорт пишет только
+  /// `GeneratedCardImage.bytes`.
+  GeneratedCard _withDocumentImages(
+    GeneratedCard card,
+    List<DocumentImage> catalog,
+  ) {
+    if (catalog.isEmpty) return card;
+    if (card.questionImageIds.isEmpty && card.answerImageIds.isEmpty) {
+      return card;
+    }
+    final Map<String, DocumentImage> byId = <String, DocumentImage>{
+      for (final DocumentImage image in catalog) image.id: image,
+    };
+    List<GeneratedCardImage> resolve(List<String> ids) {
+      return <GeneratedCardImage>[
+        for (final String id in ids)
+          if (byId[id] != null) _documentImageOf(byId[id]!),
+      ];
+    }
+
+    final List<GeneratedCardImage> question = resolve(card.questionImageIds);
+    final List<GeneratedCardImage> answer = resolve(card.answerImageIds);
+    if (question.isEmpty && answer.isEmpty) return card;
+    return card.copyWith(questionImages: question, answerImages: answer);
+  }
+
+  /// Изображение документа в терминах карточки (файл — не внешний поиск).
+  GeneratedCardImage _documentImageOf(DocumentImage image) {
+    final String description =
+        (image.caption ?? image.context ?? image.fileName).trim();
+    return GeneratedCardImage(
+      bytes: image.bytes,
+      mediaType: image.mediaType,
+      query: description.isEmpty ? image.fileName : description,
+      kind: GeneratedCardImageKind.diagram,
+      provider: 'file',
+      attribution: image.caption?.trim().isEmpty ?? true
+          ? null
+          : image.caption!.trim(),
+      localPath: null,
+    );
+  }
+
+  /// Восстанавливает якорь «Почему?» у карточки из сохранённого черновика.
+  ///
+  /// В JSON черновика пишется проверенная цитата (`source_excerpt`), но не
+  /// представление предпросмотра: после перезапуска якорь детерминированно
+  /// выводится из сохранённой цитаты и текста юнита плана (P7). Поэтому старые
+  /// черновики без поля якоря открываются с доступной «Почему?», а не теряют её.
+  GeneratedCard _restoredCard(PlanAcceptedCard saved, {required Unit? unit}) {
+    final GeneratedCard card = saved.card;
+    if (unit == null) return card;
+    return withVerifiedSourceAnchor(card, unit);
   }
 
   /// Стадия изображений после приёмки: сбой не отменяет импорт.
@@ -1415,6 +1828,8 @@ class GenerationPPathRunner {
     required int crossUnitLeak,
     required ImageStageReport? images,
     required DateTime startedAt,
+    int? requestedCards,
+    int? materialCapacity,
   }) {
     final ReplenishStopReason reason = _stopReasonOf(result, quotas);
     final GenerationStage stage = switch (reason) {
@@ -1422,21 +1837,25 @@ class GenerationPPathRunner {
       _ => GenerationStage.partial,
     };
     final int accepted = finalCards.length;
-    final int remaining = quotas.plannedCards - accepted;
+    final int requested = requestedCards ?? quotas.plannedCards;
+    final int remaining = requested - accepted;
     final int invalid = result.rejectedByReason.values.fold<int>(
       0,
       (int sum, int value) => sum + value,
     );
-    final Map<ShortfallKind, int> shortfall = remaining <= 0
-        ? const <ShortfallKind, int>{}
-        : <ShortfallKind, int>{
-            if (invalid > 0)
-              ShortfallKind.validationRejects: math.min(invalid, remaining),
-            if (invalid < remaining)
-              ShortfallKind.exhaustedMaterial: remaining - invalid,
-          };
+    // GH-02: причина недобора — по фактической остановке цикла. Прежний код
+    // безусловно писал `exhaustedMaterial` для остатка, выдавая остановку
+    // предохранителем волн за исчерпание материала.
+    final Map<ShortfallKind, int> shortfall = _shortfallOf(
+      stop: result.stopReason,
+      remaining: remaining,
+      invalid: invalid,
+      truncatedChunks: result.truncatedChunks,
+      duplicatesReported:
+          (result.modelShortfallReasons[ShortfallReason.duplicates] ?? 0) > 0,
+    );
     return GenerationReport(
-      requested: quotas.plannedCards,
+      requested: requested,
       accepted: accepted,
       stage: stage,
       reason: reason,
@@ -1463,6 +1882,7 @@ class GenerationPPathRunner {
       invalid: invalid,
       crossUnitLeak: crossUnitLeak,
       shortfallReasons: shortfall,
+      materialCapacity: materialCapacity,
       criticRejected:
           result.rejectedByReason[CardReasonCode.criticRejected] ?? 0,
       criticUnreliable: result.criticUnreliable,
@@ -1479,6 +1899,8 @@ class GenerationPPathRunner {
     required int chunkCount,
     int crossUnitLeak = 0,
     int excerptNotInUnitDropped = 0,
+    int? requestedCards,
+    int? achievableCards,
   }) {
     final CompletionVerdict verdict = CompletionVerdict.fromReport(report);
     final int tokensUsed = <int>[
@@ -1506,6 +1928,10 @@ class GenerationPPathRunner {
           result.rejectedByReason[CardReasonCode.answerInFront] ?? 0,
       verdict: verdict,
       report: report,
+      requestedCardsOverride: requestedCards,
+      achievableCardsOverride: achievableCards,
+      truncatedChunks: result.truncatedChunks,
+      salvagedCards: result.salvagedCards,
     );
   }
 
@@ -1522,7 +1948,49 @@ class GenerationPPathRunner {
       RoundStopReason.exhaustedMaterial =>
         ReplenishStopReason.exhaustedMaterial,
       RoundStopReason.maxRounds => ReplenishStopReason.maxPasses,
+      RoundStopReason.noProgress =>
+        result.rejectedByReason.isEmpty
+            ? ReplenishStopReason.providerError
+            : ReplenishStopReason.validationRejects,
       RoundStopReason.nothingToRequest => ReplenishStopReason.exhaustedMaterial,
+    };
+  }
+
+  /// Классы недобора с числами (GH-02).
+  ///
+  /// Отказы приёмки называются отдельно; остаток получает причину фактической
+  /// остановки цикла (`rounds_exhausted`/`truncated`/`exhausted_material`),
+  /// а не безусловное «материал исчерпан».
+  static Map<ShortfallKind, int> _shortfallOf({
+    required RoundStopReason stop,
+    required int remaining,
+    required int invalid,
+    required int truncatedChunks,
+    required bool duplicatesReported,
+  }) {
+    if (remaining <= 0) return const <ShortfallKind, int>{};
+    final int rejected = math.min(invalid, remaining);
+    final int rest = remaining - rejected;
+    ShortfallKind restKind = switch (stop) {
+      RoundStopReason.maxRounds => ShortfallKind.roundsExhausted,
+      RoundStopReason.noProgress => ShortfallKind.noProgress,
+      RoundStopReason.exhaustedMaterial => ShortfallKind.exhaustedMaterial,
+      RoundStopReason.nothingToRequest => ShortfallKind.exhaustedMaterial,
+      RoundStopReason.done => ShortfallKind.validationRejects,
+    };
+    // Глобальные счётчики не перекрывают причину остановки: если материал
+    // реально исчерпан, это exhaustedMaterial; truncated/duplicates уточняют
+    // только noProgress.
+    if (restKind == ShortfallKind.noProgress) {
+      if (truncatedChunks > 0) {
+        restKind = ShortfallKind.truncated;
+      } else if (duplicatesReported) {
+        restKind = ShortfallKind.duplicates;
+      }
+    }
+    return <ShortfallKind, int>{
+      if (rejected > 0) ShortfallKind.validationRejects: rejected,
+      if (rest > 0) restKind: rest,
     };
   }
 
@@ -1695,8 +2163,17 @@ final class _GenerationStats {
 
 /// Выбранный материал прогона: юниты и документы для оценки плана.
 final class _SelectedMaterial {
-  const _SelectedMaterial({required this.units, required this.documents});
+  const _SelectedMaterial({
+    required this.units,
+    required this.documents,
+    this.documentsMatchUnitOffsets = false,
+  });
 
   final List<Unit> units;
   final List<ParsedDocument> documents;
+
+  /// true — юниты построены из [documents] и их `charStart/charEnd` относятся
+  /// к тем же буферам (legacy `WishesScope`). false — юниты сохранили offsets
+  /// исходных документов, а [documents] могли быть пересобраны (router).
+  final bool documentsMatchUnitOffsets;
 }

@@ -2,9 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/scheduling/scheduler.dart';
-import 'package:cardflow/domain/settings/app_settings.dart';
-import 'package:cardflow/ui/state/app_providers.dart';
+import 'package:tezo/domain/scheduling/scheduler.dart';
+import 'package:tezo/domain/settings/app_settings.dart';
+import 'package:tezo/ui/state/app_providers.dart';
 
 import '../../helpers/settings_fakes.dart';
 

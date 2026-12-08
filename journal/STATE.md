@@ -1,5 +1,1859 @@
 # STATE — текущее состояние CardFlow
 
+**2026-12-07 (RM-20 · D-16…D-19: комментарии согласованы; RM-20 закрыт):**
+RM-20 выполнен как этап только комментариев. HEAD `c00a46b` не менялся;
+коммитов/push нет; runtime-код, тесты, SQL, `SPEC.md`, ADR, `AGENTS.md` и
+`KNOWN_LIMITATIONS.md` не менялись; полный тестовый прогон не запускался
+(изменений поведения нет), analyzer — `No issues found` (exit 0).
+1. **D-16.** `lib/domain/review/review.dart` — убрано ложное обещание
+   «Конструктор добавит своё значение в итерации 6»: конструктор — инструмент
+   (SPEC A7.1), своего `mode` не имеет, выбирает `classic`/`feed`, а
+   происхождение плана различает `SessionOrigin.constructor`.
+2. **D-17.** `lib/domain/session/session_builder.dart` — DartDoc `build`
+   приведён к фактическому порядку: фильтры → базовый порядок → разминка →
+   перемешивание → интерливинг → лимит (ADR-018 §2).
+3. **D-18.** `lib/domain/review/daily_limits.dart` — DartDoc `DailyReviewUsage`
+   теперь говорит, что читаются только FSRS-строки
+   (`scheduled_days IS NOT NULL`); тренировки (practice/Retry/future-due Study)
+   расход дня не увеличивают, `mode` — не критерий; внутри FSRS-строк
+   `1 new + N repeat` (ADR-019 §9/§10).
+4. **D-19 — уже исправлен ранее (RM-06).** Гейт `revealed` в
+   `ReviewSessionEngine.rate`/`PracticeSessionEngine.rate`; комментарий
+   `session_keyboard.dart` не менялся. D-20 закрыт RM-03 (вне D-16…D-19).
+5. **Git.** 535 → 537 porcelain entries (+`M review.dart`, +`M daily_limits.dart`),
+   0 staged; `session_builder.dart` уже был ` M`, его пользовательские hunks
+   сохранены. Кодовая дельта `git diff --stat` +16/−5 — только `///` строки;
+   итоговый +21381/−5851 включает запись STATE (+34 строки).
+   `git diff --check` по целевым файлам — exit 0; полный — те же 8
+   pre-existing замечаний. Отчёт:
+   `Redesign/session_modes_audit/final/IMPLEMENTATION_RM20_D16_D19_COMMENTS.md`;
+   статус RM-20 внесён в `FINAL_REMEDIATION_PLAN.md`.
+6. **Границы.** `SPEC.md` (D1–D4 RM-19A) не менялся; RM-19 (D5–D15) открыт;
+   ребрендинг CardFlow → TEZO не начинался.
+
+RM-20 закрыт по D-16…D-19. Следующий шаг — отдельная задача ребрендинга TEZO
+(после RM-20 и до RM-21), затем RM-21; в этой сессии не начинать.
+
+**2026-12-07 (RM-19A · D1–D4 утверждены и внесены в SPEC; RM-19 открыт):**
+RM-19A выполнен как документационный этап. HEAD `c00a46b` не менялся;
+коммитов/push нет; `lib/`, `test/`, `integration_test/`, SQL, ADR не менялись;
+тесты не запускались (production не менялся).
+1. **Утверждение.** Владелец 7 декабря 2026 утвердил D1–D4: все 8 пунктов листа
+   режимов в MVP (3 самостоятельных режима + 4 типа тренировки + 1 инструмент);
+   «Лента» — свободный бесконечный просмотр ADR-080 без FSRS; «Тренировка» —
+   MVP (ADR-025); Study-режимы (Тест/Ввод/Верно-Неверно/Подбор пар) — MVP
+   (ADR-032/033).
+2. **SPEC.** Изменены 0.1, 0.2, A1.5, A6.3, A6.4, A7.1, A7.3, A7.5, A7.7,
+   A7.19, A7.20; добавлены A7.21/A7.22; обновлены B2/B3. A7.2 не менялся (это
+   «Классический»; D2 относится к A7.3). SPEC hash до: `29d7a0b0…` (= HEAD);
+   после: `77070c97…`.
+3. **Отчёт.** `Redesign/session_modes_audit/final/IMPLEMENTATION_RM19_D1_D4.md`
+   (12 разделов); в `RM19_SPEC_ALIGNMENT_AUDIT.md` добавлен §14 «Утверждённые
+   владельцем решения D1–D4» с датой, смыслом, разделами, П-XX, evidence и
+   открытыми D5–D15.
+4. **Классификация.** Классический/Лента/Тренировка — самостоятельные режимы;
+   Тест/Ввод ответа/Подбор пар/Верно-Неверно — типы тренировки; Конструктор —
+   инструмент. «Восемь режимов» в SPEC не утверждается.
+5. **Границы.** D5–D15 не утверждены и не внесены; устаревшие положения A6.3
+   (шестерёнка, карточки, toolbar), A7.2 (прогноз/«Отложить»/«Флаг»),
+   0.1/0.2/A7.17 (пиявки), A2/A6.1/A6.2, A4, A8, A10 сохранены намеренно.
+   Их правка — отдельный этап после решения владельца.
+6. **Git.** 533 → 534 porcelain entries (добавлен `M SPEC.md`), 0 staged;
+   остальные существовавшие `M`/`??` не перезаписывались; `STATE.md` дополнен
+   этой записью. `git add .`, reset/clean/stash, коммиты/push не выполнялись.
+
+STOP GATE: D1–D4 внесены; RM-19 **не закрыт** — D5–D15 открыты. Следующий шаг:
+решение владельца по D5–D15; RM-20/RM-21 не начинать.
+
+**2026-12-07 (RM-16 · остаточное тестовое покрытие TG-* закрыто):**
+RM-16 закрыт. Ветка `main`, HEAD `c00a46bfd1d04c0acf02c38fde4c18b153545098` не
+менялся; коммитов/push нет; все изменения REDESIGN-04…30, CF-39/CF-40,
+SM-001…SM-013 и RM-01…RM-15 сохранены.
+1. **Остаток.** После RM-12/RM-15 и Match-части RM-14 закрывать оставалось
+   TG-08, TG-09 (дополнение), TG-10 (не-Match), TG-11 (не-Match), TG-14
+   (политика) и TG-18. TG-07/TG-17 (Feed), Match-часть TG-10/TG-11,
+   TG-01…TG-06, TG-12, TG-13, TG-15 и TG-16 не дублировались: они закрыты
+   SM/RM-01…RM-15 (подтверждено существующими тестами).
+2. **Cross-mode (TG-08/TG-09).** Новые
+   `test/integration/cross_mode_contract_flow_test.dart` и
+   `test/integration/study_undo_statistics_flow_test.dart` на реальной Drift-БД
+   и production-графе: одна история Тест → Retry → Classic → статистика →
+   лимиты (`review_logs` + `StatisticsSnapshot` + `DailyReviewUsage`), и
+   снимок статистики до/после Retry и Undo. Production не менялся; оба теста
+   characterization, ошибок контракта нет.
+3. **Одновременные сессии (TG-18).**
+   `test/integration/concurrent_sessions_flow_test.dart`: две сессии
+   одновременно пишут по разным карточкам — обе FSRS-записи целы, расход и
+   статистика видят обе, Undo одной не трогает вторую. Одновременная оценка
+   одной карточки продуктово не определена и намеренно не закреплялась.
+4. **Адаптивность (TG-10/TG-11).** 18 новых тестовых случаев: completion
+   1536×1152 (+1); лента 320×720 и 1536×1152 (+2); Study-вопросы
+   Тест/Ввод/Верно-Неверно × 320@100/130 и 1536×1152 (+9,
+   `study_modes_adaptive_rm16_test.dart`); тренировка 320×720 @100/130/150
+   (+3); матрица итогов Study расширена 1536×1152 @100/130 (2 точки).
+   Проверяется отсутствие overflow, колонка 880, hit-test и реальные нажатия.
+5. **TG-14.** Golden-тестов не добавлялось: действует зафиксированная политика
+   L6/ADR-045 («golden нет, UI-регрессии — геометрией и `takeException`»),
+   CI-guard `test/guards/ci_pdfium_test.dart:145` требует
+   `--exclude-tags golden,live`. TG-14 закрыт как политика, а не пробел тестов.
+6. **Baseline.** Integration/unit целевой набор (6 файлов) — **82 passed**;
+   widget/unit (9 файлов) — **97 passed**; изменённые 4 файла до правок —
+   **37 passed**; полный прогон после RM-12 — **4853 + 1 skipped**.
+7. **Characterization.** Новые сценарии уже работали корректно. При первом
+   запуске исправлены только ожидания тестов (Again у review-карточки →
+   `relearning`, Good → `review`; record-сравнение списка), production не
+   менялся; assertions не ослаблены.
+8. **Проверки.** Новые/изменённые 8 файлов — **55 passed**; integration/unit
+   целевой (9 файлов) — **85 passed**; widget/unit (12 файлов) — **176
+   passed**; регрессия Match/Feed/session builder (18 файлов) — **277 passed**;
+   Classic/Study/статистика (19 файлов) — **271 passed**; SM-контракты
+   (10 файлов) — **106 passed**; TG-03, leech, Match adaptive/ticker,
+   Feed long-session/precache и `review_session_engine` — зелёные. Полный
+   офлайн-прогон — **4871 passed + 1 skipped, 0 failed**, exit 0; `fvm flutter
+   analyze --no-pub` — **No issues found!**, exit 0; `dart format` по 8
+   изменённым файлам — 6 changed, повтор 0.
+9. **Документы.** `IMPLEMENTATION_RM16_RESIDUAL_TG.md` (новый, 15 разделов);
+   `TEST_COVERAGE_REVIEW.md` §7 — точечная запись RM-16 (таблица TG, исторические
+   findings сохранены); `FINAL_REMEDIATION_PLAN.md` — RM-16 «ЗАКРЫТО» +
+   исторический статус; этот STATE. `SPEC.md`, ADR, `AGENTS.md` и
+   `KNOWN_LIMITATIONS.md` не менялись.
+10. **Git.** 533 porcelain entries (123 `M`, 410 `??`; было 529/406), 0 staged,
+    0 удалений; прирост `??` — 4 новых тестовых файла. `git add .`,
+    reset/clean/stash и массовый checkout не выполнялись; коммитов/push нет.
+
+STOP GATE: RM-16 закрыт; весь исходный состав TG-01…TG-18 закрыт (TG-14 — как
+политика, TG-18 — с оговоркой об одной карточке); SM/RM-покрытие не
+дублировалось; production-код не менялся; полный офлайн-прогон — **4871 passed + 1 skipped, 0 failed**, exit 0;
+остаток RM-16 и другие RM (19/20/21) не начинались; коммитов/push нет.
+
+**2026-12-07 (RM-12 · F-10 закрыт: вариант A — Feed не ограничивается `buriedUntil`):**
+RM-12 закрыт. Ветка `main`, HEAD `c00a46bfd1d04c0acf02c38fde4c18b153545098` не
+менялся; коммитов/push нет; все изменения REDESIGN-04…30, CF-39/CF-40,
+SM-001…SM-013 и RM-01…RM-15 сохранены.
+1. **Решение владельца.** 7 декабря 2026 года подтверждён **вариант A**:
+   Feed — самостоятельный режим свободного просмотра, `buriedUntil` не
+   ограничивает показ карточек. Правило действует для **обеих** точек входа:
+   ленты из колоды (`FeedSessionEngine.buildBrowseQueue`) и prebuilt-плана/плана
+   конструктора (`SessionBuilder`, `SessionMode.feed`).
+2. **Исходная асимметрия.** До решения лента из колоды показывала `buried`, а
+   лента из конструктора — нет (`SessionBuilder._matches` фильтровал `buried`
+   для обоих режимов); Classic `prebuilt` был закрыт технической частью RM-12
+   от 2026-12-06 (`ReviewSessionEngine._isBuried`).
+3. **Production (1 файл).** `session_builder.dart`: фильтр `buried` применяется
+   только при `config.mode == SessionMode.classic`; граница та же (`isAfter`).
+   `FeedSessionEngine` не менялся — оба входа уже фильтровали только
+   `suspended`. Новый глобальный предикат не вводился; `isStudyEligible`/
+   `studyEligibleCards`, `ReviewQueue`, Study, Practice, Match и защита RM-08
+   не трогались.
+4. **RED.** `session_builder_test`, группа «F-10 (решение A): buried в пуле
+   ленты» (+8 тестов): **43 passed / 8 failed**, exit 1 (Expected
+   `{ok, buried-future}` vs Actual `{ok}`; F10-4 `{b1, b2, b3}` vs `{b3}`;
+   F10-7 `{at-boundary, after-boundary}` vs `{at-boundary}`). Одно падение было
+   ошибкой теста (порядок `_baseOrder`), исправлено на сравнение множеств.
+5. **GREEN.** `session_builder_test` — **51/51**, exit 0 (+8 к базе 43);
+   вместе с лентой — **88 passed**, exit 0.
+6. **Characterization.** Оба входа ленты уже соответствовали решению A:
+   `feed_session_engine_test` «F-10 (решение A)» (+7 тестов: F10-1, F10-3,
+   F10-4, F10-5, F10-6, F10-7, `suspended`) и `feed_session_flow_test`
+   «F10-1/F10-8» (+1, реальная drift-БД, инвариант отсутствия FSRS).
+7. **Сохранённые ограничения.** ReviewQueue/Study/план Classic конструктора
+   продолжают исключать `buriedUntil > now`; Practice/Match без изменений;
+   `suspended` ≠ `buried` (в ленте `suspended` по-прежнему исключён);
+   `DeckModeAvailability` и `due_cards` не менялись; RM-15 не откатывался.
+8. **Проверки.** Baseline 8 файлов — **181 passed**, exit 0; широкая целевая
+   регрессия 16 файлов — **210 passed**, exit 0; RM-08
+   (`review_session_engine_test`) — **38/38**; полный офлайн-прогон
+   `fvm flutter test --no-pub --exclude-tags golden,live` — **4853 passed,
+   1 skipped, 0 failed**, exit 0; `fvm flutter analyze --no-pub` —
+   **No issues found!**, exit 0; `dart format` — 4 файла, 3 changed, повтор
+   0 changed.
+9. **Документы.** Аддендумы ADR-044 §1 (2026-12-07) и ADR-080 (2026-12-07);
+   `IMPLEMENTATION_RM12_F10.md` — статус «ЗАКРЫТ» + §11 «Решение владельца и
+   окончательное закрытие F-10»; итоговый отчёт
+   `IMPLEMENTATION_RM12_F10_DECISION_A.md`; `FINAL_REMEDIATION_PLAN.md` —
+   RM-12 «ЗАКРЫТО», RM-15 «ЗАКРЫТО», RM-16 «открыт частично»;
+   `TEST_COVERAGE_REVIEW.md` §7 (F10-1…F10-8, без дублирования TG-07/TG-17);
+   `KNOWN_LIMITATIONS.md` — L294. `SPEC.md` и `AGENTS.md` не менялись.
+10. **Git.** 529 porcelain entries (123 `M`, 406 `??`, 0 staged, 0 удалений);
+    `git diff --cached` пуст; коммитов/push нет.
+
+STOP GATE: RM-12 / F-10 закрыт (вариант A); Feed разрешает buried-карточки в
+обеих точках входа; prebuilt Classic сохраняет защиту RM-08; ReviewQueue/Study
+продолжают исключать buried; RM-15 остаётся закрытым; RM-16 **не закрыт**
+(только Feed-части TG-07/TG-17 и ранее Match-части TG-10/TG-11); остаток RM-16
+и другие RM не начинались; коммитов/push нет.
+
+**2026-12-06 (Пакет 1 Feed · RM-12 частично, RM-15 закрыт, Feed-части TG-07/TG-17 закрыты):**
+Пакет 1 batching-аудита выполнен. Ветка `main`, HEAD
+`c00a46bfd1d04c0acf02c38fde4c18b153545098` не менялся; коммитов/push нет; все
+изменения REDESIGN-04…30, CF-39/CF-40, SM-001…SM-013 и RM-01…RM-14 сохранены.
+**RM-12 не закрыт** — продуктовое правило F-10 для ленты ожидает решения
+владельца. **RM-16 целиком не закрыт** — закрыты только Feed-части TG-07/TG-17
+(и ранее, RM-14, Match-часть TG-10/TG-11).
+1. **F-10: асимметрия подтверждена по коду и тестам.** `ReviewQueue`,
+   `SessionBuilder` (оба режима), Study и `DeckModeAvailability` исключают
+   `buriedUntil > now`; лента из колоды (`buildBrowseQueue`) и лента `prebuilt`
+   — нет; Practice/Match не исключают осознанно (ADR-025/ADR-033). Сценарий
+   достижим: ZIP-импорт пишет `buried_until`
+   (`zip_deck_archive_codec.dart:369,792` → `drift_deck_transfer_service.dart:263`),
+   редактирование карточки сохраняет значение
+   (`drift_card_repository.dart:220`); UI-записи («Отложить», A7.2) нет.
+2. **Независимая defense-часть Classic выполнена.** `ReviewSessionEngine.start`
+   не доверяет `prebuilt`-плану и по `buried` (как RM-08 по `suspended`):
+   условие `_isBuried` + helper с той же границей, что в `ReviewQueue`
+   (`isAfter`, не `isAtSameMoment`). RED: **35 passed / 3 failed**, exit 1
+   (Expected 1/0/2 vs Actual 2/2/3); GREEN: **38/38**, exit 0 (+4 теста, база
+   34). `isStudyEligible`/`studyEligibleCards`, `FeedSessionEngine`,
+   `SessionBuilder`, `ReviewQueue`, Practice/Match не менялись.
+3. **F-10 не выбран.** В отчёте — варианты A (лента не учитывает buried; правка
+   `SessionBuilder` для Feed), B (лента исключает buried; правка движка в 2
+   местах), C (задокументировать текущую асимметрию до A7.2) и тестовая матрица
+   F10-1…F10-8. Поведение ленты, ADR-044 §1 и тесты на buried в ленте не
+   трогались намеренно.
+4. **RM-15: контракт «многочасовая лента» подтверждён** (ADR-080 §«Бесконечная
+   лента», аддендум RM-04 п.2 «при появлении требования…», задание владельца);
+   SPEC явного требования длительности не содержит.
+5. **Профилирование (baseline, `tool/rm15/measure_feed_long_session_test.dart`).**
+   `_cycles` — 157,5 Б/цикл, **19,7 Б/посещение** (пул 8, 100k циклов: RSS
+   +15,0 МБ); `_revealed` — 1M раскрытий +3,6 МБ; 100k `visit()` — 4,06 мс;
+   переход на посещение 1 000 000 — 36,1 мс; медиа пула 300×120 КБ — payload
+   35,2 МБ, RSS +27,0 МБ; `FeedCardView` прогревал **весь пул**: `imageCache`
+   2/22/82 записи для 1/21/81 изображения (0,9/10,1/37,5 МБ), на фото
+   1200×900 — 24 записи/98,9 МБ при лимите 100 МБ (переполнение и вытеснение).
+6. **Найден и устранён дефект прогрева (F-13-область, не был описан в аудите).**
+   `FeedCardView.didChangeDependencies` прогревал все значения `mediaBytes`
+   (в ленте — карта всего пула) в полном размере на каждой странице; показ
+   карточки идёт через `ResizeImage` с другим ключом, поэтому чужой прогрев
+   ничего не ускорял. RED `feed_precache_scope_test`: 1 passed / **3 failed**
+   (Expected 2/4/`null`, Actual 9/9/FlutterError); GREEN **5/5**. После:
+   `imageCache` — **2** записи на текущую карточку при пулах 1/21/81 и на 31
+   фото (было 82 и 98,9 МБ). Полноэкранный просмотр сохраняет прогрев.
+7. **Бессмысленные оптимизации не внедрялись.** Ограниченный кэш циклов и
+   обрезка `_revealed` изменили бы детерминизм seed и reveal-by-visit, а
+   измерение не показывает проблемы (2700 посещений/675 раскрытий/136 циклов —
+   RSS-дельта 0,0–0,4 МБ). F-13 (байты медиа всего пула на старте — постоянная,
+   не рост) измерена и зафиксирована как принятое ограничение; ленивая загрузка
+   медиа — предложение, не реализована (меняет UX и общий путь
+   Classic/Practice/Study).
+8. **TG-07/TG-17 (Feed).** `feed_session_engine_test` — группа «долгая лента
+   (125 циклов)»: 4 теста (границы циклов, reveal на 1234-м посещении, копий
+   `Card` нет, раскрытия не растут от листаний); `feed_session_screen_test` —
+   TG-07 на 124-м цикле (шапка «Цикл 124», позиция 5/10, reveal
+   восстанавливается, в дереве 1 `FeedCardView` — проверка ≤2, FSRS не
+   пишется). TG-17 — измерение + структурный инвариант. Остальные подчасти
+   RM-16 не трогались.
+9. **Проверки.** Целевой набор пакета (9 файлов) — **175 passed** (база 161);
+   Feed widget-регрессия — 34; Feed/Classic/конструктор с экраном Classic —
+   **243 passed**, exit 0; полный офлайн-прогон
+   `fvm flutter test --no-pub --exclude-tags golden,live` — **4837 passed +
+   1 skipped, 0 failed**, exit 0, 6:40 (база RM-13 — 4823 + 1, дельта +14 =
+   14 новых тестов пакета); `fvm flutter analyze --no-pub` — **No issues
+   found!**, exit 0, 106,2 с; `dart format` — 7 файлов, 5 changed, повтор
+   0 changed.
+10. **Документы.** Отчёты
+    `Redesign/session_modes_audit/final/IMPLEMENTATION_RM12_F10.md` и
+    `IMPLEMENTATION_RM15_F13_F17.md`; `FINAL_REMEDIATION_PLAN.md` — RM-12
+    «закрыт частично», RM-15 «ЗАКРЫТО», RM-16 «открыт частично» (Feed-части
+    TG-07/TG-17); `TEST_COVERAGE_REVIEW.md` — точечно, с §7 «Обновления»;
+    ADR-080 — аддендум RM-15 п.5 (измерение и принятое ограничение);
+    `SPEC.md`, `AGENTS.md`, остальные ADR не менялись.
+11. **Git.** 527 → **529** porcelain entries (123 `M`, 406 `??`, 0 staged,
+    0 удалений); `git diff --cached` пуст. Новые untracked:
+    `test/widget/review/feed_precache_scope_test.dart`, `tool/rm15/`.
+    `review_session_engine.dart` — уже `M`; `feed/feed_card_view.dart` и
+    ADR-080 — уже untracked. Коммитов/push нет.
+
+STOP GATE: RM-15 закрыт; RM-12 **не закрыт** (F-10 ждёт решения владельца,
+defense-часть Classic отмечена отдельно); RM-16 **не закрыт** (только Feed-части
+TG-07/TG-17); F-10 не выбирался; остаток RM-16 и другие RM не начинались;
+коммитов/push нет.
+
+**2026-12-06 (RM-13 · F-11 закрыт: вариант A — «Карточки с частыми ошибками»):**
+RM-13 закрыт. Ветка `main`, HEAD
+`c00a46bfd1d04c0acf02c38fde4c18b153545098` не менялся; коммитов/push нет; все
+изменения REDESIGN-04…30, CF-39/CF-40, SM-001…SM-013 и RM-01…RM-14 сохранены.
+1. **Решение владельца.** 6 декабря 2026 года подтверждён **вариант A**: SQL и
+   runtime-алгоритм leech не меняются (`rating = 1`, все `mode`, без фильтра
+   `scheduled_days`, без окна дат, выбранные колоды, порог 8, Undo); меняется
+   пользовательское объяснение показателя. Weak topics остаётся отдельной
+   FSRS-метрикой и не менялся.
+2. **UI.** Чип «Пиявки» → «Карточки с частыми ошибками»; подзаголовок секции
+   «Состояние» — «Частые ошибки: 8+ оценок «Не знаю» во всех режимах за всё
+   время»; кнопка «?» (`app-info-constructor-states`) открывает полное
+   пояснение: 8+, все режимы, включая тренировку, вся история, выбранные
+   колоды, Undo. Внутренние имена `LeechRepository`/`leeches` сохранены.
+3. **Локализация.** `app_ru.arb`: `constructorStateLeeches` + три новых ключа
+   (`constructorStatesSubtitle`, `constructorStatesInfoTitle`,
+   `constructorStatesInfoMessage`); generated-файлы — только через
+   `fvm flutter gen-l10n`. Других языков в проекте нет (только `ru`).
+4. **SQL не менялся.** `DriftLeechRepository` и `LeechRepository` — clean
+   (`git diff` пуст); `SessionBuilder` (порог/фильтр), `StatisticsCalculator`,
+   `DriftStatisticsRepository` имеют pre-existing `M` и этим этапом не
+   менялись.
+5. **Тесты — characterization.** `leech_repository_test.dart` расширен с 4 до
+   8: все режимы и `scheduled_days`, запись старше 365 дней, Undo тренировки,
+   Undo FSRS. Baseline 8/8 и итог 8/8 — зелёные (это не RED, а фиксация
+   старого алгоритма).
+6. **RED UI.** Новые тесты конструктора: **21 passed / 2 failed, exit 1**
+   (не найдены «Карточки с частыми ошибками» и `app-info-constructor-states`);
+   adaptive: **10 passed / 1 failed, exit 1** (новый текст). Причины —
+   отсутствие нового текста/подсказки, SQL не ломался.
+7. **GREEN.** `session_constructor_screen_test` — **23/23**;
+   `session_constructor_adaptive_rm03_test` — **11/11** (320×720@150: нет
+   overflow, «?» hit-testable, лист пояснения открывается). Совместно с
+   `leech_repository_test` и `session_builder_test` — **85 passed, exit 0**.
+8. **Weak topics / TG-03.** Статистика и лимиты не менялись:
+   `statistics_calculator_test` + `statistics_flow_test` — **19/19**; общий
+   целевой прогон с `daily_limits_flow_test`, `session_constructor_flow_test`
+   и `ru_strings_test` — **55/55, exit 0**. TG-03 / RM-09 (1 new + N repeat) —
+   зелёный; RM-09 не пересматривался.
+9. **Проверки.** Полный офлайн-прогон
+   `fvm flutter test --no-pub --exclude-tags golden,live` —
+   **4823 passed + 1 skipped, 0 failed**, exit 0 (база RM-14 — 4816 + 1,
+   дельта +7: +4 leech, +2 widget, +1 adaptive); `fvm flutter analyze --no-pub`
+   — **No issues found!** (exit 0); `fvm dart format` — 4 файла, 2 changed.
+10. **Документы.** Аддендумы ADR-018 и ADR-025; `AGENTS.md` — одна строка про
+    пользовательское название; `FINAL_REMEDIATION_PLAN.md` — RM-13 ЗАКРЫТО +
+    пункт §6 обновлён; `PRODUCT_DECISION_F11_LEECH_SEMANTICS.md` — финальный
+    раздел о реализации; `journal/KNOWN_LIMITATIONS.md` отдельной записи F-11
+    не имел и не менялся; `SPEC.md` не менялся. Отчёт —
+    `Redesign/session_modes_audit/final/IMPLEMENTATION_RM13_F11_OPTION_A.md`.
+11. **Git.** 526 → **527** porcelain entries (122 → **123** `M`, 404 `??`,
+    0 staged, 0 удалений); `git diff --stat` — 123 files, 20040 insertions,
+    5804 deletions (было 122 / 19678 / 5793). Новый `M` —
+    `test/unit/data/review/leech_repository_test.dart`; отчёты/документы лежат
+    в уже untracked `Redesign/session_modes_audit/final/`. HEAD не менялся;
+    коммитов/push нет.
+
+STOP GATE: RM-13 / F-11 закрыт вариантом A; leech-семантика и SQL не менялись;
+weak topics/TG-03 зелёные; RM-16 **не закрыт**; RM-12/RM-15 и остаток RM-16 не
+трогались; коммитов/push нет.
+
+**2026-12-06 (RM-14 · F-12 закрыт: тик таймера Match больше не перестраивает экран):**
+RM-14 закрыт. Ветка `main`, HEAD
+`c00a46bfd1d04c0acf02c38fde4c18b153545098` не менялся; коммитов/push нет; все
+изменения REDESIGN-04…30, CF-39/CF-40, SM-001…SM-013 и RM-01…RM-11 сохранены.
+**RM-16 целиком не закрыт** — закрыта только Match-часть TG-10/TG-11.
+1. **Актуальность и контракт.** F-12 (INFO, P3) не проверялся измерением:
+   `_ticker` 100 мс вызывал `setState` экрана. Контракт RM-14 — «таймер
+   обновляет только отображение времени», по итогу профилирования либо кэш
+   `tileFontSize`, либо уменьшение частоты перестройки; размеры плиток, таймер,
+   рекорд и отсутствие FSRS не меняются (ADR-033).
+2. **Причина подтверждена измерением (baseline на исходном коде).**
+   360×800 @150 % + OpenDyslexic, 12 плиток: **394** перестроенных элемента на
+   тик (как и на кадр тапа), `GridView`=1 → **1 вызов `fitFontSize`** → **7
+   `TextPainter.layout`** (кегль 10,5 = минимум). Кадр тика в `flutter_test` —
+   **7247 µs** против 32 µs пустого (5 серий по 300 кадров); profile/AOT на
+   Windows desktop — `build` p90/p99 **1734/2209 µs** против 170/232 µs
+   простоя. Гипотеза аудита о `fitFontSize` как главном узком месте
+   подтвердилась лишь частично: сам `fitFontSize` — 60–78 µs (≈1 % кадра),
+   остальное — полный rebuild сцены.
+3. **Изменение (1 production-файл).** `lib/ui/study/match_screen.dart`:
+   `int _elapsedMs` → `ValueNotifier<int> _elapsed`; тик пишет только значение и
+   не вызывает `setState`; `_MatchStats` слушает `ValueListenableBuilder` над
+   одной плашкой `match-timer`; подпись форматирует верхнеуровневая
+   `_formatMatchDuration(…, l10n)`; завершение читает `_elapsed.value`;
+   `dispose` освобождает notifier. Кэш не добавлялся (1 вызов на реальное
+   изменение ≈0,5 % кадра, риск устаревшей геометрии выше выигрыша).
+   `Stopwatch` + 100 мс, 6 пар/12 плиток, рекорд, анимации, ключи/семантика и
+   RM-10 (`ReviewLoadErrorView`) не менялись.
+4. **Тесты.** `test/widget/study/match_ticker_isolation_test.dart` (новый, 4:
+   3 RED по счётчикам — до `0 vs 5`, `1 vs 11`, `0 vs 5`; после 4/4) и
+   `test/widget/study/match_adaptive_test.dart` (новый, 6 — Match-часть
+   TG-10/TG-11: 320×720 @100/130/150, 1536×1152, нет overflow, плитки
+   hit-testable, таймер, завершение; на исходном коде зелёные — это
+   characterization покрытия, не RED). Общий harness —
+   `test/helpers/match_harness.dart`. Повторяемое измерение —
+   `tool/rm14/measure_match_ticker_test.dart` + profile-harness
+   (`test_driver/`, `integration_test/rm14_ticker_profile_test.dart`).
+5. **Результат.** На тик: **5** перестроенных элементов (только плашка
+   времени), `fitFontSize`=**0**, `TextPainter.layout`=**0**; кадр тика
+   `flutter_test` 7247→1906 µs; profile `build` p90/p99 1734/2209→**522/718 µs**
+   (−70 %/−68 %), p50 вернулся к простою. Геометрия/переносы плиток не меняются
+   ни от тика, ни от resize/`TextScaler` (guard-тест 100 %↔150 %).
+6. **Проверки.** Целевой Match-набор — **69 passed** (14 SM-012/RM-10 + 32
+   CF-17 + 10 `match_grid` + 4 RM-14 + 6 TG + 3 integration), exit 0;
+   Match/Study-соседи (8 файлов) — **91 passed**, exit 0; полный офлайн-прогон
+   `fvm flutter test --no-pub --exclude-tags golden,live` — **4816 passed +
+   1 skipped, 0 failed**, exit 0 (09:18; повторный финальный прогон после
+   форматирования и последней правки теста — те же **4816 + 1**, 08:16;
+   база RM-11 4806 + 1, дельта +10);
+   `fvm flutter analyze --no-pub` — **No issues found**, exit 0 (67,0 с;
+   повторы после форматирования/правок — 8,4 с и 6,3 с); `dart format` —
+   7 файлов, 4 changed.
+7. **Документы.** Отчёт —
+   `Redesign/session_modes_audit/final/IMPLEMENTATION_RM14_F12_MATCH.md`;
+   `FINAL_REMEDIATION_PLAN.md` — RM-14 → ЗАКРЫТО со ссылкой, RM-16 → «открыт
+   частично» с явной пометкой, что закрыта только Match-часть TG-10/TG-11.
+   `SPEC.md`, `AGENTS.md`, ADR (включая ADR-033), `TEST_COVERAGE_REVIEW.md`,
+   `KNOWN_LIMITATIONS.md` не менялись (причины — в отчёте §15).
+8. **Git.** 520 → 526 porcelain entries (122 `M`, 404 `??`, 0 staged, 0
+   удалений); `git diff --cached` пуст; HEAD не менялся; коммитов/push нет.
+   Собственные изменения: +34 строки в уже модифицированном
+   `match_screen.dart` (diff vs HEAD включает более ранние hunks
+   REDESIGN-17/RM-10 — сохранены), 3 новых тестовых файла, 3 файла измерения,
+   документы в уже untracked `Redesign/…`.
+
+STOP GATE: RM-14 закрыт; Match-часть TG-10/TG-11 закрыта, RM-16 **не закрыт**;
+RM-12/RM-13/RM-15 и остаток RM-16 не трогались; коммитов/push нет.
+
+**2026-12-06 (RM-11 · F-06 закрыт: `elapsed_ms` повторного шага — от предъявления повтора):**
+RM-11 закрыт. Ветка `main`, HEAD
+`c00a46bfd1d04c0acf02c38fde4c18b153545098` не менялся; коммитов/push нет; все
+изменения REDESIGN-04…30, CF-39/CF-40, SM-001…SM-013 и RM-01…RM-10 сохранены.
+1. **Актуальность.** F-06 не был устранён ранее: SM-007 ввёл очередь повторов и
+   `_Snapshot.shownAt`, но момент предъявления повтора не фиксировался; SM-013
+   восстанавливал `_shownAt` из снимка; RM-04 зафиксировал F-06 как открытый;
+   RM-06/07/08/09/10 `elapsed` не трогали. В коде `_shownAt` присваивался
+   только в `start`, после `rate` и в `undo`; `refresh()`/таймер предъявлял
+   повтор без обновления времени.
+2. **Причина и контракт.** `elapsed = reviewedAt − _shownAt` для повтора
+   отсчитывался от предыдущей оценки и включал ожидание `due`. Контракт
+   `ReviewRepository`/ADR-008 §Решение — «время от показа карточки до оценки»;
+   TG-15 — «ожидание не должно входить». Выбран вариант 1 приёмки RM-11:
+   обновлять `_shownAt` при предъявлении повтора.
+3. **Изменение.** Один production-файл:
+   `lib/ui/review/review_session_engine.dart` (+20 строк): поле `_presented`,
+   фиксация `_shownAt` в `_emit` при первом предъявлении нового элемента,
+   `presented` в `_Snapshot` и восстановление в `undo`; повторный `refresh()`
+   при той же карточке время не сдвигает. Scheduler, репозитории, БД, UI,
+   Study/Practice/Feed/Match не менялись.
+4. **Тесты.** `test/unit/ui/review_session_learning_queue_test.dart` (untracked
+   с SM-007) — группа `F-06/RM-11` (3 теста). RED — **41 passed / 3 failed**,
+   exit 1 (`1:07` вместо `0:07`, `1:15` вместо `0:15`, `1:10` вместо `0:10`);
+   GREEN — **44/44**, exit 0 (вместе с `review_session_engine_test` — 78/78).
+   TG-15 покрыт.
+5. **Проверки.** Целевой unit/integration/guards — **424 passed**, exit 0;
+   widget Classic/Practice/Feed/Study/конструктор + Match — **505 passed**,
+   exit 0; TG-03 — **2 passed**; полный офлайн-прогон
+   `fvm flutter test --no-pub --exclude-tags golden,live` — **4806 passed +
+   1 skipped, 0 failed**, exit 0 (08:29; повторный финальный прогон — те же
+   числа; база RM-10 4803 + 1, дельта +3); `fvm flutter analyze --no-pub` —
+   **No issues found**, exit 0 (122,3 с); `dart format` — 2 файла, 1 changed
+   (untracked тест).
+6. **Документы.** Отчёт —
+   `Redesign/session_modes_audit/final/IMPLEMENTATION_RM11_F06.md`;
+   `FINAL_REMEDIATION_PLAN.md` — RM-11 → ЗАКРЫТО со ссылкой; ADR-008 —
+   аддендум RM-11 (историческая строка RM-04 не переписана). `SPEC.md`,
+   `AGENTS.md`, `KNOWN_LIMITATIONS.md`, `TEST_COVERAGE_REVIEW.md` не
+   менялись (причины — в отчёте §13).
+7. **Git.** 520 porcelain entries до и после (122 `M`, 398 `??`, 0 staged);
+   `git diff --cached` пуст; HEAD не менялся; коммитов/push нет. Собственные
+   изменения — +20 строк в уже модифицированном движке, 3 теста в уже
+   untracked файле и документы; существующие hunks не переписывались.
+
+STOP GATE: RM-11 закрыт; RM-12…RM-21 не трогались; коммитов/push нет.
+
+**2026-12-06 (RM-10 · F-05 закрыт: ошибка повторного чтения колоды в Match обработана):**
+RM-10 закрыт. Ветка `main`, HEAD
+`c00a46bfd1d04c0acf02c38fde4c18b153545098` не менялся; коммитов/push нет; все
+изменения REDESIGN-04…30, CF-39/CF-40, SM-001…SM-013 и RM-01…RM-09 сохранены.
+1. **Актуальность.** F-05 не был устранён ранее: SM-012 сознательно оставил его
+   вне области (`IMPLEMENTATION_07_MATCH.md` §13 п. 9), RM-04 зафиксировал как
+   открытый, `TEST_COVERAGE_REVIEW.md` — TG-06. `_reloadGame` читал колоду при
+   «Ещё раз» без обработки ошибки; `unawaited(_reloadGame())` из `_restart`
+   выпускал `StateError` необработанной async-ошибкой.
+2. **Причина и контракт.** Первичная загрузка `_load` уже обрабатывает ту же
+   ошибку (`_loadFailed` → `ReviewLoadErrorView` + «Повторить»), а
+   `_reloadGame` — отдельная копия чтения без catch. Ожидание: ошибка при
+   «Ещё раз» обрабатывается тем же сообщением, повтор снова читает колоду;
+   механика Match (6 пар/12 плиток, таймер, рекорд, 0 FSRS-записей) не
+   меняется.
+3. **Изменение.** Один production-файл: `lib/ui/study/match_screen.dart`,
+   `_reloadGame` — `try/catch`, `mounted`-guard, `_loading = false`,
+   `_loadFailed = true`. Новых ARB/состояний/абстракций нет; успешный путь не
+   менялся; пользовательские hunks REDESIGN-17/21 сохранены.
+4. **Тесты.** `test/widget/study/match_session_contract_test.dart` (untracked с
+   SM-012) расширен: `_Harness.cards`, `_pumpMatch(cards:)`, `_completeGame`,
+   группа `RM-10` (3 теста). RED — **11 passed / 3 failed**, exit 1
+   (`StateError` из `_reloadGame`; `ReviewLoadErrorView` — 0); GREEN —
+   **14/14**, exit 0. TG-06 закрыт.
+5. **Проверки.** Целевой набор Match (10 файлов) — **116 passed**, exit 0
+   (база 113 + 3); TG-03 — **2 passed**, exit 0; полный офлайн-прогон
+   `fvm flutter test --no-pub --exclude-tags golden,live` — **4803 passed +
+   1 skipped, 0 failed**, exit 0 (12:46; база RM-09 4800 + 1, дельта +3);
+   `fvm flutter analyze --no-pub` — **No issues found**, exit 0 (481,5 с);
+   `dart format` — 1 файл (`match_session_contract_test.dart`), 0 ошибок.
+6. **Документы.** Отчёт —
+   `Redesign/session_modes_audit/final/IMPLEMENTATION_RM10_F05.md`;
+   `FINAL_REMEDIATION_PLAN.md` — RM-10 → ЗАКРЫТО со ссылкой. `SPEC.md`,
+   `AGENTS.md`, ADR, `KNOWN_LIMITATIONS.md`, `TEST_COVERAGE_REVIEW.md` не
+   менялись (причины — в отчёте §12).
+7. **Git.** 520 porcelain entries до и после (122 `M`, 398 `??`, 0 staged);
+   `git diff --cached` пуст; HEAD не менялся; коммитов/push нет. Собственные
+   изменения — production-метод, 3 теста в уже untracked файле и документы;
+   чужие hunks не переписывались.
+
+STOP GATE: RM-10 закрыт; RM-11…RM-21 не трогались; коммитов/push нет.
+
+**2026-12-06 (RM-09 · решение владельца A: Learning-шаги и дневные лимиты — RM-09 закрыт):**
+RM-09 закрыт по решению владельца **A**. Ветка `main`, HEAD
+`c00a46bfd1d04c0acf02c38fde4c18b153545098` не менялся; коммитов/push нет; все
+изменения REDESIGN-04…30, CF-39/CF-40, SM-001…SM-013 и RM-01…RM-08 сохранены.
+1. **Решение.** 2026-12-06 владелец выбрал A: первая FSRS-оценка новой
+   карточки — `1 new`, каждое последующее Learning/Relearning-событие той же
+   карточки — `1 repeat`; дневной расход считается по реальным FSRS review
+   events, а не по числу уникальных карточек. Runtime-поведение не менялось.
+2. **Документы.** ADR-019 §10 (аддендум; в §9 п. 4 — указатель «закрыт, см.
+   §10»), `AGENTS.md` (раздел дневных лимитов), L88 (вопрос F-09 больше не
+   открыт; ссылки на ADR-019 §10 и отчёт), `FINAL_REMEDIATION_PLAN.md`
+   (RM-09 → ЗАКРЫТО), `IMPLEMENTATION_RM09.md` §13, новый отчёт
+   `Redesign/session_modes_audit/final/IMPLEMENTATION_RM09_DECISION_A.md`.
+3. **Тест TG-03.** `test/integration/daily_limits_flow_test.dart`, группа
+   `TG-03 / F-09: Learning-шаги одной карточки (решение A)`: 2 теста на реальной
+   цепочке `ReviewSessionEngine` → `DriftReviewRepository` → SQLite →
+   `DriftDailyUsageRepository`. Одна новая карточка + 3 FSRS-события →
+   `new = 1`, `repeats = 2`; вторая новая карточка не смешивается с историей
+   первой. Baseline (4 файла) — **80 passed**; файл — **19 passed**; целевой
+   набор (13 файлов) — **179 passed**, exit 0. Новый тест зелёный до
+   production-изменений — это characterization/regression, не RED.
+4. **Production.** `lib/`, SQL, `usageOnDay`/`recordReview`, `DailyReviewUsage`,
+   Scheduler, Study/Retry/Practice/Feed/Match и UI не менялись; изменён только
+   тестовый файл.
+5. **Проверки.** Полный офлайн-прогон
+   `fvm flutter test --no-pub --exclude-tags golden,live` — **4800 passed +
+   1 skipped, 0 failed**, exit 0 (10:03; база RM-08 4798 + 1, дельта +2);
+   `fvm flutter analyze --no-pub` — **No issues found**, exit 0 (119,3 с);
+   `dart format` — только `test/integration/daily_limits_flow_test.dart`.
+6. **Git.** 520 porcelain entries до и после (122 `M`, 398 `??`, 0 staged;
+   `Redesign/` — collapsed untracked-запись, тестовый файл уже в 122 `M`);
+   `git diff --cached` пуст; HEAD не менялся. Собственные изменения — тест и
+   документы, production-код не менялся.
+
+STOP GATE: RM-09 закрыт; RM-10…RM-21 не трогались; коммитов/push нет.
+
+**2026-12-06 (RM-09 · дневные лимиты Study и Learning-шагов — требуется решение владельца):**
+RM-09 **не закрыт**: F-09 — продуктовый вопрос (A/B/C), а не подтверждённый
+дефект. Ветка `main`, HEAD `c00a46bfd1d04c0acf02c38fde4c18b153545098` не
+менялся; коммитов/push нет; все изменения REDESIGN-04…30, CF-39/CF-40,
+SM-001…SM-013 и RM-01…RM-08 сохранены.
+1. **Актуальность.** SM-001…SM-013 и RM-01…RM-08 дефект не устраняли: RM-04
+   задокументировал фактическую формулу и прямо оставил выбор за владельцем
+   (ADR-019 §9, п. 4, `AGENTS.md:468-469`, L88). Код и тесты соответствуют
+   документации; UI не обещает иной семантики.
+2. **Факт.** `DriftDailyUsageRepository.usageOnDay` считает FSRS-строки:
+   первая оценка новой карточки — `new` (`actual_days IS NULL`), каждый
+   следующий Learning/Relearning шаг — `repeat`. Зонд на реальной drift-БД:
+   одна новая карточка, три оценки `Again` → 3 `review_logs`
+   (`actual_days = null, число, число`) и `DailyReviewUsage(new: 1, repeats: 2)`.
+   Study-очередь лимит не читает, но её FSRS-события расходуют день (L88).
+3. **Почему не исправлялось.** Варианты (A) оставить и задокументировать,
+   (B) считать шаги «одной новой», (C) ограничивать Study — продуктовые
+   политики, план требует решения владельца. Любая правка `usageOnDay`,
+   Study-экранов или теста с `(1,2)` зафиксировала бы один из вариантов.
+   RED объективно невозможен: нет нарушенного ожидаемого контракта, а тест на
+   текущие числа был бы зелёным до решения.
+4. **Проверки.** Целевые тесты (`daily_usage_repository_test`,
+   `daily_limits_flow_test`, `review_session_engine_test`) — **67 passed**,
+   exit 0; полный офлайн-прогон
+   `fvm flutter test --no-pub --exclude-tags golden,live` — **4798 passed +
+   1 skipped, 0 failed**, exit 0 (09:49; база RM-08, дельта 0);
+   `fvm flutter analyze --no-pub` — **No issues found**, exit 0 (127,5 с);
+   `dart format` не требовался (Dart-файлы не менялись).
+5. **Документы.** Отчёт —
+   `Redesign/session_modes_audit/final/IMPLEMENTATION_RM09.md`;
+   `FINAL_REMEDIATION_PLAN.md` — RM-09 оставлен открытым с причиной и
+   ссылкой. `KNOWN_LIMITATIONS.md`/`AGENTS.md`/ADR не менялись (L88 и
+   семантика уже описаны RM-04). Границы: F-10/F-11/F-12, RM-16,
+   RM-19…RM-21, Feed End, Retry по раундам, Undo итогов Study, SPEC — не
+   трогались.
+6. **Git.** 520 porcelain entries до и после (122 `M`, 398 `??`, 0 staged;
+   `Redesign/` — одна collapsed untracked-запись, поэтому новый отчёт не меняет
+   счётчик); `git diff --cached` пуст; HEAD не менялся. Собственные изменения —
+   только отчёт, план и эта запись.
+
+STOP GATE: RM-09 ожидает решения владельца A/B/C; RM-10…RM-21 не трогались;
+коммитов/push нет.
+
+**2026-12-06 (RM-08 · Classic prebuilt: `suspended` не доходит до Scheduler):**
+закрыта находка F-07 финального аудита. Ветка `main`, HEAD
+`c00a46bfd1d04c0acf02c38fde4c18b153545098` не менялся; коммитов/push нет; все
+изменения REDESIGN-04…30, CF-39/CF-40 и этапов SM-001…SM-013 и RM-01…RM-07
+сохранены.
+1. **Корневая причина.** `ReviewSessionEngine.start` для `prebuilt` не
+   пересобирает `ReviewQueue` (сохраняет порядок и лимиты плана) и после SM-001
+   повторно проверял только FSRS-доступность (`isDueForStudy`). Фильтр состояния
+   остался на источнике плана: `suspended`-карточка из устаревшего/ошибочного
+   плана становилась текущей, раскрывалась и оценивалась — Scheduler и
+   `review_logs` получали FSRS-запись для приостановленной карточки. Feed свой
+   prebuilt-пул уже фильтровал, Classic — нет (F-07, MINOR/P2,
+   defense-in-depth).
+2. **Контракт.** Движок не доверяет плану ни в `due`, ни в `suspended`:
+   `suspended` не входит в `_items`, не предъявляется, не доходит до Scheduler и
+   не пишется; порядок остальных карточек сохраняется, план только из
+   приостановленных даёт пустую завершённую сессию. Обычная очередь колоды,
+   конструктор, `GlobalReviewPlanner` и Feed фильтруют сами — их поведение не
+   изменилось.
+3. **Изменение.** Одна проверка в фильтре `start()`:
+   `if (!card.suspended && isDueForStudy(card, now)) card` + уточнённые
+   комментарии (`review_session_engine.dart:256-266`, doc поля `prebuilt`).
+   ReviewQueue/SessionBuilder/Feed/`isDueForStudy`/`isStudyEligible`, экраны,
+   репозитории, ARB, схема БД, SPEC, AGENTS и KNOWN_LIMITATIONS не менялись;
+   в аддендуме ADR-018 закрыта одна строка про открытую находку F-07.
+4. **Тесты.** +6 поведенческих: 3 unit (движок), 2 widget (реальный экран
+   Classic с планом), 1 integration (устаревший план на drift-БД). RED —
+   31 passed / 3 failed assertion-level (`Expected: <1>, Actual: <2>` и т.д.) и
+   3 failed widget/integration (видимый текст `suspended`, доступная кнопка
+   раскрытия, `total 2`); GREEN — 6/6. Существующие prebuilt-тесты не ослаблены.
+5. **Проверки.** Новые тесты — **6 passed**, exit 0; целевой набор
+   (unit/ui + unit/review + домен очереди/конструктора/Study +
+   data/review/session + integration + widget/review) — **1075 passed**, exit 0;
+   соседние Study/session/navigation/decks + guards — **593 passed**, exit 0;
+   полный офлайн-прогон `fvm flutter test --no-pub --exclude-tags golden,live` —
+   **4798 passed + 1 skipped, 0 failed**, exit 0 (09:39; было 4792 + 1 по RM-07,
+   дельта +6); `fvm flutter analyze --no-pub` — No issues found, exit 0 (88,4 с);
+   `dart format` — 0 changed по 4 изменённым/новым Dart-файлам. Отчёт —
+   `Redesign/session_modes_audit/final/IMPLEMENTATION_RM08_F07.md`;
+   `FINAL_REMEDIATION_PLAN.md` — RM-08 закрыт.
+6. **Git.** 520 porcelain entries до и после (122 `M`, 398 `??`, 0 staged);
+   HEAD не менялся. `git diff --stat` по коду и тестам — +19 065/−5 768 (было
+   +18 810/−5 789): удаления уменьшились из-за LCS-выравнивания при вставке
+   блока тестов в `review_session_engine_test.dart`; ни одна ранее существовавшая
+   строка не удалена (форматирование затронуло только добавленные строки).
+7. **Границы.** F-10/RM-12 (`buried` в prebuilt), F-09, F-11, F-12, RM-16,
+   RM-19…RM-21, Feed End, разбивка Retry по раундам, Undo итогов Study и
+   расхождения SPEC не трогались; `KNOWN_LIMITATIONS.md`, `SPEC.md`, `AGENTS.md`
+   не менялись (F-07 не описывал известного ограничения).
+
+STOP GATE: RM-08 закрыт; RM-09…RM-21 и остальные находки финального аудита не
+трогались; коммитов/push нет.
+
+**2026-12-06 (RM-07 · Classic/Practice: `mounted` после `await` в `_rate`):**
+закрыта находка F-04 финального аудита. Ветка `main`, HEAD
+`c00a46bfd1d04c0acf02c38fde4c18b153545098` не менялся; коммитов/push нет; все
+изменения REDESIGN-04…30, CF-39/CF-40 и этапов SM-001…SM-013 и RM-01…RM-06
+сохранены.
+1. **Корневая причина.** После `await engine.rate(rating)` продолжение `_rate`
+   в `review_session_screen.dart` и `practice_session_screen.dart` шло
+   безусловно: `_playHaptic` читал настройки через `ref.read`. Если запись
+   завершалась уже после выхода с экрана, Riverpod 3.5 бросал `StateError`
+   («ref после unmount»), а широкий `catch (_)` проглатывал его вместе с
+   обработкой ошибки сохранения — симптома в UI не было, поэтому аудит и
+   оценил F-04 как MINOR/латентную гонку.
+2. **Контракт.** После `await` экран сначала проверяет `mounted` и только потом
+   трогает `ref`/haptic/сообщения. Запись успешной оценки остаётся в БД (откат —
+   Undo/следующая сессия, ADR-081), haptic и сообщения на размонтированном
+   экране не выполняются; на живом экране поведение не изменилось.
+3. **Изменение.** По одной строке `if (!mounted) return;` сразу после
+   `if (!rated) return;` в обоих экранах (+ по 5 строк комментария, всего 12
+   строк production). Движки, репозитории, провайдеры, ARB, схема БД, SPEC,
+   AGENTS и ADR не менялись; `KNOWN_LIMITATIONS.md` не менялся (F-04 не
+   описывал известного ограничения).
+4. **Тесты.** +8: 2 guard-теста
+   (`test/guards/session_rate_dispose_test.dart` — окно «`await` → `_playHaptic`»
+   обязано содержать проверку `mounted`) и 6 widget-тестов (по 3 в
+   `review_session_screen_test` и `practice_session_screen_test`: dispose во
+   время записи, ошибка записи после dispose, живой экран). RED — guard-тесты
+   падали assertion-level «does not contain `if (!mounted) return;`»;
+   поведенческие 6 зелёные и до, и после — они фиксируют наблюдаемый контракт,
+   потому что проглатываемое исключение иначе не наблюдается (граница RED
+   описана в отчёте).
+5. **Проверки.** Новые тесты — **79 passed** (2 guard + 77 widget), exit 0;
+   guards + review-widget + unit/ui + integration — **963 passed**, exit 0;
+   соседние Study/session/navigation/review-unit — **327 passed**, exit 0;
+   регрессия F-08 — **90 passed**, exit 0; полный офлайн-прогон
+   `fvm flutter test --no-pub --exclude-tags golden,live` — **4792 passed +
+   1 skipped, 0 failed**, exit 0 (10:02; было 4784 + 1 по RM-06, дельта +8);
+   `fvm flutter analyze --no-pub` — No issues found, exit 0 (130,6 с);
+   `dart format` — 0 changed по 5 изменённым/новым Dart-файлам. Отчёт —
+   `Redesign/session_modes_audit/final/IMPLEMENTATION_RM07_F04.md`;
+   `FINAL_REMEDIATION_PLAN.md` — RM-07 закрыт.
+6. **Границы.** F-07/RM-08, F-09…F-12/RM-09…RM-15, RM-16, RM-19…RM-21, Feed
+   End, разбивка Retry по раундам, Undo итогов Study и расхождения SPEC не
+   трогались. Соседние Study/Feed/Match не менялись и на этот класс дефекта
+   отдельно не аудировались.
+
+**2026-12-06 (RM-06 · Classic/Practice: гейт «ответ до раскрытия» в движках):**
+закрыта находка F-08 финального аудита. Ветка `main`, HEAD
+`c00a46bfd1d04c0acf02c38fde4c18b153545098` не менялся; коммитов/push нет; все
+изменения REDESIGN-04…30, CF-39/CF-40 и этапов SM-001…SM-013 и RM-01…RM-05
+сохранены.
+1. **Корневая причина.** `ReviewSessionEngine.rate` и
+   `PracticeSessionEngine.rate` проверяли инициализацию/busy/наличие карточки,
+   но не `revealed`: оценка по невидимому ответу записывалась в `review_logs` и
+   двигала расписание. Оба экрана и `session_keyboard.dart` при этом утверждали,
+   что движок — последняя линия защиты (F-08/D-19; `TEST_MATRIX` CL-29 «движок
+   сам не запрещает — осознанно»).
+2. **Контракт.** Оценка принимается только после раскрытия ответа; гейт
+   двойной — экранный (кнопки/клавиши) и движковый. `rate` до `reveal` →
+   `false`; `Scheduler`, `recordReview`/`recordPractice` не вызываются,
+   индекс/`revealed`/`busy`/`undoCount` не меняются. `undo` по-прежнему
+   возвращает карточку раскрытой — повторная оценка после Undo проходит
+   (ADR-008). UX не изменился.
+3. **Изменение.** Две проверки: `if (!_revealed) return false;` в
+   `review_session_engine.dart` и `if (!_state.revealed) return false;` в
+   `practice_session_engine.dart`, плюс уточнённые doc-комментарии `rate`;
+   новых полей/абстракций/миграций/ARB нет. `session_keyboard.dart` и экраны не
+   правились — комментарий теперь совпадает с кодом. В аддендуме ADR-008
+   (RM-04) строка о гейте обновлена: F-08 больше не «открыт».
+4. **Тесты.** 7 новых тестов в двух unit-файлах движков (RED — 44 passed /
+   5 failed assertion-level «Expected: false, Actual: <true>»; GREEN — 49/49).
+   Существующие тесты, которые управляют движками напрямую, получили
+   `reveal()` перед `rate` — 138 строк в 8 файлах (17 + 7 unit, 70 очередь,
+   44 integration); утверждения не менялись, тесты не удалялись.
+5. **Проверки.** Целевой Classic/Practice набор (5 unit + 11 widget +
+   5 integration) — **341 passed**, exit 0; соседние Feed/Study/Match —
+   **361 passed**, exit 0; полный офлайн-прогон
+   `fvm flutter test --no-pub --exclude-tags golden,live` — **4784 passed +
+   1 skipped, 0 failed**, exit 0 (10:57; было 4777 + 1 по RM-05, дельта +7);
+   `fvm flutter analyze --no-pub` — No issues found, exit 0 (117,8 с);
+   `dart format` — 0 changed по 10 изменённым Dart-файлам после форматирования
+   двух тестовых файлов. Отчёт —
+   `Redesign/session_modes_audit/final/IMPLEMENTATION_RM06_F08.md`;
+   `FINAL_REMEDIATION_PLAN.md` — RM-06 закрыт.
+6. **Границы.** F-04/RM-07, F-07/RM-08, F-09…F-12, RM-16, RM-19…RM-21, Feed
+   End, разбивка Retry по раундам и Undo итогов Study не трогались.
+   Study-режимы не имеют шага «раскрытие ответа» — гейт к их `answer` не
+   применим. `KNOWN_LIMITATIONS.md`, `SPEC.md`, `AGENTS.md` не менялись (F-08
+   не изменяет известного ограничения).
+STOP GATE: RM-06 закрыт; RM-07/RM-08 и остальные находки финального аудита не
+трогались; коммитов/push нет.
+
+**2026-12-06 (RM-04 · согласование постоянной документации, ADR и контрактов Study Modes):**
+этап закрыт: ADR, `AGENTS.md` и `journal/KNOWN_LIMITATIONS.md` приведены в соответствие с
+фактическим поведением SM-001…SM-013 и RM-01…RM-05. Ветка `main`, HEAD
+`c00a46bfd1d04c0acf02c38fde4c18b153545098` не менялся; коммитов/push нет; изменения
+REDESIGN-04…30, CF-39/CF-40 и этапов сохранены; `lib/`, `test/`, `integration_test/`,
+`SPEC.md`, схема БД и миграции не трогались.
+1. **Что сделано.** Только аддендумы — история решений не переписана: ADR-008
+   (requeue → `Superseded by` ADR-079 §8, «Лента» → ADR-044/080, гейт раскрытия,
+   Undo-снимок, `elapsed_ms` повторов); ADR-018 (порядок операций, SM-001
+   `isDueForStudy`, состав `SessionPlan`, `prebuilt`, §5 → ADR-082, пиявки);
+   ADR-019 §9 (FSRS-событие = `scheduled_days IS NOT NULL`; FSRS-метрики vs
+   активность; лента вне лимитов); ADR-025 (критерий `scheduled_days`, а не `mode`;
+   weak topics vs leech-счётчик); ADR-032 (фазы initial/retry, `writesFsrs` при
+   создании раунда, Retry `mode=practice`, раздельные результаты фаз, LIFO Undo с
+   `undoPhase`, eligibility RM-01); ADR-033 (режим не ограничивает очередь, но его
+   FSRS-события расходуют день; suspended в вариантах ответа); ADR-044 (таблица
+   замен ADR-080); ADR-079/080/081 (короткие аддендумы: пометка в ADR-008;
+   production seed = null и оценка памяти; Time Budget после Undo → ADR-082).
+2. **Действующие контракты** закреплены в `AGENTS.md` (обновлён раздел дневных
+   лимитов и конструктора, добавлен блок «Режимы сессий — единый контракт записи
+   и Undo»): лимиты считают только FSRS-события и к ленте не применяются; Study —
+   фазы initial/retry, Retry без Scheduler и с `mode=practice`, единый
+   `isStudyEligible`/`studyEligibleCards` для очереди, счётчика и вариантов,
+   раздельные итоги фаз, Undo-LIFO с явной фазой цели; Classic — динамическая
+   очередь Learning/Relearning; Undo на completion Classic/Practice, кроме Time Up
+   и досрочного выхода; конструктор — SM-001 eligibility и feed-пул.
+3. **Где итоги.** Аудиты — `Redesign/session_modes_audit/final/`
+   (`FINAL_INTEGRATION_AUDIT.md`, `CROSS_MODE_CONTRACT_MATRIX.md`,
+   `DOCUMENTATION_CONSISTENCY.md`, `FINAL_REMEDIATION_PLAN.md`,
+   `TEST_COVERAGE_REVIEW.md`); отчёты SM — `IMPLEMENTATION_01…08_*.md`, RM —
+   `IMPLEMENTATION_RM01_STUDY_SUSPENDED.md`, `IMPLEMENTATION_RM02_CLASSIC_TIME_BUDGET_UNDO.md`,
+   `IMPLEMENTATION_RM03_ADAPTIVE_COMPLETION_CONSTRUCTOR.md`,
+   `IMPLEMENTATION_RM05_STUDY_RESULTS_PHASE_UNDO.md`; отчёт этапа —
+   `IMPLEMENTATION_RM04_DOCUMENTATION_SYNC.md`.
+4. **Открыто в `FINAL_REMEDIATION_PLAN.md` (статусы не закрывались):** P1 — RM-06
+   (F-08: `rate` не гейтит `revealed`, а комментарий `session_keyboard` обещает
+   обратное), RM-07 (F-04: `ref` после dispose), RM-08 (F-07: prebuilt Classic не
+   фильтрует `suspended`), RM-09 (F-09 — продуктовое решение), RM-16 (TG-01…TG-18;
+   часть P1 закрыта RM-02/RM-03/RM-05); P2/P3 — RM-10 (F-05), RM-11 (F-06), RM-12
+   (F-10), RM-13 (F-11), RM-14 (F-12), RM-15 (F-13/F-17). Продуктовые вопросы:
+   F-09 (Learning-шаги и дневной лимит — семантика зафиксирована, выбор за
+   владельцем), F-10 (`buried` в ленте), F-11 (leech-счётчик vs weak topics).
+5. **Границы RM-04.** `SPEC.md` **не правился**: §0.3 и `docs/agent-prompt.md` §2
+   запрещают правку агентом — расхождения D-11 остаются за владельцем (A7.3
+   описывает старую свайп-ленту с оценками и авто-продвижением, заменённую
+   ADR-044/080; A6.3 ограничивает MVP тремя режимами при реализованных
+   Practice/Test/Typing/TrueFalse/Match; A7.5/A7.7 помечены post-MVP, но работают;
+   A6.4 упоминает настройки сессии, которые живут в конструкторе; прогноз A7.2 в
+   Classic скрыт по ADR-045). RM-19 (SPEC) — задача владельца. RM-20 (комментарии в
+   коде D-16…D-19) не правился — вне документационной области; D-20 закрыт RM-03.
+   RM-21 (пометки «исторический снимок» в `AUDIT_REPORT.md`/`TEST_MATRIX.md`) не
+   сделан. `journal/KNOWN_LIMITATIONS.md`: L20 снят (ADR-079), L40 и L88
+   переформулированы, добавлены L292 (ветка `FeedEndCompletion` недостижима из UI,
+   низкие окна не покрыты) и L293 (нет разбивки Retry по раундам; нет Undo на
+   итогах Study).
+6. **Проверки.** Правки — только Markdown вне `lib/`/`test/`/`integration_test/`;
+   утверждения сверены с production-кодом и существующими тестами; внутренние
+   ссылки и относительные пути проверены вручную; Markdown-структура и таблицы
+   просмотрены. Тесты не запускались: ни один тест не читает ADR/AGENTS/STATE
+   (проверено поиском), поведение не менялось; коммитов/push нет.
+STOP GATE: RM-04 закрыт (документы согласованы); RM-06…RM-16 и продуктовые вопросы
+F-09/F-10/F-11 не трогались; SPEC не правился; следующих этапов в этой сессии нет.
+
+**2026-12-06 (RM-05 · Study: раздельные результаты фаз и phase-aware Undo):**
+закрыта находка F-03 финального аудита. Ветка `main`, HEAD
+`c00a46bfd1d04c0acf02c38fde4c18b153545098` не менялся; коммитов/push нет; все
+изменения REDESIGN-04…30, CF-39/CF-40 и этапов SM-001…SM-013 и RM-01…RM-03
+сохранены.
+1. **Корневая причина.** `initialResult`/`retryResult` в контроллере были
+   разделены (SM-005), но `StudyResultsView` получал
+   `state.accuracy/correctCount/answeredCount` активного прохода: после Retry
+   итогом «Теста» выглядела точность повторения, исходный результат не
+   отображался. Undo — глобальный LIFO через раунды (SM-004), но состояние
+   отдавало только `undoCount`; подсказка шапки была общей
+   (`reviewUndoTooltip`), поэтому в пустом Retry кнопка молча отменяла ответ
+   основного прохода.
+2. **Контракт результатов.** Лицевой блок итогов — основной проход
+   (`initialResult`, как в SM-005); в прокручиваемом теле листа два подписанных
+   блока: «Основной проход» и «Повторение» (для каждой фазы — существующие
+   показатели `testAccuracy`/`studyResultsScore`, без новых определений).
+   Повторение показывается совокупно по всем своим раундам
+   (`retryPhaseResult`, `null` без повтора); при отсутствии повтора блок прямо
+   говорит «Не выполнялось». Список ошибок — ошибки активного прохода с
+   заголовком «Ошибки повторения» в фазе Retry. Данные выводятся из
+   `items`+`outcomes` (единственный источник правды), поэтому rebuild не
+   меняет статистику.
+3. **Контракт Undo.** Семантика не изменилась: глобальный LIFO через фазы,
+   компенсация БД до изменения памяти, точные `ReviewUndo`/`logId+mode`,
+   защита от параллельного Undo. Добавлена типизированная информация о цели:
+   `_UndoEntry.phase` фиксируется при записи ответа, `StudySessionState.undoPhase`
+   отдаёт фазу следующей отменяемой записи (`null` — истории нет). Второго
+   механизма/истории Undo нет; фазовой изоляции нет — это сохраняет SM-004.
+4. **UI.** Над сценой Study — фиксированный индикатор
+   «Отмена: ответ в основном проходе / в повторении» (`StudyUndoTargetHint`,
+   не скроллится, текст 13/18 без ellipsis, обновляется после каждой отмены);
+   подсказка/семантика Undo-кнопки — `studyUndoTargetInitial/Retry`
+   (`ClassicStudyAppBar.undoTooltip`, аддитивно; Classic/Practice не
+   передают). При пустой истории индикатор и кнопка отсутствуют. Новые ARB —
+   9 ключей; схема БД, FSRS/scheduler, очередь/лимиты Retry, Match, Feed,
+   Classic, Practice, Time Budget, SessionConfig/Plan, completion RM-03 и
+   миграции не менялись.
+5. **Проверки.** Новые 33 теста (unit 17, widget 13, integration 3); RED —
+   unit +7/−10, widget +2/−11, integration +1/−2 (assertion-level); GREEN —
+   17/17, 13/13, 3/3. Целевой Study/Retry/Undo-набор — **456 passed**, 0
+   failed; Classic/Practice/completion/navigation — **780 passed**, 0 failed;
+   полный `fvm flutter test --no-pub --exclude-tags golden,live` —
+   **4777 passed + 1 skipped, 0 failed** (exit 0, 8 мин 37 с; было 4744 + 1,
+   дельта +33); `fvm flutter analyze --no-pub` — No issues found (exit 0);
+   `dart format --set-exit-if-changed` по 10 изменённым файлам — 0 changed.
+   Отчёт — `Redesign/session_modes_audit/final/IMPLEMENTATION_RM05_STUDY_RESULTS_PHASE_UNDO.md`;
+   `FINAL_REMEDIATION_PLAN.md` — RM-05/F-03 отмечен закрытым. Один
+   существующий тест (`study_results_cta_test`) адаптирован к двум блокам
+   (ensureVisible перед прокруткой списка; утверждения не ослаблены).
+STOP GATE: RM-05 закрыт; RM-04, F-04, F-07/F-08, F-12, F-17 и остальные
+находки финального аудита не трогались; коммитов/push нет.
+
+**2026-12-06 (RM-02 · Classic Time Budget после Undo из сводки завершения):**
+закрыта находка F-02 финального аудита. Ветка `main`, HEAD
+`c00a46bfd1d04c0acf02c38fde4c18b153545098` не менялся; коммитов/push нет; все
+изменения REDESIGN-04…30, CF-39/CF-40 и этапов SM-001…SM-013 сохранены.
+1. **Корневая причина.** Экран Classic хранил только одноразовый `Timer`
+   бюджета: если бюджет истекал, пока открыта сводка завершения, callback
+   (`if (state.isCompleted) return;`) расходовал таймер, не запоминая срок;
+   `_undo` таймер не перевооружал, `didChangeAppLifecycleState` бюджет не
+   перепроверял. Плюс два источника времени (`DateTime.now()` для сводки и
+   `clock` движка для ожидания Learning/Relearning).
+2. **Контракт (ADR-082).** Time Budget — абсолютный срок
+   `startedAt + limit`; единственная модель времени `SessionTimeBudget`,
+   остаток = `clamp(deadline − now, 0…limit)`, `now == deadline` — истёк.
+   Момент старта — момент готовности экрана сессии (как раньше), Undo его не
+   переносит. После успешного Undo таймер вооружается на фактический остаток;
+   если срок уже наступил, применяется существующий Time Up. Сводка Classic
+   Complete не подменяется Time Up задним числом (ADR-081 сохранён), Time Up
+   Undo не получает. `resumed` пересчитывает время по часам (фоновое время
+   входит в бюджет — уточнение ADR-018 §5/L40).
+3. **Исправление.** Новый `lib/ui/review/session_time_budget.dart` (чистая
+   модель срока), `lib/ui/review/review_session_screen.dart`
+   (`_timeBudget`/`_elapsedNow`, `_checkTimeBudget`/`_onBudgetElapsed`/
+   `_applyTimeUp`, вызовы в `_load`/`_undo`/`resumed`). `ReviewSessionEngine`,
+   очередь Learning/Relearning SM-007, FSRS, дневные лимиты, Feed, Practice,
+   Study, схема БД не менялись.
+4. **Проверки.** Новые 22 теста (unit 10, widget 8, integration 4); RED —
+   4 passed / 4 failed (assertion-level: нет Time Up после Undo из сводки,
+   после resume, после Undo Learning-шага), GREEN — 22/22; целевая регрессия
+   Review/Classic — 459 passed, 0 failed; полный
+   `fvm flutter test --no-pub --exclude-tags golden,live` —
+   **4721 passed + 1 skipped, 0 failed** (exit 0, было 4699 + 22 новых);
+   `fvm flutter analyze --no-pub` — No issues found; `dart format` по
+   изменённым файлам — 0 changed. Отчёт —
+   `Redesign/session_modes_audit/final/IMPLEMENTATION_RM02_CLASSIC_TIME_BUDGET_UNDO.md`,
+   решение — `docs/decisions/ADR-082-classic-time-budget-deadline.md`.
+STOP GATE: RM-02 закрыт; RM-03 и остальные находки финального аудита не
+трогались; коммитов/push нет.
+
+**2026-12-06 (RM-01 · Study Modes: suspended в счётчиках, очереди и вариантах
+ответа):** закрыта находка F-01 финального аудита. Ветка `main`, HEAD
+`c00a46bfd1d04c0acf02c38fde4c18b153545098` не менялся; коммитов/push нет; все
+изменения REDESIGN-04…30, CF-39/CF-40 и этапов SM-001…SM-013 сохранены.
+1. **Корневая причина.** `DeckModeAvailability.fromCards` считал
+   Test/Typing/TrueFalse по полному списку колоды, а
+   `DistractorGenerator.buildQuestion`/`buildTrueFalseQuestions` получали
+   полный список: suspended-карточка могла завысить счётчик или стать
+   вариантом ответа/утверждением. Фактическая очередь уже фильтровалась
+   `buildStudyQueue` (подтверждено RED-тестами, которые прошли до правки).
+2. **Контракт.** Единый доменный Study eligibility `isStudyEligible` /
+   `studyEligibleCards` (`lib/domain/study/study_queue.dart`): suspended и
+   `buriedUntil > now` не задания; FSRS-семантика (due/new/future-due) не
+   меняется. Счётчики листа режимов, очередь экранов и набор кандидатов
+   вариантов используют этот helper; генераторы дополнительно отсекают
+   suspended у задания и у источников вариантов (AI-fallback не легализует
+   скрытый контент).
+3. **Исправление.** Счётчики Test/Typing/TrueFalse и вопросы «Теста»/«Ввода»/
+   «Верно-Неверно» строятся по eligible-набору; при нехватке допустимых
+   distractors/альтернатив карточка исключается существующей политикой (L87),
+   прямые маршруты показывают существующие пустые состояния. Match
+   (`isMatchEligible`), Classic/Feed/Practice, FSRS, Retry, Undo, лимиты,
+   статистика, `DriftCardRepository.cardsByDeck` и схема БД не менялись.
+4. **Проверки.** Новые 46 тестов (unit 34, widget 8, integration 4);
+   RED — 34 passed / 27 failed (assertion-level), GREEN — 65/65; целевая
+   регрессия — 1272 passed (плюс 3 «loading»-ошибки путей к несуществующим
+   каталогам — не тесты) и 129 passed по правильным путям, 0 упавших тестов;
+   полный `fvm flutter test --no-pub --exclude-tags golden,live` —
+   **4699 passed + 1 skipped, 0 failed** (exit 0); `fvm flutter analyze
+   --no-pub` — No issues found; `dart format` по изменённым файлам — 0 changed.
+   Отчёт — `Redesign/session_modes_audit/final/IMPLEMENTATION_RM01_STUDY_SUSPENDED.md`.
+STOP GATE: RM-01 закрыт; RM-02 и остальные находки финального аудита не
+трогались; коммитов/push нет.
+
+**2026-12-06 (SM-012 · Match: приостановленные карточки и контракт игры):**
+закрыта находка аудита «Match включает suspended-карточки». Ветка `main`, HEAD
+`c00a46bfd1d04c0acf02c38fde4c18b153545098` не менялся; коммитов/push нет; все
+изменения REDESIGN-04…30, CF-39/CF-40 и этапов SM-001…SM-006 сохранены.
+1. **Корневая причина.** `MatchGame.build` фильтровал только cloze и непустые
+   стороны, `MatchScreen` передавал все карточки колоды, а
+   `DeckModeAvailability.fromCards` считал suspended доступными — игра
+   включала карточку, которую пользователь приостановил, и рекорд времени
+   зависел от неё.
+2. **Контракт.** Match — самостоятельная игра без FSRS: пары идентифицируются
+   `cardId` + сторона (текст не идентичность), suspended не участвует, cloze и
+   пустые стороны исключены; первые шесть подходящих карточек, seed задаёт
+   порядок; время — `Stopwatch` с первого тапа, рекорд — минимум по колоде в
+   `app_settings` JSON v1.
+3. **Исправление.** Доменный предикат `isMatchEligible`
+   (`lib/domain/study/match_game.dart`) — единственный источник истины для
+   `MatchGame.build` и `matchableCount` листа режимов
+   (`lib/ui/decks/deck_modes_sheet.dart`), поэтому лист не предлагает игру,
+   которую нельзя начать. `MatchScreen`, правила пар, таймер, формат рекорда,
+   схема БД, FSRS, `review_logs` и дневные лимиты не менялись.
+4. **Проверки.** Новые 40 тестов (unit 23, widget 13, integration 3, +1
+   запись рекорда): RED — 10 failed / 26 passed (suspended в 6 тестах,
+   счётчик доступности в 2, лист режимов в 2, реальная БД в 1), GREEN — 40/40;
+   регрессия Match/Study/колод — 134, лимиты/статистика/соседи — 234; полный
+   `fvm flutter test --no-pub --exclude-tags golden,live` —
+   **4619 passed + 1 skipped, 0 failed** (6:47, exit 0); `analyze` — No issues;
+   `dart format` по 9 изменённым файлам — 0 changed. Отчёт —
+   `Redesign/session_modes_audit/IMPLEMENTATION_07_MATCH.md`; уточнение —
+   ADR-033.
+STOP GATE: SM-012 закрыт; SM-013 (undo на завершении) и остальные находки
+аудита не трогались; коммитов/push нет.
+
+**2026-12-06 (SM-008/009/010 · бесконечная «Лента» и Shuffle Bag):** лента
+перестала быть конечной сессией: фиксированный пул бесконечно проходит циклами
+Shuffle Bag, каждый цикл — перестановка всего пула, на границе карточка не
+повторяется, генерация ленивая и детерминирована seed-ом; раскрытие ответа
+хранится по посещению, а не по карточке; `N cards` конструктора — размер пула;
+warm-up действует только в первом цикле, interleave — в каждом; прогресс
+показывает цикл и позицию, рейка — только индикатор; completion остаётся только
+по Time Budget. Ветка `main`, HEAD
+`c00a46bfd1d04c0acf02c38fde4c18b153545098` не менялся; коммитов/push нет; все
+изменения REDESIGN-04…30, CF-39/CF-40 и этапов SM-001…SM-007 сохранены.
+1. **Корневые причины.** `FeedSessionEngine` строил конечный `items` по одной
+   записи на карточку; экран — `itemCount: total + 1` с completion-страницей;
+   `SessionBuilder` резал план до N и один раз перемешивал его, а `SessionPlan`
+   не нёс seed/warm-up/interleave. Отсюда SM-008 (лента конечна), SM-009
+   (reveal по `cardId`) и SM-010 (N = длина ленты, ложное обещание shuffle).
+2. **Контракт.** Лента — бесконечная последовательность независимых посещений
+   карточек фиксированного пула (ADR-080): каждый цикл содержит пул ровно по
+   одному разу, новый порядок, без повтора на границе (пул > 1), пул 1
+   повторяется, пустой пул — отдельное состояние. Посещение — индекс
+   последовательности; reveal, возврат назад и rebuild принадлежат посещению.
+   `N cards` = размер пула, время — единственный автоматический конец.
+3. **Реализация.** Новый доменный `ShuffleBag`
+   (`lib/domain/feed/shuffle_bag.dart`): ленивые циклы, seed, граница,
+   interleave, warm-up только цикл 0. `SessionPlan` получил
+   `feedSeed`/`feedWarmupIds`/`feedInterleave`; `SessionBuilder.plan(feed)`
+   собирает пул (фильтры → warm-up → N, future-due разрешён, suspended
+   исключён), классическая очередь вынесена без изменения поведения.
+   `FeedSessionEngine` — `FeedVisit`, бесконечный движок, `Set<int>` раскрытых
+   посещений, `fromPlan`. Экран — `PageView.builder` без `itemCount`, «Цикл N»
+   в шапке, рейка без `onSeek`, time-up; клавиатура без `End`. В конструкторе
+   для ленты скрыт shuffle (объяснение «порядок всегда случайный»), лимит назван
+   «Размер пула», подсказки warm-up/interleave уточнены.
+4. **FSRS.** Движок по-прежнему не содержит Scheduler/ReviewRepository;
+   свайп, reveal и смена цикла не пишут `review_logs`/`practice_logs` и не
+   меняют `due`/`fsrs_json`/`state` — инвариант подтверждён на реальной
+   in-memory drift-БД (`test/integration/feed_session_flow_test.dart`).
+   Дневные лимиты, статистика, Classic/Practice/Study, схема БД и миграции не
+   менялись; исторические `mode=feed` доступны.
+5. **Проверки.** Новые unit/widget/integration-тесты (Shuffle Bag 21, движок 23,
+   экран 28, конструктор +2, builder +14, матрица контента +4), RED
+   зафиксирован assertion-level (конечная лента, completion) и компиляцией
+   отсутствующих API; целевые 194 + регрессия 243 + соседние 80 — зелёные;
+   полный `fvm flutter test --no-pub --exclude-tags golden,live` —
+   **4579 passed, 1 skipped, 0 failed** (exit 0); `analyze` — No issues;
+   `dart format` по изменённым файлам — 0 changed. Отчёт —
+   `Redesign/session_modes_audit/IMPLEMENTATION_06_FEED_INFINITE_SHUFFLE_BAG.md`,
+   ADR — `docs/decisions/ADR-080-feed-infinite-shuffle-bag.md`.
+STOP GATE: SM-008/009/010 закрыты; SM-012 (Match) не начат; коммитов/push нет.
+
+**2026-12-06 (CF-40 · адресация изображений в предпросмотре):** операция
+«Заменить/Удалить» изображение адресует конкретную карточку по стабильному id,
+а не по позиции; карточка N > 0 больше не правит карточку 0. Ветка `main`, HEAD
+`c00a46bfd1d04c0acf02c38fde4c18b153545098` не менялся; коммитов/push нет; все
+изменения REDESIGN-04…30 и CF-39 сохранены.
+1. **Корневая причина.** `_PreviewSide` передавал в обработчик индекс
+   **изображения** (`onRemoveImage(question, imageIndex)`,
+   `onReplaceImage(question, imageIndex)`), а
+   `GenerationPreviewScreen._removeImage`/`_replaceImage` использовали его как
+   индекс **карточки** (`_cards[index]`). «Добавить к вопросу/ответу» и иконка
+   «Заменить» в шапке передавали константу `(…, 0)` и всегда адресовали
+   карточку 0. У карточки 0 индексы совпадают, поэтому дефект не проявлялся;
+   у карточки N > 0 первое изображение правила карточка 0.
+2. **Контракт.** Действие с изображением — это (стабильная карточка, сторона,
+   объект изображения); позиция в списке и индекс изображения не являются
+   идентичностью. Устаревшая цель отменяет операцию, а не меняет соседний
+   элемент.
+3. **Исправление.** `_EditableCard.id` (монотонный счётчик, переживает
+   `_rebuildCards(merge: true)`); callback-и типизированы
+   `_RemoveCardImage`/`_ReplaceCardImage` с `cardId`/`question`/`image`
+   (`image == null` — добавление). `_removeImage` ищет карточку по id и
+   изображение по `identical`; `_replaceImage` делает то же после `await`
+   пикера/чтения файла. Целевой карточки/изображения нет → тихая безопасная
+   отмена; дописывания «на освободившееся место» нет. UI передаёт `card.id` и
+   объект из отрисованной стороны. Схема БД, формат `media_json`, FSRS,
+   `review_logs`, генерация и Study-маршруты не менялись.
+4. **Async/persistence.** Две замены с завершением в обратном порядке, замена
+   при перестройке списка (повтор упавших фрагментов), устаревшее изображение,
+   отмена пикера и ошибка чтения — каждая операция сохраняет свою цель.
+   Persistence проверен реальными `DriftGenerationCardStore` + `MediaStore`:
+   payload → БД/файлы → повторное чтение `DriftCardRepository`/
+   `DriftCardMediaRepository` → переоткрытие файловой БД; у A и C байты
+   неизменны, у B — целевая карточка.
+5. **Проверки.** RED — 14 failed / 5 passed (совпадение индексов на карточке 0
+   маскирует дефект), GREEN — 20 widget + 3 persistence; связанные
+   generation/cards/persistence — 292 passed; полный
+   `fvm flutter test --no-pub` — **4358 passed + 4 skipped, 0 failed**
+   (exit 0); `analyze` — No issues;
+   `dart format` — 0 changed. Скриншоты «до/после» (реальные Flutter-рендеры) —
+   `Redesign/audit/final/cf40/`; отчёт —
+   `Redesign/audit/final/CF40_IMAGE_TARGET_FIX.md`; `ISSUES_REGISTER.md` /
+   `REGRESSIONS.md` обновлены (CF-40 → fixed).
+STOP GATE: CF-40 закрыт; CF-39 не менялся; новая волна редизайна не начата;
+коммитов/push нет.
+
+**2026-12-06 (CF-39 · «Почему?» и source anchor):** восстановлена сквозная
+передача проверенного фрагмента источника в лист «Почему?». Ветка `main`,
+HEAD `c00a46bfd1d04c0acf02c38fde4c18b153545098` не менялся; коммитов/push нет;
+все изменения REDESIGN-04…30 сохранены.
+1. **Корневая причина.** Предпросмотр показывал действие при
+   `sourceAnchorText != null`, но поле заполнял только снятый с production
+   v3-пайплайн (`SourceAnchorResolver`/`ContentModel`); P-путь (единственный
+   production-путь, ADR-070/ADR-075) клал проверенную цитату в `sourceExcerpt`
+   и не переносил её в якорь. Дополнительно `_EditableCard.toCard` терял поле,
+   а JSON черновика его не хранит (это представление предпросмотра).
+2. **Контракт.** SPEC A6.4/A8.4: «Почему?» активна при непустом
+   `source_excerpt` и показывает фрагмент исходника; A8.4 нормализует пробелы
+   и обнуляет цитату, если она не входит в материал; `SourceProvenanceStage`
+   проверяет, что цитата — из **своего** юнита. Значит якорь = проверенная
+   цитата своего юнита, а не соседний текст, имя файла или вопрос/ответ.
+3. **Исправление.** `lib/domain/generation/source_anchor_text.dart`
+   (`verifiedSourceAnchorText`, `sourceAnchorSectionOf`,
+   `withVerifiedSourceAnchor`): anchor берётся только при дословном вхождении
+   цитаты в текст своего юнита; раздел — реальный заголовок `headingPath`
+   (имя файла разделом не считается). `GenerationPPathRunner._cardFromPayload`
+   заполняет якорь в P4 и при resume; prompt-only/сканы — без якоря.
+   Предпросмотр: условие и лист по `whySourceTextOf` (якорь; для старых
+   карточек — `sourceExcerpt`), `toCard` сохраняет поля. Схема БД/JSON
+   черновика не менялись: после перезапуска якорь восстанавливается из
+   сохранённой цитаты и текста юнита плана P7.
+4. **Поведение.** Карточки без источника (prompt-only/скан, цитата не
+   подтверждена) — действия нет, пустой лист не открывается, «Без источника»
+   сохраняется. Две карточки одного документа получают свои фрагменты; старые
+   черновики и карточки не ломаются.
+5. **Проверки.** RED — 4 падения data pipeline (`sourceAnchorText: null`) и
+   4 UI (кнопки нет); GREEN — 23/23 новых (10 unit, 6 integration:
+   TXT/DOCX/DOCX-два-раздела/PDF/prompt-only/resume, 7 widget); связанные
+   `test/integration`, `test/widget/generation`, generation/card/review —
+   **2022 passed**; полный `fvm flutter test --no-pub` — **4335 passed +
+   4 skipped, 0 failed**; `analyze` — No issues; `dart format` — 0 changed.
+   Реальные рендеры — `Redesign/audit/final/cf39/renders/`; отчёт —
+   `Redesign/audit/final/CF39_SOURCE_ANCHOR_FIX.md`; `ISSUES_REGISTER.md` /
+   `REGRESSIONS.md` обновлены.
+STOP GATE: CF-39 закрыт; CF-40 не начат; дизайн карточек/листа, FSRS,
+`review_logs` и маршруты Study не менялись.
+
+**2026-12-05 (REDESIGN-30 · Final Polish):** заключительная полировка после
+REDESIGN-26…29 — **8 локальных P3** + одна новая находка главной исправлены,
+одна старая запись закрыта как obsolete. Ветка `main`, HEAD
+`c00a46bfd1d04c0acf02c38fde4c18b153545098` не менялся; коммитов/push нет; все
+изменения REDESIGN-04…29 сохранены.
+1. **Исправлено.** P3-01 легенда «Затрудняюсь» (измеряемые 1–4 колонки вместо
+   жёстких 2/4; воспроизводилось OpenDyslexic 320×150 % — 148,6 px в ячейке
+   138 px; Inter помещается), P3-02 подсказка дока (перенос по словам +
+   адаптивная высота дока: 320×150 % 168→188 px, состояние не влияет на
+   сцену), P3-03 H1 генерации (`AppPageHeader.wrapTitle`, 3 строки на
+   320×150 % вместо ellipsis), P3-04 «Картинка добавлена»/«заменена»
+   (отдельная строка ARB), P3-05 «Без источника» (условие по проверенной
+   цитате `sourceExcerpt`, а не по несуществующему в production `quoteRef`),
+   P3-06 итоги Study на системе завершения (общий лист, мятная сцена, Manrope,
+   закреплённые действия), P3-07 индикатор прокрутки формулы (маска краёв
+   24 px по позиции; короткие формулы и состояние B не меняются побайтно),
+   P3-08/CF-41 подписи KPI главной на кеглях 1,15–1,24 (измеряемая раскладка).
+2. **AUD-18-04 — obsolete / not applicable.** Старого `_DeckMetrics` нет
+   (REDESIGN-26 → `DeckStudySummary`); на 320×150 % ячейка 134 px, «ВСЕГО
+   КАРТОЧЕК» 90,5 px — разрыва нет. Старый код не правился.
+3. **Новые находки (не исправлялись, зарегистрированы).** `CF-39` P3 — кнопка
+   «Почему?» в предпросмотре недостижима (`sourceAnchorText` не заполняется
+   ни одним production-путём; SPEC A6.4 требует опору на `source_excerpt`);
+   `CF-40` P2 — «Заменить/Удалить» картинку у карточки N>0 правит карточку 0
+   (индекс изображения используется как индекс карточки).
+4. **Ограничения.** На 320×150 % H1 занимает 3 строки, док +20 px, легенда
+   при OpenDyslexic — 1 колонка (лист прокручивается, CTA закреплён).
+   Промежуточные Stitch-отличия R26 (108/116, 11 px caps, 48/56 «+», верх
+   карточки) — **принятые компромиссы**, косметическое выравнивание не
+   выполнялось. CF-07 остаётся deferred/NO-GO.
+5. **Проверки.** 8 новых наборов (40 проверок) — зелёные; полный
+   `fvm flutter test --no-pub`, `analyze`, `dart format` — см. отчёт
+   `Redesign/audit/final/REDESIGN_30_FINAL_POLISH.md` §10; рендеры «до/после» —
+   `Redesign/audit/final/r30/{before,after}/`, харнесс — `tool/redesign30/`.
+STOP GATE: REDESIGN-30 завершён; новая волна дизайна не начинается, CF-07 не
+трогаем, Flutter не обновляем, коммитов нет.
+
+**2026-12-05 (REDESIGN-29 · AUD-18-05 verification):** проверена адаптивная
+сетка метрик завершения; **production-код не менялся**. Ветка `main`, HEAD
+`c00a46bfd1d04c0acf02c38fde4c18b153545098` не менялся; коммитов/push нет;
+все изменения REDESIGN-04…28 сохранены.
+1. **Состав.** `CompletionMetricsGrid` используется только в Classic complete
+   («Уверенно», «Сложные», «Время») и Classic Time Up («Пройдено»,
+   «Уверенно», «Время»; без оценок — «Пройдено», «Время»). Practice, Feed End
+   и Feed Time Up метрик не передают. «Пройдено» — реальная метрика той же
+   сетки (time up), а не легенда оценок/KPI.
+2. **Спорная точка 320×720@130 %.** Лист 288 px, ячейка при 3 колонках
+   88 px; «Пройдено» = 83,32 px, требуется 87,32 px, запас 4,68 px;
+   выбраны 3 колонки, подпись — 1 строка. «Уверенно» = 80,60 px (требуется
+   84,60 px) — именно 84,6 является требованием подписи, а не шириной
+   ячейки; потенциальное противоречие из задания снято. На 320×150 — 2
+   колонки.
+3. **Ошибка/решение.** Ошибки production-кода нет: измерения отчёта
+   совпали, формула и safety gap соблюдены. Исправлено только объяснение
+   REDESIGN-23 (+ ссылка на верификацию). `StudyResultsView`, легенда
+   «Затрудняюсь» и `AUD-18-04` не затрагивались.
+4. **Проверки.** Unit `session_completion_layout_test` — 25/25, widget —
+   17/17 (добавлены Time Up 320×130/150, матрица 5 сочетаний, геометрия
+   ячеек и safety gap), `test/widget/review/` — 294/294; `analyze` —
+   No issues found; `dart format` — 0 changed. Реальные PNG —
+   `Redesign/audit/final/integration/audit29/`; отчёт —
+   `Redesign/audit/final/integration/AUD_18_05_VERIFICATION.md`.
+STOP GATE: AUD-18-05 подтверждён; к AUD-18-04 не переходили.
+
+**2026-12-05 (REDESIGN-28 · возврат после глобального обучения):** исправлен
+источник завершения глобальной due-сессии. Ветка `main`, HEAD
+`c00a46bfd1d04c0acf02c38fde4c18b153545098` не менялся; коммитов/push нет;
+все незакоммиченные изменения REDESIGN-04…27 сохранены.
+1. **Причина.** `ReviewSessionScreen` выводил origin из наличия плана:
+   `plan == null ? deck : constructor`. `GlobalReviewPlanner` передаёт
+   глобальную очередь как `SessionPlan`, поэтому после глобального обучения
+   показывалось «К конструктору». Навигация (`context.pop()`) при этом уже
+   возвращала на главную — неверной была подпись из-за потерянного источника.
+2. **Контракт.** Новый доменный `SessionOrigin { deck, constructor,
+   globalReview }`; `SessionPlan.origin` обязателен и задаётся создателем
+   плана: `GlobalReviewPlanner` → `globalReview`, `SessionBuilder.plan` →
+   `constructor`; маршрут колоды плана не создаёт → `deck`. Completion
+   выбирает CTA исчерпывающим `switch`; destination остаётся стековым
+   `context.pop()`. `SessionCompletionOrigin` — alias доменного типа; БД и
+   persisted-модели не менялись.
+3. **CTA.** Глобальная очередь — «К колодам» → главная библиотеки; колода —
+   «К колоде»; конструктор — «К конструктору»; Practice/Feed без изменений.
+   Статистика завершения, FSRS, `review_logs`, очередь и лимиты не менялись.
+4. **Тесты.** Новый `test/widget/navigation/global_review_completion_test.dart`
+   (4 реальные цепочки: global/deck/constructor + повторный запуск и отмена);
+   +2 компонентных CTA-теста; origin-проверки planner/builder. RED —
+   «К колодам»: найдено 0 при фактическом «К конструктору»; GREEN — новые
+   4/4, связанный набор 194/194, полный `flutter test` —
+   **All tests passed! +4259 ~4** (exit 0, ~6:54). `analyze` — 0 issues;
+   format по 22 изменённым файлам — 0 changed.
+5. **Рендеры.** 18 реальных PNG и контактный лист —
+   `Redesign/audit/final/completion_r28/` (телефон/desktop, 100/150 %,
+   completion и destination для трёх источников). Отчёт —
+   `Redesign/audit/final/completion_r28/REDESIGN_28_IMPLEMENTATION.md`.
+STOP GATE: задача завершена; `SessionCompletionView` визуально не менялся,
+следующие дизайн-задачи не начинались.
+
+**2026-12-05 (REDESIGN-26 · главная: реализация утверждённой C «Balanced
+Library»):** реализована композиция C на production-коде без изменений
+домена/FSRS/БД/маршрутов сессий. Ветка `main`, HEAD
+`c00a46bfd1d04c0acf02c38fde4c18b153545098` не менялся; коммитов/push нет;
+404+ pre-existing изменения дерева REDESIGN-04…23 сохранены.
+1. **Шапка.** `AppTopHeader` получил title/trailing/height; `AppShell` на
+   главной показывает «Мои колоды» и компактное создание (иконка 44 на
+   телефоне, filled на ≥640). `HomeChromeScope` убирает вторую шапку
+   `DecksScreen`; standalone-тесты сохраняют fallback.
+2. **C-верх.** `DeckStudySummary`: due-блок 108×48 («37 к повторению»,
+   семантика, play, 0 — нейтрально) + 3 KPI; на 360@100 % все четыре в одной
+   строке; на 130–150 % due на всю ширину, KPI 2–3 колонки.
+3. **Сетка.** Новый `deck_library_layout.dart`: 992→2×488, 1312→3×426,7,
+   1632→4×396; одна ≤720; 688/320→1; зазор 16. Архивная
+   `deckGridColumns`/`AppDeckCardTile` не тронуты.
+4. **Карточка.** `DeckShowcaseCard` переписана внутри: полное имя без
+   ellipsis, дата, 3 счётчика, прогресс 4 px, outlined «Учить»/«Просмотр»,
+   «⋯»; ~125–130 px на 360; при 150 % CTA/счётчики перестраиваются.
+5. **Фильтры.** `DeckFilterStrip`: одна горизонтальная прокручиваемая строка,
+   resolver колеса (не скроллит страницу), ←/→, Tab/Enter, fade+chevron;
+   `decks-filter-*`, зона 44.
+6. **Глобальное «Учить».** `GlobalReviewPlanner`: due-only по всем активным
+   колодам → существующий `ReviewQueue.build` (порядок/лимит) →
+   `SessionPlan` → `/session/classic`; 0 due/лимит 0 не открывают сессию.
+   Per-deck «Учить» не менялся.
+7. **Состояния.** 0/1/5, 0 due, фильтр/поиск-пусто, загрузка/ошибка; empty C:
+   мобильный C и desktop с «С чего начать» (7 новых ARB-строк, gen-l10n).
+8. **Проверка.** Новые unit (сетка 2, план 3) и widget contract (15) тесты;
+   обновлены REDESIGN-04 контракты под C. `dart format` clean,
+   `analyze` — 0 issues, полный `flutter test` — **All tests passed! +4242 ~4** (7:08).
+   Реальные рендеры — `Redesign/audit/final/home/flutter/` (11 PNG),
+   контактный лист — `contact_sheet_flutter_r26.png`. Отчёт —
+   `Redesign/audit/final/home/REDESIGN_26_IMPLEMENTATION.md`.
+9. **Известное ограничение.** После глобальной сессии существующий
+   `SessionCompletionView` видит origin `constructor` (план через extra) и
+   предлагает «К конструктору»; экран завершения по границам R26 не менялся.
+   При 0 due новые карточки не входят в глобальную кнопку (due-очередь).
+STOP GATE: реализация завершена, ждём решения владельца.
+
+**2026-12-05 (REDESIGN-25 · главная: 3 концепции, design only):**
+этап исследования завершён без изменений Flutter-кода. Ветка `main`, HEAD
+`c00a46b` не менялся; коммитов/push нет; дерево REDESIGN-04…23 сохранено.
+Проведён аудит текущей главной и трёх предыдущих редизайнов (B Deck First,
+чипы A, ADR-077); подтверждены причины: сумма отступов шапки, равные KPI
+2 × 2, `Wrap` 3 + 1, вертикальная карточка ≈265 px, 3 колонки × 325 px на
+1280. Созданы 3 концепции на одинаковых данных: A Compact Library (4 карточки
+на 360), B Study First (hero «37 к повторению»), C Balanced Library (due-блок
+37 + компактная статистика + 3 карточки). Для каждой — 0/1/5 колод,
+360×800 и 1280×800, плюс адаптивные 320/390/430/800/1600 и 130/150 %.
+Измерено: до первой карточки 252/300/260 px, карточка 127,6/138,3/127,2 px;
+на 1280 2 колонки 488 (все 5 видны), на 1600 3 × 427; 3 колонки на 1280
+отвергнуты (320 < 360). Stitch: новый проект `1125964167983052639`, DS
+`15306790612504950679`, 6 базовых экранов + 12 вариантов = 18 screen ID;
+raw сохранены, точные кадры загружены в те же screen ID, выборочная SHA-256
+совпала. Старый проект/DS проверены и не перезаписаны. Рекомендация —
+C Balanced Library (8,9/10) с переносами A и B. Отчёт:
+`Redesign/audit/final/home/HOME_REDESIGN_CONCEPTS.md`, контактные листы
+`contact_sheet_*.png`. STOP GATE: реализация — только после утверждения
+владельцем; `lib/`, `test/`, `pubspec.yaml` не менялись.
+
+**2026-12-05 (REDESIGN-23 · Wave 1.3 · `AUD-18-03` + `AUD-18-05` fixed):**
+экран завершения сессии переработан одним владельцем общего компонента:
+CTA «К колоде» больше не уходит под сгиб, подписи метрик «Уверенно»/«Сложные»
+не рвутся по буквам. Ветка `main`, HEAD не менялся
+(`c00a46bfd1d04c0acf02c38fde4c18b153545098`); коммитов/push нет; дерево
+REDESIGN-04…22 (включая AUD-18-01 Refinement и AUD-18-02) сохранено.
+1. **Причина AUD-18-03.** В compact-ветке Classic complete/time up hero был
+   фиксирован, лист не имел своей прокрутки, а CTA стоял последним элементом
+   `SingleChildScrollView(hero + лист)`: суммарная высота превышала окно.
+   RED воспроизвёл координаты аудита на 320×720@150 % —
+   `cta=(16,691)–(304,739)`, `bottom=739` при 720. Дополнительно та же причина
+   нашлась на 320×130 (`bottom=748`) и на 800×600 при 100/130/150 %
+   (`617/702/732`).
+2. **Причина AUD-18-05.** `_MetricsGrid` всегда строил 3 колонки и делил
+   ширину на три; на 320×150 ячейка 88 px, «Уверенно» в Inter 12 w700
+   ls 0.5 × 1.5 занимает 92,38 px → перенос внутри слова. RED: 2 строки.
+3. **Фикс.** Новый локальный слой
+   `lib/ui/review/completion/session_completion_layout.dart`:
+   `SessionCompletionSheet` с режимом `pinnedCta` (hero фиксирован, лист
+   `Expanded`, тело листа — `SingleChildScrollView` с ключом
+   `completion-sheet-scroll`, CTA закреплён внутри белого листа над
+   SafeArea), `CompletionMetricsGrid` с измеряемыми 1–3 колонками
+   (`completionLabelMinWidth` → `TextPainter` с тем же `TextStyle`/
+   `TextScaler`; `completionMetricColumns` → `cell >= widest + 4`),
+   `completionHeroHeight` и порог `kCompletionSheetMinHeight = 96`.
+   Ветки сохранены: non-compact/Feed End — прежний лист без прокрутки,
+   Practice/Feed Time Up — лист `fill` без метрик; ниже ~476 px высоты
+   закрепление заменяется прежней прокруткой всей страницы (без сжатия hero).
+   CTA/навигация по `origin`, значения и порядок метрик, полоса оценок и note
+   не менялись; ellipsis/уменьшение кегля/скрытие статистики не применялись.
+4. **Результаты.** Матрица 6 viewport × 3 масштаба: 18/18 — CTA целиком
+   в области экрана (`bottom <= height`), SafeArea учтён; на 320×150 —
+   2 колонки метрик и одна строка на каждую подпись, на остальных
+   17 сочетаниях — 3 колонки, подписи одной строкой. Пиксельный паритет:
+   Practice (2 сценария), Feed End (3 сценария, включая реальный маршрут),
+   Feed Time Up, non-compact `classic_320x720_100` и `classic_1280x800_100` —
+   0 изменённых пикселей.
+5. **Тесты.** Новые `test/widget/review/session_completion_layout_test.dart`
+   (14; включая проход Classic через `ReviewSessionScreen` на 320×150,
+   нажатие CTA возвращает в колоду, прокрутка тела не нажимает кнопку,
+   SafeArea с индикатором 34 px, resize) и
+   `test/unit/ui/session_completion_layout_test.dart` (20). RED — 2 failed
+   (`bottom=739.0`; подписи 2 строки); GREEN — 14/14 и 20/20; полный прогон —
+   **4222 passed + 4 skipped**, exit 0 (было 4188 + 4; +34); `analyze` —
+   **No issues found!**; format — 0. Существующие
+   `session_completion_view_test`, Practice/Feed/ReviewSession тесты не
+   правились.
+6. **Артефакты.** `Redesign/audit/fixes/wave1/AUD-18-03-05/` — README,
+   `screenshots/before|after` (по 15 реальных Flutter-рендеров), contact sheet
+   15 пар, `evidence/geometry-before|after.tsv`, `pixel-diff.tsv`,
+   RED/GREEN/полный/analyze/format/git. Harness — `tool/audit23/`.
+7. **Ограничения.** Прокручиваемое тело листа без fade/divider: на 320×150
+   строка легенды обрезается по нижней границе scroll-области (контент доступен
+   прокруткой); окно ниже ~476 px (альбом 720×320@150) остаётся на прокрутке
+   всей страницы; легенда разбивки оценок по-прежнему `maxLines: 1` на 320×150
+   (существующее поведение, вне AUD-18-05); реальные устройства/тёмная
+   тема/OpenDyslexic не проверялись.
+8. **Границы.** `StudyResultsView`, Practice/Feed-движки, FSRS, `review_logs`,
+   БД, маршруты, токены, ARB, `pubspec`, главная и KPI колод не менялись.
+   AUD-18-04 остаётся открытым. STOP GATE.
+
+**2026-12-05 (REDESIGN-22 · AUD-18-01 Refinement: R1/R2/R3 + SnackBar):**
+refinement закрыт. Ветка `main`, HEAD не менялся
+(`c00a46bfd1d04c0acf02c38fde4c18b153545098`); коммитов/push нет; дерево
+REDESIGN-04…21 сохранено.
+1. **R1 Undo.** `AppMessageRelay` хранит типизированное сообщение с
+   `UndoDeckArchiveAction(deckId)` (только данные; без `BuildContext`,
+   callback-ов и UI-объектов). `SessionNotice` показывает «Отменить»;
+   `SessionNoticeMixin.runSessionNoticeAction` вызывает
+   `DeckRepository.unarchiveDeck` — прежнюю операцию снекбара. 8 секунд
+   (остаток), повторное нажатие заблокировано, крестик/истечение снимают
+   действие, после успеха — `archiveRestoredMessage`; выполненное действие
+   забывается, чтобы не появиться в следующей сессии.
+2. **R2 Card overlap.** Classic/Practice: notice — in-flow `Column` между
+   карточкой и доком, высота карточки пересчитывается после notice, потолок
+   40 % сцены, текст 4–6 строк с внутренней прокруткой. Feed: notice —
+   `Column`-слот под PageView, выровнен по колонке карточки. Геометрия:
+   `cardOverlap=true` 6/6 до → 0 после; Feed `dockOverlap=true` до → false.
+3. **R3 Empty state.** `ReviewCompletionEmptyView` получил слот `notice`;
+   Classic/Practice/Feed показывают сообщение в пустой сессии; повторный
+   запуск его не воспроизводит.
+4. **SnackBar isolation.** Убраны безусловные `clearSnackBars`/
+   `removeCurrentSnackBar`: без сообщения messenger не трогается; с
+   сообщением снимается только текущий снекбар и только при data-only
+   флаге видимости. Очередь посторонних SnackBar сохраняется.
+5. **Проверки.** +33 теста; RED — 23 failed / 2 passed; GREEN — 33/33,
+   `test/widget/decks + review + study` — 627/627, полный прогон —
+   **4188 passed + 4 skipped**, exit 0; `analyze` — **No issues found!**;
+   format — 0. Артефакты —
+   `Redesign/audit/fixes/wave1/AUD-18-01-refinement/` (README, 9 before +
+   11 after PNG, contact sheet, geometry/RED/GREEN/полный/analyze/format),
+   harness — `tool/audit22/`.
+6. **Границы.** AUD-18-03/04/05, CF-07, completion/KPI не трогались.
+   STOP GATE.
+
+**2026-12-05 (REDESIGN-21 · Wave 1.2 · `AUD-18-01` fixed):**
+снекбар предыдущего экрана больше не перекрывает нижний док учебной сессии:
+активное сообщение переносится в существующий in-flow `SessionNotice` над
+доком. Ветка `main`, HEAD не менялся
+(`c00a46bfd1d04c0acf02c38fde4c18b153545098`); коммитов/push нет;
+накопленные незакоммиченные изменения REDESIGN-04…20 и AUD-18-02 сохранены.
+1. **Причина.** Снекбар живёт в корневом `ScaffoldMessenger` и переезжает
+   через маршрут; док Classic/Study — обычный ребёнок `body`, а не
+   `bottomNavigationBar`, поэтому `Scaffold` ставит floating-снекбар ровно
+   поверх дока. RED: `SnackBar=(0,774)–(390,844)`,
+   «Показать ответ»=`(20,780)–(370,832)`, `overlap=true`, тап теряется.
+2. **Фикс.** Новый `AppMessageRelay` (`lib/ui/components/app_message_relay.dart`)
+   запоминает последнее сообщение в точках показа (`showAppMessage`,
+   `showArchivedUndoSnackbar`, уведомления старта) и отдаёт его один раз;
+   `SessionNoticeMixin` забирает сообщение в первом `didChangeDependencies`,
+   очищает очередь снекбаров и убирает текущий кадром позже (`setState`
+   мессенджера во время build запрещён — проверено probe-тестом).
+   `StudyScene` получил in-flow слот `notice` над доком (потолок 40 % высоты
+   сцены); `SessionNotice` — `liveRegion`, без ellipsis (до 6 строк, дальше
+   внутренняя прокрутка). Typing/Test/TrueFalse переведены с
+   `showAppMessage` на `showSessionNotice`, Match получил миксин и слот в
+   игровой сцене. Classic/Practice/Feed получают adoption через общий миксин
+   без изменения layout; completion, FSRS, `review_logs`, правила ответов,
+   маршруты, токены и ARB не менялись.
+3. **Тесты.** Новые `test/unit/ui/app_message_relay_test.dart` (10) и
+   `test/widget/review/session_message_dock_test.dart` (22): S1, матрица
+   320/360/390/430/800/1280, длинный текст 320×150 (без ellipsis, прокрутка,
+   верх на экране), два сообщения, отсутствие устаревшего во второй сессии,
+   desktop, resize, live region, Test/Typing/TrueFalse/Match, ошибки
+   сохранения/undo → notice, ручное и авто-скрытие без смещения дока, Typing
+   с клавиатурой и long+keyboard 320×150 без overflow, Practice, снекбар вне
+   сессии. RED — 18 failed / 1 passed, координаты сохранены в
+   `evidence/red-widget-contract.log`; GREEN — 22/22. Полный прогон —
+   **4155 passed + 4 skipped (live)**, exit 0 (было 4123 + 4; +32 новых);
+   `analyze` — **No issues found!**; format — 0 changed.
+4. **Артефакты.** `Redesign/audit/fixes/wave1/AUD-18-01/` — README,
+   `screenshots/before|after` (по 8 реальных Flutter-рендеров; до —
+   снекбар перекрывает док, после — notice над доком), contact sheet,
+   `evidence/geometry-before|after.tsv` (8/8 `snackbar_overlap=true` до;
+   8/8 `snackbar=0`, `overlap=false` после), RED/GREEN/полный/analyze/format.
+   `tool/audit18/` и артефакты AUD-18-02 не тронуты; новый harness —
+   `tool/audit19/`.
+5. **Ограничения.** Action «Отменить» архивации переносится только текстом
+   (восстановление — в «Архиве»); длинное сообщение в notice ограничено
+   6 строками с внутренней прокруткой; Classic/Practice/Feed остаются
+   overlay-слоем над доком (на 320×150 длинный текст может закрыть часть
+   карточки, но не док); пустое состояние сессии adoption выполняет, но
+   notice не рисует; реальные устройства/тёмная тема/OpenDyslexic и
+   нативные клавиатуры не проверялись (только `FakeViewPadding`).
+6. **Следующее действие.** STOP GATE: AUD-18-01 закрыт; AUD-18-03/04/05,
+   completion/KPI и CF-07 не трогались и ждут отдельных заданий.
+
+**2026-12-05 (REDESIGN-20 · Wave 1.1 · `AUD-18-02` fixed):**
+исправлено единственное P1 аудита REDESIGN-18 — LaTeX-формула выходила за
+карточку на 320 × 720 × 150 % (`A RenderLine overflowed by 9.9 pixels on the
+right.`). HEAD не менялся: `c00a46bfd1d04c0acf02c38fde4c18b153545098`;
+коммитов/push нет; незакоммиченное дерево сохранено.
+1. **Причина.** `Math.tex` в `WidgetSpan` получает `колонка / textScaleFactor`
+   (160 px) при естественной ширине 169.9 px; `RenderLine` не переносит и не
+   масштабирует выражение и клипует его. CF-07 ни при чём.
+2. **Фикс.** Новый общий `MathFormulaView`
+   (`lib/ui/cards/content/math_formula_view.dart`): A — помещается (масштаб
+   1.0), B — превышение ≤ 10 % → уменьшение до колонки (репро 0.9417),
+   C — больше 10 % → локальная горизонтальная прокрутка при естественном
+   размере (touch, мышь, Shift+колесо). Подключено в `latex_text.dart`
+   (inline + display) и `latex_spans.dart`; экраны, движки, БД, FSRS,
+   `review_logs`, маршруты, токены, ARB, `pubspec` не менялись.
+3. **Тесты.** Новые `test/widget/cards/latex_overflow_test.dart` (19),
+   `test/widget/review/classic_latex_overflow_test.dart` (5) и +7 в
+   `test/widget/study/study_mode_latex_test.dart`; RED-сообщения сохранены
+   (`… 9.9 / 272 / 181 / 31 / 72 / 48 px`; Study `603 / 314 / 159 px`).
+   Полный прогон — **4123 passed + 4 skipped (live)**, exit 0; `analyze` —
+   **No issues found!**; format — 0 changed.
+4. **Артефакты.** `Redesign/audit/fixes/wave1/AUD-18-02/` — README, `before/`
+   (15 PNG, пять Classic-кадров байт-в-байт как у аудита), `after/` (15 PNG),
+   `evidence/` (RED/GREEN/полный прогон/analyze/формат/пиксельный diff/git),
+   `compare_*` и contact sheets. Паритет fitting-формул: 2–6 пикселей из
+   1–2 млн (субпиксельная растеризация).
+5. **Регистр.** Статус аудита записан в
+   `Redesign/audit/final/integration/REGRESSIONS.md` §AUD-18-02 (этот ID
+   ведётся там, а не в `ISSUES_REGISTER.md` с CF-нумерацией).
+6. **Следующее действие.** STOP GATE: AUD-18-02 закрыт; AUD-18-01/03/04/05
+   не трогались и ждут отдельного задания; CF-07 — deferred.
+
+**2026-12-05 (REDESIGN-18 · финальный интеграционный аудит; код не менялся):**
+после Wave 3 проверен весь редизайн как единый продукт. Вердикт —
+**CONDITIONALLY READY**: P0 — 0, P1 — 1, P2 — 4, P3 — 5 (новые `AUD-18-01…10`);
+P1 — LaTeX-формула обрезается на 320 × 720 × 150 %. Отчёт —
+`Redesign/audit/final/integration/FINAL_INTEGRATION_AUDIT.md`; находки —
+`REGRESSIONS.md`; индекс — `SCREENSHOT_INDEX.md`; прогоны — `TEST_SUMMARY.md`.
+1. **Объём.** 16 экранов + диалоги/листы + 4 состояния оболочки; 10 сквозных
+   сценариев (81 проверка), 10 инвариантов, **389 реальных Flutter-рендеров**
+   (320/360/390/430 × 100/130/150 %, 800 × 600, 1280 × 800, shell
+   640/1024/1600), 358 матричных рендеров → 1 `overflow` (AUD-18-02).
+2. **P2.** `AUD-18-01` плавающее сообщение приложения полностью перекрывает
+   док сессии (Rect `(0,774)–(390,844)` против кнопки `(20,780)–(370,832)`,
+   тап теряется); `AUD-18-03` CTA завершения Classic ниже сгиба на 320 × 150 %
+   (нижние 19 px); `AUD-18-04` KPI «К повторению» рвётся по буквам на
+   320 × 150 %; `AUD-18-05` метки метрик завершения рвутся по буквам.
+3. **P3.** `AUD-18-06` подсказка дока обрезана; `AUD-18-07` H1 генерации
+   обрезан на 320 × 150 %; `AUD-18-08` при добавлении первой картинки
+   сообщение «Картинка заменена»; `AUD-18-09` итоги Study-режимов — старый
+   визуальный язык (отложенный `StudyResultsView`); `AUD-18-10` пометка
+   «Без источника» недостижима (`quote_ref` обязателен в P-пути).
+4. **Проверки.** Полный `flutter test` — **4092 passed + 1 skipped**, exit 0;
+   `flutter analyze` — **No issues found!**; `dart format tool/audit18` —
+   0 changed. Harness — `tool/audit18/` (только аудит, вне CI).
+5. **Инварианты.** Лента: `recordReview calls=0`, `due`/`fsrs_json` не
+   меняются; Practice: `fsrs=0`, `mode='practice'`; двойное нажатие оценки —
+   1 запись; отмена выхода сохраняет состояние; CTA соответствуют источнику;
+   time-up блокирует оценки; CF-21 и скачок шапки Ленты не воспроизведены.
+6. **Границы.** `lib/`, `test/`, `integration_test/`, `pubspec.yaml`, БД,
+   роуты, golden-файлы не менялись (mtime-проверка: 0 файлов после старта
+   аудита). reset/clean/stash/checkout/commit/push не выполнялись;
+   незакоммиченное дерево сохранено (64 modified + 316 untracked).
+7. **Следующее действие.** STOP GATE: владельцу — утвердить приоритеты
+   (`REGRESSIONS.md`) и план исправлений; CF-07 остаётся deferred (NO-GO).
+
+**2026-12-04 (REDESIGN-17 · Wave 3 · Practice: `CF-16` fixed):**
+Practice переведена на Classic-сцену/док/шапку; движок и журнал не менялись.
+Полный прогон — **3882 passed + 1 skipped**, exit 0; `analyze` — 0; формат — 0
+changed. Коммитов/push нет. Отчёт —
+`Redesign/audit/fixes/wave3/PRACTICE_IMPLEMENTATION_REPORT.md`.
+1. **CF-16.** `ClassicStudyAppBar` + аддитивные `info`/`infoTooltip`/`onInfo`
+   (`review-info`), `ClassicControlDock` + аддитивный `revealKey`
+   (`practice-reveal`), новый `ClassicStudyScene` (pixel-identical извлечение
+   из Classic-экрана), `PracticeSessionScreen` на
+   `ClassicStudyScene`/`ClassicStudyCard`/`ClassicControlDock`.
+   Прогресс — позиция `rated+1 / total` + сегменты; оценки — в доке;
+   счётчик/undo/why/info — в шапке; карточка 500/640; ответ прокручивается.
+2. **Pixel-parity Q2.** Classic «до» (REDESIGN-14) vs «после»
+   (`evidence/classic-after`): полное изображение — 0,0913 % (только шапка,
+   bbox 605,46–744,69, CF-02); ниже шапки — **0 пикселей, max delta 0**.
+   Доказательство: `evidence/classic-parity.txt`.
+3. **Тесты.** RED — 3 passed / 5 failed (ожидаемо); GREEN —
+   `practice_redesign_test` (8) + существующий Practice (7) = 15;
+   `test/widget/review` — 202; `review_session_flow` — 3; полный — 3882 + 1.
+   Существующий `practice_session_screen_test.dart` не менялся.
+4. **Файлы.** `classic_study_app_bar.dart`, `classic_control_dock.dart`,
+   новый `classic_study_scene.dart`, `review_session_screen.dart`,
+   `practice_session_screen.dart`, новый `practice_redesign_test.dart`,
+   audit `tool/audit17/classic_parity_test.dart`. `pubspec.yaml` не менялся;
+   незакоммиченные изменения предыдущих редизайнов сохранены.
+5. **Скриншоты.** «До» — `Redesign/audit/fixes/wave3/evidence/before/practice/`
+   (контактные листы старого аудита + audit14 PNG); «после» —
+   `wave3/screenshots/practice/` (65 PNG) и `wave3/contact_sheet*.png`.
+6. **Ограничения.** CF-22 (пустота короткого вопроса) и CF-07 (переносы) — не
+   в этом этапе; image-golden показывает placeholder; loading — старый
+   `ReviewLoadingView`; `practiceRatedLabel` больше не используется (ARB не
+   чистился); `SessionProgressStrip`/`ReviewToolbar` — legacy.
+7. **Следующее.** CF-17, Test: RED общего каркаса + Test, затем
+   реализация, GREEN, analyze, визуальная проверка; далее Typing → Match →
+   True/False.
+
+**2026-12-04 (REDESIGN-17 · Wave 3: аудит и план Practice/Study; код не менялся):**
+`CF-16`, `CF-17`, `CF-19`, `CF-20`, `CF-07` — planned; `CF-22` — planned с
+гейтом владельца (меняет Classic B+). Реализация **не начиналась**; коммитов
+и push нет. Отчёт — `Redesign/audit/fixes/wave3/README.md`; план —
+`WAVE3_IMPLEMENTATION_PLAN.md`.
+1. **Состав волны сверен с регистром:** ровно шесть P2 (`CF-07`, `CF-16`,
+   `CF-17`, `CF-19`, `CF-20`, `CF-22`); P3 (`CF-23…CF-38`) и QA не входят;
+   `CF-21` — not reproduced. Зависимость: Practice первой, Study — по одному
+   режиму; CF-07 — отдельный ADR.
+2. **Practice (CF-16).** Подтверждён разрыв с Classic: `SessionCard` на всю
+   высоту (~690 px), серая рамка, оценки внутри нижней полосы, синяя полоса
+   «оценено», шапка без счётчика; 65 реальных PNG. План: `ClassicStudyCard` +
+   `ClassicControlDock`, шапка Classic + optional info, прогресс-сегменты
+   `rated+1 / total`; `PracticeSessionEngine`/FSRS не трогать.
+3. **Study (CF-17).** Четыре режима с разной геометрией: пустота 330–380 px
+   сверху, три разные обратные связи, действия в разных местах; на 150 %
+   «Показать ответ»/«Неверно» ломаются, diff «Ввода» нечитаем
+   (`определневерниео`), сетка «Пар» становится одноколоночной. План: общий
+   каркас (`StudyScene`, `StudyActionDock`, `StudyFeedbackPanel`,
+   Classic-шапка) при сохранении тел/ключей режимов; `StudyResultsView` —
+   только представление (Q4).
+4. **CF-19/CF-20.** 640–1024: раскрываемая рейка (default collapsed) +
+   Tooltip/Semantics. Предпросмотр: скрыть нулевые блоки изображений,
+   компактная «Добавить изображение» (существующие ARB), presentation-only.
+5. **CF-22.** Запрет §10 менять Classic конфликтует с пунктом волны; план —
+   вариант A (top-anchor только текста) после отдельного «да»; изображения/
+   640-вариант не трогаются.
+6. **CF-07.** Аудит расширил проблему на Practice/Study. На Flutter 3.47.9
+   soft hyphen даёт перенос, но дефис не рисуется; `Hyphens` API появился
+   позже. Рекомендация — spike D (своё soft hyphen + painter), E (Flutter
+   upgrade) как enabler; зависимость не добавлять. ADR-черновик:
+   `TYPOGRAPHY_ADR_PROPOSAL.md`.
+7. **Проверки.** `tool/audit17` — 25/25 групп, **167 PNG** (360/390/430 ×
+   100/130/150 %, 800×600, 1280×800) + 5 контактных листов; `analyze` —
+   **No issues found!**; `dart format tool/audit17` — 0 changed. `lib/`,
+   `test/`, `pubspec.yaml` не менялись (mtime после старта сессии — ни одного
+   файла; `pubspec.yaml` — 2026-12-03).
+8. **Границы.** Не менялись FSRS, `PracticeSessionEngine`,
+   `StudySessionController`, проверка ответов, БД, генерация, импорт,
+   главная (контент), Classic B+ (кроме гейта CF-22), Feed C+, Completion C.
+   `ISSUES_REGISTER.md`/`FIX_PRIORITY_PLAN.md` обновлены статусами
+   `planned`; P3 не тронуты.
+9. **Следующее действие.** STOP GATE: утвердить план и Q1–Q12
+   (`WAVE3_IMPLEMENTATION_PLAN.md` §12); после — этапы 0–12, начиная с
+   красной фазы; Practice первой.
+
+**2026-12-04 (REDESIGN-16 · Wave 2: закрыты 12 P2 из REDESIGN-14; `CF-21` не воспроизведён):**
+`CF-04`, `CF-05`, `CF-06`, `CF-08`–`CF-15`, `CF-18` исправлены; Wave 3 не
+начиналась; коммитов и push нет. Отчёт —
+`Redesign/audit/fixes/wave2/IMPLEMENTATION_REPORT.md`.
+1. **CF-04.** Причина — `GoRouter` без `errorBuilder`: английская «Page Not
+   Found» и сырой `GoException`. Добавлен русский `RouteNotFoundScreen` (ARB
+   `routeNotFoundTitle/Message/HomeAction`, кнопка на `/`); маршрут и исключение
+   не показываются. Тест `route_not_found_test.dart` (5).
+2. **CF-05.** Ряд чипов с горизонтальным скроллом без аффорданса. На <600 px и
+   кегле ≥130 % — компактное меню (активный раздел + все пять с полными
+   названиями); на широком — чипы с подсказками прокрутки и минимальным
+   автоподведением. Тест `settings_nav_test.dart` (5); D22 обновлён.
+3. **CF-06/CF-13.** «Прогресс изучения» — `Wrap` (заголовок/счётчик/процент
+   переносятся целыми блоками); дата архивации — порог 360 px и перенос без
+   ellipsis. Тесты `deck_progress_test.dart` (5), `archive_date_test.dart` (4).
+4. **CF-08/CF-09/CF-10.** `GenerationSectionLabel` на `Wrap` (заголовок без
+   ellipsis, счётчик ниже); бейдж типа закреплён ещё в Wave 1; короткий title
+   AppBar на телефоне; строка «Изображение 1» — `Wrap`; баннер авто-изображений
+   — `LayoutBuilder`. Тесты `generation_section_label_test.dart` (5),
+   `generation_preview_header_test.dart` (5).
+5. **CF-11/CF-12.** KPI: одна колонка при ширине <560 и кегле ≥130 %, ряды на
+   `IntrinsicHeight`; heatmap: подпись месяца сдвигается внутрь видимой зоны
+   прокрутки (`clampMonthLabelX`). Тесты `statistics_kpi_layout_test.dart` (5),
+   `statistics_charts_test.dart` (+5).
+6. **CF-14/CF-15.** «Читать целиком» — только при реальном переполнении
+   (`_overflow`), `_isLong` удалён; описание Classic — «вопрос, ответ и четыре
+   оценки» (ADR-045). Тесты `feed_read_full_test.dart` (5),
+   `deck_modes_sheet_text_test.dart` (1).
+7. **CF-18/CF-21.** Итоги Study: `AppActionBar` закреплён снизу, итог
+   прокручивается (`study_results_cta_test.dart`, 2). `CF-21`: перекрытия нет —
+   `Scaffold.bottomNavigationBar` уже исключает тело; добавлен регрессионный
+   тест `generation_bottom_panel_test.dart` (2), код не менялся.
+8. **Проверки.** `fvm flutter test --no-pub --exclude-tags golden,live` —
+   **3874 passed + 1 skipped, exit 0** (базовая линия 3825 + 1; +49).
+   `analyze` — **0 issues**; `dart format --set-exit-if-changed` — **0 changed**
+   (903 файла; +audit-харнесс 904). `build windows --release --no-pub` —
+   `cardflow.exe` (54,5 с). Golden/audit `tool/audit16/shots_wave2_test.dart` —
+   14/14, 25 PNG «после» + 15 «до» (аудит), 14 контактных листов.
+9. **Границы.** Не менялись FSRS, `review_logs`, БД/схема, маршруты (кроме
+   `errorBuilder`), движки сессий, Practice, Study-режимы целиком, генерация
+   данных, `ClassicStudyCard`, док и анимация переворота. Правки — 15
+   продуктовых файлов (2 новых). `ISSUES_REGISTER.md`/`FIX_PRIORITY_PLAN.md`
+   обновлены только статусами Wave 2. 56 файлов предыдущих редизайнов
+   сохранены; reset/clean/commit/push не выполнялись.
+10. **Ограничения.** CF-05: кнопка меню рассчитана на текущие русские подписи;
+    CF-12: частично видимая подпись сдвигается к краю (до ~30 px от колонки);
+    CF-14: ссылка может мигнуть на первом кадре; CF-11: плитка удержания без
+    данных остаётся длинной (D6); не проверены safe-area/клавиатура/landscape
+    на устройстве; golden в CI (QA-03) по-прежнему нет.
+
+**2026-12-04 (REDESIGN-15 · Wave 1: закрыты три P1 из REDESIGN-14):**
+`CF-01`, `CF-02`, `CF-03` исправлены; Wave 2 не начиналась; коммитов и push нет.
+Отчёт — `Redesign/audit/fixes/wave1/IMPLEMENTATION_REPORT.md`.
+1. **CF-01.** Причина — несовпадение порядка `placeholders` ARB
+   (`total, correct`) с вызовом `(correct, total)`. Контракт закреплён за
+   локализацией: в ARB порядок `correct`, `total`; генерация даёт
+   `studyResultsScore(int correct, int total)`. Текст
+   «Верно: {correct} из {total}» не менялся, вызовы режимов и
+   `StudyResultsView` не трогались. Тест
+   `test/widget/study/study_results_score_test.dart` (7): 2/8, 0/8, 8/8, 1/1
+   и все четыре режима.
+2. **CF-02.** Причина — `titleSpacing: 0` у `AppBar`: нет гарантированного
+   зазора, `NavigationToolbar` прижимал центрированный заголовок к экшенам
+   (замер до правки: gap = 0,0 px на 130/150 %). Исправление: `titleSpacing`
+   8 px, Tooltip с полным именем при эллипсисе, компактные зазоры счётчика
+   (−8 px справа) — на 360/150 % «Биология клетки» помещается целиком.
+   Высота шапки 74 px не изменилась; карточка, док и переворот не тронуты.
+   Тест `test/widget/review/classic_study_app_bar_test.dart` (11).
+3. **CF-03.** Причина — бейдж типа в `Expanded` (схлопывание до полоски) и
+   негибкая строка «чекбокс + подпись» (overflow 16 px). Строка выбора стала
+   `Expanded` с переносом, тип карточки — intrinsic-чип в отдельной строке
+   метаданных `Wrap`; у `AppStatusChip` появился opt-in `wrapLabel`. Тест
+   `test/widget/generation/generation_preview_tile_test.dart` (4). Побочно
+   закрыт `CF-09`; его статус в реестре не менялся.
+4. **Проверки.** `fvm flutter test --no-pub --exclude-tags golden,live` —
+   **3825 passed + 1 skipped, exit 0** (базовая линия 3803 + 1; +22 новых).
+   `fvm flutter analyze --no-pub` — **0 issues**. `fvm dart format
+   --set-exit-if-changed lib test integration_test` — **0 changed**
+   (890 файлов). Golden/audit: `tool/audit15/shots_wave1_test.dart` — 13/13,
+   50 PNG (25 «до» + 25 «после»), 4 контактных листа в
+   `Redesign/audit/fixes/wave1/`.
+5. **Границы.** Не менялись FSRS, `review_logs`, БД/схема, маршруты, движки
+   сессий, генерация, `ClassicStudyCard`, док и анимация переворота. Правки —
+   6 продуктовых файлов. `ISSUES_REGISTER.md`/`FIX_PRIORITY_PLAN.md` обновлены
+   только статусами CF-01…03. 56 файлов предыдущих редизайнов сохранены;
+   reset/clean/commit/push не выполнялись. Скриншоты «до» получены временным
+   возвратом трёх правок с последующим восстановлением из резервной копии
+   (MD5 сверены) и повторными зелёными тестами.
+6. **Ограничения.** На 360/150 % при видимом undo и двузначном счётчике имя
+   колоды сокращается эллипсисом (полное — в Tooltip). В предпросмотре
+   генерации строка действий изображения сжимает «Изображение 1» в колонку на
+   360/150 %, а баннер авто-изображений переполняется (тестовый шрифт) — это
+   вне CF-03 и остаётся следующей итерации вместе с Wave 2.
+
+**2026-12-04 (REDESIGN-13: completion C · Motivational Finish реализован):**
+все пять review-сценариев используют один `SessionCompletionView`; отчёт —
+`Redesign/implementation/completion/IMPLEMENTATION_REPORT.md`.
+1. **UI-модель.** `SessionCompletionData` — sealed-типы `ClassicCompletion`,
+   `ClassicTimeUpCompletion`, `PracticeCompletion`, `FeedEndCompletion`,
+   `FeedTimeUpCompletion`; origin только `deck`/`constructor`. Отдельный
+   `SessionRatingCounts`; `planProgressPercent` только у Classic Time Up
+   (`rated/total×100`, clamp 0–100, `null` при total=0, не персистится).
+2. **Компоненты.** `lib/ui/review/completion/`: data/theme/view/seal/
+   rating-strip/empty. CTA deck → «К колоде», constructor → «К конструктору»,
+   practice → «К колоде»; навигация — прежний `context.pop()`.
+3. **Classic.** Terminal app bar не строится; Complete показывает результат,
+   «Уверенно», «Сложные», время и разбивку; Time Up — remaining,
+   `Пройдено N %`, «Уверенно», время. `Duration` фиксируется при
+   `isCompleted`/`_timeExpired`, не в `build`. `_repeatSession`/`onAgain`/старые
+   `ReviewCompletedView`/`ReviewTimeUpView` удалены.
+4. **Practice.** `_PracticeCompletedView` удалён; только count и note
+   «Тренировка не меняет расписание повторений»; app bar в терминальном
+   состоянии скрыт.
+5. **Feed.** Completion — последняя страница существующего `PageView`;
+   header/rail — overlay и скрываются без изменения высоты viewport; свайп
+   назад и маршрут сохранены. Feed End: «Конец ленты»/«N карточек в ленте», без
+   «Просмотрено». Feed Time Up: «Остановились на карточке N из M», без
+   процентов/времени/разбивки; `FeedEndCard`/`FeedTimeUpCard`/`FeedEmptyView`
+   удалены.
+6. **Empty.** Все review-пустые состояния — `ReviewCompletionEmptyView`;
+   дневной лимит сохраняет три действия и callbacks. Общие `ReviewEmptyView`,
+   `AppEmptyState`, `confirmReviewExit`, `StudyResultsView` и Study-режимы не
+   менялись.
+7. **ARB.** Добавлен единый `sessionCompletion*` (ICU-плюрализация). Удалены
+   подтверждённо неиспользуемые `reviewSummary*`, `reviewAgainAction`,
+   `reviewToDeckAction`, `feedEndTitle`, `feedEndMessage`; `reviewDone`
+   оставлен для Study. Массовой чистки нет.
+8. **Проверки.** `fvm flutter test --no-pub --exclude-tags golden,live` —
+   `+3803 ~1` (All tests passed); `fvm flutter analyze --no-pub` — 0 issues;
+   `fvm dart format --set-exit-if-changed lib test tool` — 0 changed;
+   `fvm flutter build windows --no-pub` — Release `cardflow.exe` собран.
+   Golden/audit: 10 tests, 17 PNG, контактный лист.
+9. **Границы.** FSRS, `review_logs`, БД/схема, дневные лимиты, маршруты,
+   `PracticeSessionEngine`, `FeedSessionEngine`, статистика и Study не менялись.
+   Скриншоты 130–150 %: метрики в три колонки, легенда оценок 2 × 2; empty и
+   compact-ветки прокручиваются при нехватке высоты.
+
+**2026-12-04 (REDESIGN-12: финализация completion-плана — Q1–Q9 утверждены):**
+документы экрана завершения приведены к единому контракту. Flutter-код, тесты,
+`pubspec.yaml`, FSRS, `review_logs`, БД и маршруты в этой итерации **не
+менялись**; реализация не начата.
+1. **Q1.** «Ещё раз» удалено из завершения; `onAgain` не передаётся.
+   `_repeatSession` удаляется только после проверки ссылок. Проверено:
+   единственный вызов — `review_session_screen.dart`; `onAgain` используется
+   только старым `ReviewCompletedView`.
+2. **Q2.** `SessionCompletionView` — полноэкранная последняя страница
+   существующего `PageView` ленты. `FeedHeader` и `FeedProgressRail` на ней
+   скрываются; свайп назад, `PageView` и маршрут сохраняются. Отдельный маршрут
+   и «компактная карточка» исключены.
+3. **Q3.** Лента: заголовок «Конец ленты», подпись «N карточек в ленте»;
+   «Просмотрено» не используется без учёта уникальных посещений. Старые
+   `feedEndTitle`/`feedEndMessage` в новом UI не используются.
+4. **Q4.** Feed Time Up: «Остановились на карточке N из M»,
+   `currentPosition = index + 1`; позиция не трактуется как просмотры.
+5. **Q5.** `context.pop()` сохранён. CTA: deck → «К колоде», constructor →
+   «К конструктору», practice → «К колоде». Других вариантов нет.
+6. **Q6.** `ReviewCompletionEmptyView` — только review. Общие
+   `ReviewEmptyView`, `AppEmptyState`, `confirmReviewExit` не меняются; у
+   дневного лимита сохранены все три действия.
+7. **Q7.** Practice completion показывает только `ratedCount` и пояснение, что
+   тренировка не меняет расписание; история/время/проценты не добавляются.
+8. **Q8.** `Duration` фиксируется в момент `isCompleted`/`_timeExpired`, не
+   вычисляется в `build`.
+9. **Q9.** `StudyResultsView` и Study-режимы не меняются. Дополнительно:
+   `planProgressPercent` — производное `rated/total×100` с клампом 0–100,
+   только Classic Time Up, `null` для Feed Time Up, без БД; origin только
+   `deck`/`constructor`; ARB-чистка — только после глобального поиска.
+10. **Документы.** Обновлены `DESIGN_REVIEW.md` §9/§12 (и связанные §5.3,
+    §8.4–8.5, §10), `COMPLETION_IMPLEMENTATION_PLAN.md` §3, §5.1–5.5, §6,
+    §7, §8 (включая §8.1 «Трассировка Q1–Q9»), §9–§12, `README.md`,
+    этот журнал и `Redesign/journal/STATE.md`.
+11. **Проверки.** Глобальный поиск ссылок подтвердил: `_repeatSession` — один
+    вызов; `onAgain` — только старый completion; `feedEndTitle`/
+    `feedEndMessage` — только старый feed end; новых источников данных нет.
+    Код не менялся, поэтому полный `flutter test` не запускался. Markdown-ссылки
+    документов проверены. Реализация — после STOP GATE.
+
+**2026-12-04 (REDESIGN-11: экран завершения — аудит, три концепции, выбор C):**
+дизайн-этап завершён, Flutter-код в этой итерации не менялся; решения Q1–Q9
+утверждены в REDESIGN-12, реализация ещё не начата.
+1. **Аудит.** Фактически изучены `review_session_screen.dart`,
+   `review_chrome.dart`, `review_session_engine.dart`, `review_toolbar.dart`,
+   `practice_session_screen.dart`, `practice_session_engine.dart`,
+   `feed_session_screen.dart`, `feed_session_engine.dart`, `feed/feed_chrome.dart`,
+   `classic_study_app_bar.dart`, `SessionPlan`, `ReviewQueue`, `DailyLimits`,
+   `StatisticsCalculator`, маршруты, провайдеры и ARB. Установлено: единого
+   экрана завершения нет; классика/тренировка/лента реализованы раздельно;
+   `ReviewEmptyView` общий с проверочными режимами, а `confirmReviewExit` —
+   вообще для всех сессий.
+2. **Дефекты.** Лента печатает «Просмотрено N», хотя N — всего карточек;
+   time-up ленты использует `index + 1` как просмотры; в классике time-up
+   шапка показывает `8 / 20` при 7 оценённых; «Ещё раз» перечитывает колоду и
+   может вести в пустоту; тренировка не хранит разбивку/время, а её экран
+   использует чужую (глобальную) тему и иконку геймпада; на 150 % подписи
+   оценок обрезаются (`Затру…`, `Лег…`).
+3. **Доступная статистика.** Классика: `ratedCount`, `total`, локальная
+   `_ratingHistory`, `elapsed`; time-up — total/remaining выводимы, но total не
+   передаётся. Тренировка: только `ratedCount`/`total`. Лента: только total и
+   позиция; уникальные просмотры не отслеживаются. Ретеншен/серия/остаток
+   повторений после сессии в завершении недоступны; не выдумывались.
+4. **Stitch.** В проекте `5894572234049879537` созданы три концепции × 8
+   состояний: A · Calm Achievement, B · Progress Summary, C · Motivational
+   Finish. 24 точных PNG 390×844 @2x + HTML + 18 адаптивных рендеров
+   (360/390/430/130/150 %/360+150 %); primary-экраны Stitch содержат точные
+   исходники. Сравнение по 10 критериям: A 9,05; B 9,25;
+   **C 9,35** — выбрана C.
+5. **Победитель.** C · Motivational Finish: мятная финишная сцена, печать
+   завершения, крупный результат, белый лист с «Уверенно / Сложные / Время»,
+   полосой разбивки и одним CTA. Из B взята 2×2-легенда на 130–150 % и явные
+   подписи; из A — один CTA и запрет на праздничную геймификацию.
+6. **Артефакты.** `Redesign/screens/completion/`:
+   `current/` (14 реальных Flutter-рендеров + contact sheet),
+   `stitch/` (24 состояния, 18 адаптивных, HTML, contact/comparison/adaptive
+   sheets, `screens.json`, генераторы), `README.md`, `DESIGN_REVIEW.md`,
+   `COMPLETION_IMPLEMENTATION_PLAN.md`; audit-harness
+   `tool/screenshots/completion_audit_test.dart` (14/14, golden, не CI).
+7. **Ограничения.** В этой итерации не менялись `lib/`, `test/`, `pubspec.yaml`
+   (в рабочем дереве остаются незакоммиченные изменения предыдущих
+   редизайнов — к REDESIGN-11 не относятся). Полный `flutter test` не
+   запускался, потому что продуктовый код не менялся; проверены audit-harness,
+   анализ макетов и Stitch. Q1–Q9 утверждены в REDESIGN-12;
+   `COMPLETION_IMPLEMENTATION_PLAN.md` обновлён, реализация не начата.
+
+**2026-12-04 (REDESIGN-10: реализация C+ / Visual Feed в «Ленте»):**
+утверждённый C+ перенесён в Flutter только для свободного просмотра
+(`/decks/:deckId/feed`, `/session/feed`). Classic B+, тренировка, завершение
+сессии, генерация, импорт, БД и модели карточек не менялись; FSRS в ленте нет.
+1. **Решения Q1–Q6.** Тап по карточке/изображению переключает ответ, зум —
+   отдельная 44 × 44 кнопка. Вертикальная рейка ≤ 12 групп по 44 px, свайп
+   вверх/вниз, колесо/тачпад, клавиатура и desktop-стрелки сохранены. Декор
+   скрывается при < 360 px и кегле > 115 %; текст не клампится. Подсказка
+   свайпа — только на первой карточке и только после успешной смены страницы.
+   Тень постоянна; обе стороны построены заранее.
+2. **Геометрия.** Доступная высота — `LayoutBuilder` после `SafeArea` и шапки
+   56 px. На телефоне карточка слева (поле 12/14, жёлоб 48 под рейку), на
+   десктопе ≤ 920 px; при ширине ≥ 760 px — медиа-две-колонки. Сцена и
+   изображение не прыгают при загрузке/перевороте.
+3. **Изображения.** Слот 52–74 %, `BoxFit.contain`, сетка 2 × 2, изображения
+   вопроса и ответа, ошибка/повтор. Паритет с `ClassicStudyCard` B+: 492 px
+   против ~400 px на 390 × 844 (≈123 %); тест больше не сравнивает с legacy
+   `ReviewCardView`.
+4. **Переворот.** 320 мс, `AppMotion.standard`, обе стороны в
+   `RepaintBoundary`, тень на внешней оболочке. Вместо полного оборота через
+   ребро — мягкий 3D-crossfade с наклоном ±0.28π: в середине обе стороны
+   видимы, пустого/зеркального кадра нет. Reduced motion — мгновенно.
+5. **Состояния.** Собственные `FeedSkeleton`, `FeedErrorView`, `FeedEmptyView`,
+   `FeedEndCard`, `FeedTimeUpCard`; действия «Повторить»/«Назад»/«Готово»
+   сохранены.
+6. **Проверки.** Полный `fvm flutter test --no-pub --exclude-tags golden,live` —
+   **3785 passed + 1 skipped, exit 0**; `fvm flutter analyze --no-pub` — 0;
+   `dart format --set-exit-if-changed lib test tool` — 0 changed;
+   `fvm flutter build windows --debug` — успешно. Скриншоты —
+   `Redesign/implementation/feed/screenshots/` (20 + contact sheet), отчёт —
+   `Redesign/implementation/feed/IMPLEMENTATION_REPORT.md`, ADR-078 обновлён.
+7. **Ограничения.** На 150 % Flutter переносит длинные русские слова по
+   символам (clamp/hyphenation нет); переворот — мягкий crossfade, а не полный
+   оборот 180°; кнопка зума при нескольких изображениях открывает первое;
+   отдельного тёмного макета нет. В рабочем дереве остаются незакоммиченные
+   изменения предыдущих редизайнов, к этой задаче не относящиеся.
+
+**2026-12-03 (REDESIGN-08: реализация B+ / Focused Balance в классике):**
+утверждённый B+ перенесён в Flutter **только для классического изучения**
+(`/decks/:deckId/study`, `/session/classic`). Лента, тренировка, завершение,
+другие экраны, домен/FSRS, БД, генерация и навигация не менялись.
+1. **Геометрия.** Постоянная сцена 500 px (текст) / 640 px (изображение; на
+   390 × 844 фактически 584 px из-за доступной высоты), ширина до 880 px;
+   нижний док 168 px (ориентир 158 отклонён: при 150 % 158 дают 1 px overflow),
+   компактный док 48 px при высоте < 600.
+2. **Шапка.** 56 + 18 px: закрытие, имя колоды, `1 / N`, undo/why, сегментный
+   прогресс (≤ 12; > 12 — `AppProgressBar`), выровненный по ширине карточки.
+3. **Типографика.** Manrope 31/42 вопрос, Inter 22/33 ответ, Manrope 17/24 эхо,
+   Inter 13/18 подписи/счётчик. Системный кегль **не клампится 1,15**;
+   130/150 % обрабатываются компоновкой и прокруткой.
+4. **Карточка/переворот.** Фиксированная сцена; тень вне `Transform`; 320 мс,
+   мягкое затухание на середине; высота не меняется; скролл только при
+   переполнении.
+5. **Док/оценки.** 2 × 2 `RatingButton` с прежними `Rating`, callback, haptics,
+   цветами; **без интервалов FSRS** (ADR-045). Оценки появляются через 320 мс
+   после переворота (reduced motion — сразу).
+6. **Изображения.** Крупная картинка вопроса, кнопка полноэкранного просмотра;
+   на обороте миниатюра 48 × 48, если изображение вопроса не дублируется
+   ответом. Несколько изображений — сетка; LaTeX/cloze не переписывались.
+7. **Артефакты.** `Redesign/screens/classic/before/` (21 PNG, код HEAD) и
+   `after/` (21 PNG, текущий код), `compare/before_after_{390,150,image}.png`;
+   отчёт — `Redesign/implementation/classic-study/IMPLEMENTATION_REPORT.md`;
+   новые компоненты — `lib/ui/review/classic/`, тест
+   `test/widget/review/classic_study_redesign_test.dart` (14).
+8. **Проверки.** Review-тесты — 143/143; новый B+ — 14/14; интеграционный
+   `review_session_flow` — 3/3; `fvm flutter analyze --no-pub` — 0 issues;
+   `dart format --set-exit-if-changed lib test tool` — 0 changed; полный
+   `fvm flutter test --no-pub --exclude-tags golden,live` — **3761 passed +
+   1 skipped, exit 0** (`.dsh-classic-full.log`); `fvm flutter build windows
+   --release` — успешно (`build/windows/x64/runner/Release/cardflow.exe`);
+   audit-харнесс — 21/21 before + 21/21 after.
+9. **Ограничения.** На 360/150 % Flutter переносит длинные русские слова по
+   символам (нет hyphenation, clamp запрещён); контент прокручивается.
+   Полноэкранная кнопка при нескольких изображениях открывает первое; галереи
+   нет. Сцена 640 на 390 ужимается до 584; на широком десктопе текстовая сцена
+   640. Тёмная тема — производная, отдельного дизайна нет.
+
+**2026-12-03 (REDESIGN-07: редизайн экрана классического изучения, дизайн-этап):**
+проведён UX/UI-аудит «Классики», сняты реальные рендеры текущего приложения
+(360 × 800 / 390 × 844 / 430 × 932 / 1280 × 800), созданы три полноценные
+концепции в существующем проекте Google Stitch `5894572234049879537` с
+дизайн-системой Friendly Premium (`assets/9044246302736534310`): **A Focus**,
+**B Balanced**, **C Immersive** — по пять состояний (вопрос, ответ, изображение,
+длинный текст, оценки), всего 15 экранов. Выбрана **B Balanced** с переносами
+A (оптика/крупный вопрос) и C (постоянная высота сцены, тень вне поворота,
+модель движения); итог назван **B+ / Focused Balance**.
+1. **Аудит кода:** `review_session_screen.dart`, `review_card_view.dart`,
+   `session_card.dart`, `review_toolbar.dart`, `review_chrome.dart`,
+   `card_content_view.dart`, `card_image_view.dart`, токены/типографика,
+   `motion.dart`; домен/FSRS не менялись.
+2. **Аудит фактов:** карточка 358 × ≈728 на 390 (86 % высоты), короткий вопрос
+   занимает ~74 px → >80 % внутренней площади пустует; 150 % ломает слова
+   посередине и даёт разный кегль кнопок; оборот скрывает изображение вопроса;
+   переворот теряет тень и меняет композицию на 50 %; прогресс «1 / 9» и пустая
+   полоса означают разное.
+3. **Артефакты:** `Redesign/screens/classic/DESIGN_REVIEW.md`,
+   `Redesign/implementation/CLASSIC_STUDY_IMPLEMENTATION_PLAN.md`,
+   `Redesign/screens/classic/before/` (21 PNG), `Redesign/screens/classic/stitch/`
+   (15 PNG + `contact_sheet.png` + HTML-исходники), audit-only харнесс
+   `tool/screenshots/classic_audit_test.dart` (21/21 кейс, не CI), MCP-загрузка
+   `tool/stitch_mcp.py` + `tool/update_stitch_concepts.py`.
+4. **Ограничения:** Flutter-код (`lib/`, `test/`, `pubspec.yaml`) в этой
+   итерации **не изменялся**; FSRS, оценки, очередь, БД, генерация, навигация,
+   «Лента», «Тренировка», завершение сессии — вне задачи. В рабочем дереве уже
+   были незакоммиченные изменения предыдущих редизайнов; к этому этапу они не
+   относятся.
+5. **Открытые решения до реализации:** показывать интервалы FSRS (сейчас
+   ADR-045 запрещает; рекомендация — да, с обновлением ADR), миниатюра
+   изображения вопроса на обороте, clamp headline 1,0–1,15 при 150 %,
+   фиксированные высоты 500/640/158, судьба shared exit-dialog и LaTeX в
+   «Почему?». Реализация **не начата**; ждём утверждения концепции и плана.
+6. **Проверки этапа:** golden-харнесс 21/21; PNG перегенерированы после правок;
+   `flutter analyze`/`flutter test` не запускались, потому что код не менялся;
+   git-коммитов и push нет.
+
 **2026-12-03 (1.0.9: P7 в production — сохранение по ходу и «Продолжить», ADR-076):**
 финализация P7 по owner-note. Доменная логика (`DriftGenerationPlanStore`,
 `GenerationPlanSnapshot`, `GenerationRoundLoop.resume`, `markCancelled`) уже
@@ -5035,3 +6889,667 @@ production-рендерами и widget-тестами). Push не выполн�
 
 
 
+
+## Ветка работ «Redesign-02: финализация главной страницы» (2026-12-03)
+
+**Старт.** `HEAD` без изменений; в `lib/`, `test/`, `pubspec.yaml` правок нет
+(`git status --short -- lib test pubspec.yaml` → 0 строк). Этап — только визуальное проектирование.
+
+**Задача.** Довести выбранную концепцию **B «Deck First»** до эталона для реализации: типографика,
+контраст AA, перенос мятных приёмов из C, состояния (1 колода / 5 колод / пусто), адаптивность
+360/390/430, финальная спецификация.
+
+### Сделано
+
+1. **Подготовка.** Прочитаны `AGENTS.md`, `SPEC.md`, `journal/STATE.md`, документы REDESIGN-01
+   (`VARIANT_A/B/C.md`, `DESIGN_REVIEW.md`). Изучен экран `lib/ui/decks/decks_screen.dart`,
+   `deck_card_tile.dart`, `decks_ui_providers.dart`, `deck_actions.dart`, `app_shell.dart`,
+   `app_top_header.dart`, строки ARB.
+2. **Уточнено поведение переключателя «Сетка / Список»** — он реально существует:
+   `DecksViewMode { grid, list }` (UI-состояние, не персистится), по умолчанию `grid`;
+   `deckGridColumns(<600) = 1`, поэтому на телефоне сетка — плитка, список — компактная строка.
+   Решение: на макете переключатель **не занимает экран**, переносится в меню «⋯» (сортировка,
+   вид, импорт).
+3. **Полный перечень действий установлен:** бургер → Drawer; «+» → новая карточка; «Новая колода»;
+   импорт ZIP; поиск; фильтр (4 значения); сортировка (4 значения); вид (2); карточка: тап →
+   колода, «Учить» → лист режимов, «⋯» → переименовать/экспорт/архив/удалить, свайп влево →
+   архив с undo; пустое состояние: создать/сгенерировать/импорт + плашка «ИИ не настроен».
+4. **Контраст-аудит.** Посчитаны WCAG-отношения для палитры. Найдены провалы в B:
+   `#858B98` на фоне 3,19 : 1 (12 px), `#0F8A6B` на белом 4,31 : 1, мятная полоса `#A8E6CD` на
+   треке `#ECEBE6` 1,18 : 1 (невидима). Подобраны замены: вторичный `#646B78` (5,00), мятный
+   текст `#0C7057` (6,05), полоса `#0F8A6B` (3,61 : 1 к треку).
+5. **Финальный экран Stitch** создан как отдельная версия B через `generate_variants` (REFINE) —
+   оригинальный B не изменялся: `aad0b34e0f424a8eb39a2153a0c96091` («Мои колоды — Deck First»).
+   Правки: кегли подписей 9 → 11 px, вторичный `#646B78`, монограмма `#0C7057` на `#E7F7F0`,
+   мятная полоса прогресса, иконка импорта убрана из строки поиска.
+6. **Состояние «5 колод»** (`bdaa84f5228d4f7aa1c46c6c7747d8d5`, высота 3332 px): История России
+   120/80/40, Органическая химия 20/0/20, Квантовая механика 48/20/28, Электротехника 32/4/28,
+   Английские идиомы 64/64/0; агрегаты 284 / 61 / 168; чипы 5/4/4/4. Проверены плотность,
+   повторяемость карточек, читаемость счётчиков, прокрутка.
+7. **Пустое состояние** (`7ffb67af82d145059c02586a6b55b154`): круг `#E7F7F0` с иконкой,
+   «Пока нет колод», текст из ARB, «Сгенерировать карточки», «Импорт», плашка «ИИ не настроен» +
+   «Настроить ИИ». Заголовок взят без бренда — по требованию «не использовать CardFlow как
+   пользовательское название».
+8. **Адаптивность.** Stitch рендерит только 390 × 844. Собран стенд `adaptive_harness.html` из
+   тех же классов/значений, что в HTML-экспорте, и отрендерен headless Chrome через CDP с
+   эмуляцией вьюпорта: 360 × 800, 390 × 844, 430 × 932 — `scrollWidth == innerWidth` на всех
+   трёх (горизонтального переполнения нет). Проверены перенос чипов, длинное название
+   (2 строки + «…»), кнопка «Учить», нижние отступы.
+9. **Документы.** `Redesign/screens/decks/FINAL_DESIGN.md` (15 разделов + скриншоты),
+   обновлён `DESIGN_REVIEW.md` (раздел 9), обновлён этот файл.
+
+### Артефакты REDESIGN-02
+
+| Что | Файл / ID |
+|---|---|
+| Финал (1 колода) | `final_1deck_390x844_2x.png`, экран `aad0b34e0f424a8eb39a2153a0c96091` |
+| 5 колод | `final_5decks_390x844_2x.png`, экран `bdaa84f5228d4f7aa1c46c6c7747d8d5` |
+| Пусто | `final_empty_390x844_2x.png`, экран `7ffb67af82d145059c02586a6b55b154` |
+| Адаптив | `adaptive_360x800.png`, `adaptive_390x844.png`, `adaptive_430x932.png` + `adaptive_harness.html` |
+| Спецификация | `FINAL_DESIGN.md` |
+| Аудит и сравнение | `DESIGN_REVIEW.md` (§9) |
+
+### Ограничения
+
+1. Название экрана в Stitch — «Мои колоды — Deck First»: MCP не имеет операции переименования.
+   Требуемое имя эталона «CardFlow — Deck First Final» закреплено в `FINAL_DESIGN.md`.
+2. Адаптив 360/430 — рендер стенда, а не Stitch; HTML-экспорт MCP отдаёт только внутри ответа
+   инструмента (файлом не отдаёт), поэтому стенд собран из тех же классов.
+3. Не проверены: системное увеличение шрифта (130–150 %), тёмная тема, планшет/десктоп.
+4. Manrope — новая зависимость шрифта, потребует записи в `docs/dependencies.md` при реализации.
+
+### Следующее действие
+
+Утверждение эталона владельцем → отдельный срез реализации: токены (`surface #F8F7F2`,
+`textSecondary #646B78`, `mintText #0C7057`, `mintFill #0F8A6B`, `track #ECEBE6`), шрифт Manrope,
+меню «⋯» (сортировка/вид/импорт), затем вёрстка экрана и golden-тесты 360/390/430.
+Flutter-код в этой итерации не менялся.
+
+---
+
+## REDESIGN-04 — реализация главной страницы «Мои колоды» (2026-12-03)
+
+**Статус.** Реализовано. Утверждённый макет Deck First перенесён во Flutter; решения Q1–Q7
+внесены в `Redesign/implementation/DECKS_IMPLEMENTATION_PLAN.md` до начала кода.
+Другие экраны, домен, данные, API, БД, FSRS, генерация, импорт и маршруты не менялись.
+
+### Сделано
+
+1. **Токены и типографика (этап A).** Локальная палитра главной `AppColors.deck*`
+   (light+dark, глобальные `lightSurface`/`lightPrimary` не тронуты — Q1); локальные
+   семантические токены `AppTypography.deck*` (Manrope 700 для H1/имени/цифр, Inter для
+   текста; caps-подписи 12 px — Q5/Q7; при дислексии оба семейства переключаются на
+   OpenDyslexic). Manrope добавлен ассетом (`assets/fonts/Manrope-Variable.ttf`,
+   OFL-лицензия) в `pubspec.yaml` и `docs/dependencies.md`. Guard-тест
+   `test/guards/decks_contrast_test.dart` фиксирует значения и контраст.
+2. **Шапка и метрики (B).** H1 24/30 + подзаголовок + «Новая колода» в одной строке;
+   на пустой базе кнопка шапки скрыта (Q3). Все четыре KPI сохранены: на телефоне сетка
+   2 × 2 (иначе подписи рвутся посреди слова), на широком — одна строка. App Bar получил
+   опцию рамки/фона (Q4): на главной без рамки и на тёплом полотне, остальные экраны без
+   изменений.
+3. **Поиск и фильтры (C).** Поле поиска видно всегда; фильтр — внутри поля; мёртвый
+   `decksSearchVisibleProvider` удалён после проверки всех ссылок, фокус сохранён через
+   `decksSearchFocusProvider` (Q6). Сортировка, «сетка/список» и импорт ZIP — в новом
+   нижнем листе «⋯» (`decks_actions_sheet.dart`, `showAppSheet`), сортировка также в один
+   тап из строки «По срочности». Чипы — 34 px, тинт/акцент, белый бейдж 12 px.
+4. **Карточка и список (D).** Новый `DeckShowcaseCard`: мятная монограмма 48/14, имя 19/24
+   (2 строки), «Обновлена сегодня», три счётчика (due акцентом), «Изучено N из M» + процент,
+   мятная полоса 6 px, «Учить» (filled, лист режимов) / «Просмотр» (outlined, экран колоды)
+   по Q2, «⋯» и свайп-архив с undo. При кегле ≥ 130 % счётчики вертикальные, «⋯» — в строке
+   прогресса, имя получает всю ширину. Общая `AppDeckCardTile` (архив) не изменена, кроме
+   опционального `mint` у `AppDeckMonogram`; строка списка — компактная, в палитре.
+5. **Пустое состояние (E).** Круг 72 (`layers_outlined`), заголовок `decksEmptyTitle`,
+   сообщение, «Создать колоду» (primary, Q3), «Сгенерировать карточки», «Импорт»,
+   плашка ИИ с «Настроить ИИ».
+6. **Адаптивность и проверки (F).** Матрица 360 × 800 / 390 × 844 / 430 × 932, 130 % и
+   150 %, длинное имя, большие числа, 6 колод, десктоп-смоук; 19 реальных PNG в
+   `Redesign/implementation/screenshots/`, сравнение с эталоном — в
+   `Redesign/implementation/IMPLEMENTATION_REPORT.md`.
+
+### Изменённые файлы
+
+`lib/ui/decks/decks_screen.dart` (переписан), новые `deck_showcase_card.dart`,
+`decks_actions_sheet.dart`; `lib/ui/components/app_filter_chip.dart`, `app_layout.dart`;
+`lib/ui/shell/app_top_header.dart`, `app_shell.dart`; `lib/ui/state/decks_ui_providers.dart`;
+`lib/ui/theme/app_tokens.dart`, `app_typography.dart`, `app_theme.dart`;
+`lib/ui/format/app_dates.dart`; `lib/ui/decks/deck_card_tile.dart`; `lib/l10n/app_ru.arb`
+(+11 строк) и сгенерированные l10n; `pubspec.yaml`; `docs/dependencies.md`;
+`docs/decisions/ADR-077-decks-redesign.md`; шрифт и OFL. Тесты: 5 обновлены
+(`decks_screen_test`, `decks_audit_test`, `decks_mobile_empty_state_test`,
+`create_deck_dialog_test`, `import_export_test`, `app_filter_chip_test`) и 4 новых
+(`decks_redesign_test`, `decks_adaptive_test`, `decks_actions_sheet_test`,
+`decks_contrast_test`); скриншот-харнесс `tool/screenshots/decks_redesign_test.dart`.
+
+### Проверки
+
+`fvm flutter test --no-pub --exclude-tags golden,live` — **3724 passed + 1 skipped**;
+`fvm flutter analyze --no-pub` — **No issues found!**; `fvm dart format` — **0 changed**;
+`fvm flutter build windows --debug` — **cardflow.exe собран**. Покрытие — **90,6 %**
+(31 953/35 263), порог 80 % пройден (полный coverage-прогон повторён с `--timeout=180s`
+из-за таймаута drift-изолята под инструментацией; изменения кода к нему отношения не имеют).
+
+### Ограничения
+
+1. Тёмная тема макетом не проектировалась: производные токены проверены контрастом и
+   скриншотом, дизайн-приёмка — по светлой теме.
+2. При 130–150 % счётчики карточки становятся вертикальными, меню «⋯» переезжает в строку
+   прогресса — адаптация, которой нет в макете (макет только 100 %).
+3. «Просмотр» вместо «Учить» у полностью изученной колоды — решение Q2 (семантика сохранена).
+4. Мёртвые строки ARB (`decksOverline`, `decksMetricDecksLabel`, `decksFilterMenuItem`,
+   `decksWelcomeTitle`, `decksSearchTooltip`) не удалены в этой итерации — отдельный шаг.
+5. Скриншоты — локальные Windows-рендеры (`tool/`, вне CI); в CI golden не добавлены.
+6. Десктоп вне задачи: экран работает (3 колонки), но приёмка — по телефонам.
+
+### Следующее действие
+
+Утверждение визуальной приёмки по скриншотам (в первую очередь 390 × 844 и пустое
+состояние). После этого — отдельная задача «чистка мёртвых строк ARB» и, при желании
+владельца, глобальная унификация палитры/Manrope на другие экраны.
+
+---
+
+## REDESIGN-04.1 — финальная визуальная полировка главной (2026-12-03)
+
+**Статус.** Выполнено. Концепция Deck First, архитектура компонентов и бизнес-логика не
+менялись — только представление главной страницы.
+
+### Сделано
+
+1. **Убрано дублирование создания.** Из верхней панели удалено действие «Новая карточка»
+   (вместе с выбором колоды и мёртвым `_createCard` в `AppShell`). На главной создание
+   предлагает крупная кнопка «Новая колода», на пустой базе — «Создать колоду» в пустом
+   состоянии. Боковое меню/Drawer сохранены, другие экраны не затронуты.
+2. **Убрано дублирование количества колод.** Подзаголовок «N колод в работе» удалён из
+   шапки; количество показывает KPI «Колод», подпись склоняется штатной ICU-плюрализацией
+   ARB `decksMetricDecksLabel`: 1 колода / 2–4 колоды / 5+ колод.
+3. **Фильтры на телефонах.** При ширине < 600 px и кегле ≤ 115 % четыре чипа — сетка
+   2 × 2 (все видны, без одинокого чипа во второй строке); визуальная высота 34,
+   зона нажатия 44. При 130–150 % сетка отключается, чипы идут `Wrap` по содержимому —
+   без обрезки текста и счётчиков. Проверено на 360/390/430.
+4. **Интервал.** От «КОЛОДЫ / По срочности» до первой карточки — 20 px (было ~30).
+
+### Проверки
+
+`fvm flutter test --no-pub --exclude-tags golden,live` — **3735 passed + 1 skipped**;
+`fvm flutter analyze --no-pub` — **No issues found!**; `fvm dart format` — 0 changed.
+Скриншоты: `Redesign/implementation/screenshots/final-polish/` (14 PNG: 360/390/430,
+1/5 колод, пусто, 130/150 %); основной набор 19 PNG перегенерирован на финальном коде.
+Функции создания, поиска, фильтрации, сортировки и обучения подтверждены тестами
+(`decks_polish_test`, `decks_screen_test`, `decks_actions_sheet_test`, `shell_test`).
+
+### Ограничения
+
+1. Сетка 2 × 2 только при кегле ≤ 115 %; на 130–150 % — естественный перенос без обрезки.
+2. В макете в app bar был «+»; по решению задания он убран как дубль кнопки «Новая колода».
+3. При кегле ≥ 130 % «Новая колода» в шапке страницы — иконка «+» (тот же CTA).
+4. Длинное однословное имя колоды при 150 % на 360 px может переноситься внутри слова —
+   ограничение Flutter-переноса.
+5. Другие экраны, тёмная тема и десктоп — вне задачи.
+
+### Следующее действие
+
+Визуальная приёмка `final-polish/` (360, 390, 430; 1/5 колод; пусто; 130/150 %).
+Далее — отдельная задача «чистка мёртвых строк ARB»; других экранов не касался.
+
+---
+
+## REDESIGN-05 — мобильные фильтры главной (2026-12-03)
+
+**Статус.** Реализован вариант **A «Compact Chips»**. Логика фильтрации, порядок,
+счётчики и другие блоки главной не менялись.
+
+### Сделано
+
+1. **Stitch: три концепции** в существующем проекте `5894572234049879537` на базе
+   утверждённого экрана Deck First и его дизайн-системы (без новой системы):
+   A `fc3ea3bba2a742af96f87dd9275c0cdb`, B `9dc323d84fba45cab6d6953b3027bbb0`,
+   C `b745964ee13e489b899c9484525f4f23`. PNG + HTML сохранены в
+   `Redesign/implementation/filters/stitch/`.
+2. **Реальные Flutter-рендеры всех трёх вариантов** (временный переключатель стиля)
+   с пятью колодами: 360/390/430, кегль 130/150 %, активный фильтр «Новые», нулевые
+   счётчики — 21 PNG в `filters/flutter_compare/`. Варианты B/C и переключатель после
+   выбора удалены.
+3. **Сравнение по 10 критериям** (визуал, компактность, читаемость, одна рука,
+   Friendly Premium, сочетание с карточками, 360/390/430, 130–150 %):
+   A — 8,5; B — 7,6; C — 7,3. Причина выбора A: все четыре фильтра видны без прокрутки
+   и обрезки, активное состояние однозначно, язык совпадает с карточками; B на 360
+   даёт одинокий перенос и сливает счётчики с названиями, C скрывает четвёртый фильтр
+   за краем. Подробно — `Redesign/implementation/filters/README.md`.
+4. **Реализация A.** `_DeckFilters` — четыре `AppFilterChip` в `Wrap` по содержимому;
+   `AppFilterChip` не менялся (высота 34, зона 44, Inter 13/18, белый бейдж,
+   активный `#315DEB`, неактивный `#F1F4FE`). При 130–150 % — естественный перенос
+   без обрезки.
+5. **Скриншоты «до/после»** — `filters/before/` (сетка 2 × 2) и
+   `screenshots/final-filters/` (A: 360/390/430, 130/150 %, активный/нулевые).
+6. **Тесты.** Новый `test/widget/decks/decks_filters_test.dart` (порядок, счётчики
+   5/4/4/3, активное состояние и переключение, зона 44 при высоте 34, отсутствие
+   сдвигов, нулевые счётчики, нет переполнения на 360/390/430 и 130/150 %);
+   `decks_polish_test.dart` обновлён под компактные чипы.
+
+### Проверки
+
+`fvm flutter test --no-pub --exclude-tags golden,live` — **3747 passed + 1 skipped**;
+`fvm flutter analyze --no-pub` — **No issues found!**; `fvm dart format` — 0 changed.
+Сохранено: Stitch 3 PNG + HTML, сравнение 21 PNG, финал 11 PNG, «до» 4 PNG.
+
+### Ограничения
+
+1. На телефонах вариант A даёт перенос 3 + 1 (как Stitch A): четвёртый чип отдельной
+   строкой, но компактный и не растянутый — свойство выбранной концепции.
+2. Stitch-макеты сделаны из экрана до REDESIGN-04.1 и использовались только как
+   эталон фильтров.
+3. Семантика счётчиков не менялась: «в процессе» на карточке = `total − new`,
+   в фильтре — `inProgressCards`; нулевой пример показан на пустых колодах.
+4. Другие экраны, тёмная тема и десктоп — вне задачи.
+
+### Следующее действие
+
+Визуальная приёмка `screenshots/final-filters/`; при желании — вынести выбор компонента
+фильтров в дизайн-систему для будущих экранов (отдельная задача).
+
+---
+
+## REDESIGN-09 — режим «Лента»: аудит, три концепции, выбор C+ (2026-12-03)
+
+**Статус.** Дизайн-этап завершён; Flutter-код (`lib/`, `test/`, `pubspec.yaml`)
+**не изменялся**; реализация не начата. Ветка/коммиты не создавались.
+
+### Сделано
+
+1. **Аудит по фактическому коду.** Изучены `FeedSessionScreen` (PageView,
+   колесо, клавиатура, рейка, конец), `FeedCardView` (переворот, изображения,
+   длинный текст, лист), `FeedProgressBar`, `FeedSessionEngine`, `feed_keyboard`,
+   `SessionMedia`, `CardContentView`/`CardImageView`, токены/типографика, ARB и
+   тесты ленты/паритета/интеграции.
+2. **26 реальных Flutter-рендеров** (audit-only `tool/screenshots/feed_audit_test.dart`):
+   360/390/430/1280, вопрос/ответ/фото/ответ с фото/длинный текст/формула/
+   cloze/первая/следующая/после свайпов/конец/загрузка/ошибка/пусто/130–150 %/
+   середина переворота. Папка — `Redesign/screens/feed/current/`.
+3. **Подтверждены проблемы:** (1) композиция почти как классика — фон `#F6F7F9`,
+   Inter 28, синий прогресс, белая карточка с full-width кнопкой; (2) фото в
+   ленте 171×234 против 281×385 в B+ (≈37 % площади) — feed-бюджет 42 % vs
+   классический 400 px, а паритет-тест сравнивает с legacy `ReviewCardView`;
+   (3) исчезновение карточки на HEAD не воспроизводится (24/24 теста + audit-
+   проба), причина историческая — вложенный скролл, закрыто ADR-044/TASK 04;
+   (4) переворот: тень исчезает, сторона/фото строятся на середине, фото
+   «доезжает» и текст прыгает (скриншот до/после); (5) тап/свайп работают,
+   но тап по изображению открывает зум вместо ответа, кнопка дублирует тап,
+   подсказки свайпа нет на вопросе.
+4. **Три концепции в Stitch** (`projects/5894572234049879537`, Friendly Premium):
+   A Immersive Feed, B Smart Feed, C Visual Feed — по 8 состояний, локальные
+   точные макеты 390×844 @2x (HTML + PNG) и 24 экрана в Stitch. ID — в
+   `Redesign/screens/feed/DESIGN_REVIEW.md` §5.
+5. **Сравнение по 10 критериям:** A 8,68; B 8,58; C **8,94**. Выбрана **C+ /
+   Visual Feed** с точечными переносами B (подсказки/читаемость) и A (размер
+   фото); без тёмной сцены A. Обоснование — `DESIGN_REVIEW.md` §6–7.
+6. **План реализации** — `Redesign/screens/feed/FEED_IMPLEMENTATION_PLAN.md`:
+   новые `lib/ui/review/feed/*`, правки оркестратора, feed-слот изображения,
+   переворот с предзагрузкой, разделение тапа/свайпа, лист длинного текста,
+   тестовая матрица, риски, Q1–Q6.
+
+### Артефакты
+
+| Что | Где |
+|---|---|
+| Аудит (26 PNG) | `Redesign/screens/feed/current/` |
+| 3 концепции × 8 состояний (PNG/HTML) | `Redesign/screens/feed/stitch/` |
+| Contact sheet | `Redesign/screens/feed/stitch/contact_sheet.png` |
+| Аудит/сравнение | `Redesign/screens/feed/DESIGN_REVIEW.md` |
+| План | `Redesign/screens/feed/FEED_IMPLEMENTATION_PLAN.md` |
+| Обзор | `Redesign/screens/feed/README.md` |
+| Audit-харнесс | `tool/screenshots/feed_audit_test.dart` |
+| Замер классики | `tool/screenshots/classic_geometry_probe_test.dart` |
+
+### Проверки
+
+`fvm flutter test --no-pub test/widget/review/feed_session_screen_test.dart ...`
+— 24 passed; audit-харнесс — 29/29 (26 PNG); классика-замер — 1/1. `analyze`/полный
+`flutter test` не запускались: Flutter-код не менялся.
+
+### Ограничения
+
+1. Stitch-макеты только 390×844; 360/430/130–150 % проверяются Flutter-рендерами
+   на этапе реализации.
+2. Водяной «?»/индекс/рейка C на 130–150 % и 360 требуют адаптации (план §4.1).
+3. Тап по изображению — открытый вопрос Q1 (сейчас зум конфликтует с тапом).
+4. Stitch-сервер периодически обрывал большие ответы; 24 экрана собраны
+   поштучно, точные PNG загружены; для нескольких крупных экранов HTML остаётся локальным (screenshot-only, исходник — stitch/html/).
+5. Тёмная тема не проектировалась; Classic/FSRS/БД/генерация не затрагивались.
+
+### Следующее действие
+
+Утвердить C+ и решения Q1–Q6; затем ADR-078 и TDD-реализация. **Flutter-код не
+менять до утверждения.**
+
+## REDESIGN-17 · Wave 3 · Test (CF-17) — 2026-12-04
+
+**Сделано:** режим «Тест» переведён на общий Study-каркас; Practice и
+Classic не менялись.
+
+- Новые компоненты: `lib/ui/review/study_frame/{study_frame_metrics,
+  study_scene,study_action_dock,study_feedback_panel}.dart`.
+- `StudyQuestionCard` — аддитивный `studyFrame` (default `false`), Test
+  передаёт `true`; Typing/VF визуально не изменились.
+- Test: `ClassicStudyAppBar` (позиция/сегменты, без FSRS-чипа), `StudyScene`
+  с верхней привязкой (16/12 px), одна `StudyFeedbackPanel`, нижний
+  `StudyActionDock` с «Далее»; механика/клавиши/FSRS/undo/scoring сохранены.
+- Новые токены: `AppTypography.studyTaskQuestion` (Manrope 700 27/37),
+  `studyTaskBody` (Inter 400 17/26). ARB не менялся.
+
+**Проверки:** RED 5 passed / 20 failed (Test, assertion-level) + compile RED
+компонентов; GREEN 46 новых, Study 92, review 209, полный прогон
+3928 passed + 1 skipped, `analyze` 0, `format` 0, Classic parity SHA-256
+без изменений. PNG: `screenshots/test/*` (49), «до/после» —
+`contact_sheet_test_before_after.png`.
+
+**Статус CF-17:** Test — fixed; Typing/Match/TrueFalse — pending (CF-17
+в целом partial). Следующий шаг — Typing только по отдельной команде.
+
+Отчёт: `Redesign/audit/fixes/wave3/TEST_IMPLEMENTATION_REPORT.md`.
+
+
+
+
+## REDESIGN-17 · Wave 3 · Typing (CF-17) — 2026-12-04
+
+**Сделано:** режим «Ввод ответа» переведён на общий Study-каркас; Match и
+True/False не трогались, Practice/Classic без регрессий, `StudyResultsView`
+не переделывался (этап 7). Механика режима не менялась.
+
+- Новый компонент: `lib/ui/study/typing_answer_comparison.dart`
+  (`TypingAnswerComparison`: «Ваш ответ» / «Правильный ответ»;
+  `AnswerDiffView` перенесён сюда с тем же API, diff — только на строке
+  пользователя).
+- Typing: `ClassicStudyAppBar` (позиция/сегменты/undo/why/close, без FSRS-чипа),
+  `StudyScene` + `StudyQuestionCard(studyFrame: true)`, поле «Ваш ответ»
+  (readOnly после проверки, без hint/курсора), `StudyFeedbackPanel`
+  (correct/almost/wrong), `StudyActionDock` («Проверить»/«Показать ответ» →
+  «Далее»/«Я был прав»), Enter после проверки через `Focus` экрана.
+- ARB: +`typingYourAnswer`, +`typingAnswerNotGiven`, −`typingRightAnswer`
+  (подпись и значение — отдельные строки; подпись общая
+  `studyCorrectAnswerLabel`, как в «Тесте»). `gen-l10n` прогнан.
+- Ключи `typing-*` и публичные контракты сохранены; общие компоненты Study
+  использованы без изменений.
+
+**Проверки:** baseline 3928 + 1 skipped (до работы); RED 6 passed / 33 failed
+(Typing, assertion-level) + compile RED компонента; GREEN 44 новых, Study 136,
+card_text 12, review 209, полный прогон 3972 passed + 1 skipped, `analyze` 0,
+`format` 0, audit-рендеры без исключений. PNG: `screenshots/typing/*` (57),
+«до/после» — `contact_sheet_typing_before_after.png`, галерея —
+`contact_sheet_typing_states.png`.
+
+**Статус CF-17:** Test — fixed (принят), Typing — fixed (ждёт приёмки
+владельца); Match/TrueFalse — pending (CF-17 в целом partial). Следующий шаг —
+Match только по отдельной команде; CF-07/CF-19/CF-20/CF-22 не начинались.
+
+Отчёт: `Redesign/audit/fixes/wave3/TYPING_IMPLEMENTATION_REPORT.md`.
+
+
+## REDESIGN-17 · Wave 3 · Match (CF-17) — 2026-12-04
+
+**Сделано:** режим «Подбор пар» переведён на общий Study-каркас; Test/Typing/
+Practice/Classic без регрессий, True/False не начинался, `StudyResultsView`
+не переделывался. Механика, правила пар, seed-перемешивание, ходы, лучшее
+время и scoring не менялись.
+
+- Новый `lib/ui/study/match_grid.dart` (`MatchGridMetrics`): 2 колонки на
+  360/390/430 (включая 360 × 150 %), 4 на 800×600, 5 на 1280×800; плитка
+  128–170 px; отступы 12/6/4; `fitFontSize` — кегль, при котором самое
+  длинное слово («Определение») не рвётся, `TextScaler` не клампится.
+- `match_screen.dart`: `ClassicStudyAppBar` (заголовок + выход, без
+  счётчика/прогресса/undo), `StudyScene(scrollable: false)`, компактная
+  статистика на токенах, `GridView` с `ScrollController` и post-frame clamp,
+  mint-выбор/error-несовпадение, `Semantics(selected)`, панель завершения
+  `SessionCompletionTheme` + `StudyActionDock` («Ещё раз»/«Готово»),
+  `PopScope`. `_ticker`/`_mismatchTimer` отменяются в `dispose`/`_restart`/
+  завершении/выходе; `_stopwatch.stop()` в тех же точках. Тестовый шов
+  `MatchScreen.stopwatch` (default — системный).
+- ARB: +`matchDurationSeconds`, +`matchDurationMinutes`, +`matchTimeLabel`;
+  `_formatValue` больше не собирает кириллические литералы; `gen-l10n`.
+- Все ключи `match-*` сохранены; добавлены `match-stats`,
+  `match-tile-face-*`, `match-grid`, `match-completed-time`.
+
+**Проверки:** baseline 3972 + 1 skipped; RED 13 passed / 18 failed
+(assertion-level); GREEN 42 новых (32 widget + 10 unit), legacy Match/Study
+45, Study+Review+CardText 435, полный прогон **4014 + 1 skipped**, `analyze`
+0, `format` 0; Classic parity — ниже шапки **0** изменённых пикселей
+(`evidence/classic-parity.txt`); audit 35/35 групп, 0 `SHOOT EXCEPTION`,
+47 PNG Match, manifest 242; contact sheets
+`contact_sheet_match_states.png` / `contact_sheet_match_before_after.png`.
+
+**Статус CF-17:** Test — fixed (принят), Typing — fixed (принят), Match —
+fixed (ждёт визуальной приёмки); True/False — pending (CF-17 в целом
+partial 3/4). CF-07/CF-19/CF-20/CF-22 не начинались.
+
+Отчёт: `Redesign/audit/fixes/wave3/MATCH_IMPLEMENTATION_REPORT.md`.
+
+
+## REDESIGN-17 · Wave 3 · True/False (CF-17) — 2026-12-04
+
+**Сделано:** последний Study-режим переведён на общий каркас; Test/Typing/
+Match/Practice/Classic без регрессий, `StudyResultsView` не переделывался.
+Механика True/False, scoring, FSRS/практика, undo, свайп и завершение не
+менялись.
+
+- `true_false_screen.dart`: `ClassicStudyAppBar` (позиция `1 / 6`, сегменты,
+  undo/why/close), `StudyScene` с top-anchor, `StudyQuestionCard`,
+  утверждение на canvas с divider, `StudyActionDock` с «Далее»,
+  `StudyFeedbackPanel` с `liveRegion`. Шапка скрыта на итогах/пустом.
+- Собственные кнопки «Верно/Неверно»: row/column по реальной доступной
+  ширине (`TextPainter`) и системному кеглю ≥ 130 %, подписи одной строкой,
+  высота ≥ 56, нейтральное/выбранное/правильное/неправильное состояния,
+  `Semantics(selected)`, после ответа кнопки остаются disabled и показывают
+  выбор + правильный вариант.
+- ARB `trueFalseWrong`: «Ошибка» → **«Неверно»**; `gen-l10n`. Ключи `tf-*`
+  сохранены; добавлены `tf-true-face`/`tf-false-face`,
+  `tf-feedback-panel`.
+- Новый `true_false_mode_redesign_test.dart` — 34 теста. RED 7/27
+  (assertion-level, финальный контракт на старом экране; первый прогон —
+  5/29 до уточнения helper-ов), GREEN 34; существующие True/False/Study —
+  44/44.
+- Полный прогон **4048 passed + 1 skipped**, `analyze` 0, формат 0;
+  Classic parity ниже шапки — **0** изменённых пикселей
+  (`evidence/true-false-classic-parity.txt`).
+- 63 новых PNG True/False (7 состояний × 9 размеров), контактные листы
+  `contact_sheet_true_false_states.png`, `..._scale.png`,
+  `..._before_after.png`; manifest 305 строк, True/False — 85.
+
+**Статус CF-17:** Test/Typing/Match/True/False — fixed, CF-17 **4/4**;
+True/False ждёт визуальной приёмки владельца. `StudyResultsView` (RS-01/
+RS-02) — отдельный этап; заголовок итогов пока общий «Тест завершён».
+CF-07/CF-19/CF-20/CF-22 не начинались.
+
+Отчёт: `Redesign/audit/fixes/wave3/TRUE_FALSE_IMPLEMENTATION_REPORT.md`.
+
+## REDESIGN-17 · Wave 3 · CF-19 — навигационная рейка 640–1024 (2026-12-04)
+
+**Сделано:** рейка получила раскрываемые подписи; Practice/Study/Classic и
+маршруты не менялись.
+
+- pp_sidebar.dart: AppNavRail — StatefulWidget; свёрнутая 72 px
+  (прежние иконки + Tooltip), раскрытая 208 px (до 264 с адаптивным
+  множителем) с постоянными подписями всех семи пунктов; явная кнопка
+  shell-rail-toggle (chevron) с ARB-подсказками
+  shellExpandNavTooltip/shellCollapseNavTooltip; по умолчанию свёрнута
+  (главная на 800×600 не меняется, Q7).
+- Доступность: Semantics(container, button, selected, label), явные
+  FocusNode у кнопки и пунктов → Enter/Space; мышь и касание — InkWell.
+  Tooltip остаётся дополнением, а не единственным способом.
+- Раскрытие не перекрывает контент: рейка — часть Row, контент занимает
+  остаток ширины; 640–1023 — рейка, ≥1024 — прежняя панель, <640 — Drawer.
+- pp_tokens.dart: AppSizes.navRailExpandedWidth = 208,
+  
+avRailExpandedMaxWidth = 264. ARB +2, gen-l10n.
+- Тест 	est/widget/navigation/rail_labels_test.dart (18): компактное
+  состояние 640/800/1000, семь подписей, сворачивание, touch/mouse/keyboard,
+  независимость от hover, семантика, маршруты всех пунктов, отсутствие
+  перекрытия, 640/800/1024/1280, 100/130/150 %.
+
+**Проверки:** baseline 4048 + 1 skipped; RED 15 failed / 3 passed
+(assertion-level); GREEN 18/18; старые navigation/shell 45/45; полный прогон
+**4074 + 1 skipped**, nalyze 0, ormat 0; Classic parity — SHA-256
+рендеров совпал (0 изменённых пикселей). Аудит: 13 PNG «после» + 13 «до»,
+contact sheets contact_sheet_cf19_rail.png / contact_sheet_cf19_scale.png.
+
+Отчёт: `Redesign/audit/fixes/wave3/CF19_IMPLEMENTATION_REPORT.md`.
+
+
+## REDESIGN-17 · Wave 3 · CF-20 — предпросмотр без нулевых блоков (2026-12-04)
+
+**Сделано:** presentation-only правка экрана предпросмотра; модель карточки,
+импорт, обработка источников, сохранение изображений и пайплайн генерации не
+менялись.
+
+- generation_preview_screen.dart: пустая сторона больше не рисует «… (0)»
+  и «Нет изображений…» — вместо них компактное действие
+  generation-preview-question-add-* / -answer-add-* (высота 44, без
+  горизонтальных полей — две подписи в одной строке); при пустых обеих
+  сторонах — одна строка из двух действий. Секции с реальными картинками,
+  «Удалить/Заменить», CardImageView (включая card-image-error) сохранены.
+- previewMarks(..., {showNoSource}): «Без источника» — только если у
+  прогона были материалы (documents/images/documentImages), Q8;
+  при наличии материалов пометка остаётся честной.
+- Тест 	est/widget/generation/generation_preview_zero_blocks_test.dart
+  (8): prompt-only, источник без картинок, картинки, источник+картинки,
+  смешанный предпросмотр, ошибка загрузки не маскируется, реальные пометки
+  сохранены, добавление картинки end-to-end. Карточка 390×844 стала ниже на
+  38 px (321 → 283, реальные шрифты).
+
+**Проверки:** RED 5 failed / 3 passed (assertion-level); GREEN 8/8; старые
+generation/preview 136/136; регрессии Practice/Study 404/404; полный прогон
+**4074 + 1 skipped**, nalyze 0, формат 0; Classic parity без изменений;
+20 PNG «после» + 20 «до», contact sheets contact_sheet_cf20_states.png /
+contact_sheet_cf20_before_after.png.
+
+**Известное ограничение:** SHOOT EXCEPTION [cf20/image_error/360x800_150]
+(RenderFlex overflow 20 px) присутствует и в прогоне «до» — прежнее состояние
+CardImageView при 150 %, вне scope CF-20.
+
+Отчёт: `Redesign/audit/fixes/wave3/CF20_IMPLEMENTATION_REPORT.md`.
+
+**Статус волны:** CF-16 fixed, CF-17 fixed 4/4, CF-19 fixed, CF-20 fixed;
+CF-22 — гейт владельца, CF-07 — ADR/spike. CF-22, CF-07 и
+StudyResultsView без отдельной команды не начинались.
+
+
+## REDESIGN-17 · Wave 3 · CF-22 — верхняя привязка короткого содержимого Classic (2026-12-04)
+
+**Сделано:** короткий текстовый вопрос/ответ «Классики» начинается под
+надзаголовком стороны, а не в оптическом центре сцены; сцена 500/640, док,
+переворот, анимации, изображения, LaTeX, cloze и Practice не менялись.
+
+- `classic_study_theme.dart`: `shortContentTopInset = 32` (диапазон 24–32 из
+  `ISSUES_REGISTER.md` §CF-22, Q6).
+- `classic_study_card.dart`: аддитивный `anchorShortContent`; при флаге и
+  отсутствии изображений обе стороны идут в `ClassicScrollBody(
+  shortContentTopInset: 32)`. Критерий — фактическая высота после раскладки:
+  `top = 0` при переполнении, `slack / 2` при запасе < 64 (прежний центр),
+  `32` при запасе ≥ 64. Реализация — `RenderShiftedBox` в один проход
+  раскладки, без post-frame замера и «прыжка» из центра в верх.
+- `classic_study_scene.dart` + `review_session_screen.dart`: флаг включает
+  только Classic; Practice использует ту же сцену без флага.
+- RED: 12 тестов (`classic_short_question_test.dart`), 7 failed / 5 passed
+  assertion-level. GREEN: 12/12, зазор сверху ровно 32.0 px (было 182 px на
+  390×844 по реальным рендерам); контракт критерия — 6 тестов
+  (`classic_content_anchor_test.dart`): граница 2 × отступ, отсутствие
+  скачка, переполнение, центр без флага.
+- Пиксельная проверка: 8/8 сценариев, которые не должны меняться (длинный
+  вопрос/ответ, изображение, Practice ×3, почти полная область 150 %),
+  совпали байт-в-байт «до/после»; 12 коротких изменились намеренно.
+
+**Проверки:** baseline целевых Classic/Practice — 55/55; регрессии
+review/cards/study/feed — 512/512; полный прогон **4092 + 1 skipped**
+(было 4074, +18 тестов), `analyze` 0, `format` 0 (922 файла); Classic parity —
+без регрессий. Аудит: 20 PNG «после» (`wave3/screenshots/cf22/`) + 20 «до»
+(`wave3/evidence/cf22/before/`), геометрия
+(`evidence/cf22/geometry-before-after.tsv`), parity
+(`evidence/cf22/parity-hashes.tsv`), contact sheets
+`contact_sheet_cf22_before_after.png` / `contact_sheet_cf22_matrix.png`.
+
+**Известные ограничения:** карточки с изображением/occlusion сохраняют
+центрирование (вариант A); почти полная область (запас < 64 px) остаётся
+центрированной — условие отсутствия скачка; ширина ≥ 1400 px не входила в
+визуальную матрицу (геометрия та же, покрыта тестами 1280 и контрактным).
+
+Отчёт: `Redesign/audit/fixes/wave3/CF22_IMPLEMENTATION_REPORT.md`.
+
+**Статус волны:** CF-16 fixed, CF-17 fixed 4/4, CF-19 fixed, CF-20 fixed,
+CF-22 fixed; CF-07 — ADR/spike, `StudyResultsView` — отдельный этап. Оба не
+начинались; STOP GATE CF-22 выполнен.
+
+## CF-07 · Technical Spike: NO-GO, переносы отложены (2026-12-05)
+
+**Статус.** CF-07 — **deferred** (отложено — известное ограничение), внедрение
+переносов в текущей версии приложения **не выполняется**. Результат
+исследования — **NO-GO** для текущей реализации: «U+00AD + собственный
+painter» на закреплённом Flutter 3.47.9 и собственные правила переноса **без
+словаря/паттернов**. Коммитов и push нет; production-код, `pubspec.yaml`,
+тесты приложения, golden-файлы и Flutter SDK не менялись.
+
+1. **Отчёт.** `Redesign/audit/final/CF07_TECHNICAL_SPIKE.md` (585 случаев
+   матрицы, 70 golden, 2039 переносов); реестр —
+   `Redesign/audit/final/ISSUES_REGISTER.md` §CF-07 (статус `deferred`).
+2. **Почему NO-GO.** U+00AD создаёт перенос, но сам дефис не отображается;
+   painter не гарантирует дефис — 601 из 2039 переносов (29,5 %) обрезаются
+   viewport-ом; собственные правила без словаря — precision 71,7 %, recall
+   88,4 %, недопустимые точки у 101 из 153 слов; painter не покрывает
+   WidgetSpan-сценарии LaTeX/cloze и убирает действие вложенной ссылки при
+   accessibility override; штатный `Hyphens` требует более поздней версии
+   Flutter (3.50 недостаточен — дефис выходит за ширину параграфа). Это
+   технически подтверждённое ограничение выбранной архитектуры, а не «не
+   удалось реализовать».
+3. **Решение.** Механизм переноса сейчас **не внедрять**; оставить
+   существующее поведение; не ухудшать доступность и корректность текста ради
+   визуального дефиса.
+4. **Будущее направление (не утверждено, не ТЗ).** Flutter с корректным
+   резервом ширины дефиса → штатный `Hyphens.manual` + U+00AD без собственного
+   painter → Liang-движок на проверенных словарях/паттернах → юридическая
+   проверка лицензии источника переносов → release-производительность и
+   визуальная приёмка на реальных устройствах. Материал для будущего ADR.
+5. **Условия возврата.** Есть релиз Flutter, где дефис `Hyphens` не выходит за
+   ширину параграфа (3.50 недостаточен); выбран лицензионно чистый источник
+   переносов; владелец утвердил ADR и отдельную задачу. SDK не обновлялся, ADR
+   на обновление не создавался.
+6. **Артефакты сохранены.** `tool/cf07_spike/` (18 файлов),
+   `Redesign/audit/final/cf07/` (100 файлов: 77 PNG — 71 рендер и 6 контактных
+   листов, 4 TSV, логи), `Redesign/audit/final/CF07_TECHNICAL_SPIKE.md`;
+   golden, экспериментальные тесты и логи не менялись.
+## TEZO — ребрендинг CardFlow → TEZO (2026-12-07, между RM-20 и RM-21)
+
+**Сделано:** активное имя TEZO во всех поддерживаемых платформах: ARB
+(`appTitle` + 4 строки), Android label, Windows title/VERSIONINFO,
+macOS PRODUCT_NAME/xib/menu, iOS CFBundleDisplayName/Name, Linux title.
+Dart package `cardflow` → `tezo` (5467 импортов в 957 файлах), `CardFlowApp`
+→ `TezoApp`, Android namespace `ru.example.tezo` (MainActivity перенесён),
+Windows `tezo.exe`, Linux binary `tezo`, UA `TEZO/1.0`, `TEZO_LIVE_*`,
+CI artifact `tezo-android-release-apk`, архив `meta.app=TEZO` + legacy-приём,
+fallback `tezo.zip`. Подробности и таблицы — ADR-083 и отчёт.
+
+**Иконка:** единственный master `branding/tezo_icon_master.png` (побайтовая
+копия `Иконка.png`, SHA-256 772784…A906, оригинал не изменён); генератор
+`tool/branding/generate_brand_icons.py` → Android 5 legacy + 5 adaptive
+foreground + anydpi XML (фон #3E55FC), iOS 15, macOS 7, Windows ICO 7
+размеров; `branding/icon_manifest.json`; иконки APK совпали попиксельно,
+иконка exe — с ICO.
+
+**Совместимость:** сохранены Android applicationId, iOS/macOS bundle id,
+Linux APPLICATION_ID, `cardflow/` + `cardflow.sqlite`, ключи secure storage
+`cardflow.api_key.*`, GitHub URL (ADR-083). Windows ProductName изменён →
+миграция `lib/data/db/app_data_directory.dart` (copy-only, SHA-256, staging,
+идемпотентность, fallback). Реальный первый запуск `tezo.exe` из `C:\Temp`:
+заголовок TEZO, `%APPDATA%\ru.example\TEZO` создан, 23 колоды / 674 карточки
+/ 479 review_logs / 279 media; старый каталог не изменён; повторный запуск
+успешен.
+
+**Проверки:** `fvm flutter test --no-pub --exclude-tags golden,live` →
+**4890 passed, 1 skipped, 0 failed**; `fvm flutter analyze --no-pub` → 0;
+`dart format` 0; Windows release `tezo.exe` (VERSIONINFO TEZO); Android
+release APK 104,4 МБ (`application-label: TEZO`, package
+`ru.example.cardflow`, activity `ru.example.tezo.MainActivity`, adaptive
+icon). iOS/macOS/Linux не собраны на Windows — L295/L296.
+
+**Git:** HEAD `c00a46b` не менялся; 1280 записей (854 M, 1 D, 425 ??),
+0 staged; коммитов/push нет. Отчёт:
+`Redesign/session_modes_audit/final/IMPLEMENTATION_TEZO_REBRANDING.md`.
+
+**Следующее действие:** RM-21 — финальный сквозной аудит TEZO; не начат.

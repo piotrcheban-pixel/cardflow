@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/coverage/coverage_element.dart';
-import 'package:cardflow/domain/generation/coverage/coverage_matcher.dart';
-import 'package:cardflow/domain/generation/coverage/coverage_state.dart';
+import 'package:tezo/domain/generation/coverage/coverage_element.dart';
+import 'package:tezo/domain/generation/coverage/coverage_matcher.dart';
+import 'package:tezo/domain/generation/coverage/coverage_state.dart';
 
 /// P3: сопоставление карточки с элементом — чистая функция без модели.
 void main() {

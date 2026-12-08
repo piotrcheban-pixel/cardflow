@@ -1,8 +1,8 @@
 /// Сообщение о причине падения фрагмента генерации — только строки ARB.
 library;
 
-import 'package:cardflow/domain/generation/generation_failure_reason.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
+import 'package:tezo/domain/generation/generation_failure_reason.dart';
+import 'package:tezo/l10n/app_localizations.dart';
 
 /// Понятная пользователю причина сбоя фрагмента (fix-gen, Д6).
 String generationFailureReasonMessage(
@@ -40,5 +40,7 @@ String generationFailureReasonMessage(
       l10n.generationErrorScanScopeUnsupported,
     GenerationFailureReason.wishesAmbiguous =>
       l10n.generationErrorWishesAmbiguous,
+    GenerationFailureReason.extractionNotFound =>
+      l10n.generationErrorExtractionNotFound,
   };
 }

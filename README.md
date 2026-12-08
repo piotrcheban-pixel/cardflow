@@ -1,4 +1,4 @@
-# CardFlow
+# TEZO
 
 Кроссплатформенное нативное приложение для интервального повторения на FSRS (Windows, macOS, Linux, Android, iOS). Flutter, локальные данные, генерация карточек через API пользователя. Источник правды о продукте — [SPEC.md](SPEC.md), процесс разработки — [docs/agent-prompt.md](docs/agent-prompt.md), текущее состояние — [journal/STATE.md](journal/STATE.md).
 

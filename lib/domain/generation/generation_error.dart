@@ -4,7 +4,7 @@
 /// предназначены для журналов/тестов и не показываются пользователю.
 library;
 
-import 'package:cardflow/domain/generation/generation_failure_reason.dart';
+import 'package:tezo/domain/generation/generation_failure_reason.dart';
 
 /// Коды ошибок генерации.
 enum GenerationErrorCode {
@@ -103,6 +103,11 @@ enum GenerationErrorCode {
   /// пользователь получает отдельное сообщение с двумя выходами — снять
   /// ограничение или загрузить PDF с текстовым слоем.
   scanScopeUnsupported,
+
+  /// Пользователь просил дословное извлечение вопросов и ответов, но блоки
+  /// не найдены/не сопоставлены (GH-03). Генерация «других» вопросов вместо
+  /// извлечения запрещена: это подмена намерения.
+  extractionNotFound,
 
   /// LLM-роутер не смог однозначно понять пожелание (ADR-072).
   ///

@@ -2,13 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/decks/deck_summary.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/app.dart';
-import 'package:cardflow/ui/decks/deck_screen.dart';
-import 'package:cardflow/ui/review/feed_session_screen.dart';
-import 'package:cardflow/ui/router/app_router.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/decks/deck_summary.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/app.dart';
+import 'package:tezo/ui/decks/deck_screen.dart';
+import 'package:tezo/ui/review/feed_card_view.dart';
+import 'package:tezo/ui/review/feed_session_screen.dart';
+import 'package:tezo/ui/router/app_router.dart';
 
 import '../../helpers/decks_fakes.dart';
 import '../../helpers/pump_app.dart';
@@ -78,7 +79,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.byType(FeedSessionScreen), findsOneWidget);
-    expect(find.text('Первый вопрос'), findsOneWidget);
+    expect(find.byType(FeedCardView), findsWidgets);
   });
 
   testWidgets('production-роутер открывает ленту по /decks/:deckId/feed', (
@@ -87,7 +88,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: overridesFor(twoCards()),
-        child: CardFlowApp(
+        child: TezoApp(
           router: createAppRouter(
             initialLocation: AppRoutes.feedPath('deck-1'),
           ),
@@ -98,8 +99,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.byType(FeedSessionScreen), findsOneWidget);
-    expect(find.text('Испанский'), findsOneWidget);
-    expect(find.text('Первый вопрос'), findsOneWidget);
+    expect(find.text('ИСПАНСКИЙ'), findsOneWidget);
+    expect(find.byType(FeedCardView), findsWidgets);
   });
 
   test('AppRoutes.feedPath — `/decks/:deckId/feed`', () {

@@ -1,0 +1,1281 @@
+ M .github/workflows/ci.yml
+ M AGENTS.md
+ M README.md
+ M SPEC.md
+ M android/app/build.gradle.kts
+ M android/app/src/main/AndroidManifest.xml
+ D android/app/src/main/kotlin/ru/example/cardflow/MainActivity.kt
+ M android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+ M android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+ M android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+ M android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+ M android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+ M docs/adaptive-generation-architecture.md
+ M docs/agent-prompt.md
+ M docs/api-schema.md
+ M docs/archive-format.md
+ M docs/continue-prompt.md
+ M docs/decisions/ADR-006-zip-archive-format.md
+ M docs/decisions/ADR-008-classic-session.md
+ M docs/decisions/ADR-013-openai-compatible-provider.md
+ M docs/decisions/ADR-018-session-constructor.md
+ M docs/decisions/ADR-019-statistics-and-settings.md
+ M docs/decisions/ADR-023-pdf-scans-image-search-occlusion.md
+ M docs/decisions/ADR-025-practice-mode.md
+ M docs/decisions/ADR-027-image-sources-and-scan-pages.md
+ M docs/decisions/ADR-032-test-and-typing-modes.md
+ M docs/decisions/ADR-033-match-and-true-false.md
+ M docs/decisions/ADR-036-material3-clean-ui.md
+ M docs/decisions/ADR-038-design-system-v2.md
+ M docs/decisions/ADR-044-feed-browse-mode.md
+ M docs/decisions/ADR-057-database-recovery-and-best-effort-backup.md
+ M docs/decisions/ADR-059-storage-degradation-journal-and-media.md
+ M docs/dependencies.md
+ M docs/generation-pipeline.md
+ M docs/generation-planning.md
+ M docs/generation/BACKLOG.md
+ M docs/m3e-tokens.md
+ M docs/openai-compatible.md
+ M docs/parsers.md
+ M docs/privacy.md
+ M docs/system-prompt.md
+ M integration_test/secure_api_key_store_windows_test.dart
+ M integration_test/session_smoke_windows_test.dart
+ M integration_test/storage_fix_live_windows_test.dart
+ M ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png
+ M ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@1x.png
+ M ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@2x.png
+ M ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@3x.png
+ M ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@1x.png
+ M ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@2x.png
+ M ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@3x.png
+ M ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@1x.png
+ M ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@2x.png
+ M ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@3x.png
+ M ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@2x.png
+ M ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@3x.png
+ M ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@1x.png
+ M ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@2x.png
+ M ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-83.5x83.5@2x.png
+ M ios/Runner/Info.plist
+ M journal/KNOWN_LIMITATIONS.md
+ M journal/STATE.md
+ M journal/labpdf/dump_prompt.dart
+ M journal/labpdf/image_probe.dart
+ M journal/labpdf/image_probe2.dart
+ M journal/labpdf/probe_images_pdf_test.dart
+ M journal/labpdf/probe_pdf_test.dart
+ M journal/scan/probe_documents_test.dart
+ M journal/scan/probe_hydraulics_test.dart
+ M journal/scan/probe_pages_test.dart
+ M journal/scan/probe_quality_test.dart
+ M journal/scan/probe_scan_test.dart
+ M journal/strict-scope/scope_probe.dart
+ M journal/ui-ux-redesign/tools/render_v3_test.dart
+ M lib/api/generation/acceptance/card_validator_stages.dart
+ M lib/api/generation/api_key_verifier.dart
+ M lib/api/generation/batch_job_recorder.dart
+ M lib/api/generation/card_content_validator.dart
+ M lib/api/generation/card_generation_service.dart
+ M lib/api/generation/card_response_schema.dart
+ M lib/api/generation/cards_batch_engine.dart
+ M lib/api/generation/cards_batch_port.dart
+ M lib/api/generation/cards_json_extractor.dart
+ M lib/api/generation/cards_part_generator.dart
+ M lib/api/generation/content_model.dart
+ M lib/api/generation/content_model_builder.dart
+ M lib/api/generation/exact_token_cache.dart
+ M lib/api/generation/generation_audit.dart
+ M lib/api/generation/generation_caller.dart
+ M lib/api/generation/generation_diagnostics.dart
+ M lib/api/generation/generation_images.dart
+ M lib/api/generation/generation_p_path.dart
+ M lib/api/generation/generation_plan_builder.dart
+ M lib/api/generation/generation_plan_entry.dart
+ M lib/api/generation/generation_prompt.dart
+ M lib/api/generation/generation_request_estimator.dart
+ M lib/api/generation/generation_runner.dart
+ M lib/api/generation/http_card_critic.dart
+ M lib/api/generation/http_image_strategy_classifier.dart
+ M lib/api/generation/http_intent_resolver.dart
+ M lib/api/generation/http_knowledge_map_caller.dart
+ M lib/api/generation/image_query_normalizer.dart
+ M lib/api/generation/image_stage_verifier.dart
+ M lib/api/generation/knowledge_map_caller.dart
+ M lib/api/generation/knowledge_map_parser.dart
+ M lib/api/generation/knowledge_map_scope.dart
+ M lib/api/generation/payload_card_caller.dart
+ M lib/api/generation/prompt_only_cards_generator.dart
+ M lib/api/generation/provider_result.dart
+ M lib/api/generation/provider_schema.dart
+ M lib/api/generation/request_token_counter.dart
+ M lib/api/generation/system_prompt.dart
+ M lib/api/generation/understanding_service.dart
+ M lib/api/generation/unit_cards_generator.dart
+ M lib/api/generation/validation/card_validator.dart
+ M lib/api/generation/validation/card_validator_gate.dart
+ M lib/api/http/generation_http_client.dart
+ M lib/api/http/redacting_log_interceptor.dart
+ M lib/api/images/composite_card_image_finder.dart
+ M lib/api/images/image_provider.dart
+ M lib/api/images/image_providers.dart
+ M lib/api/images/image_search_service.dart
+ M lib/api/images/openverse_image_provider.dart
+ M lib/api/images/pexels_image_provider.dart
+ M lib/api/images/pixabay_image_provider.dart
+ M lib/api/images/wikimedia_image_provider.dart
+ M lib/api/images/wikipedia_image_provider.dart
+ M lib/api/models/model_capability_service.dart
+ M lib/api/models/model_discovery.dart
+ M lib/api/parsers/document_images.dart
+ M lib/api/parsers/document_parser.dart
+ M lib/api/parsers/docx_parser.dart
+ M lib/api/parsers/file_parsing_service.dart
+ M lib/api/parsers/odt_parser.dart
+ M lib/api/parsers/parsed_document_builder.dart
+ M lib/api/parsers/parser_diagnostics.dart
+ M lib/api/parsers/pdf_image_extractor.dart
+ M lib/api/parsers/pdf_parser.dart
+ M lib/api/parsers/pdf_scan_pages.dart
+ M lib/api/parsers/pdf_scan_renderer.dart
+ M lib/api/parsers/pdfium_bootstrap.dart
+ M lib/api/parsers/pptx_parser.dart
+ M lib/api/parsers/rtf_parser.dart
+ M lib/api/parsers/txt_parser.dart
+ M lib/api/parsers/xlsx_parser.dart
+ M lib/api/parsers/zip_xml.dart
+ M lib/api/prompts/cards_prompt.dart
+ M lib/api/prompts/critic_prompt.dart
+ M lib/api/prompts/image_stage_prompt.dart
+ M lib/api/prompts/intent_router_prompt.dart
+ M lib/api/prompts/understanding_prompt.dart
+ M lib/api/providers/anthropic_adapter.dart
+ M lib/api/providers/attachment_parts.dart
+ M lib/api/providers/gemini_adapter.dart
+ M lib/api/providers/generation_adapters.dart
+ M lib/api/providers/generation_provider_adapter.dart
+ M lib/api/providers/openai_adapter.dart
+ M lib/api/providers/openai_compatible_adapter.dart
+ M lib/api/providers/provider_endpoint.dart
+ M lib/api/providers/provider_json.dart
+ M lib/data/cards/card_image_refresher.dart
+ M lib/data/cards/card_row_mapper.dart
+ M lib/data/cards/drift_card_media_repository.dart
+ M lib/data/cards/drift_card_repository.dart
+ M lib/data/cards/file_picker_image_gateway.dart
+ M lib/data/cards/media_garbage_collector.dart
+ M lib/data/cards/media_integrity_checker.dart
+ M lib/data/db/app_database.dart
+ M lib/data/db/database_opener.dart
+ M lib/data/db/tables.dart
+ M lib/data/decks/drift_deck_repository.dart
+ M lib/data/generation/drift_generation_card_store.dart
+ M lib/data/generation/drift_generation_job_repository.dart
+ M lib/data/generation/drift_generation_plan_store.dart
+ M lib/data/generation/drift_generation_run_store.dart
+ M lib/data/generation/drift_generation_settings_store.dart
+ M lib/data/generation/drift_knowledge_map_cache.dart
+ M lib/data/generation/drift_model_capability_cache.dart
+ M lib/data/generation/drift_provider_accounts_store.dart
+ M lib/data/generation/drift_token_calibration_store.dart
+ M lib/data/generation/file_picker_document_gateway.dart
+ M lib/data/generation/image_stage_store.dart
+ M lib/data/generation/in_memory_knowledge_map_cache.dart
+ M lib/data/review/drift_daily_usage_repository.dart
+ M lib/data/review/drift_leech_repository.dart
+ M lib/data/review/drift_practice_repository.dart
+ M lib/data/review/drift_review_repository.dart
+ M lib/data/security/secure_api_key_store.dart
+ M lib/data/session/drift_session_preset_repository.dart
+ M lib/data/settings/drift_app_settings_store.dart
+ M lib/data/statistics/drift_statistics_repository.dart
+ M lib/data/study/drift_match_best_store.dart
+ M lib/data/transfer/drift_deck_transfer_service.dart
+ M lib/data/transfer/file_picker_gateway.dart
+ M lib/data/transfer/media_store.dart
+ M lib/data/transfer/zip_deck_archive_codec.dart
+ M lib/domain/cards/card_media_repository.dart
+ M lib/domain/cards/card_repository.dart
+ M lib/domain/cards/content_hash.dart
+ M lib/domain/cards/media_metadata.dart
+ M lib/domain/decks/deck_query.dart
+ M lib/domain/decks/deck_repository.dart
+ M lib/domain/decks/deck_summary.dart
+ M lib/domain/generation/acceptance/answer_in_front_stage.dart
+ M lib/domain/generation/acceptance/critic_stage.dart
+ M lib/domain/generation/acceptance/pipeline.dart
+ M lib/domain/generation/acceptance/provenance_stage.dart
+ M lib/domain/generation/acceptance/quota_contract.dart
+ M lib/domain/generation/acceptance/quota_ledger.dart
+ M lib/domain/generation/acceptance/round_loop.dart
+ M lib/domain/generation/acceptance/round_progress.dart
+ M lib/domain/generation/acceptance/round_result.dart
+ M lib/domain/generation/allocation.dart
+ M lib/domain/generation/answer_in_front.dart
+ M lib/domain/generation/candidate_deduper.dart
+ M lib/domain/generation/card_allocator.dart
+ M lib/domain/generation/card_gate.dart
+ M lib/domain/generation/card_image_finder.dart
+ M lib/domain/generation/card_order.dart
+ M lib/domain/generation/cards_batch.dart
+ M lib/domain/generation/content_token_estimator.dart
+ M lib/domain/generation/content_unit.dart
+ M lib/domain/generation/coverage/coverage_extractor.dart
+ M lib/domain/generation/coverage/coverage_matcher.dart
+ M lib/domain/generation/coverage/coverage_prompt.dart
+ M lib/domain/generation/coverage/coverage_state.dart
+ M lib/domain/generation/coverage/section_assignment.dart
+ M lib/domain/generation/dedup_mark.dart
+ M lib/domain/generation/document_image.dart
+ M lib/domain/generation/generated_card.dart
+ M lib/domain/generation/generated_card_image.dart
+ M lib/domain/generation/generated_card_json.dart
+ M lib/domain/generation/generation_budget.dart
+ M lib/domain/generation/generation_card_store.dart
+ M lib/domain/generation/generation_chunk_planner.dart
+ M lib/domain/generation/generation_chunker.dart
+ M lib/domain/generation/generation_continuity.dart
+ M lib/domain/generation/generation_error.dart
+ M lib/domain/generation/generation_failure_reason.dart
+ M lib/domain/generation/generation_ledger.dart
+ M lib/domain/generation/generation_plan.dart
+ M lib/domain/generation/generation_plan_splitter.dart
+ M lib/domain/generation/generation_planning_config.dart
+ M lib/domain/generation/generation_report.dart
+ M lib/domain/generation/generation_request.dart
+ M lib/domain/generation/generation_request_budget.dart
+ M lib/domain/generation/generation_request_limits.dart
+ M lib/domain/generation/generation_result.dart
+ M lib/domain/generation/generation_result_summary.dart
+ M lib/domain/generation/generation_run.dart
+ M lib/domain/generation/generation_run_snapshot.dart
+ M lib/domain/generation/generation_settings_store.dart
+ M lib/domain/generation/image_bytes.dart
+ M lib/domain/generation/images/image_stage.dart
+ M lib/domain/generation/images/image_stage_models.dart
+ M lib/domain/generation/images/image_stage_ports.dart
+ M lib/domain/generation/input_planner.dart
+ M lib/domain/generation/intent_resolver.dart
+ M lib/domain/generation/knowledge_map_json.dart
+ M lib/domain/generation/metrics_collector.dart
+ M lib/domain/generation/model_capabilities.dart
+ M lib/domain/generation/model_capability_cache.dart
+ M lib/domain/generation/model_capability_discovery.dart
+ M lib/domain/generation/model_limits.dart
+ M lib/domain/generation/model_limits_resolver.dart
+ M lib/domain/generation/near_duplicate.dart
+ M lib/domain/generation/outcome_counts.dart
+ M lib/domain/generation/output_batch_planner.dart
+ M lib/domain/generation/persistence/coverage_state_json.dart
+ M lib/domain/generation/persistence/generation_plan_snapshot.dart
+ M lib/domain/generation/persistence/plan_unit_round_update.dart
+ M lib/domain/generation/persistence/quota_plan_json.dart
+ M lib/domain/generation/persistence/selected_units_json.dart
+ M lib/domain/generation/persistence/unit_json.dart
+ M lib/domain/generation/plan/quota_planner.dart
+ M lib/domain/generation/plan/selected_units.dart
+ M lib/domain/generation/plan/unit_builder.dart
+ M lib/domain/generation/plan/unit_chunker.dart
+ M lib/domain/generation/plan/unit_documents.dart
+ M lib/domain/generation/plan/wishes_unit_resolver.dart
+ M lib/domain/generation/ports.dart
+ M lib/domain/generation/provider_account.dart
+ M lib/domain/generation/provider_accounts_store.dart
+ M lib/domain/generation/provider_preset.dart
+ M lib/domain/generation/provider_protocol.dart
+ M lib/domain/generation/replenish_stage.dart
+ M lib/domain/generation/run_resume.dart
+ M lib/domain/generation/validation/semantic_matcher.dart
+ M lib/domain/generation/wishes_scope.dart
+ M lib/domain/review/daily_limits.dart
+ M lib/domain/review/review.dart
+ M lib/domain/session/session_builder.dart
+ M lib/domain/session/session_config.dart
+ M lib/domain/session/session_plan.dart
+ M lib/domain/session/session_preset.dart
+ M lib/domain/session/session_preset_repository.dart
+ M lib/domain/settings/app_settings.dart
+ M lib/domain/settings/app_settings_store.dart
+ M lib/domain/statistics/statistics.dart
+ M lib/domain/statistics/statistics_repository.dart
+ M lib/domain/study/answer_matcher.dart
+ M lib/domain/study/answer_type.dart
+ M lib/domain/study/distractor_generator.dart
+ M lib/domain/study/match_game.dart
+ M lib/domain/study/study_fsrs_policy.dart
+ M lib/domain/study/study_mode.dart
+ M lib/domain/study/study_queue.dart
+ M lib/domain/study/true_false_question.dart
+ M lib/domain/text/document_format.dart
+ M lib/domain/text/document_text_normalization.dart
+ M lib/domain/text/parsed_document.dart
+ M lib/domain/transfer/archive_codec.dart
+ M lib/domain/transfer/deck_archive.dart
+ M lib/domain/transfer/deck_transfer_service.dart
+ M lib/l10n/app_localizations.dart
+ M lib/l10n/app_localizations_ru.dart
+ M lib/l10n/app_ru.arb
+ M lib/main.dart
+ M lib/ui/app.dart
+ M lib/ui/cards/card_form_screen.dart
+ M lib/ui/cards/content/card_content_view.dart
+ M lib/ui/cards/content/card_image_view.dart
+ M lib/ui/cards/content/card_text.dart
+ M lib/ui/cards/content/cloze_text.dart
+ M lib/ui/cards/content/inline_latex_text.dart
+ M lib/ui/cards/content/latex_spans.dart
+ M lib/ui/cards/content/latex_text.dart
+ M lib/ui/cards/content/occlusion_image_view.dart
+ M lib/ui/cards/occlusion_mask_editor.dart
+ M lib/ui/components/app_action_bar.dart
+ M lib/ui/components/app_buttons.dart
+ M lib/ui/components/app_dialogs.dart
+ M lib/ui/components/app_filter_chip.dart
+ M lib/ui/components/app_info_hint.dart
+ M lib/ui/components/app_layout.dart
+ M lib/ui/components/app_section_header.dart
+ M lib/ui/components/app_surfaces.dart
+ M lib/ui/decks/archive_error_message.dart
+ M lib/ui/decks/archive_screen.dart
+ M lib/ui/decks/deck_actions.dart
+ M lib/ui/decks/deck_archive_file_name.dart
+ M lib/ui/decks/deck_card_tile.dart
+ M lib/ui/decks/deck_modes_sheet.dart
+ M lib/ui/decks/deck_screen.dart
+ M lib/ui/decks/decks_screen.dart
+ M lib/ui/format/app_dates.dart
+ M lib/ui/generation/generation_diagnostics_screen.dart
+ M lib/ui/generation/generation_error_message.dart
+ M lib/ui/generation/generation_failure_message.dart
+ M lib/ui/generation/generation_plan_details.dart
+ M lib/ui/generation/generation_preview_screen.dart
+ M lib/ui/generation/generation_result_summary.dart
+ M lib/ui/generation/generation_screen.dart
+ M lib/ui/generation/generation_v3_progress.dart
+ M lib/ui/generation/parser_error_message.dart
+ M lib/ui/generation/plan_warning_message.dart
+ M lib/ui/review/feed_card_view.dart
+ M lib/ui/review/feed_keyboard.dart
+ M lib/ui/review/feed_progress_bar.dart
+ M lib/ui/review/feed_session_engine.dart
+ M lib/ui/review/feed_session_screen.dart
+ M lib/ui/review/feed_swipe.dart
+ M lib/ui/review/practice_session_engine.dart
+ M lib/ui/review/practice_session_screen.dart
+ M lib/ui/review/review_card_view.dart
+ M lib/ui/review/review_chrome.dart
+ M lib/ui/review/review_session_engine.dart
+ M lib/ui/review/review_session_screen.dart
+ M lib/ui/review/review_toolbar.dart
+ M lib/ui/review/session_card.dart
+ M lib/ui/review/session_keyboard.dart
+ M lib/ui/review/session_media.dart
+ M lib/ui/review/session_notice.dart
+ M lib/ui/router/app_router.dart
+ M lib/ui/session/session_constructor_screen.dart
+ M lib/ui/settings/generation_settings_screen.dart
+ M lib/ui/settings/model_capability_section.dart
+ M lib/ui/settings/provider_account_dialogs.dart
+ M lib/ui/settings/provider_banner.dart
+ M lib/ui/settings/provider_labels.dart
+ M lib/ui/settings/settings_screen.dart
+ M lib/ui/shell/app_shell.dart
+ M lib/ui/shell/app_sidebar.dart
+ M lib/ui/shell/app_top_header.dart
+ M lib/ui/state/app_providers.dart
+ M lib/ui/state/decks_ui_providers.dart
+ M lib/ui/state/review_limits.dart
+ M lib/ui/state/settings_diagnostics.dart
+ M lib/ui/statistics/statistics_charts.dart
+ M lib/ui/statistics/statistics_screen.dart
+ M lib/ui/study/match_screen.dart
+ M lib/ui/study/multiple_choice_screen.dart
+ M lib/ui/study/study_session_chrome.dart
+ M lib/ui/study/study_session_controller.dart
+ M lib/ui/study/true_false_screen.dart
+ M lib/ui/study/typing_screen.dart
+ M lib/ui/theme/app_theme.dart
+ M lib/ui/theme/app_tokens.dart
+ M lib/ui/theme/app_typography.dart
+ M linux/CMakeLists.txt
+ M linux/runner/my_application.cc
+ M macos/Runner.xcodeproj/project.pbxproj
+ M macos/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme
+ M macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_1024.png
+ M macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_128.png
+ M macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_16.png
+ M macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_256.png
+ M macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_32.png
+ M macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_512.png
+ M macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_64.png
+ M macos/Runner/Base.lproj/MainMenu.xib
+ M macos/Runner/Configs/AppInfo.xcconfig
+ M pubspec.yaml
+ M review_final/tools/render_card_test.dart
+ M review_final/tools/render_direct_states_test.dart
+ M review_final/tools/render_images_test.dart
+ M review_final/tools/render_screens_test.dart
+ M review_final/tools/render_states_test.dart
+ M review_final/tools/small_text_debug_test.dart
+ M review_final/tools_audit_v2/probe_text_test.dart
+ M review_final/tools_audit_v2/render_card_test.dart
+ M review_final/tools_audit_v2/render_direct_states_test.dart
+ M review_final/tools_audit_v2/render_images_test.dart
+ M review_final/tools_audit_v2/render_screens_test.dart
+ M review_final/tools_audit_v2/render_states_test.dart
+ M review_visual/tools/audit_v8_test.dart
+ M review_visual/tools/shots_test.dart
+ M review_visual/tools/t4_mobile_shots_test.dart
+ M review_visual/tools/v7_debug_test.dart
+ M review_visual/tools/v7_shots_test.dart
+ M review_visual/tools/v8_shots_test.dart
+ M test/guards/architecture_test.dart
+ M test/guards/contrast_test.dart
+ M test/guards/no_secrets_test.dart
+ M test/guards/ru_strings_test.dart
+ M test/helpers/decks_fakes.dart
+ M test/helpers/generation_fakes.dart
+ M test/helpers/generation_plan_fakes.dart
+ M test/helpers/pump_app.dart
+ M test/helpers/review_fakes.dart
+ M test/helpers/session_fakes.dart
+ M test/helpers/settings_fakes.dart
+ M test/integration/app_providers_test.dart
+ M test/integration/daily_limits_flow_test.dart
+ M test/integration/deck_zip_roundtrip_test.dart
+ M test/integration/feed_session_flow_test.dart
+ M test/integration/file_parsing_pipeline_test.dart
+ M test/integration/generation_flow_test.dart
+ M test/integration/generation_p_path_critic_test.dart
+ M test/integration/generation_p_path_intent_test.dart
+ M test/integration/generation_p_path_shuffle_test.dart
+ M test/integration/generation_p_path_test.dart
+ M test/integration/generation_p_path_timing_test.dart
+ M test/integration/generation_p_path_wiring_test.dart
+ M test/integration/generation_pipeline_test.dart
+ M test/integration/generation_plan_production_resume_test.dart
+ M test/integration/generation_plan_resume_flow_test.dart
+ M test/integration/generation_recovery_http_test.dart
+ M test/integration/generation_scope_flow_test.dart
+ M test/integration/review_session_flow_test.dart
+ M test/integration/session_constructor_flow_test.dart
+ M test/integration/settings_persistence_file_db_test.dart
+ M test/integration/settings_statistics_flow_test.dart
+ M test/integration/understanding_cache_wiring_test.dart
+ M test/integration/wishes_scope_real_document_test.dart
+ M test/live/p_pipeline_live_test.dart
+ M test/live/support/live_budget.dart
+ M test/live/support/live_fixtures.dart
+ M test/live/support/live_payload_probe.dart
+ M test/live/support/live_quality.dart
+ M test/live/support/live_run_report.dart
+ M test/live/support/live_scenarios.dart
+ M test/live/support/live_test_config.dart
+ M test/live/support/s12_bench.dart
+ M test/live/support/s15_materials.dart
+ M test/live/wikimedia_images_live_test.dart
+ M test/migrations/migration_test.dart
+ M test/unit/api/generation/acceptance/card_validator_stages_test.dart
+ M test/unit/api/generation/api_key_verifier_test.dart
+ M test/unit/api/generation/card_generation_images_test.dart
+ M test/unit/api/generation/card_generation_service_test.dart
+ M test/unit/api/generation/card_quality_test.dart
+ M test/unit/api/generation/card_schema_test.dart
+ M test/unit/api/generation/card_validator_gate_test.dart
+ M test/unit/api/generation/card_validator_test.dart
+ M test/unit/api/generation/cards_batch_port_test.dart
+ M test/unit/api/generation/cards_json_extractor_test.dart
+ M test/unit/api/generation/cards_prompt_test.dart
+ M test/unit/api/generation/content_model_parsers_test.dart
+ M test/unit/api/generation/content_model_test.dart
+ M test/unit/api/generation/content_normalizer_test.dart
+ M test/unit/api/generation/content_validator_test.dart
+ M test/unit/api/generation/critic_prompt_test.dart
+ M test/unit/api/generation/failure_reasons_test.dart
+ M test/unit/api/generation/generation_audit_test.dart
+ M test/unit/api/generation/generation_diagnostics_test.dart
+ M test/unit/api/generation/generation_payload_bytes_test.dart
+ M test/unit/api/generation/generation_plan_builder_test.dart
+ M test/unit/api/generation/generation_plan_images_test.dart
+ M test/unit/api/generation/generation_plan_quota_test.dart
+ M test/unit/api/generation/generation_request_estimator_test.dart
+ M test/unit/api/generation/generation_truncation_task04_test.dart
+ M test/unit/api/generation/http_card_critic_test.dart
+ M test/unit/api/generation/http_image_strategy_classifier_test.dart
+ M test/unit/api/generation/http_intent_resolver_test.dart
+ M test/unit/api/generation/http_knowledge_map_caller_test.dart
+ M test/unit/api/generation/image_catalog_budget_test.dart
+ M test/unit/api/generation/image_catalog_test.dart
+ M test/unit/api/generation/image_query_normalizer_test.dart
+ M test/unit/api/generation/image_side_selection_test.dart
+ M test/unit/api/generation/image_stage_prompt_test.dart
+ M test/unit/api/generation/intent_router_prompt_test.dart
+ M test/unit/api/generation/knowledge_map_parser_test.dart
+ M test/unit/api/generation/latex_escape_repair_test.dart
+ M test/unit/api/generation/pdf_document_images_vision_test.dart
+ M test/unit/api/generation/prompt_test.dart
+ M test/unit/api/generation/provider_result_test.dart
+ M test/unit/api/generation/quality_eval_test.dart
+ M test/unit/api/generation/quote_offsets_test.dart
+ M test/unit/api/generation/replenish_stage_wiring_test.dart
+ M test/unit/api/generation/request_ledger_test.dart
+ M test/unit/api/generation/request_token_counter_multimodal_test.dart
+ M test/unit/api/generation/request_token_counter_test.dart
+ M test/unit/api/generation/run_context_test.dart
+ M test/unit/api/generation/source_anchor_test.dart
+ M test/unit/api/generation/understanding_prompt_test.dart
+ M test/unit/api/generation/understanding_service_test.dart
+ M test/unit/api/generation/understanding_split_test.dart
+ M test/unit/api/generation/unit_cards_generator_concurrency_test.dart
+ M test/unit/api/generation/wishes_scope_wiring_test.dart
+ M test/unit/api/http/generation_http_client_test.dart
+ M test/unit/api/http/redaction_test.dart
+ M test/unit/api/http/retry_after_fake_clock_test.dart
+ M test/unit/api/http/retry_policy_test.dart
+ M test/unit/api/images/composite_card_image_finder_test.dart
+ M test/unit/api/images/image_dimensions_test.dart
+ M test/unit/api/images/image_search_service_test.dart
+ M test/unit/api/images/openverse_image_provider_test.dart
+ M test/unit/api/images/paid_image_providers_test.dart
+ M test/unit/api/images/wikimedia_image_provider_test.dart
+ M test/unit/api/images/wikipedia_image_provider_test.dart
+ M test/unit/api/models/model_capability_service_test.dart
+ M test/unit/api/models/model_discovery_errors_test.dart
+ M test/unit/api/models/model_discovery_test.dart
+ M test/unit/api/parsers/document_images_test.dart
+ M test/unit/api/parsers/document_structure_builder_test.dart
+ M test/unit/api/parsers/docx_parser_test.dart
+ M test/unit/api/parsers/file_parsing_service_test.dart
+ M test/unit/api/parsers/formats_task04_test.dart
+ M test/unit/api/parsers/odt_parser_test.dart
+ M test/unit/api/parsers/pdf_document_images_test.dart
+ M test/unit/api/parsers/pdf_page_classifier_test.dart
+ M test/unit/api/parsers/pdf_page_regions_test.dart
+ M test/unit/api/parsers/pdf_parser_test.dart
+ M test/unit/api/parsers/pdf_scan_pages_test.dart
+ M test/unit/api/parsers/pdf_scan_renderer_test.dart
+ M test/unit/api/parsers/pdf_text_quality_test.dart
+ M test/unit/api/parsers/pdfium_bootstrap_test.dart
+ M test/unit/api/parsers/pptx_parser_test.dart
+ M test/unit/api/parsers/rtf_parser_test.dart
+ M test/unit/api/parsers/scan_page_preprocess_test.dart
+ M test/unit/api/parsers/txt_parser_test.dart
+ M test/unit/api/parsers/xlsx_parser_test.dart
+ M test/unit/api/parsers/zip_xml_test.dart
+ M test/unit/api/providers/openai_compatible_adapter_test.dart
+ M test/unit/api/providers/openai_compatible_endpoint_test.dart
+ M test/unit/api/providers/provider_adapters_test.dart
+ M test/unit/api/providers/provider_endpoint_test.dart
+ M test/unit/data/card_media_sides_data_test.dart
+ M test/unit/data/cards/card_crud_test.dart
+ M test/unit/data/cards/card_image_refresher_test.dart
+ M test/unit/data/cards/card_media_test.dart
+ M test/unit/data/cards/card_occlusion_repository_test.dart
+ M test/unit/data/cards/card_repository_test.dart
+ M test/unit/data/cards/file_picker_image_gateway_test.dart
+ M test/unit/data/cards/media_gc_quarantine_test.dart
+ M test/unit/data/db/database_recovery_test.dart
+ M test/unit/data/db/database_writable_probe_test.dart
+ M test/unit/data/db/migrations/schema_migration_v2_test.dart
+ M test/unit/data/db/migrations/schema_migration_v4_test.dart
+ M test/unit/data/db/schema_test.dart
+ M test/unit/data/db/test_support.dart
+ M test/unit/data/decks/deck_repository_test.dart
+ M test/unit/data/generation/drift_generation_card_store_media_degradation_test.dart
+ M test/unit/data/generation/drift_generation_card_store_test.dart
+ M test/unit/data/generation/drift_generation_job_repository_test.dart
+ M test/unit/data/generation/drift_generation_plan_store_test.dart
+ M test/unit/data/generation/drift_generation_run_store_test.dart
+ M test/unit/data/generation/drift_generation_settings_store_test.dart
+ M test/unit/data/generation/drift_knowledge_map_cache_test.dart
+ M test/unit/data/generation/drift_model_capability_cache_test.dart
+ M test/unit/data/generation/drift_provider_accounts_store_test.dart
+ M test/unit/data/generation/drift_run_import_test.dart
+ M test/unit/data/generation/drift_token_calibration_store_test.dart
+ M test/unit/data/generation/file_picker_document_gateway_test.dart
+ M test/unit/data/generation/image_stage_storage_test.dart
+ M test/unit/data/generation/in_memory_knowledge_map_cache_test.dart
+ M test/unit/data/media_integrity_test.dart
+ M test/unit/data/review/daily_usage_repository_test.dart
+ M test/unit/data/review/leech_repository_test.dart
+ M test/unit/data/review/practice_repository_test.dart
+ M test/unit/data/review/review_repository_test.dart
+ M test/unit/data/security/api_key_store_test.dart
+ M test/unit/data/session/session_preset_repository_test.dart
+ M test/unit/data/settings/drift_app_settings_store_test.dart
+ M test/unit/data/statistics/drift_statistics_repository_test.dart
+ M test/unit/data/study/match_best_store_test.dart
+ M test/unit/data/transfer/deck_transfer_service_test.dart
+ M test/unit/data/transfer/file_picker_gateway_test.dart
+ M test/unit/data/transfer/media_store_test.dart
+ M test/unit/data/transfer/zip_deck_archive_codec_test.dart
+ M test/unit/domain/app_settings_test.dart
+ M test/unit/domain/card_draft_test.dart
+ M test/unit/domain/card_markup_draft_test.dart
+ M test/unit/domain/card_media_sides_test.dart
+ M test/unit/domain/card_scheduling_test.dart
+ M test/unit/domain/card_test.dart
+ M test/unit/domain/cloze_markup_test.dart
+ M test/unit/domain/content_hash_test.dart
+ M test/unit/domain/daily_limits_test.dart
+ M test/unit/domain/deck_archive_test.dart
+ M test/unit/domain/deck_query_test.dart
+ M test/unit/domain/deck_summary_test.dart
+ M test/unit/domain/deck_test.dart
+ M test/unit/domain/document_format_test.dart
+ M test/unit/domain/document_text_normalization_test.dart
+ M test/unit/domain/fsrs_scheduler_test.dart
+ M test/unit/domain/generated_card_image_test.dart
+ M test/unit/domain/generation/acceptance/coverage_feedback_test.dart
+ M test/unit/domain/generation/acceptance/critic_stage_test.dart
+ M test/unit/domain/generation/acceptance/pipeline_test.dart
+ M test/unit/domain/generation/acceptance/provenance_stage_test.dart
+ M test/unit/domain/generation/acceptance/quota_ledger_test.dart
+ M test/unit/domain/generation/acceptance/round_loop_accepted_sink_test.dart
+ M test/unit/domain/generation/acceptance/round_loop_critic_test.dart
+ M test/unit/domain/generation/acceptance/round_loop_progress_test.dart
+ M test/unit/domain/generation/acceptance/round_loop_resume_test.dart
+ M test/unit/domain/generation/acceptance/round_loop_test.dart
+ M test/unit/domain/generation/allocation_capacity_test.dart
+ M test/unit/domain/generation/allocation_test.dart
+ M test/unit/domain/generation/answer_in_front_test.dart
+ M test/unit/domain/generation/candidate_deduper_test.dart
+ M test/unit/domain/generation/card_allocator_soft_capacity_test.dart
+ M test/unit/domain/generation/card_allocator_test.dart
+ M test/unit/domain/generation/card_order_plan_7_20_test.dart
+ M test/unit/domain/generation/card_trivia_test.dart
+ M test/unit/domain/generation/completion_verdict_test.dart
+ M test/unit/domain/generation/content_token_estimator_test.dart
+ M test/unit/domain/generation/content_unit_test.dart
+ M test/unit/domain/generation/coverage/coverage_extractor_test.dart
+ M test/unit/domain/generation/coverage/coverage_matcher_test.dart
+ M test/unit/domain/generation/coverage/coverage_prompt_test.dart
+ M test/unit/domain/generation/coverage/coverage_state_test.dart
+ M test/unit/domain/generation/coverage/coverage_units_test.dart
+ M test/unit/domain/generation/coverage/section_assignment_test.dart
+ M test/unit/domain/generation/deck_name_test.dart
+ M test/unit/domain/generation/dedup_report_test.dart
+ M test/unit/domain/generation/document_image_test.dart
+ M test/unit/domain/generation/generated_card_json_v2_test.dart
+ M test/unit/domain/generation/generation_budget_test.dart
+ M test/unit/domain/generation/generation_card_limit_test.dart
+ M test/unit/domain/generation/generation_chunk_planner_test.dart
+ M test/unit/domain/generation/generation_chunker_test.dart
+ M test/unit/domain/generation/generation_continuity_test.dart
+ M test/unit/domain/generation/generation_distribution_test.dart
+ M test/unit/domain/generation/generation_job_test.dart
+ M test/unit/domain/generation/generation_ledger_test.dart
+ M test/unit/domain/generation/generation_metrics_test.dart
+ M test/unit/domain/generation/generation_plan_batches_test.dart
+ M test/unit/domain/generation/generation_plan_splitter_budget_test.dart
+ M test/unit/domain/generation/generation_plan_splitter_test.dart
+ M test/unit/domain/generation/generation_plan_test.dart
+ M test/unit/domain/generation/generation_planning_test.dart
+ M test/unit/domain/generation/generation_pricing_test.dart
+ M test/unit/domain/generation/generation_quality_counters_test.dart
+ M test/unit/domain/generation/generation_recovery_budget_test.dart
+ M test/unit/domain/generation/generation_report_test.dart
+ M test/unit/domain/generation/generation_report_units_test.dart
+ M test/unit/domain/generation/generation_request_limits_test.dart
+ M test/unit/domain/generation/generation_result_summary_test.dart
+ M test/unit/domain/generation/generation_stage_test.dart
+ M test/unit/domain/generation/image_relevance_test.dart
+ M test/unit/domain/generation/images/image_stage_classifier_concurrency_test.dart
+ M test/unit/domain/generation/images/image_stage_test.dart
+ M test/unit/domain/generation/input_plan_payload_bytes_test.dart
+ M test/unit/domain/generation/knowledge_map_test.dart
+ M test/unit/domain/generation/matched_unit_base_test.dart
+ M test/unit/domain/generation/matrix_comparison_test.dart
+ M test/unit/domain/generation/metrics_collector_test.dart
+ M test/unit/domain/generation/model_capabilities_test.dart
+ M test/unit/domain/generation/model_capability_settings_test.dart
+ M test/unit/domain/generation/model_limits_resolver_test.dart
+ M test/unit/domain/generation/model_profile_test.dart
+ M test/unit/domain/generation/near_duplicate_test.dart
+ M test/unit/domain/generation/outcome_counts_test.dart
+ M test/unit/domain/generation/output_batching_7_20_test.dart
+ M test/unit/domain/generation/persistence/coverage_state_json_test.dart
+ M test/unit/domain/generation/persistence/quota_plan_json_test.dart
+ M test/unit/domain/generation/persistence/selected_units_json_test.dart
+ M test/unit/domain/generation/persistence/unit_json_test.dart
+ M test/unit/domain/generation/plan/quota_planner_test.dart
+ M test/unit/domain/generation/plan/unit_chunker_test.dart
+ M test/unit/domain/generation/plan/unit_classification_test.dart
+ M test/unit/domain/generation/plan/unit_documents_test.dart
+ M test/unit/domain/generation/plan/unit_isolation_test.dart
+ M test/unit/domain/generation/plan/unit_test.dart
+ M test/unit/domain/generation/planning_independence_test.dart
+ M test/unit/domain/generation/ports_test.dart
+ M test/unit/domain/generation/prompt_only_planner_test.dart
+ M test/unit/domain/generation/prompt_only_unified_test.dart
+ M test/unit/domain/generation/provider_account_test.dart
+ M test/unit/domain/generation/provider_preset_test.dart
+ M test/unit/domain/generation/reasoning_reserve_test.dart
+ M test/unit/domain/generation/replenish_stage_test.dart
+ M test/unit/domain/generation/schema_compat_profile_test.dart
+ M test/unit/domain/generation/semantic_matcher_test.dart
+ M test/unit/domain/generation/text/normalize_test.dart
+ M test/unit/domain/generation/token_accounting_test.dart
+ M test/unit/domain/generation/token_breakdown_test.dart
+ M test/unit/domain/generation/token_estimator_test.dart
+ M test/unit/domain/generation/unknown_vision_and_limits_test.dart
+ M test/unit/domain/generation/wishes_scope_quoted_works_test.dart
+ M test/unit/domain/generation/wishes_scope_test.dart
+ M test/unit/domain/generation_attachment_test.dart
+ M test/unit/domain/generation_domain_test.dart
+ M test/unit/domain/image_query_test.dart
+ M test/unit/domain/latex_markup_test.dart
+ M test/unit/domain/occlusion_test.dart
+ M test/unit/domain/openai_compatible_settings_test.dart
+ M test/unit/domain/parsed_document_test.dart
+ M test/unit/domain/practice_queue_test.dart
+ M test/unit/domain/rating_test.dart
+ M test/unit/domain/review_queue_limits_test.dart
+ M test/unit/domain/review_queue_test.dart
+ M test/unit/domain/session_builder_test.dart
+ M test/unit/domain/session_config_test.dart
+ M test/unit/domain/settings/app_settings_no_path_test.dart
+ M test/unit/domain/settings/app_settings_write_error_test.dart
+ M test/unit/domain/statistics_calculator_test.dart
+ M test/unit/domain/study/answer_matcher_test.dart
+ M test/unit/domain/study/answer_type_test.dart
+ M test/unit/domain/study/distractor_generator_test.dart
+ M test/unit/domain/study/match_game_test.dart
+ M test/unit/domain/study/study_queue_test.dart
+ M test/unit/domain/study/true_false_question_test.dart
+ M test/unit/domain/text/document_structure_test.dart
+ M test/unit/domain/text/lab_works_structure_test.dart
+ M test/unit/domain/text_sanitizer_test.dart
+ M test/unit/live/live_infrastructure_test.dart
+ M test/unit/live/live_task05_readiness_test.dart
+ M test/unit/ui/about_links_test.dart
+ M test/unit/ui/app_adaptive_test.dart
+ M test/unit/ui/app_router_test.dart
+ M test/unit/ui/app_settings_controller_test.dart
+ M test/unit/ui/app_theme_test.dart
+ M test/unit/ui/archive_error_message_test.dart
+ M test/unit/ui/deck_archive_file_name_test.dart
+ M test/unit/ui/feed_keyboard_test.dart
+ M test/unit/ui/feed_session_engine_test.dart
+ M test/unit/ui/feed_swipe_test.dart
+ M test/unit/ui/generation_error_message_test.dart
+ M test/unit/ui/generation_failure_message_test.dart
+ M test/unit/ui/generation_plan_estimate_l10n_test.dart
+ M test/unit/ui/m3e_tokens_test.dart
+ M test/unit/ui/motion_test.dart
+ M test/unit/ui/parser_error_message_test.dart
+ M test/unit/ui/practice_session_engine_test.dart
+ M test/unit/ui/review_haptics_test.dart
+ M test/unit/ui/review_session_engine_test.dart
+ M test/unit/ui/state/settings_diagnostics_test.dart
+ M test/unit/ui/statistics_charts_test.dart
+ M test/unit/ui/study/study_session_controller_test.dart
+ M test/widget/app_localization_test.dart
+ M test/widget/app_settings_applied_test.dart
+ M test/widget/app_storage_readonly_test.dart
+ M test/widget/app_test.dart
+ M test/widget/cards/card_content_test.dart
+ M test/widget/cards/card_form_image_refresh_test.dart
+ M test/widget/cards/card_form_mobile_test.dart
+ M test/widget/cards/card_form_screen_test.dart
+ M test/widget/cards/card_form_sides_test.dart
+ M test/widget/cards/card_image_view_test.dart
+ M test/widget/cards/card_markup_form_test.dart
+ M test/widget/cards/card_sides_display_test.dart
+ M test/widget/cards/card_sides_red_7_19_test.dart
+ M test/widget/cards/card_text_test.dart
+ M test/widget/cards/latex_render_fix_test.dart
+ M test/widget/cards/occlusion_editor_test.dart
+ M test/widget/components/app_components_test.dart
+ M test/widget/components/app_filter_chip_test.dart
+ M test/widget/components/app_sheet_test.dart
+ M test/widget/decks/archive_screen_test.dart
+ M test/widget/decks/create_deck_dialog_test.dart
+ M test/widget/decks/deck_audit_test.dart
+ M test/widget/decks/deck_screen_test.dart
+ M test/widget/decks/deck_search_action_test.dart
+ M test/widget/decks/decks_audit_test.dart
+ M test/widget/decks/decks_mobile_empty_state_test.dart
+ M test/widget/decks/decks_screen_test.dart
+ M test/widget/decks/import_export_test.dart
+ M test/widget/generation/generation_diagnostics_screen_test.dart
+ M test/widget/generation/generation_entry_test.dart
+ M test/widget/generation/generation_plan_details_test.dart
+ M test/widget/generation/generation_preview_partial_test.dart
+ M test/widget/generation/generation_preview_report_test.dart
+ M test/widget/generation/generation_preview_screen_test.dart
+ M test/widget/generation/generation_result_summary_test.dart
+ M test/widget/generation/generation_resume_banner_test.dart
+ M test/widget/generation/generation_screen_test.dart
+ M test/widget/generation/generation_v3_preview_test.dart
+ M test/widget/generation/generation_v3_progress_test.dart
+ M test/widget/generation/order_batches_7_20_test.dart
+ M test/widget/m3e/m3e_spike_test.dart
+ M test/widget/navigation/exit_paths_test.dart
+ M test/widget/review/card_animation_performance_test.dart
+ M test/widget/review/card_image_parity_test.dart
+ M test/widget/review/card_markup_session_test.dart
+ M test/widget/review/feed_card_view_test.dart
+ M test/widget/review/feed_entry_test.dart
+ M test/widget/review/feed_flip_test.dart
+ M test/widget/review/feed_progress_bar_test.dart
+ M test/widget/review/feed_session_screen_test.dart
+ M test/widget/review/practice_session_screen_test.dart
+ M test/widget/review/rating_panel_mobile_test.dart
+ M test/widget/review/review_card_layout_test.dart
+ M test/widget/review/review_card_overflow_test.dart
+ M test/widget/review/review_gates_test.dart
+ M test/widget/review/review_session_screen_test.dart
+ M test/widget/review/review_toolbar_test.dart
+ M test/widget/session/session_constructor_screen_test.dart
+ M test/widget/settings/generation_path_setting_removed_test.dart
+ M test/widget/settings/generation_settings_screen_test.dart
+ M test/widget/settings/model_capability_section_test.dart
+ M test/widget/settings/provider_audit_test.dart
+ M test/widget/settings_screen_test.dart
+ M test/widget/shell_test.dart
+ M test/widget/statistics_charts_layout_test.dart
+ M test/widget/statistics_screen_test.dart
+ M test/widget/study/match_and_true_false_test.dart
+ M test/widget/study/study_mode_latex_test.dart
+ M test/widget/study/study_modes_test.dart
+ M tool/calibrate_capacity_p2.dart
+ M tool/debug_generation.dart
+ M tool/fsrs_intervals_probe.dart
+ M tool/media_integrity_report.dart
+ M tool/recompute_matrix_s13.dart
+ M tool/recompute_matrix_s14.dart
+ M tool/recompute_matrix_s15.dart
+ M tool/recompute_matrix_s16.dart
+ M tool/screenshots/audit2_test.dart
+ M tool/screenshots/screens_test.dart
+ M windows/CMakeLists.txt
+ M windows/runner/Runner.rc
+ M windows/runner/main.cpp
+ M windows/runner/resources/app_icon.ico
+?? .dsh-commit-msg-p-final-code.txt
+?? .dsh-commit-msg-p-final-docs.txt
+?? .dsh-commit-msg-p72-ci.txt
+?? .dsh-commit-msg-p72-docs.txt
+?? .dsh-commit-msg-p72.txt
+?? .dsh-commit-msg-release-docs.txt
+?? .dsh-commit-msg-release.txt
+?? .dsh-contrast.py
+?? .dsh-diag/
+?? .dsh-import-graph-sim.ps1
+?? .dsh-import-graph.ps1
+?? .dsh-owner-db.py
+?? .dsh-owner-lab.pdf
+?? .dsh-owner-lab.txt
+?? .dsh-p6-ci-job-142796445228.bin
+?? .dsh-p6-ci-job-142796445314.bin
+?? .dsh_version.txt
+?? PROGRESS_slow_20261122.md
+?? Redesign/
+?? TASK.txt
+?? android/app/src/main/kotlin/ru/example/tezo/
+?? android/app/src/main/res/mipmap-anydpi-v26/
+?? android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png
+?? android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png
+?? android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png
+?? android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png
+?? android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png
+?? android/app/src/main/res/values/ic_launcher_background.xml
+?? assets/fonts/Manrope-Variable.ttf
+?? assets/fonts/OFL-Manrope.txt
+?? audit/DESIGN_RECOMMENDATIONS.md
+?? audit/FULL_UX_UI_AUDIT.md
+?? audit/FUNCTIONAL_AUDIT.md
+?? audit/PRIORITIZED_FIX_PLAN.md
+?? audit/RESPONSIVE_AUDIT.md
+?? audit/backups/
+?? audit/raw/
+?? audit/screenshots/
+?? audit/tools/
+?? branding/
+?? docs/decisions/ADR-077-decks-redesign.md
+?? docs/decisions/ADR-078-feed-redesign.md
+?? docs/decisions/ADR-079-classic-learning-requeue.md
+?? docs/decisions/ADR-080-feed-infinite-shuffle-bag.md
+?? docs/decisions/ADR-081-undo-after-completion.md
+?? docs/decisions/ADR-082-classic-time-budget-deadline.md
+?? docs/decisions/ADR-083-tezo-rebranding.md
+?? integration_test/rm14_ticker_profile_test.dart
+?? lib/data/db/app_data_directory.dart
+?? lib/domain/feed/
+?? lib/domain/generation/source_anchor_text.dart
+?? lib/domain/session/session_origin.dart
+?? lib/ui/cards/content/math_formula_view.dart
+?? lib/ui/components/app_message_relay.dart
+?? lib/ui/decks/deck_filter_strip.dart
+?? lib/ui/decks/deck_library_layout.dart
+?? lib/ui/decks/deck_showcase_card.dart
+?? lib/ui/decks/deck_study_summary.dart
+?? lib/ui/decks/decks_actions_sheet.dart
+?? lib/ui/decks/global_review.dart
+?? lib/ui/generation/generation_section_label.dart
+?? lib/ui/review/classic/
+?? lib/ui/review/completion/
+?? lib/ui/review/feed/
+?? lib/ui/review/session_time_budget.dart
+?? lib/ui/review/study_frame/
+?? lib/ui/router/route_not_found_screen.dart
+?? lib/ui/shell/home_chrome_scope.dart
+?? lib/ui/study/match_grid.dart
+?? lib/ui/study/typing_answer_comparison.dart
+?? orchestration/
+?? review_final/screenshots/audit_v2/
+?? review_final/screenshots_before/
+?? review_visual/ACTIONS.md
+?? review_visual/ANIMATIONS.md
+?? review_visual/CHECKLIST.md
+?? review_visual/GATES.md
+?? review_visual/GATES_V2.md
+?? review_visual/GATES_V3.md
+?? review_visual/GATES_V4.md
+?? review_visual/GATES_V5.md
+?? review_visual/GATES_V6.md
+?? review_visual/MEASUREMENTS.md
+?? review_visual/README.md
+?? review_visual/REPORT.md
+?? review_visual/REPORT_V10.md
+?? review_visual/REPORT_V11.md
+?? review_visual/REPORT_V12.md
+?? review_visual/REPORT_V5.md
+?? review_visual/REPORT_V6.md
+?? review_visual/REPORT_V7.md
+?? review_visual/REPORT_V8.md
+?? review_visual/REPORT_V9.md
+?? review_visual/TYPOGRAPHY.md
+?? review_visual/archive_v6/
+?? review_visual/raw/
+?? review_visual/raw_v10/
+?? review_visual/raw_v11/
+?? review_visual/raw_v12/
+?? review_visual/raw_v7/
+?? review_visual/raw_v8/
+?? review_visual/raw_v9/
+?? review_visual/screenshots/_after_exit.png
+?? review_visual/screenshots/_probe_after_esc1.png
+?? review_visual/screenshots/_probe_after_match.png
+?? review_visual/screenshots/_probe_after_test.png
+?? review_visual/screenshots/_probe_before_sheet.png
+?? review_visual/screenshots/_probe_deck.png
+?? review_visual/screenshots/_probe_esc_fast.png
+?? review_visual/screenshots/_probe_exit_mode.png
+?? review_visual/screenshots/_probe_feed_card.png
+?? review_visual/screenshots/_probe_feed_paused.png
+?? review_visual/screenshots/_probe_light_restored.png
+?? review_visual/screenshots/_probe_match_after.png
+?? review_visual/screenshots/_probe_practice_after.png
+?? review_visual/screenshots/_probe_practice_exit.png
+?? review_visual/screenshots/_probe_settings.png
+?? review_visual/screenshots/_probe_settings_top2.png
+?? review_visual/screenshots/_probe_sheet.png
+?? review_visual/screenshots/_probe_sheet2.png
+?? review_visual/screenshots/_probe_sheet4.png
+?? review_visual/screenshots/_probe_statistics_top.png
+?? review_visual/screenshots/_probe_test_after_esc.png
+?? review_visual/screenshots/_probe_test_state.png
+?? review_visual/screenshots/_probe_tf_after.png
+?? review_visual/screenshots/_probe_typing_after.png
+?? review_visual/screenshots/_zoom_avatar.png
+?? review_visual/screenshots/_zoom_cloze.png
+?? review_visual/screenshots/_zoom_cloze2.png
+?? review_visual/screenshots/_zoom_deckcard.png
+?? review_visual/screenshots/_zoom_formlabel.png
+?? review_visual/screenshots/_zoom_kpi.png
+?? review_visual/screenshots/_zoom_months.png
+?? review_visual/screenshots/after/
+?? review_visual/screenshots/cardform_edit__1366x768.png
+?? review_visual/screenshots/cardform_edit__1920x1080.png
+?? review_visual/screenshots/cardform_edit__2560x1410.png
+?? review_visual/screenshots/cardform_edit__800x600.png
+?? review_visual/screenshots/constructor__1366x768.png
+?? review_visual/screenshots/constructor__1920x1080.png
+?? review_visual/screenshots/constructor__2560x1410.png
+?? review_visual/screenshots/constructor__800x600.png
+?? review_visual/screenshots/dark_decks__1920x1080.png
+?? review_visual/screenshots/dark_settings__1920x1080.png
+?? review_visual/screenshots/deck__1024x768.png
+?? review_visual/screenshots/deck__1280x1024.png
+?? review_visual/screenshots/deck__1366x768.png
+?? review_visual/screenshots/deck__1440x900.png
+?? review_visual/screenshots/deck__1680x1050.png
+?? review_visual/screenshots/deck__1920x1080.png
+?? review_visual/screenshots/deck__2560x1080.png
+?? review_visual/screenshots/deck__2560x1410.png
+?? review_visual/screenshots/deck__800x600.png
+?? review_visual/screenshots/deck_modes_sheet__1024x768.png
+?? review_visual/screenshots/deck_modes_sheet__1366x768.png
+?? review_visual/screenshots/deck_modes_sheet__1920x1080.png
+?? review_visual/screenshots/deck_modes_sheet__2560x1410.png
+?? review_visual/screenshots/deck_modes_sheet__800x600.png
+?? review_visual/screenshots/decks__1024x768.png
+?? review_visual/screenshots/decks__1280x1024.png
+?? review_visual/screenshots/decks__1366x768.png
+?? review_visual/screenshots/decks__1440x900.png
+?? review_visual/screenshots/decks__1680x1050.png
+?? review_visual/screenshots/decks__1920x1080.png
+?? review_visual/screenshots/decks__2560x1080.png
+?? review_visual/screenshots/decks__2560x1410.png
+?? review_visual/screenshots/decks__3840x2160.png
+?? review_visual/screenshots/decks__390x844.png
+?? review_visual/screenshots/decks__800x600.png
+?? review_visual/screenshots/decks__844x390.png
+?? review_visual/screenshots/feed_front__1366x768.png
+?? review_visual/screenshots/feed_front__1920x1080.png
+?? review_visual/screenshots/feed_front__2560x1410.png
+?? review_visual/screenshots/feed_front__800x600.png
+?? review_visual/screenshots/generation__1024x768.png
+?? review_visual/screenshots/generation__1366x768.png
+?? review_visual/screenshots/generation__1920x1080.png
+?? review_visual/screenshots/generation__2560x1410.png
+?? review_visual/screenshots/generation__800x600.png
+?? review_visual/screenshots/generation_scrolled__1920x1080.png
+?? review_visual/screenshots/image_lightbox__1920x1080.png
+?? review_visual/screenshots/practice_front__1920x1080.png
+?? review_visual/screenshots/practice_revealed__1920x1080.png
+?? review_visual/screenshots/session_exit_dialog__1920x1080.png
+?? review_visual/screenshots/session_front__1920x1080.png
+?? review_visual/screenshots/session_revealed__1024x768.png
+?? review_visual/screenshots/session_revealed__1280x1024.png
+?? review_visual/screenshots/session_revealed__1366x768.png
+?? review_visual/screenshots/session_revealed__1440x900.png
+?? review_visual/screenshots/session_revealed__1680x1050.png
+?? review_visual/screenshots/session_revealed__1920x1080.png
+?? review_visual/screenshots/session_revealed__2560x1080.png
+?? review_visual/screenshots/session_revealed__2560x1410.png
+?? review_visual/screenshots/session_revealed__800x600.png
+?? review_visual/screenshots/settings__1024x768.png
+?? review_visual/screenshots/settings__1280x1024.png
+?? review_visual/screenshots/settings__1366x768.png
+?? review_visual/screenshots/settings__1920x1080.png
+?? review_visual/screenshots/settings__2560x1080.png
+?? review_visual/screenshots/settings__2560x1410.png
+?? review_visual/screenshots/settings__800x600.png
+?? review_visual/screenshots/settings_tab_appearance__1920x1080.png
+?? review_visual/screenshots/statistics__1024x768.png
+?? review_visual/screenshots/statistics__1280x1024.png
+?? review_visual/screenshots/statistics__1366x768.png
+?? review_visual/screenshots/statistics__1440x900.png
+?? review_visual/screenshots/statistics__1680x1050.png
+?? review_visual/screenshots/statistics__1920x1080.png
+?? review_visual/screenshots/statistics__2560x1080.png
+?? review_visual/screenshots/statistics__2560x1410.png
+?? review_visual/screenshots/statistics__800x600.png
+?? review_visual/screenshots/statistics_scrolled2__1920x1080.png
+?? review_visual/screenshots/statistics_scrolled__1920x1080.png
+?? review_visual/screenshots/study_match__1920x1080.png
+?? review_visual/screenshots/study_test__1920x1080.png
+?? review_visual/screenshots/study_truefalse__1920x1080.png
+?? review_visual/screenshots/study_typing__1920x1080.png
+?? review_visual/screenshots/v10/
+?? review_visual/screenshots/v11/
+?? review_visual/screenshots/v12/
+?? review_visual/screenshots/v5/
+?? review_visual/screenshots/v6/
+?? review_visual/screenshots/v7/
+?? review_visual/screenshots/v7_after/release_check_classic_question.png
+?? review_visual/screenshots/v7_after/release_check_start.png
+?? review_visual/screenshots/v8/
+?? review_visual/screenshots/v9/
+?? review_visual/tools/__pycache__/v12_buttons.cpython-314.pyc
+?? review_visual/tools/__pycache__/v12_text_dup.cpython-314.pyc
+?? review_visual/tools/__pycache__/v8_measure.cpython-314.pyc
+?? review_visual/tools/__pycache__/v9_measure.cpython-314.pyc
+?? review_visual/tools/_patch_v12_harness.py
+?? review_visual/tools/_schema.py
+?? review_visual/tools/audit_v10_feed_test.dart
+?? review_visual/tools/audit_v10_modes_test.dart
+?? review_visual/tools/audit_v10_short_test.dart
+?? review_visual/tools/audit_v10_test.dart
+?? review_visual/tools/audit_v11_classic_rerun.dart
+?? review_visual/tools/audit_v11_feed_test.dart
+?? review_visual/tools/audit_v11_len_test.dart
+?? review_visual/tools/audit_v11_modes_rerun.dart
+?? review_visual/tools/audit_v11_short_rerun.dart
+?? review_visual/tools/audit_v12_feed_test.dart
+?? review_visual/tools/audit_v12_len_test.dart
+?? review_visual/tools/audit_v9_modes_test.dart
+?? review_visual/tools/audit_v9_short_test.dart
+?? review_visual/tools/audit_v9_test.dart
+?? review_visual/tools/live11_nav.ps1
+?? review_visual/tools/live11_sweep.ps1
+?? review_visual/tools/v10_annotate.py
+?? review_visual/tools/v10_table.py
+?? review_visual/tools/v11_annotate.py
+?? review_visual/tools/v11_db.py
+?? review_visual/tools/v11_len_share.py
+?? review_visual/tools/v11_measure.py
+?? review_visual/tools/v11_real_cards.py
+?? review_visual/tools/v11_table.py
+?? review_visual/tools/v12_annotate.py
+?? review_visual/tools/v12_buttons.py
+?? review_visual/tools/v12_db.py
+?? review_visual/tools/v12_dump.py
+?? review_visual/tools/v12_find_card.py
+?? review_visual/tools/v12_fixed_template.py
+?? review_visual/tools/v12_launch.ps1
+?? review_visual/tools/v12_live_a.ps1
+?? review_visual/tools/v12_live_b.ps1
+?? review_visual/tools/v12_live_c.ps1
+?? review_visual/tools/v12_measure_rect.py
+?? review_visual/tools/v12_nav1.ps1
+?? review_visual/tools/v12_real_cards.py
+?? review_visual/tools/v12_schema.py
+?? review_visual/tools/v12_sweep.ps1
+?? review_visual/tools/v12_text_dup.py
+?? review_visual/tools/v9_db_lengths.py
+?? review_visual/tools/v9_measure.py
+?? review_visual/tools/v9_measure_widgets.py
+?? review_visual/tools/v9_table.py
+?? test/guards/branding_test.dart
+?? test/guards/decks_contrast_test.dart
+?? test/guards/session_rate_dispose_test.dart
+?? test/helpers/adaptive_harness.dart
+?? test/helpers/fake_stopwatch.dart
+?? test/helpers/match_harness.dart
+?? test/helpers/session_notice_harness.dart
+?? test/helpers/source_anchor_callers.dart
+?? test/helpers/test_fonts.dart
+?? test/integration/cf40_image_target_persistence_test.dart
+?? test/integration/concurrent_sessions_flow_test.dart
+?? test/integration/cross_mode_contract_flow_test.dart
+?? test/integration/match_session_flow_test.dart
+?? test/integration/session_time_budget_undo_flow_test.dart
+?? test/integration/session_undo_after_completion_flow_test.dart
+?? test/integration/source_anchor_pdf_test.dart
+?? test/integration/source_anchor_pipeline_test.dart
+?? test/integration/source_anchor_resume_test.dart
+?? test/integration/statistics_flow_test.dart
+?? test/integration/study_results_phase_undo_flow_test.dart
+?? test/integration/study_retry_undo_flow_test.dart
+?? test/integration/study_suspended_eligibility_test.dart
+?? test/integration/study_undo_statistics_flow_test.dart
+?? test/unit/data/db/app_data_directory_test.dart
+?? test/unit/domain/feed/
+?? test/unit/domain/generation/source_anchor_text_test.dart
+?? test/unit/domain/study/match_game_pairs_test.dart
+?? test/unit/domain/study/study_eligibility_test.dart
+?? test/unit/review/
+?? test/unit/ui/app_message_relay_test.dart
+?? test/unit/ui/deck_library_layout_test.dart
+?? test/unit/ui/deck_mode_availability_test.dart
+?? test/unit/ui/global_review_test.dart
+?? test/unit/ui/match_grid_test.dart
+?? test/unit/ui/review_session_learning_queue_test.dart
+?? test/unit/ui/session_completion_layout_test.dart
+?? test/unit/ui/session_time_budget_test.dart
+?? test/unit/ui/study/study_results_phases_test.dart
+?? test/unit/ui/study/study_retry_undo_test.dart
+?? test/widget/cards/latex_overflow_test.dart
+?? test/widget/cards/math_formula_fade_test.dart
+?? test/widget/decks/archive_date_test.dart
+?? test/widget/decks/deck_modes_match_suspended_test.dart
+?? test/widget/decks/deck_modes_sheet_text_test.dart
+?? test/widget/decks/deck_modes_study_suspended_test.dart
+?? test/widget/decks/deck_progress_test.dart
+?? test/widget/decks/decks_actions_sheet_test.dart
+?? test/widget/decks/decks_adaptive_test.dart
+?? test/widget/decks/decks_filters_test.dart
+?? test/widget/decks/decks_kpi_scale_test.dart
+?? test/widget/decks/decks_polish_test.dart
+?? test/widget/decks/decks_r26_contract_test.dart
+?? test/widget/decks/decks_r27_contract_test.dart
+?? test/widget/decks/decks_redesign_test.dart
+?? test/widget/generation/cf40_image_target_test.dart
+?? test/widget/generation/generation_bottom_panel_test.dart
+?? test/widget/generation/generation_preview_header_test.dart
+?? test/widget/generation/generation_preview_tile_test.dart
+?? test/widget/generation/generation_preview_zero_blocks_test.dart
+?? test/widget/generation/generation_section_label_test.dart
+?? test/widget/generation/generation_why_source_test.dart
+?? test/widget/generation/redesign30_generation_test.dart
+?? test/widget/navigation/global_review_completion_test.dart
+?? test/widget/navigation/rail_labels_test.dart
+?? test/widget/navigation/route_not_found_test.dart
+?? test/widget/review/classic_content_anchor_test.dart
+?? test/widget/review/classic_dock_prompt_test.dart
+?? test/widget/review/classic_latex_overflow_test.dart
+?? test/widget/review/classic_short_question_test.dart
+?? test/widget/review/classic_study_app_bar_test.dart
+?? test/widget/review/classic_study_redesign_test.dart
+?? test/widget/review/completion_adaptive_rm03_test.dart
+?? test/widget/review/completion_rating_strip_test.dart
+?? test/widget/review/feed_adaptive_test.dart
+?? test/widget/review/feed_image_slot_test.dart
+?? test/widget/review/feed_precache_scope_test.dart
+?? test/widget/review/feed_progress_rail_test.dart
+?? test/widget/review/feed_read_full_test.dart
+?? test/widget/review/practice_redesign_test.dart
+?? test/widget/review/session_completion_layout_test.dart
+?? test/widget/review/session_completion_view_test.dart
+?? test/widget/review/session_message_dock_test.dart
+?? test/widget/review/session_notice_card_overlap_test.dart
+?? test/widget/review/session_notice_empty_state_test.dart
+?? test/widget/review/session_snackbar_isolation_test.dart
+?? test/widget/review/session_undo_action_test.dart
+?? test/widget/session/session_constructor_adaptive_rm03_test.dart
+?? test/widget/settings/settings_nav_test.dart
+?? test/widget/statistics_kpi_layout_test.dart
+?? test/widget/study/match_adaptive_test.dart
+?? test/widget/study/match_mode_redesign_test.dart
+?? test/widget/study/match_session_contract_test.dart
+?? test/widget/study/match_ticker_isolation_test.dart
+?? test/widget/study/study_action_dock_test.dart
+?? test/widget/study/study_feedback_panel_test.dart
+?? test/widget/study/study_frame_test.dart
+?? test/widget/study/study_modes_adaptive_rm16_test.dart
+?? test/widget/study/study_results_cta_test.dart
+?? test/widget/study/study_results_phases_test.dart
+?? test/widget/study/study_results_score_test.dart
+?? test/widget/study/study_results_unification_test.dart
+?? test/widget/study/study_retry_undo_flow_test.dart
+?? test/widget/study/test_mode_redesign_test.dart
+?? test/widget/study/true_false_mode_redesign_test.dart
+?? test/widget/study/typing_answer_comparison_test.dart
+?? test/widget/study/typing_mode_redesign_test.dart
+?? test_driver/
+?? tool/__pycache__/
+?? tool/audit14/
+?? tool/audit15/
+?? tool/audit16/
+?? tool/audit17/
+?? tool/audit18/
+?? tool/audit19/
+?? tool/audit22/
+?? tool/audit23/
+?? tool/audit29/
+?? tool/branding/
+?? tool/cf07_spike/
+?? tool/cf22_contact_sheet.py
+?? tool/cf22_geometry_table.py
+?? tool/cf39/
+?? tool/cf40/
+?? tool/completion_stitch_generate.py
+?? tool/completion_stitch_upload.py
+?? tool/feed_stitch_fill.py
+?? tool/feed_stitch_generate.py
+?? tool/feed_stitch_upload.py
+?? tool/redesign20/
+?? tool/redesign20_spike/
+?? tool/redesign26/
+?? tool/redesign27/
+?? tool/redesign28/
+?? tool/redesign30/
+?? tool/rm14/
+?? tool/rm15/
+?? tool/screenshots/cf22_stage_test.dart
+?? tool/screenshots/classic_audit_test.dart
+?? tool/screenshots/classic_geometry_probe_test.dart
+?? tool/screenshots/completion_audit_test.dart
+?? tool/screenshots/completion_implementation_test.dart
+?? tool/screenshots/decks_filters_final_test.dart
+?? tool/screenshots/decks_polish_test.dart
+?? tool/screenshots/decks_redesign_test.dart
+?? tool/screenshots/feed_audit_test.dart
+?? tool/screenshots/feed_redesign_test.dart
+?? tool/stitch_mcp.py
+?? tool/update_stitch_concepts.py
+?? "\320\230\320\272\320\276\320\275\320\272\320\260.png"

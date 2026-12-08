@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>A · Calm Achievement · low</title>
+<style>
+@font-face { font-family: 'ManropeLocal'; src: url('file:///C:/Users/piotr/OneDrive/Desktop/CardFlow/assets/fonts/Manrope-Variable.ttf') format('truetype'); font-weight: 200 800; }
+@font-face { font-family: 'InterLocal'; src: url('file:///C:/Users/piotr/OneDrive/Desktop/CardFlow/assets/fonts/Inter-Variable.ttf') format('truetype'); font-weight: 100 900; }
+:root {
+  --canvas: #F8F7F2;
+  --paper: #FFFFFF;
+  --ink: #252A35;
+  --muted: #646B78;
+  --tertiary: #8B919C;
+  --primary: #315DEB;
+  --primary-soft: #F1F4FE;
+  --primary-line: #DCE4FB;
+  --mint: #0F8A6B;
+  --mint-text: #0C7057;
+  --mint-soft: #E7F7F0;
+  --mint-fill: #A8E6CD;
+  --mint-line: #CFEADD;
+  --track: #ECEBE6;
+  --divider: #F0EFEA;
+  --sand: #F4F1EB;
+  --err-soft: #FBE9E7;
+  --err: #B3261E;
+  --shadow: 0 10px 28px rgba(37, 42, 53, .075);
+  --shadow-soft: 0 6px 20px rgba(37, 42, 53, .06);
+  --ts: 1;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: var(--w); height: var(--h); overflow: hidden; }
+body {
+  font-family: 'InterLocal', Inter, sans-serif;
+  color: var(--ink);
+  background: var(--canvas);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+.screen {
+  position: relative; width: var(--w); height: var(--h); overflow: hidden;
+  background: var(--canvas); display: flex; flex-direction: column;
+}
+.screen.t130 { --ts: 1.3; }
+.screen.t150 { --ts: 1.5; }
+.manrope { font-family: 'ManropeLocal', Manrope, sans-serif; }
+.icon { display: block; flex: none; }
+.tnum { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.top-deck {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  font-size: calc(11px * var(--ts)); line-height: calc(15px * var(--ts));
+  font-weight: 600; letter-spacing: .02em; color: var(--tertiary);
+  margin: 16px 20px 0; flex: none;
+}
+.top-deck .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--mint-fill); }
+.footer { flex: none; padding: 0 20px max(18px, env(safe-area-inset-bottom)); }
+.btn {
+  height: 48px; width: 100%; border: 0; border-radius: 12px; display: flex;
+  align-items: center; justify-content: center; gap: 8px; color: #fff;
+  background: var(--primary); font-family: 'InterLocal', Inter, sans-serif;
+  font-size: calc(15px * var(--ts)); line-height: calc(20px * var(--ts));
+  font-weight: 600; letter-spacing: -.05px;
+}
+.kicker {
+  display: inline-flex; align-items: center; gap: 8px; font-size: calc(11px * var(--ts));
+  line-height: calc(14px * var(--ts)); font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--mint-text);
+}
+.kicker .rule { width: 18px; height: 2px; border-radius: 2px; background: var(--mint-fill); }
+.note {
+  display: flex; align-items: flex-start; gap: 7px; color: var(--muted);
+  font-size: calc(12px * var(--ts)); line-height: calc(18px * var(--ts));
+  font-weight: 500;
+}
+.note .icon { color: var(--mint-text); margin-top: 1px; }
+.rating-dot { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+
+.a-top { margin-top: 18px; }
+.a-main {
+  flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 6px 20px 18px; text-align: center; overflow: hidden;
+}
+.a-main .footer { width: 100%; padding: 0; margin-top: 24px; }
+.a-seal {
+  width: 58px; height: 58px; border-radius: 50%; background: var(--mint-soft);
+  border: 1px solid var(--mint-line); display: grid; place-items: center;
+  color: var(--mint-text); flex: none; margin-top: 8px;
+}
+.a-seal .icon { width: 25px; height: 25px; }
+.a-title {
+  font-family: 'ManropeLocal', Manrope, sans-serif;
+  font-size: calc(26px * var(--ts)); line-height: calc(34px * var(--ts));
+  font-weight: 700; letter-spacing: -.5px; margin: 18px 0 0;
+}
+.a-sub {
+  font-size: calc(13px * var(--ts)); line-height: calc(19px * var(--ts));
+  color: var(--muted); margin: 7px 0 0;
+}
+.a-metric { margin-top: 20px; display: flex; flex-direction: column; align-items: center; }
+.a-num {
+  font-family: 'ManropeLocal', Manrope, sans-serif;
+  font-size: calc(62px * var(--ts)); line-height: calc(62px * var(--ts));
+  font-weight: 700; letter-spacing: -2.6px; color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+.a-label {
+  font-size: calc(13px * var(--ts)); line-height: calc(18px * var(--ts));
+  color: var(--muted); margin-top: 5px;
+}
+.a-panel {
+  width: 100%; max-width: 350px; background: var(--paper); border-radius: 20px;
+  box-shadow: var(--shadow-soft); padding: 16px 16px 15px; margin-top: 22px;
+  display: flex; flex-direction: column; text-align: left;
+}
+.a-two {
+  display: grid; grid-template-columns: 1fr 1fr;
+}
+.a-stat { padding: 0 12px; }
+.a-stat:first-child { padding-left: 0; border-right: 1px solid var(--divider); }
+.a-stat:last-child { padding-right: 0; }
+.a-stat-label {
+  font-size: calc(10px * var(--ts)); line-height: calc(14px * var(--ts));
+  letter-spacing: .08em; text-transform: uppercase; font-weight: 700;
+  color: var(--tertiary);
+}
+.a-stat-value {
+  font-family: 'ManropeLocal', Manrope, sans-serif;
+  margin-top: 3px; font-size: calc(19px * var(--ts));
+  line-height: calc(25px * var(--ts)); font-weight: 700;
+  letter-spacing: -.2px; font-variant-numeric: tabular-nums;
+}
+.a-breakdown {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+  border-top: 1px solid var(--divider); margin-top: 14px; padding-top: 13px;
+}
+.a-rate { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
+.a-rate-top { display: flex; align-items: center; gap: 5px; }
+.a-rate-count {
+  font-family: 'ManropeLocal', Manrope, sans-serif;
+  font-size: calc(15px * var(--ts)); line-height: calc(19px * var(--ts));
+  font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.a-rate-label {
+  font-size: calc(10px * var(--ts)); line-height: calc(14px * var(--ts));
+  color: var(--muted); font-weight: 500; white-space: nowrap;
+}
+.a-note {
+  margin-top: 13px; max-width: 330px; display: flex; justify-content: center;
+  color: var(--muted); font-size: calc(12px * var(--ts));
+  line-height: calc(17px * var(--ts));
+}
+.a-feed-card {
+  width: 100%; max-width: 350px; background: var(--paper); border-radius: 20px;
+  box-shadow: var(--shadow-soft); padding: 20px; margin-top: 24px; text-align: left;
+}
+.a-feed-row { display: flex; align-items: center; gap: 10px; }
+.a-feed-row + .a-feed-row { margin-top: 13px; }
+.a-feed-icon { color: var(--mint-text); }
+.a-feed-title {
+  font-size: calc(13px * var(--ts)); line-height: calc(18px * var(--ts)); font-weight: 600;
+}
+.a-feed-text {
+  font-size: calc(12px * var(--ts)); line-height: calc(17px * var(--ts)); color: var(--muted);
+}
+.a-empty-main {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 0 22px;
+}
+.a-empty-icon {
+  width: 58px; height: 58px; border-radius: 50%; background: var(--primary-soft);
+  color: var(--primary); display: grid; place-items: center;
+}
+.a-empty-title {
+  font-family: 'ManropeLocal', Manrope, sans-serif;
+  font-size: calc(25px * var(--ts)); line-height: calc(33px * var(--ts));
+  font-weight: 700; letter-spacing: -.45px; margin: 18px 0 0; max-width: 300px;
+}
+.a-empty-msg {
+  font-size: calc(14px * var(--ts)); line-height: calc(22px * var(--ts));
+  color: var(--muted); margin: 8px 0 0; max-width: 310px;
+}
+.a-panel.incomplete { box-shadow: none; border: 1px solid var(--divider); }
+.t150 .a-panel { margin-top: 14px; padding-top: 14px; }
+.t150 .a-breakdown { grid-template-columns: repeat(2, 1fr); row-gap: 9px; }
+.t150 .a-note { display: none; }
+.t130 .a-breakdown .a-rate-label { font-size: calc(9px * var(--ts)); }
+</style></head>
+<body><div class="screen" style="--w:390px;--h:844px">
+<div class="a-top top-deck"><span class="dot"></span>Биология клетки</div>
+<div class="a-main">
+  <div class="a-seal"><svg class="icon" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></div>
+  <h1 class="a-title">Сессия завершена</h1>
+  <p class="a-sub">Расписание повторений обновлено.</p>
+  <div class="a-metric"><div class="a-num">8</div>
+    <div class="a-label">карточек повторено</div></div>
+  
+<div class="a-panel">
+  <div class="a-two">
+    <div class="a-stat"><div class="a-stat-label">Время</div>
+      <div class="a-stat-value tnum">3:08</div></div>
+    <div class="a-stat"><div class="a-stat-label">Уверенно</div>
+      <div class="a-stat-value tnum">25%</div></div>
+  </div>
+  <div class="a-breakdown"><div class="a-rate"><div class="a-rate-top"><span class="rating-dot" style="background:#B3261E"></span><span class="a-rate-count">4</span></div><span class="a-rate-label">Не знаю</span></div><div class="a-rate"><div class="a-rate-top"><span class="rating-dot" style="background:#5D5A52"></span><span class="a-rate-count">2</span></div><span class="a-rate-label">Затрудняюсь</span></div><div class="a-rate"><div class="a-rate-top"><span class="rating-dot" style="background:#315DEB"></span><span class="a-rate-count">2</span></div><span class="a-rate-label">Знаю</span></div><div class="a-rate"><div class="a-rate-top"><span class="rating-dot" style="background:#0C7057"></span><span class="a-rate-count">0</span></div><span class="a-rate-label">Легко</span></div></div>
+</div>
+  <div class="a-note">Карточки с трудностями вернутся раньше.</div>
+  <div class="footer"><button class="btn">К колоде</button></div>
+</div></div></body></html>

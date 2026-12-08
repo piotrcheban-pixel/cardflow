@@ -1,0 +1,5 @@
+classic_formula_320x720_150pct.png: differing_px=30517/921600 (3.3113%) max_delta=255 bbox=(82, 445, 560, 1056)
+classic_formula_360x800_150pct.png: differing_px=6/1152000 (0.0005%) max_delta=8 bbox=(372, 800, 377, 803)
+classic_formula_390x844_100pct.png: differing_px=4/1316640 (0.0003%) max_delta=2 bbox=(479, 554, 485, 557)
+classic_formula_800x600_100pct.png: differing_px=4/1920000 (0.0002%) max_delta=2 bbox=(889, 440, 895, 443)
+classic_formula_1280x800_100pct.png: differing_px=2/1024000 (0.0002%) max_delta=2 bbox=(662, 241, 663, 244)

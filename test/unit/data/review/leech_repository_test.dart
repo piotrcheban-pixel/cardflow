@@ -1,14 +1,20 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/review/drift_leech_repository.dart';
-import 'package:cardflow/data/db/epoch.dart';
-import 'package:cardflow/domain/session/leech_repository.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/review/drift_leech_repository.dart';
+import 'package:tezo/data/review/drift_practice_repository.dart';
+import 'package:tezo/data/review/drift_review_repository.dart';
+import 'package:tezo/data/db/epoch.dart';
+import 'package:tezo/domain/review/review.dart';
+import 'package:tezo/domain/scheduling/scheduler.dart';
+import 'package:tezo/domain/session/leech_repository.dart';
 
 import '../db/test_support.dart';
 
-/// Красная фаза итерации 6: счётчики провалов для фильтра «Пиявки»
-/// (SPEC A6.7/A7.17, ADR-018) — только `Again`, только свои колоды.
+/// Характеризация счётчиков провалов для фильтра «Карточки с частыми ошибками»
+/// (внутреннее имя leech; SPEC A6.7/A7.17, ADR-018, F-11/RM-13) — только Again,
+/// все режимы, без окна дат, только свои колоды.
 void main() {
   late AppDatabase db;
   late DriftLeechRepository repository;
@@ -45,7 +51,14 @@ void main() {
     await db.close();
   });
 
-  Future<void> addLog(String cardId, int rating, {required int index}) async {
+  Future<void> addLog(
+    String cardId,
+    int rating, {
+    required int index,
+    String mode = 'classic',
+    double? scheduledDays,
+    DateTime? reviewedAt,
+  }) async {
     await db
         .into(db.reviewLogs)
         .insert(
@@ -53,8 +66,10 @@ void main() {
             id: 'log-$cardId-$index',
             cardId: cardId,
             rating: rating,
-            reviewedAt: toEpochMs(now),
-            mode: 'classic',
+            reviewedAt: toEpochMs(reviewedAt ?? now),
+            mode: mode,
+            scheduledDays: Value<double?>(scheduledDays),
+            actualDays: const Value<double?>(null),
           ),
         );
   }
@@ -98,6 +113,93 @@ void main() {
     await addLog('a', 1, index: 0);
 
     expect(await repository.failureCounts(deckIds: <String>[]), isEmpty);
+  });
+
+  test('учитывает все режимы и не зависит от scheduled_days', () async {
+    // F-11: criterion is rating = 1 only. Mode and FSRS-sign are irrelevant.
+    await addLog('a', 1, index: 0, mode: 'classic', scheduledDays: 1);
+    await addLog('a', 1, index: 1, mode: 'test', scheduledDays: 1);
+    await addLog('a', 1, index: 2, mode: 'practice');
+    await addLog('a', 1, index: 3, mode: 'feed', scheduledDays: 0);
+    await addLog('a', 3, index: 4, mode: 'typing');
+
+    final Map<String, int> counts = await repository.failureCounts(
+      deckIds: <String>['deck-1'],
+    );
+
+    expect(
+      counts['a'],
+      4,
+      reason: 'classic/test/practice/feed Again; Good не считается',
+    );
+  });
+
+  test('запись старше 365 дней учитывается: у leech нет окна дат', () async {
+    await addLog(
+      'a',
+      1,
+      index: 0,
+      reviewedAt: now.subtract(const Duration(days: 400)),
+    );
+
+    final Map<String, int> counts = await repository.failureCounts(
+      deckIds: <String>['deck-1'],
+    );
+
+    expect(counts['a'], 1);
+  });
+
+  test('Undo тренировки убирает её вклад из leech', () async {
+    final DriftPracticeRepository practice = DriftPracticeRepository(db);
+    final String logId = await practice.recordPractice(
+      cardId: 'a',
+      rating: Rating.again,
+      reviewedAt: now,
+      mode: reviewModePractice,
+    );
+
+    expect(
+      (await repository.failureCounts(deckIds: <String>['deck-1']))['a'],
+      1,
+    );
+
+    await practice.undoPractice(logId, mode: reviewModePractice);
+
+    expect(
+      await repository.failureCounts(deckIds: <String>['deck-1']),
+      isEmpty,
+    );
+  });
+
+  test('Undo FSRS-оценки убирает её вклад из leech', () async {
+    final DriftReviewRepository reviews = DriftReviewRepository(db);
+    final FsrsScheduler scheduler = FsrsScheduler();
+    final SchedulingCard outcome = scheduler
+        .review(
+          SchedulingCard.newCard(cardId: 'a', now: now),
+          Rating.again,
+          now: now,
+        )
+        .card;
+    final ReviewUndo undo = await reviews.recordReview(
+      cardId: 'a',
+      rating: Rating.again,
+      reviewedAt: now,
+      outcome: outcome,
+      mode: reviewModeClassic,
+    );
+
+    expect(
+      (await repository.failureCounts(deckIds: <String>['deck-1']))['a'],
+      1,
+    );
+
+    await reviews.undoReview(undo);
+
+    expect(
+      await repository.failureCounts(deckIds: <String>['deck-1']),
+      isEmpty,
+    );
   });
 
   test('порог пиявок — 8 провалов (A7.17)', () {

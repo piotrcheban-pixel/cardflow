@@ -4,10 +4,10 @@
 /// `lib/api/` (классификатор, проверка, поиск) и `lib/data/` (хранилище).
 library;
 
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generated_card_image.dart';
-import 'package:cardflow/domain/generation/images/image_stage_models.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generated_card_image.dart';
+import 'package:tezo/domain/generation/images/image_stage_models.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
 
 /// Классификатор стратегии иллюстрации (`concrete | abstract | none`).
 abstract interface class ImageStrategyClassifier {

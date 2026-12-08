@@ -7,12 +7,12 @@
 /// drift, а слой данных отвечает только за точность чтения/записи строк.
 library;
 
-import 'package:cardflow/domain/cards/content_hash.dart';
-import 'package:cardflow/domain/generation/dedup_mark.dart';
-import 'package:cardflow/domain/generation/dedup_report.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generation_ledger.dart';
-import 'package:cardflow/domain/generation/generation_run.dart';
+import 'package:tezo/domain/cards/content_hash.dart';
+import 'package:tezo/domain/generation/dedup_mark.dart';
+import 'package:tezo/domain/generation/dedup_report.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generation_ledger.dart';
+import 'package:tezo/domain/generation/generation_run.dart';
 
 /// Состояние партии в сохранённом прогоне.
 ///

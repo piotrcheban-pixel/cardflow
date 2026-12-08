@@ -9,7 +9,7 @@ library;
 
 import 'dart:convert';
 
-import 'package:cardflow/domain/generation/plan/quota_planner.dart';
+import 'package:tezo/domain/generation/plan/quota_planner.dart';
 
 /// Версия формата JSON плана квот.
 const int quotaPlanJsonVersion = 1;

@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:cardflow/domain/generation/knowledge_map.dart';
+import 'package:tezo/domain/generation/knowledge_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Контракт карты знаний: `KnowledgeUnit`, якоря и каноническая JSON-схема

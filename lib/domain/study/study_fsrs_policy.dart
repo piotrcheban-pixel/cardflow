@@ -10,7 +10,7 @@
 /// нет (ADR-025).
 library;
 
-import 'package:cardflow/domain/cards/card.dart';
+import 'package:tezo/domain/cards/card.dart';
 
 /// Пора ли изучать карточку сейчас (due или новая).
 bool isDueForStudy(Card card, DateTime now) {

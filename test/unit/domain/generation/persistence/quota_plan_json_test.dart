@@ -6,8 +6,8 @@
 // планом для сохранения не является.
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/persistence/quota_plan_json.dart';
-import 'package:cardflow/domain/generation/plan/quota_planner.dart';
+import 'package:tezo/domain/generation/persistence/quota_plan_json.dart';
+import 'package:tezo/domain/generation/plan/quota_planner.dart';
 
 QuotaPlan samplePlan() => QuotaPlan(
   entries: const <GenerationQuota>[

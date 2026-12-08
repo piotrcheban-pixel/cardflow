@@ -2,12 +2,12 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/parsers/docx_parser.dart';
-import 'package:cardflow/api/parsers/document_images.dart';
-import 'package:cardflow/api/parsers/odt_parser.dart';
-import 'package:cardflow/api/parsers/pptx_parser.dart';
-import 'package:cardflow/domain/generation/document_image.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
+import 'package:tezo/api/parsers/docx_parser.dart';
+import 'package:tezo/api/parsers/document_images.dart';
+import 'package:tezo/api/parsers/odt_parser.dart';
+import 'package:tezo/api/parsers/pptx_parser.dart';
+import 'package:tezo/domain/generation/document_image.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
 
 import 'fixtures/document_fixtures.dart';
 

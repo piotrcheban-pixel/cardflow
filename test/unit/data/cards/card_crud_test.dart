@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/data/cards/drift_card_repository.dart';
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/cards/card_draft.dart';
-import 'package:cardflow/domain/cards/card_scheduling.dart';
-import 'package:cardflow/domain/cards/content_hash.dart';
+import 'package:tezo/data/cards/drift_card_repository.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/cards/card_draft.dart';
+import 'package:tezo/domain/cards/card_scheduling.dart';
+import 'package:tezo/domain/cards/content_hash.dart';
 
 import '../db/test_support.dart';
 

@@ -4,20 +4,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/decks/deck_query.dart';
-import 'package:cardflow/domain/decks/deck_summary.dart';
-import 'package:cardflow/domain/session/session_builder.dart';
-import 'package:cardflow/domain/session/session_config.dart';
-import 'package:cardflow/domain/session/session_plan.dart';
-import 'package:cardflow/domain/session/session_preset.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/components/app_dialogs.dart';
-import 'package:cardflow/ui/components/app_surfaces.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
-import 'package:cardflow/ui/decks/deck_actions.dart';
-import 'package:cardflow/ui/router/app_router.dart';
-import 'package:cardflow/ui/state/app_providers.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/decks/deck_query.dart';
+import 'package:tezo/domain/decks/deck_summary.dart';
+import 'package:tezo/domain/session/session_builder.dart';
+import 'package:tezo/domain/session/session_config.dart';
+import 'package:tezo/domain/session/session_plan.dart';
+import 'package:tezo/domain/session/session_preset.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/components/app_dialogs.dart';
+import 'package:tezo/ui/components/app_info_hint.dart';
+import 'package:tezo/ui/components/app_surfaces.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
+import 'package:tezo/ui/decks/deck_actions.dart';
+import 'package:tezo/ui/router/app_router.dart';
+import 'package:tezo/ui/state/app_providers.dart';
 
 /// Экран «Конструктор сессии» (SPEC A6.7, A7.19–A7.20, ADR-018).
 ///
@@ -525,6 +526,10 @@ class _SessionConstructorScreenState
             ),
             _Section(
               title: l10n.constructorStatesSection,
+              subtitle: l10n.constructorStatesSubtitle,
+              infoTitle: l10n.constructorStatesInfoTitle,
+              infoMessage: l10n.constructorStatesInfoMessage,
+              infoKey: 'constructor-states',
               child: Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -564,7 +569,11 @@ class _SessionConstructorScreenState
               ),
             ),
             _Section(
-              title: l10n.constructorLimitSection,
+              // ADR-080: для ленты N карточек — размер фиксированного пула,
+              // а не длина сессии; название блока это объясняет.
+              title: _mode == SessionMode.feed
+                  ? l10n.constructorLimitSectionFeed
+                  : l10n.constructorLimitSection,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
@@ -592,6 +601,11 @@ class _SessionConstructorScreenState
                   const SizedBox(height: 8),
                   DropdownButton<int>(
                     key: const ValueKey<String>('constructor-limit-value'),
+                    // RM-03: на 320 px при 150 % подпись «10 карточек в пуле»
+                    // не помещалась в строку `DropdownButton`, и её `Row`
+                    // переполнялся на 43 px. `isExpanded` даёт подписи ширину
+                    // секции и перенос вместо выхода за край.
+                    isExpanded: true,
                     value: _limitKind == SessionLimitKind.cards
                         ? _cardsLimit
                         : _minutesLimit,
@@ -604,7 +618,9 @@ class _SessionConstructorScreenState
                           value: value,
                           child: Text(
                             _limitKind == SessionLimitKind.cards
-                                ? l10n.constructorLimitCardsValue(value)
+                                ? (_mode == SessionMode.feed
+                                      ? l10n.constructorLimitPoolValue(value)
+                                      : l10n.constructorLimitCardsValue(value))
                                 : l10n.constructorLimitMinutesValue(value),
                           ),
                         ),
@@ -627,14 +643,28 @@ class _SessionConstructorScreenState
               title: l10n.constructorOrderSection,
               child: Column(
                 children: <Widget>[
-                  SwitchListTile(
-                    key: const ValueKey<String>('constructor-shuffle'),
-                    contentPadding: EdgeInsets.zero,
-                    value: _shuffle,
-                    onChanged: (bool value) => setState(() => _shuffle = value),
-                    title: Text(l10n.constructorShuffle),
-                    subtitle: Text(l10n.constructorShuffleHint),
-                  ),
+                  // ADR-080 §7.4: лента всегда перемешивает каждый цикл,
+                  // поэтому «Перемешать» для неё не показывается — иначе
+                  // интерфейс обещал бы фиксированный порядок. Вместо
+                  // переключателя — короткое объяснение семантики.
+                  if (_mode == SessionMode.feed)
+                    ListTile(
+                      key: const ValueKey<String>('constructor-feed-order'),
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.shuffle),
+                      title: Text(l10n.constructorFeedOrderTitle),
+                      subtitle: Text(l10n.constructorFeedOrderHint),
+                    )
+                  else
+                    SwitchListTile(
+                      key: const ValueKey<String>('constructor-shuffle'),
+                      contentPadding: EdgeInsets.zero,
+                      value: _shuffle,
+                      onChanged: (bool value) =>
+                          setState(() => _shuffle = value),
+                      title: Text(l10n.constructorShuffle),
+                      subtitle: Text(l10n.constructorShuffleHint),
+                    ),
                   SwitchListTile(
                     key: const ValueKey<String>('constructor-interleave'),
                     contentPadding: EdgeInsets.zero,
@@ -642,7 +672,11 @@ class _SessionConstructorScreenState
                     onChanged: (bool value) =>
                         setState(() => _interleave = value),
                     title: Text(l10n.constructorInterleave),
-                    subtitle: Text(l10n.constructorInterleaveHint),
+                    subtitle: Text(
+                      _mode == SessionMode.feed
+                          ? l10n.constructorInterleaveFeedHint
+                          : l10n.constructorInterleaveHint,
+                    ),
                   ),
                   SwitchListTile(
                     key: const ValueKey<String>('constructor-warmup'),
@@ -650,7 +684,11 @@ class _SessionConstructorScreenState
                     value: _warmup,
                     onChanged: (bool value) => setState(() => _warmup = value),
                     title: Text(l10n.constructorWarmup),
-                    subtitle: Text(l10n.constructorWarmupHint),
+                    subtitle: Text(
+                      _mode == SessionMode.feed
+                          ? l10n.constructorWarmupFeedHint
+                          : l10n.constructorWarmupHint,
+                    ),
                   ),
                 ],
               ),
@@ -690,6 +728,18 @@ class _SessionConstructorScreenState
   Widget _buildBottomBar(AppLocalizations l10n) {
     final int available = _available.length;
     final bool busy = _loading || _loadingDecks.isNotEmpty || _starting;
+    final Widget savePreset = TextButton(
+      key: const ValueKey<String>('constructor-save-preset'),
+      onPressed: busy || _selectedDecks.isEmpty
+          ? null
+          : () => unawaited(_savePreset()),
+      child: Text(l10n.constructorSavePreset),
+    );
+    final Widget start = FilledButton(
+      key: const ValueKey<String>('constructor-start'),
+      onPressed: busy || available == 0 ? null : () => unawaited(_start()),
+      child: Text(l10n.reviewStartSession),
+    );
     return DecoratedBox(
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerLowest,
@@ -724,24 +774,38 @@ class _SessionConstructorScreenState
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Row(
-                    children: <Widget>[
-                      TextButton(
-                        key: const ValueKey<String>('constructor-save-preset'),
-                        onPressed: busy || _selectedDecks.isEmpty
-                            ? null
-                            : () => unawaited(_savePreset()),
-                        child: Text(l10n.constructorSavePreset),
-                      ),
-                      const Spacer(),
-                      FilledButton(
-                        key: const ValueKey<String>('constructor-start'),
-                        onPressed: busy || available == 0
-                            ? null
-                            : () => unawaited(_start()),
-                        child: Text(l10n.reviewStartSession),
-                      ),
-                    ],
+                  LayoutBuilder(
+                    builder: (BuildContext context, BoxConstraints constraints) {
+                      // RM-03 (F-14): «Сохранить пресет» + «Начать сессию» в
+                      // одну строку помещаются не всегда — на 320 px ширины
+                      // подписи с полями кнопок шире панели уже при 100 %
+                      // (23 px), на 360 px — при 150 % (109 px), и кнопка
+                      // запуска уходила за правый край экрана.
+                      //
+                      // Порог считается по фактическим ширинам подписей в
+                      // текущем масштабе текста и по полям кнопок темы, а не по
+                      // экрану: длинная локализация перестраивает панель так же
+                      // надёжно, как узкий экран. В узкой панели действия
+                      // встают колонкой на всю ширину — обе кнопки целиком
+                      // видимы и доступны, запуск остаётся нижним (ближе к
+                      // большому пальцу).
+                      final bool fitsRow =
+                          _actionsRowMinWidth(context, l10n) <=
+                          constraints.maxWidth;
+                      if (fitsRow) {
+                        return Row(
+                          children: <Widget>[savePreset, const Spacer(), start],
+                        );
+                      }
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          savePreset,
+                          const SizedBox(height: AppSpacing.xs),
+                          start,
+                        ],
+                      );
+                    },
                   ),
                 ],
               ),
@@ -753,15 +817,63 @@ class _SessionConstructorScreenState
   }
 }
 
+/// Минимальная ширина нижней панели, при которой оба действия помещаются в
+/// одну строку (RM-03, F-14).
+///
+/// Складывает фактические ширины подписей в стиле кнопок темы (тот же
+/// `TextStyle` и `TextScaler`, что при рендере), горизонтальные поля кнопок из
+/// `filledButtonTheme`/`textButtonTheme` и минимальный зазор между действиями.
+/// Порог не зависит от размера экрана: он одинаково срабатывает на узком окне
+/// и на длинной локализации.
+double _actionsRowMinWidth(BuildContext context, AppLocalizations l10n) {
+  final ThemeData theme = Theme.of(context);
+  final TextScaler textScaler = MediaQuery.textScalerOf(context);
+  final TextStyle style = theme.textTheme.labelLarge ?? const TextStyle();
+  final double savePreset =
+      _labelWidth(l10n.constructorSavePreset, style, textScaler) +
+      _horizontalPadding(theme.textButtonTheme.style?.padding);
+  final double start =
+      _labelWidth(l10n.reviewStartSession, style, textScaler) +
+      _horizontalPadding(theme.filledButtonTheme.style?.padding);
+  return savePreset + start + AppSpacing.md;
+}
+
+/// Ширина подписи в одну строку тем же стилем и масштабом, что при рендере.
+double _labelWidth(String label, TextStyle style, TextScaler textScaler) {
+  final TextPainter painter = TextPainter(
+    text: TextSpan(text: label, style: style),
+    textDirection: TextDirection.ltr,
+    textScaler: textScaler,
+    maxLines: 1,
+  )..layout();
+  final double width = painter.width;
+  painter.dispose();
+  return width;
+}
+
+/// Горизонтальные поля кнопки из стиля темы (0 — поля не заданы).
+double _horizontalPadding(WidgetStateProperty<EdgeInsetsGeometry?>? padding) {
+  final EdgeInsetsGeometry? resolved = padding?.resolve(<WidgetState>{});
+  return resolved?.horizontal ?? 0;
+}
+
 /// Блок формы с заголовком.
 class _Section extends StatelessWidget {
   const _Section({
     required this.title,
     required this.child,
+    this.subtitle,
+    this.infoTitle,
+    this.infoMessage,
+    this.infoKey,
     this.dense = false,
   });
 
   final String title;
+  final String? subtitle;
+  final String? infoTitle;
+  final String? infoMessage;
+  final String? infoKey;
   final Widget child;
 
   /// Компактные отступы: пустая секция не занимает пол-экрана (V35).
@@ -773,6 +885,15 @@ class _Section extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: AppSpacing.md),
       child: AppSectionCard(
         title: title,
+        subtitle: subtitle,
+        trailing: infoMessage == null
+            ? null
+            : AppInfoButton(
+                title: infoTitle ?? title,
+                message: infoMessage!,
+                keyValue: infoKey ?? title,
+                tooltip: infoTitle ?? title,
+              ),
         contentPadding: dense
             ? const EdgeInsets.fromLTRB(
                 AppSpacing.lg,

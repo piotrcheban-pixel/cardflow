@@ -1,4 +1,4 @@
-import 'package:cardflow/domain/text/document_text_normalization.dart';
+import 'package:tezo/domain/text/document_text_normalization.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Красная фаза итерации 3a: единая нормализация текста документов (SPEC A8.3).

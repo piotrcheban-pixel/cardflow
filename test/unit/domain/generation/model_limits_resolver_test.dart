@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/generation_pricing.dart';
-import 'package:cardflow/domain/generation/model_capability_cache.dart';
-import 'package:cardflow/domain/generation/model_limits.dart';
-import 'package:cardflow/domain/generation/model_limits_resolver.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/provider_preset.dart';
-import 'package:cardflow/domain/generation/provider_protocol.dart';
+import 'package:tezo/domain/generation/generation_pricing.dart';
+import 'package:tezo/domain/generation/model_capability_cache.dart';
+import 'package:tezo/domain/generation/model_limits.dart';
+import 'package:tezo/domain/generation/model_limits_resolver.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/provider_preset.dart';
+import 'package:tezo/domain/generation/provider_protocol.dart';
 
 /// ADR-039 §2/§5: слияние слоёв и миграция legacy.
 void main() {

@@ -16,19 +16,19 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/cards/media_metadata.dart';
-import 'package:cardflow/domain/generation/card_image_kind.dart';
-import 'package:cardflow/domain/decks/deck_summary.dart';
-import 'package:cardflow/domain/settings/app_settings.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/cards/card_form_screen.dart';
-import 'package:cardflow/ui/decks/deck_screen.dart';
-import 'package:cardflow/ui/decks/decks_screen.dart';
-import 'package:cardflow/ui/review/feed_session_screen.dart';
-import 'package:cardflow/ui/review/practice_session_screen.dart';
-import 'package:cardflow/ui/review/review_session_screen.dart';
-import 'package:cardflow/ui/theme/app_theme.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/cards/media_metadata.dart';
+import 'package:tezo/domain/generation/card_image_kind.dart';
+import 'package:tezo/domain/decks/deck_summary.dart';
+import 'package:tezo/domain/settings/app_settings.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/cards/card_form_screen.dart';
+import 'package:tezo/ui/decks/deck_screen.dart';
+import 'package:tezo/ui/decks/decks_screen.dart';
+import 'package:tezo/ui/review/feed_session_screen.dart';
+import 'package:tezo/ui/review/practice_session_screen.dart';
+import 'package:tezo/ui/review/review_session_screen.dart';
+import 'package:tezo/ui/theme/app_theme.dart';
 
 import '../../test/helpers/decks_fakes.dart';
 import '../../test/helpers/pump_app.dart'

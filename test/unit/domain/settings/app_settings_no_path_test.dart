@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/settings/app_settings.dart';
+import 'package:tezo/domain/settings/app_settings.dart';
 
 /// Cleanup: настройка «Путь генерации» удалена. Старый JSON обязан читаться
 /// без ошибок и без скрытого переключения пути — приложение всегда работает

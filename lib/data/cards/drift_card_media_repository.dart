@@ -1,9 +1,9 @@
 import 'dart:typed_data';
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/transfer/media_store.dart';
-import 'package:cardflow/domain/cards/card_media_repository.dart';
-import 'package:cardflow/domain/cards/media_metadata.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/transfer/media_store.dart';
+import 'package:tezo/domain/cards/card_media_repository.dart';
+import 'package:tezo/domain/cards/media_metadata.dart';
 
 /// Чтение байтов медиа по строкам `media`.
 class DriftCardMediaRepository implements CardMediaRepository {

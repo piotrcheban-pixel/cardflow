@@ -2,15 +2,15 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/cards/media_metadata.dart';
-import 'package:cardflow/domain/generation/card_image_kind.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/cards/content/card_image_view.dart';
-import 'package:cardflow/ui/cards/content/cloze_text.dart';
-import 'package:cardflow/ui/cards/content/latex_text.dart';
-import 'package:cardflow/ui/cards/content/occlusion_image_view.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/cards/media_metadata.dart';
+import 'package:tezo/domain/generation/card_image_kind.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/cards/content/card_image_view.dart';
+import 'package:tezo/ui/cards/content/cloze_text.dart';
+import 'package:tezo/ui/cards/content/latex_text.dart';
+import 'package:tezo/ui/cards/content/occlusion_image_view.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
 
 /// Единый рендер карточки для классики и ленты (ADR-017).
 ///
@@ -41,6 +41,8 @@ class CardContentView extends StatelessWidget {
     this.imageMaxWidth = kCardImageMaxWidth,
     this.sideBySide = false,
     this.mediaAfterText = false,
+    this.textAlign,
+    this.onImageTap,
     super.key,
   });
 
@@ -97,6 +99,20 @@ class CardContentView extends StatelessWidget {
   /// картинка идёт под ним — иначе изображение «съедает» первый экран и текст
   /// приходится искать. В раскладке «рядом» порядок не важен.
   final bool mediaAfterText;
+
+  /// Выравнивание текста стороны.
+  ///
+  /// `null` — прежнее поведение: короткий текст по центру, длинный по левому
+  /// краю. «Классика» B+ передаёт [TextAlign.start], чтобы вопрос и ответ
+  /// держали одну левую ось; «Лента»/«Тренировка» не меняются.
+  final TextAlign? textAlign;
+
+  /// Обработчик тапа по изображению стороны.
+  ///
+  /// `null` — прежнее поведение: открыть полноэкранный просмотр. «Классика»
+  /// B+ передаёт раскрытие ответа на лицевой стороне, чтобы тап по карточке
+  /// не открывал зум вместо ответа; отдельная кнопка раскрытия остаётся.
+  final VoidCallback? onImageTap;
 
   /// Сторона вопроса (лицевая): `side` — front или неизвестная строка.
   bool get _isQuestionSide => side != card.back || side == card.front;
@@ -162,15 +178,14 @@ class CardContentView extends StatelessWidget {
     // Аудит 2.0 (P1-01): короткая карточка читается лучше по центру, длинный
     // абзац — по левому краю. Раньше всё было центрировано, и многострочный
     // ответ «плясал» по строкам разной длины.
-    final TextAlign textAlign = text.length > 160
-        ? TextAlign.start
-        : TextAlign.center;
+    final TextAlign resolvedTextAlign =
+        textAlign ?? (text.length > 160 ? TextAlign.start : TextAlign.center);
     if (text.isNotEmpty) {
       if (card.cardType == CardType.cloze && text.contains('{{')) {
         content.add(
           DefaultTextStyle.merge(
             style: style,
-            textAlign: textAlign,
+            textAlign: resolvedTextAlign,
             child: ClozeText(source: text, revealed: revealed),
           ),
         );
@@ -181,7 +196,7 @@ class CardContentView extends StatelessWidget {
         content.add(
           DefaultTextStyle.merge(
             style: style,
-            textAlign: textAlign,
+            textAlign: resolvedTextAlign,
             child: LatexText(
               source: text,
               revealed: revealed || showAllFormulas,
@@ -291,6 +306,7 @@ class CardContentView extends StatelessWidget {
       kind: metadata?.kind ?? GeneratedCardImageKind.photo,
       metadata: metadata,
       onRetry: onRetryMedia,
+      onTap: onImageTap,
       maxWidth: imageMaxWidth,
       // F08: в сетке плитка получает большую высоту (75 % бюджета), чтобы
       // изображение занимало заметную площадь, а пустых полей не было видно.

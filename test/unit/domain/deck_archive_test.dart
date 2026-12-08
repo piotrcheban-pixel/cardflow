@@ -2,8 +2,8 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/transfer/deck_archive.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/transfer/deck_archive.dart';
 
 void main() {
   final exportedAt = DateTime.utc(2026, 11, 12, 12);

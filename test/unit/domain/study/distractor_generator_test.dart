@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/study/answer_type.dart';
-import 'package:cardflow/domain/study/distractor_generator.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/study/answer_type.dart';
+import 'package:tezo/domain/study/distractor_generator.dart';
 
 /// Дистракторы из колоды (7.15).
 void main() {
@@ -181,5 +181,151 @@ void main() {
       ),
       isTrue,
     );
+  });
+
+  group('DistractorGenerator · suspended (RM-01)', () {
+    Card sample(String id, String answer, {bool suspended = false}) {
+      return Card(
+        id: id,
+        deckId: 'deck-1',
+        front: 'Вопрос $id?',
+        back: answer,
+        cardType: CardType.basic,
+        state: CardState.newCard,
+        suspended: suspended,
+        createdAt: DateTime.utc(2026, 12, 6),
+        updatedAt: DateTime.utc(2026, 12, 6),
+      );
+    }
+
+    test('17. suspended-карточка не становится дистрактором', () {
+      // Единственные кандидаты — приостановленные: вопрос строить нельзя.
+      final Card target = sample('target', 'Органоид');
+      final List<Card> cards = <Card>[
+        target,
+        sample('s1', 'Рибосома', suspended: true),
+        sample('s2', 'Хлоропласт', suspended: true),
+        sample('s3', 'Митохондрия', suspended: true),
+      ];
+
+      expect(
+        generator.buildQuestion(target, cards),
+        isNull,
+        reason: 'suspended-карточка не становится вариантом ответа',
+      );
+    });
+
+    test('18. все дистракторы относятся к допустимым карточкам', () {
+      // Ближайший по длине кандидат — приостановленная «Гольджи».
+      final Card target = sample('target', 'Органоид');
+      final List<Card> cards = <Card>[
+        target,
+        sample('a1', 'Рибосома'),
+        sample('a2', 'Хлоропласт'),
+        sample('a3', 'Митохондрия'),
+        sample('s1', 'Гольджи', suspended: true),
+        sample('s2', 'Ядро', suspended: true),
+      ];
+
+      final DistractorSet set = generator.buildQuestion(target, cards)!;
+      const Set<String> eligibleAnswers = <String>{
+        'Органоид',
+        'Рибосома',
+        'Хлоропласт',
+        'Митохондрия',
+      };
+
+      expect(
+        set.options.every(eligibleAnswers.contains),
+        isTrue,
+        reason: 'вариант из suspended-карточки раскрывает скрытый контент',
+      );
+      expect(set.options, isNot(contains('Гольджи')));
+      expect(set.options, isNot(contains('Ядро')));
+    });
+
+    test('19. дубликат текста suspended не обходит eligibility', () {
+      // Приостановленная карточка идёт первой и «занимает» текст дистрактора.
+      final Card target = sample('target', 'Органоид');
+      final List<Card> cards = <Card>[
+        target,
+        sample('s1', 'РИБОСОМА', suspended: true),
+        sample('a1', 'Рибосома'),
+        sample('a2', 'Хлоропласт'),
+        sample('a3', 'Митохондрия'),
+      ];
+
+      final DistractorSet set = generator.buildQuestion(target, cards)!;
+
+      expect(
+        set.options,
+        isNot(contains('РИБОСОМА')),
+        reason: 'регистр не делает suspended-текст допустимым вариантом',
+      );
+      expect(set.options, contains('Рибосома'));
+    });
+
+    test('20. недостаток допустимых дистракторов — карточка пропускается', () {
+      final Card target = sample('target', 'Органоид');
+      final List<Card> cards = <Card>[
+        target,
+        sample('a1', 'Рибосома'),
+        sample('a2', 'Хлоропласт'),
+        sample('s1', 'Митохондрия', suspended: true),
+      ];
+
+      expect(
+        generator.buildQuestion(target, cards),
+        isNull,
+        reason: 'suspended не добирает третий вариант',
+      );
+    });
+
+    test('21. suspended не используется как fallback к ИИ-дистракторам', () {
+      final Card target = sample('target', 'Органоид');
+      final List<Card> cards = <Card>[
+        target,
+        sample('s1', 'Рибосома', suspended: true),
+        sample('s2', 'Хлоропласт', suspended: true),
+        sample('s3', 'Митохондрия', suspended: true),
+      ];
+
+      expect(
+        generator.buildQuestion(
+          target,
+          cards,
+          aiDistractors: const <String>['арка', 'балка'],
+        ),
+        isNull,
+        reason: 'ИИ-резерв не легализует suspended-контент, не хватает двух',
+      );
+
+      // ИИ-дистракторы сами по себе остаются рабочим резервом (L87).
+      final DistractorSet aiSet = generator.buildQuestion(
+        target,
+        <Card>[target],
+        aiDistractors: const <String>['арка', 'балка', 'рама'],
+      )!;
+      expect(aiSet.options, hasLength(4));
+    });
+
+    test('22. target и варианты не образуют ложную пару по тексту', () {
+      final Card target = sample('target', 'Ферма');
+      final List<Card> cards = <Card>[
+        target,
+        sample('a1', 'Мост'),
+        sample('a2', 'Балка'),
+        sample('a3', 'Рама'),
+        sample('s1', 'ФЕРМА', suspended: true),
+      ];
+
+      final DistractorSet set = generator.buildQuestion(target, cards)!;
+      final List<String> normalizedCorrect = set.options
+          .where((String option) => option.toLowerCase() == 'ферма')
+          .toList(growable: false);
+
+      expect(normalizedCorrect, hasLength(1));
+      expect(set.options.toSet(), hasLength(4));
+    });
   });
 }

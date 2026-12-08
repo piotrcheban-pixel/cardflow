@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/cards/card.dart';
+import 'package:tezo/domain/cards/card.dart';
 
 void main() {
   final created = DateTime.utc(2026, 11, 12, 10);

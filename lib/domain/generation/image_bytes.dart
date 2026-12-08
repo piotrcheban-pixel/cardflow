@@ -8,7 +8,7 @@
 /// Домен не зависит от Flutter.
 library;
 
-import 'package:cardflow/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
 
 /// Формат изображения, определённый по сигнатуре.
 enum ImageFormat {

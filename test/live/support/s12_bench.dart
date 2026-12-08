@@ -9,9 +9,9 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generation_report.dart';
-import 'package:cardflow/domain/generation/metrics_collector.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generation_report.dart';
+import 'package:tezo/domain/generation/metrics_collector.dart';
 
 /// Статус ячейки матрицы.
 enum BenchCellStatus {

@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/generation_diagnostics.dart';
-import 'package:cardflow/api/http/log_redaction.dart';
-import 'package:cardflow/domain/generation/acceptance/round_result.dart';
-import 'package:cardflow/domain/generation/card_reason_code.dart';
-import 'package:cardflow/domain/generation/token_accounting.dart';
+import 'package:tezo/api/generation/generation_diagnostics.dart';
+import 'package:tezo/api/http/log_redaction.dart';
+import 'package:tezo/domain/generation/acceptance/round_result.dart';
+import 'package:tezo/domain/generation/card_reason_code.dart';
+import 'package:tezo/domain/generation/token_accounting.dart';
 
 GenerationRoundResult _roundResult({
   int criticRequests = 1,

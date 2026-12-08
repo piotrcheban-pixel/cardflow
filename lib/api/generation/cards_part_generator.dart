@@ -9,14 +9,14 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:cardflow/api/generation/payload_card_caller.dart';
-import 'package:cardflow/domain/generation/document_image.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_request.dart';
-import 'package:cardflow/domain/generation/generation_result.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/shortfall_reason.dart';
+import 'package:tezo/api/generation/payload_card_caller.dart';
+import 'package:tezo/domain/generation/document_image.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_request.dart';
+import 'package:tezo/domain/generation/generation_result.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/shortfall_reason.dart';
 
 /// Запас вывода поверх оценки «карточка × N» (служебные поля ответа).
 const int kRoundOutputReserveTokens = 2048;
@@ -42,6 +42,8 @@ class CardsPartResult {
     required this.shortfall,
     required this.usage,
     required this.calls,
+    this.truncated = false,
+    this.salvagedCards = 0,
   });
 
   /// Сырые карточки ответа (после схемы).
@@ -55,6 +57,12 @@ class CardsPartResult {
 
   /// Сколько HTTP-вызовов сделано (включая повтор после обрыва).
   final int calls;
+
+  /// Ответ был оборван по лимиту вывода (карточки частично спасены).
+  final bool truncated;
+
+  /// Сколько карточек спасено из оборванного ответа.
+  final int salvagedCards;
 }
 
 /// Выполняет один запрос части квоты; обрыв по лимиту — повтор с большим
@@ -129,6 +137,8 @@ class CardsPartGenerator {
           shortfall: shortfall,
           usage: result.usage,
           calls: calls,
+          truncated: result.truncated,
+          salvagedCards: result.salvagedCards,
         );
       } on GenerationException catch (error) {
         final bool retryable =

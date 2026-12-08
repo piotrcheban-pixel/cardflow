@@ -15,7 +15,7 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 
-import 'package:cardflow/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
 
 /// SHA-256 содержимого изображения (дедупликация частей запроса и каталога).
 ///

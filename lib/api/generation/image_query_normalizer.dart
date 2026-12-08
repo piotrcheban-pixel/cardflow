@@ -10,7 +10,7 @@
 /// `null` — он тоже проходит через этот нормализатор (тип выводится из текста).
 library;
 
-import 'package:cardflow/domain/generation/card_image_kind.dart';
+import 'package:tezo/domain/generation/card_image_kind.dart';
 
 /// Нормализованная спецификация картинки карточки.
 class NormalizedImageSpec {

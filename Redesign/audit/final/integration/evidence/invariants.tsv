@@ -1,0 +1,11 @@
+id	area	viewport	scale	status	details
+I1	C_feed	390x844	1.00	ok	recordReview calls=0
+I2	B_classic	390x844	1.00	ok	ratings=1
+I3	D_practice	390x844	1.00	ok	fsrs=0 practice=2
+I4	B_classic	390x844	1.00	ok	dialog=true ratingKept=true
+I5	H_completion	390x844	1.00	ok	constructor=true deck=false
+I6	B_classic	390x844	1.00	ok	empty=true noRating=true
+I7	C_feed	390x844	1.00	ok	feed=true dialog=true back=true
+I8	H_completion	390x844	1.00	ok	completion=true ratingStrip=false
+I9	B_classic	390x844	1.00	ok	timeUp=true rating=false
+I10	A_deck	390x844	1.00	ok	sheet=1 sessions=1

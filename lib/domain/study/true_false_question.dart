@@ -3,12 +3,16 @@
 /// Показывается front карточки и утверждение: либо правильный ответ, либо
 /// дистрактор (50/50, воспроизводимо по seed). Игрок отвечает «верно» или
 /// «неверно»; FSRS пишется только для due-карточек (ADR-032).
+///
+/// Приостановленная карточка (`suspended`) не даёт ни вопроса, ни
+/// альтернативного утверждения (RM-01): скрытый ответ не показывается даже
+/// когда он последний в колоде.
 library;
 
 import 'dart:math' as math;
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/study/answer_type.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/study/answer_type.dart';
 
 /// Один вопрос «Верно/Неверно».
 class TrueFalseQuestion {
@@ -30,11 +34,15 @@ class TrueFalseQuestion {
 }
 
 /// Строит вопрос для карточки; `null` — нет альтернативного ответа.
+///
+/// Для приостановленной карточки вопроса нет, её ответ не становится
+/// утверждением (RM-01).
 TrueFalseQuestion? buildTrueFalseQuestion({
   required Card card,
   required List<Card> deck,
   int seed = 0,
 }) {
+  if (card.suspended) return null;
   final String answer = card.back.trim();
   if (answer.isEmpty) return null;
   final String alternative = _alternativeAnswer(card, deck, seed: seed);
@@ -50,6 +58,7 @@ TrueFalseQuestion? buildTrueFalseQuestion({
 
 /// Может ли для карточки быть построен вопрос (есть другой ответ в колоде).
 bool hasTrueFalseAlternative(Card card, List<Card> deck) {
+  if (card.suspended) return false;
   if (card.back.trim().isEmpty) return false;
   return _alternativeAnswer(card, deck, seed: 0).isNotEmpty;
 }
@@ -59,6 +68,8 @@ String _alternativeAnswer(Card card, List<Card> deck, {required int seed}) {
   final List<String> candidates = <String>[];
   for (final Card other in deck) {
     if (other.id == card.id) continue;
+    // RM-01: suspended-ответ не становится альтернативным утверждением.
+    if (other.suspended) continue;
     final String answer = other.back.trim();
     if (answer.isEmpty) continue;
     if (answer == correct) continue;
@@ -77,6 +88,8 @@ String _alternativeAnswer(Card card, List<Card> deck, {required int seed}) {
 }
 
 /// Строит вопросы для колоды (карточки с доступным дистрактором).
+///
+/// Приостановленные карточки не дают вопросов (RM-01).
 List<TrueFalseQuestion> buildTrueFalseQuestions({
   required List<Card> cards,
   int seed = 0,

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/deck_name.dart';
+import 'package:tezo/domain/generation/deck_name.dart';
 
 /// Имя колоды по умолчанию из темы пожелания (fix-gen, Д1).
 void main() {

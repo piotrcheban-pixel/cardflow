@@ -6,9 +6,9 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/storage_failure.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/storage_failure.dart';
+import 'package:tezo/l10n/app_localizations.dart';
 
 /// Сообщение для кода ошибки генерации.
 ///
@@ -65,6 +65,8 @@ String generationErrorCodeMessage(
     GenerationErrorCode.scanScopeUnsupported =>
       l10n.generationErrorScanScopeUnsupported,
     GenerationErrorCode.wishesAmbiguous => l10n.generationErrorWishesAmbiguous,
+    GenerationErrorCode.extractionNotFound =>
+      l10n.generationErrorExtractionNotFound,
   };
 }
 

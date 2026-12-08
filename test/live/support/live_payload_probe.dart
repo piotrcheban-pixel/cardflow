@@ -9,8 +9,8 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 
-import 'package:cardflow/api/http/generation_http_client.dart';
-import 'package:cardflow/api/providers/generation_provider_adapter.dart';
+import 'package:tezo/api/http/generation_http_client.dart';
+import 'package:tezo/api/providers/generation_provider_adapter.dart';
 
 /// Форма одного HTTP-запроса: размер и маркеры контекста.
 class LiveRequestShape {

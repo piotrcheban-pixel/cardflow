@@ -1,0 +1,9 @@
+R30 ADD-IMAGE message
+  replaced="Картинка заменена" found=1
+  added-found=0
+R30 ADD-IMAGE message
+  replaced="Картинка заменена" found=1
+  added-found=0
+R30 ADD-IMAGE message
+  replaced="Картинка заменена" found=1
+  added-found=0

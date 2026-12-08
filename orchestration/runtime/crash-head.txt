@@ -1,0 +1,79 @@
+--------- beginning of crash
+12-08 01:00:34.118  6367  6367 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0 in tid 6367 (xample.cardflow), pid 6367 (xample.cardflow)
+12-08 01:00:35.255  6417  6417 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-08 01:00:35.255  6417  6417 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:17/CE2A.260420.051.A2/16418371:user/release-keys'
+12-08 01:00:35.255  6417  6417 F DEBUG   : Kernel Release: '6.12.81-android16-6-g4f69fc7b210c-ab16167562'
+12-08 01:00:35.255  6417  6417 F DEBUG   : Revision: '0'
+12-08 01:00:35.255  6417  6417 F DEBUG   : ABI: 'x86_64'
+12-08 01:00:35.255  6417  6417 F DEBUG   : Timestamp: 2026-12-08 01:00:34.332320200+0300
+12-08 01:00:35.255  6417  6417 F DEBUG   : Process uptime: 2s
+12-08 01:00:35.255  6417  6417 F DEBUG   : Executable: /system/bin/app_process64
+12-08 01:00:35.255  6417  6417 F DEBUG   : Cmdline: ru.example.cardflow
+12-08 01:00:35.255  6417  6417 F DEBUG   : pid: 6367, ppid: 493, tid: 6367, name: xample.cardflow  >>> ru.example.cardflow <<<
+12-08 01:00:35.255  6417  6417 F DEBUG   : uid: 10235
+12-08 01:00:35.255  6417  6417 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0000000000000000 (read)
+12-08 01:00:35.255  6417  6417 F DEBUG   : Cause: null pointer dereference
+12-08 01:00:35.255  6417  6417 F DEBUG   : Abort message: 'JNI is not initialized. Are you trying to invoke a Java API from Dart code too early, before 'main()' (such as during Dart plugin class registration)?'
+12-08 01:00:35.255  6417  6417 F DEBUG   :     rax 0000702541336f88  rbx 000070276c850068  rcx 3f4c607520e7f6fa  rdx 0000000000000004
+12-08 01:00:35.255  6417  6417 F DEBUG   :     r8  0000000000000000  r9  7fffffffffffffff  r10 00000000000000af  r11 0000000000000213
+12-08 01:00:35.255  6417  6417 F DEBUG   :     r12 0000702300008081  r13 00007025471483d8  r14 000070268c835220  r15 0000702541336860
+12-08 01:00:35.255  6417  6417 F DEBUG   :     rdi 0000000000000000  rsi 0000000000000000
+12-08 01:00:35.255  6417  6417 F DEBUG   :     rbp 00007ffd6b64b4b0  rsp 00007ffd6b64b490  rip 000070254131e2c6  err 0000000000000004
+12-08 01:00:35.255  6417  6417 F DEBUG   : 54 total frames
+12-08 01:00:35.255  6417  6417 F DEBUG   : backtrace:
+12-08 01:00:35.255  6417  6417 F DEBUG   :       #00 pc 000000000000b2c6  /data/app/~~FBDaSkUJt-PvqKnqquL-pw==/ru.example.cardflow-d35e4IH1fd-A-CUvGuHyOg==/base.apk!libdartjni.so (offset 0x5228000) (FindClassUnchecked+86) (BuildId: dc6b51010edf313d73ccb961290d4b65ea21ce74)
+12-08 01:00:35.255  6417  6417 F DEBUG   :       #01 pc 000000000000b37f  /data/app/~~FBDaSkUJt-PvqKnqquL-pw==/ru.example.cardflow-d35e4IH1fd-A-CUvGuHyOg==/base.apk!libdartjni.so (offset 0x5228000) (FindClass+15) (BuildId: dc6b51010edf313d73ccb961290d4b65ea21ce74)
+12-08 01:00:35.255  6417  6417 F DEBUG   :       #02 pc 0000000000b374a0  /data/app/~~FBDaSkUJt-PvqKnqquL-pw==/ru.example.cardflow-d35e4IH1fd-A-CUvGuHyOg==/base.apk (offset 0x4274000) (BuildId: dca12d8f1b279892ad1bc3a55d1a1f6e)
+12-08 01:00:35.255  6417  6417 F DEBUG   :       #03 pc 0000000000b37443  /data/app/~~FBDaSkUJt-PvqKnqquL-pw==/ru.example.cardflow-d35e4IH1fd-A-CUvGuHyOg==/base.apk (offset 0x4274000) (BuildId: dca12d8f1b279892ad1bc3a55d1a1f6e)
+12-08 01:00:35.255  6417  6417 F DEBUG   :       #04 pc 0000000000b37356  /data/app/~~FBDaSkUJt-PvqKnqquL-pw==/ru.example.cardflow-d35e4IH1fd-A-CUvGuHyOg==/base.apk (offset 0x4274000) (BuildId: dca12d8f1b279892ad1bc3a55d1a1f6e)
+12-08 01:00:35.255  6417  6417 F DEBUG   :       #05 pc 0000000000b372f3  /data/app/~~FBDaSkUJt-PvqKnqquL-pw==/ru.example.cardflow-d35e4IH1fd-A-CUvGuHyOg==/base.apk (offset 0x4274000) (BuildId: dca12d8f1b279892ad1bc3a55d1a1f6e)
+12-08 01:00:35.255  6417  6417 F DEBUG   :       #06 pc 0000000000b24d0f  /data/app/~~FBDaSkUJt-PvqKnqquL-pw==/ru.example.cardflow-d35e4IH1fd-A-CUvGuHyOg==/base.apk (offset 0x4274000) (BuildId: dca12d8f1b279892ad1bc3a55d1a1f6e)
+12-08 01:00:35.255  6417  6417 F DEBUG   :       #07 pc 0000000000b371ca  /data/app/~~FBDaSkUJt-PvqKnqquL-pw==/ru.example.cardflow-d35e4IH1fd-A-CUvGuHyOg==/base.apk (offset 0x4274000) (BuildId: dca12d8f1b279892ad1bc3a55d1a1f6e)
+12-08 01:00:35.255  6417  6417 F DEBUG   :       #08 pc 0000000000b38575  /data/app/~~FBDaSkUJt-PvqKnqquL-pw==/ru.example.cardflow-d35e4IH1fd-A-CUvGuHyOg==/base.apk (offset 0x4274000) (BuildId: dca12d8f1b279892ad1bc3a55d1a1f6e)
+12-08 01:00:35.255  6417  6417 F DEBUG   :       #09 pc 0000000000f8fac2  /data/app/~~FBDaSkUJt-PvqKnqquL-pw==/ru.example.cardflow-d35e4IH1fd-A-CUvGuHyOg==/base.apk (offset 0x4274000) (BuildId: dca12d8f1b279892ad1bc3a55d1a1f6e)
+12-08 01:00:35.255  6417  6417 F DEBUG   :       #10 pc 0000000000b38095  /data/app/~~FBDaSkUJt-PvqKnqquL-pw==/ru.example.cardflow-d35e4IH1fd-A-CUvGuHyOg==/base.apk (offset 0x4274000) (BuildId: dca12d8f1b279892ad1bc3a55d1a1f6e)
+12-08 01:00:35.255  6417  6417 F DEBUG   :       #11 pc 0000000000b37afe  /data/app/~~FBDaSkUJt-PvqKnqquL-pw==/ru.example.cardflow-d35e4IH1fd-A-CUvGuHyOg==/base.apk (offset 0x4274000) (BuildId: dca12d8f1b279892ad1bc3a55d1a1f6e)
+12-08 01:00:35.255  6417  6417 F DEBUG   :       #12 pc 0000000000f8f9d0  /data/app/~~FBDaSkUJt-PvqKnqquL-pw==/ru.example.cardflow-d35e4IH1fd-A-CUvGuHyOg==/base.apk (offset 0x4274000) (BuildId: dca12d8f1b279892ad1bc3a55d1a1f6e)
+12-08 01:00:35.255  6417  6417 F DEBUG   :       #13 pc 0000000000ed0b57  /data/app/~~FBDaSkUJt-PvqKnqquL-pw==/ru.example.cardflow-d35e4IH1fd-A-CUvGuHyOg==/base.apk (offset 0x4274000) (BuildId: dca12d8f1b279892ad1bc3a55d1a1f6e)
+12-08 01:00:35.255  6417  6417 F DEBUG   :       #14 pc 0000000000a36287  /data/app/~~FBDaSkUJt-PvqKnqquL-pw==/ru.example.cardflow-d35e4IH1fd-A-CUvGuHyOg==/base.apk (offset 0x4274000) (BuildId: dca12d8f1b279892ad1bc3a55d1a1f6e)
+12-08 01:00:35.255  6417  6417 F DEBUG   :       #15 pc 0000000000f28969  /data/app/~~FBDaSkUJt-PvqKnqquL-pw==/ru.example.cardflow-d35e4IH1fd-A-CUvGuHyOg==/base.apk (offset 0x4274000) (BuildId: dca12d8f1b279892ad1bc3a55d1a1f6e)
+12-08 01:00:35.255  6417  6417 F DEBUG   :       #16 pc 0000000000f3843a  /data/app/~~FBDaSkUJt-PvqKnqquL-pw==/ru.example.cardflow-d35e4IH1fd-A-CUvGuHyOg==/base.apk (offset 0x4274000) (BuildId: dca12d8f1b279892ad1bc3a55d1a1f6e)
+12-08 01:00:35.255  6417  6417 F DEBUG   :       #17 pc 0000000000f8df45  /data/app/~~FBDaSkUJt-PvqKnqquL-pw==/ru.example.cardflow-d35e4IH1fd-A-CUvGuHyOg==/base.apk (offset 0x4274000) (BuildId: dca12d8f1b279892ad1bc3a55d1a1f6e)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #18 pc 000000000064ce3b  /data/app/~~FBDaSkUJt-PvqKnqquL-pw==/ru.example.cardflow-d35e4IH1fd-A-CUvGuHyOg==/base.apk (offset 0x4274000) (BuildId: dca12d8f1b279892ad1bc3a55d1a1f6e)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #19 pc 0000000000f8df45  /data/app/~~FBDaSkUJt-PvqKnqquL-pw==/ru.example.cardflow-d35e4IH1fd-A-CUvGuHyOg==/base.apk (offset 0x4274000) (BuildId: dca12d8f1b279892ad1bc3a55d1a1f6e)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #20 pc 00000000005e1047  /data/app/~~FBDaSkUJt-PvqKnqquL-pw==/ru.example.cardflow-d35e4IH1fd-A-CUvGuHyOg==/base.apk (offset 0x4274000) (BuildId: dca12d8f1b279892ad1bc3a55d1a1f6e)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #21 pc 0000000000f8e702  /data/app/~~FBDaSkUJt-PvqKnqquL-pw==/ru.example.cardflow-d35e4IH1fd-A-CUvGuHyOg==/base.apk (offset 0x4274000) (BuildId: dca12d8f1b279892ad1bc3a55d1a1f6e)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #22 pc 0000000000f8ca4c  /data/app/~~FBDaSkUJt-PvqKnqquL-pw==/ru.example.cardflow-d35e4IH1fd-A-CUvGuHyOg==/base.apk (offset 0x4274000) (BuildId: dca12d8f1b279892ad1bc3a55d1a1f6e)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #23 pc 0000000000fa202b  /data/app/~~FBDaSkUJt-PvqKnqquL-pw==/ru.example.cardflow-d35e4IH1fd-A-CUvGuHyOg==/base.apk (offset 0x4274000) (BuildId: dca12d8f1b279892ad1bc3a55d1a1f6e)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #24 pc 0000000000a9b760  /data/app/~~FBDaSkUJt-PvqKnqquL-pw==/ru.example.cardflow-d35e4IH1fd-A-CUvGuHyOg==/base.apk!libflutter.so (offset 0x5248000) (BuildId: fe9fabe9dfbabfe3052603d3b85472e52c72de1f)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #25 pc 0000000000aa7dc9  /data/app/~~FBDaSkUJt-PvqKnqquL-pw==/ru.example.cardflow-d35e4IH1fd-A-CUvGuHyOg==/base.apk!libflutter.so (offset 0x5248000) (BuildId: fe9fabe9dfbabfe3052603d3b85472e52c72de1f)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #26 pc 0000000000aace07  /data/app/~~FBDaSkUJt-PvqKnqquL-pw==/ru.example.cardflow-d35e4IH1fd-A-CUvGuHyOg==/base.apk!libflutter.so (offset 0x5248000) (BuildId: fe9fabe9dfbabfe3052603d3b85472e52c72de1f)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #27 pc 00000000009d21f4  /data/app/~~FBDaSkUJt-PvqKnqquL-pw==/ru.example.cardflow-d35e4IH1fd-A-CUvGuHyOg==/base.apk!libflutter.so (offset 0x5248000) (BuildId: fe9fabe9dfbabfe3052603d3b85472e52c72de1f)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #28 pc 0000000000a44ed2  /data/app/~~FBDaSkUJt-PvqKnqquL-pw==/ru.example.cardflow-d35e4IH1fd-A-CUvGuHyOg==/base.apk!libflutter.so (offset 0x5248000) (BuildId: fe9fabe9dfbabfe3052603d3b85472e52c72de1f)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #29 pc 0000000000555125  /data/app/~~FBDaSkUJt-PvqKnqquL-pw==/ru.example.cardflow-d35e4IH1fd-A-CUvGuHyOg==/base.apk!libflutter.so (offset 0x5248000) (BuildId: fe9fabe9dfbabfe3052603d3b85472e52c72de1f)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #30 pc 0000000000559b05  /data/app/~~FBDaSkUJt-PvqKnqquL-pw==/ru.example.cardflow-d35e4IH1fd-A-CUvGuHyOg==/base.apk!libflutter.so (offset 0x5248000) (BuildId: fe9fabe9dfbabfe3052603d3b85472e52c72de1f)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #31 pc 0000000000017b49  /system/lib64/libutils.so (android::Looper::pollOnce(int, int*, int*, void**)+1321) (BuildId: b7a1c04525d0c043cfcd4ee3f13e4762)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #32 pc 0000000000207056  /system/lib64/libandroid_runtime.so (android::android_os_MessageQueue_nativePollOnce(_JNIEnv*, _jobject*, long, int) (.__uniq.190462215528616872930035678816392364378)+38) (BuildId: e2564b9361f25203d4d8bb218bfef57e)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #33 pc 0000000000822b13  /system/framework/x86_64/boot-framework.oat (art_jni_trampoline+131) (BuildId: 352c2c5738847a4a02974ce476488c8b226cafc1)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #34 pc 0000000000511d4e  /system/framework/x86_64/boot-framework.oat (android.os.MessageQueue.nextLegacy+222) (BuildId: 352c2c5738847a4a02974ce476488c8b226cafc1)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #35 pc 0000000000517c1f  /system/framework/x86_64/boot-framework.oat (android.os.MessageQueue.next+63) (BuildId: 352c2c5738847a4a02974ce476488c8b226cafc1)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #36 pc 0000000000508d4c  /system/framework/x86_64/boot-framework.oat (android.os.Looper.loopOnce+140) (BuildId: 352c2c5738847a4a02974ce476488c8b226cafc1)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #37 pc 0000000000508c0b  /system/framework/x86_64/boot-framework.oat (android.os.Looper.loop+235) (BuildId: 352c2c5738847a4a02974ce476488c8b226cafc1)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #38 pc 000000000025370a  /system/framework/x86_64/boot-framework.oat (android.app.ActivityThread.main+1658) (BuildId: 352c2c5738847a4a02974ce476488c8b226cafc1)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #39 pc 00000000002125d6  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: ee39087e94b33f52a6702ae4ffb86dc0)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #40 pc 0000000000476428  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+264) (BuildId: ee39087e94b33f52a6702ae4ffb86dc0)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #41 pc 00000000008e001f  /apex/com.android.art/lib64/libart.so (_jobject* art::InvokeMethod<(art::PointerSize)8>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jobject*, _jobject*, unsigned long)+2127) (BuildId: ee39087e94b33f52a6702ae4ffb86dc0)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #42 pc 000000000082333a  /apex/com.android.art/lib64/libart.so (art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*) (.__uniq.165753521025965369065708152063621506277)+42) (BuildId: ee39087e94b33f52a6702ae4ffb86dc0)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #43 pc 00000000002e7d8f  /system/framework/x86_64/boot.oat (art_jni_trampoline+127) (BuildId: 3ba480fd597c9a51b9b0c7358b9c0213250a62fe)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #44 pc 00000000007d9925  /system/framework/x86_64/boot-framework.oat (com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run+117) (BuildId: 352c2c5738847a4a02974ce476488c8b226cafc1)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #45 pc 00000000007dfda4  /system/framework/x86_64/boot-framework.oat (com.android.internal.os.ZygoteInit.main+2660) (BuildId: 352c2c5738847a4a02974ce476488c8b226cafc1)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #46 pc 00000000002125d6  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: ee39087e94b33f52a6702ae4ffb86dc0)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #47 pc 0000000000476428  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+264) (BuildId: ee39087e94b33f52a6702ae4ffb86dc0)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #48 pc 00000000008e0b46  /apex/com.android.art/lib64/libart.so (art::JValue art::InvokeWithVarArgs<_jmethodID*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, __va_list_tag*)+518) (BuildId: ee39087e94b33f52a6702ae4ffb86dc0)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #49 pc 0000000000759e2a  /apex/com.android.art/lib64/libart.so (art::JNI<true>::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, __va_list_tag*)+602) (BuildId: ee39087e94b33f52a6702ae4ffb86dc0)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #50 pc 000000000011271e  /system/lib64/libandroid_runtime.so (_JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...)+126) (BuildId: e2564b9361f25203d4d8bb218bfef57e)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #51 pc 00000000001b6b74  /system/lib64/libandroid_runtime.so (android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool)+964) (BuildId: e2564b9361f25203d4d8bb218bfef57e)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #52 pc 0000000000004728  /system/bin/app_process64 (main+1672) (BuildId: c6a0c390f4368e9631b91bced410e104)
+12-08 01:00:35.256  6417  6417 F DEBUG   :       #53 pc 00000000000cbca7  /apex/com.android.runtime/lib64/bionic/libc.so (__libc_init+103) (BuildId: aa76614279c09bc4bbbbbec6ba4a811e)
+12-08 01:00:35.256  6417  6417 F DEBUG   : Note: To display stack pointer information, use the pbtombstone tool:
+12-08 01:00:35.256  6417  6417 F DEBUG   :         pbtombstone --display-sp tombstone_XX.pb

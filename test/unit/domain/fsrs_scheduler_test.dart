@@ -1,4 +1,4 @@
-import 'package:cardflow/domain/scheduling/scheduler.dart';
+import 'package:tezo/domain/scheduling/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

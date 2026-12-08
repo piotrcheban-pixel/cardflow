@@ -1,7 +1,7 @@
-import 'package:cardflow/domain/session/leech_repository.dart';
-import 'package:cardflow/domain/session/session_config.dart';
-import 'package:cardflow/domain/session/session_preset.dart';
-import 'package:cardflow/domain/session/session_preset_repository.dart';
+import 'package:tezo/domain/session/leech_repository.dart';
+import 'package:tezo/domain/session/session_config.dart';
+import 'package:tezo/domain/session/session_preset.dart';
+import 'package:tezo/domain/session/session_preset_repository.dart';
 
 /// Фейковые реализации портов конструктора сессии (TEST A6.7, ADR-018).
 

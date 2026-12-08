@@ -1,19 +1,19 @@
 import 'dart:isolate';
 import 'dart:typed_data';
 
-import 'package:cardflow/api/parsers/document_parser.dart';
-import 'package:cardflow/api/parsers/docx_parser.dart';
-import 'package:cardflow/api/parsers/odt_parser.dart';
-import 'package:cardflow/api/parsers/parser_diagnostics.dart';
-import 'package:cardflow/api/parsers/pdf_parser.dart';
-import 'package:cardflow/api/parsers/pdf_scan_pages.dart';
-import 'package:cardflow/api/parsers/pptx_parser.dart';
-import 'package:cardflow/api/parsers/rtf_parser.dart';
-import 'package:cardflow/api/parsers/txt_parser.dart';
-import 'package:cardflow/api/parsers/xlsx_parser.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
-import 'package:cardflow/domain/text/parser_exception.dart';
+import 'package:tezo/api/parsers/document_parser.dart';
+import 'package:tezo/api/parsers/docx_parser.dart';
+import 'package:tezo/api/parsers/odt_parser.dart';
+import 'package:tezo/api/parsers/parser_diagnostics.dart';
+import 'package:tezo/api/parsers/pdf_parser.dart';
+import 'package:tezo/api/parsers/pdf_scan_pages.dart';
+import 'package:tezo/api/parsers/pptx_parser.dart';
+import 'package:tezo/api/parsers/rtf_parser.dart';
+import 'package:tezo/api/parsers/txt_parser.dart';
+import 'package:tezo/api/parsers/xlsx_parser.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
+import 'package:tezo/domain/text/parser_exception.dart';
 
 /// Функция запуска парсинга в отдельном изоляте.
 ///

@@ -10,9 +10,9 @@ library;
 
 import 'dart:convert';
 
-import 'package:cardflow/domain/generation/card_reason_code.dart';
-import 'package:cardflow/domain/generation/coverage/coverage_element.dart';
-import 'package:cardflow/domain/generation/coverage/coverage_state.dart';
+import 'package:tezo/domain/generation/card_reason_code.dart';
+import 'package:tezo/domain/generation/coverage/coverage_element.dart';
+import 'package:tezo/domain/generation/coverage/coverage_state.dart';
 
 /// Версия формата JSON состояния покрытия.
 const int coverageStateJsonVersion = 1;

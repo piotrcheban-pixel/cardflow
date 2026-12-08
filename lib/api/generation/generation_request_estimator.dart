@@ -14,11 +14,11 @@ library;
 
 import 'dart:convert';
 
-import 'package:cardflow/api/generation/card_json_schema.dart';
-import 'package:cardflow/api/prompts/system_prompt.dart';
-import 'package:cardflow/domain/generation/content_token_estimator.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/generation/token_accounting.dart';
+import 'package:tezo/api/generation/card_json_schema.dart';
+import 'package:tezo/api/prompts/system_prompt.dart';
+import 'package:tezo/domain/generation/content_token_estimator.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/token_accounting.dart';
 
 /// Оценка одного собранного запроса: компоненты, итог и резерв вывода.
 class GenerationRequestEstimate {

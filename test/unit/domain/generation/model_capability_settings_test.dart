@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/model_capability_cache.dart';
-import 'package:cardflow/domain/generation/model_limits.dart';
-import 'package:cardflow/domain/generation/model_limits_resolver.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/provider_preset.dart';
-import 'package:cardflow/domain/generation/provider_protocol.dart';
+import 'package:tezo/domain/generation/model_capability_cache.dart';
+import 'package:tezo/domain/generation/model_limits.dart';
+import 'package:tezo/domain/generation/model_limits_resolver.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/provider_preset.dart';
+import 'package:tezo/domain/generation/provider_protocol.dart';
 
 /// 7.18.1 §2.4: ручные характеристики модели — источник `userConfigured`,
 /// приоритет над API/каталогом, дата проверки и сброс к автоматическим.

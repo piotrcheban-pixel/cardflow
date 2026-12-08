@@ -4,13 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import 'package:cardflow/data/cards/card_image_refresher.dart';
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/transfer/media_store.dart';
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/cards/card_image_refresh_result.dart';
-import 'package:cardflow/domain/cards/media_metadata.dart';
-import 'package:cardflow/domain/generation/card_image_finder.dart';
+import 'package:tezo/data/cards/card_image_refresher.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/transfer/media_store.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/cards/card_image_refresh_result.dart';
+import 'package:tezo/domain/cards/media_metadata.dart';
+import 'package:tezo/domain/generation/card_image_finder.dart';
 
 import '../../helpers/decks_fakes.dart';
 import '../../helpers/pump_app.dart';

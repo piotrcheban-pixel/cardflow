@@ -1,6 +1,6 @@
-import 'package:cardflow/api/generation/content_model.dart';
-import 'package:cardflow/api/generation/validation/card_validator.dart';
-import 'package:cardflow/domain/text/document_format.dart';
+import 'package:tezo/api/generation/content_model.dart';
+import 'package:tezo/api/generation/validation/card_validator.dart';
+import 'package:tezo/domain/text/document_format.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// DoD-команда S5 (BACKLOG): цитата валидна по offsets `ContentModel`.

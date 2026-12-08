@@ -1,14 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/acceptance/card_validator_stages.dart';
-import 'package:cardflow/api/generation/validation/card_validator.dart'
+import 'package:tezo/api/generation/acceptance/card_validator_stages.dart';
+import 'package:tezo/api/generation/validation/card_validator.dart'
     hide CardVerdict;
-import 'package:cardflow/domain/generation/acceptance/pipeline.dart';
-import 'package:cardflow/domain/generation/acceptance/quota_contract.dart';
-import 'package:cardflow/domain/generation/acceptance/round_loop.dart';
-import 'package:cardflow/domain/generation/acceptance/round_result.dart';
-import 'package:cardflow/domain/generation/coverage/coverage_element.dart';
-import 'package:cardflow/domain/generation/coverage/coverage_state.dart';
+import 'package:tezo/domain/generation/acceptance/pipeline.dart';
+import 'package:tezo/domain/generation/acceptance/quota_contract.dart';
+import 'package:tezo/domain/generation/acceptance/round_loop.dart';
+import 'package:tezo/domain/generation/acceptance/round_result.dart';
+import 'package:tezo/domain/generation/coverage/coverage_element.dart';
+import 'package:tezo/domain/generation/coverage/coverage_state.dart';
 
 typedef _ReplyBuilder = RoundReply Function(RoundRequest request, int call);
 
@@ -211,7 +211,7 @@ void main() {
     expect(result.stopReason, RoundStopReason.done);
   });
 
-  test('yield 0.3, N=50: [50, 40], итог 27, shortfall 23, maxRounds', () async {
+  test('yield 0.3, N=50: долг закрыт полностью за 4 волны', () async {
     final _Generator generator = _Generator(
       (RoundRequest request, int call) => _factorReply(request, 0.3),
     );
@@ -221,16 +221,20 @@ void main() {
       pipeline: _pipeline(),
     ).run();
 
+    // GH-02: каждая волна просит не меньше остатка, поэтому заказ 50
+    // выполняется полностью, а не останавливается на 27.
     expect(generator.requests.map((RoundRequest r) => r.requestedCards), <int>[
       50,
       40,
+      40,
+      37,
     ]);
-    expect(result.accepted, 27);
-    expect(result.remaining, 23);
-    expect(result.shortfall, 23);
-    expect(result.rounds, 2);
-    expect(result.stopReason, RoundStopReason.maxRounds);
-    expect(result.yHat, closeTo(0.3, 1e-9));
+    expect(result.accepted, 50);
+    expect(result.remaining, 0);
+    expect(result.shortfall, 0);
+    expect(result.rounds, 4);
+    expect(result.stopReason, RoundStopReason.done);
+    expect(result.yHat, closeTo(50 / 167, 1e-9));
   });
 
   test(
@@ -346,20 +350,20 @@ void main() {
 
       expect(
         generator.requests.map((RoundRequest r) => r.requestedCards),
-        <int>[50, 40],
+        <int>[50, 50],
       );
       expect(result.accepted, 0);
       expect(result.shortfall, 50);
       expect(result.rounds, 2);
-      expect(result.stopReason, RoundStopReason.maxRounds);
+      expect(result.stopReason, RoundStopReason.noProgress);
       expect(result.yHat, 0.0);
       expect(result.exhaustedUnits, isEmpty);
       expect(result.expandedRetryUnits, 0);
-      expect(result.rejectedByReason[CardReasonCode.answerInQuestion], 90);
+      expect(result.rejectedByReason[CardReasonCode.answerInQuestion], 100);
     },
   );
 
-  test('fewFacts A(30)/B(20): повтор, exhausted, квота B, итог 50', () async {
+  test('fewFacts A(30)/B(20): повтор, exhausted, остаток A — долг', () async {
     final _Generator generator = _Generator((RoundRequest request, int call) {
       final List<UnitReply> units = <UnitReply>[];
       for (final UnitCardRequest unit in request.units) {
@@ -379,25 +383,27 @@ void main() {
       pipeline: _pipeline(),
     ).run();
 
-    expect(generator.requests, hasLength(3));
-    expect(result.accepted, 50);
-    expect(result.requestedTotal, 110);
-    expect(result.generatorCalls, 3);
+    // B закрыл свою квоту (20); остаток A (30) нельзя перенести без записи
+    // новой quotaTarget в P7, поэтому он остаётся честным долгом.
+    expect(generator.requests, hasLength(2));
+    expect(result.accepted, 20);
+    expect(result.shortfall, 30);
+    expect(result.requestedTotal, 80);
+    expect(result.generatorCalls, 2);
     expect(result.rounds, 1, reason: 'внутренний повтор не добавляет раунд');
-    expect(result.stopReason, RoundStopReason.done);
+    expect(result.stopReason, RoundStopReason.exhaustedMaterial);
     expect(result.exhaustedUnits, <String>['a']);
     expect(result.expandedRetryUnits, 1);
     expect(result.expandedRetryCards, 30);
-    expect(result.redistributionRequests, 1);
-    expect(result.redistributedCards, 30);
+    expect(result.redistributionRequests, 0);
+    expect(result.redistributedCards, 0);
     expect(result.acceptedByUnit['a'], 0);
-    expect(result.acceptedByUnit['b'], 50);
-    expect(result.remainingQuotaByUnit['a'], 0);
+    expect(result.acceptedByUnit['b'], 20);
+    expect(result.remainingQuotaByUnit['a'], 30);
     expect(result.remainingQuotaByUnit['b'], 0);
-    expect(result.roundYields.single.acceptanceRate, closeTo(50 / 110, 1e-9));
+    expect(result.roundYields.single.acceptanceRate, closeTo(20 / 80, 1e-9));
     expect(generator.requests[1].kind, RoundRequestKind.expandedRetry);
     expect(generator.requests[1].units.single.expanded, isTrue);
-    expect(generator.requests[2].units.single.unitId, 'b');
   });
 
   test(
@@ -458,19 +464,20 @@ void main() {
       pipeline: _pipeline(),
     ).run();
 
+    // GH-02: два юнита исчерпываются в двух волнах; перенос квоты не делается
+    // (P7 запрещает quotaDone > quotaTarget), поэтому недобор честный.
     expect(generator.requests, hasLength(4));
     expect(
       generator.requests.length,
       lessThanOrEqualTo(GenerationRoundLoop.maxGeneratorCallsPerWave),
     );
-    expect(result.rounds, 1);
+    expect(result.rounds, 2);
     expect(result.stopReason, RoundStopReason.exhaustedMaterial);
-    expect(result.requestedTotal, 150);
     expect(result.accepted, 0);
     expect(result.expandedRetryUnits, 2);
-    expect(result.expandedRetryCards, 75);
-    expect(result.redistributionRequests, 1);
-    expect(result.redistributedCards, 25);
+    expect(result.redistributionRequests, 0);
+    expect(result.redistributedCards, 0);
+    expect(result.exhaustedUnits, <String>['a', 'b']);
   });
 
   test('исчерпание A(10) не блокирует B(40)', () async {
@@ -493,13 +500,15 @@ void main() {
       pipeline: _pipeline(),
     ).run();
 
-    expect(result.accepted, 50);
+    expect(result.accepted, 40);
+    expect(result.shortfall, 10);
     expect(result.rounds, 1);
-    expect(result.stopReason, RoundStopReason.done);
+    expect(result.stopReason, RoundStopReason.exhaustedMaterial);
     expect(result.exhaustedUnits, <String>['a']);
     expect(result.acceptedByUnit['a'], 0);
-    expect(result.acceptedByUnit['b'], 50);
-    expect(generator.requests.last.units.single.unitId, 'b');
+    expect(result.acceptedByUnit['b'], 40);
+    expect(result.remainingQuotaByUnit['a'], 10);
+    expect(generator.requests.last.units.single.unitId, 'a');
   });
 
   test('Quality Gate-отказы с карточками не дают ложного exhausted', () async {
@@ -522,7 +531,7 @@ void main() {
 
     expect(result.accepted, 0);
     expect(result.rounds, 2);
-    expect(result.stopReason, RoundStopReason.maxRounds);
+    expect(result.stopReason, RoundStopReason.noProgress);
     expect(result.exhaustedUnits, isEmpty);
     expect(result.expandedRetryUnits, 0);
     expect(result.rejectedByReason[CardReasonCode.answerInQuestion], 40);
@@ -533,30 +542,37 @@ void main() {
     expect(block, isNot(contains('expanded')));
   });
 
-  test('fewFacts с принятой карточкой сбрасывает серию', () async {
-    final _Generator generator = _Generator((RoundRequest request, int call) {
-      final UnitCardRequest unit = request.units.single;
-      return RoundReply(
-        units: <UnitReply>[
-          _unitReply(unit, call == 0 ? 3 : unit.requested, fewFacts: call == 0),
-        ],
-      );
-    });
+  test(
+    'частичный fewFacts закрывается expanded-повтором в той же волне',
+    () async {
+      final _Generator generator = _Generator((RoundRequest request, int call) {
+        final UnitCardRequest unit = request.units.single;
+        return RoundReply(
+          units: <UnitReply>[
+            _unitReply(
+              unit,
+              call == 0 ? 3 : unit.requested,
+              fewFacts: call == 0,
+            ),
+          ],
+        );
+      });
 
-    final GenerationRoundResult result = await GenerationRoundLoop(
-      quotas: _quotas(<String, int>{'u': 10}),
-      generator: generator,
-      pipeline: _pipeline(),
-    ).run();
+      final GenerationRoundResult result = await GenerationRoundLoop(
+        quotas: _quotas(<String, int>{'u': 10}),
+        generator: generator,
+        pipeline: _pipeline(),
+      ).run();
 
-    expect(result.accepted, 10);
-    expect(result.rounds, 2);
-    expect(result.stopReason, RoundStopReason.done);
-    expect(result.expandedRetryUnits, 0);
-    expect(result.exhaustedUnits, isEmpty);
-    expect(result.requestedTotal, 30);
-    expect(result.yHat, closeTo(10 / 30, 1e-9));
-  });
+      expect(result.accepted, 10);
+      expect(result.rounds, 1);
+      expect(result.stopReason, RoundStopReason.done);
+      expect(result.expandedRetryUnits, greaterThanOrEqualTo(1));
+      expect(result.exhaustedUnits, isEmpty);
+      expect(result.requestedTotal, 17);
+      expect(result.yHat, closeTo(10 / 17, 1e-9));
+    },
+  );
 
   test('zero-card expandedRetry сохраняет все якоря', () async {
     final _Generator generator = _Generator((RoundRequest request, int call) {
@@ -659,21 +675,25 @@ void main() {
       pipeline: _pipeline(),
     ).run();
 
-    expect(generator.requests, hasLength(2));
-    final List<int> second = <int>[
-      for (final UnitCardRequest unit in generator.requests[1].units)
-        unit.requested,
-    ];
-    expect(second, <int>[16, 32, 32]);
+    // Пустая волна допускает один повтор (транзиентный ответ модели), поэтому
+    // запросов три: [100, 80, 80]; причина остановки — noProgress.
+    expect(generator.requests, hasLength(3));
+    for (final int index in <int>[1, 2]) {
+      final List<int> units = <int>[
+        for (final UnitCardRequest unit in generator.requests[index].units)
+          unit.requested,
+      ];
+      expect(units, <int>[16, 32, 32]);
+    }
     expect(result.accepted, 50);
-    expect(result.rounds, 2);
-    expect(result.stopReason, RoundStopReason.maxRounds);
+    expect(result.rounds, 3);
+    expect(result.stopReason, RoundStopReason.noProgress);
     expect(result.remainingQuotaByUnit, <String, int>{
       'a': 10,
       'b': 20,
       'c': 20,
     });
-    expect(result.yHat, closeTo(50 / 180, 1e-9));
+    expect(result.yHat, closeTo(50 / 260, 1e-9));
   });
 
   test(
@@ -790,13 +810,14 @@ void main() {
       ),
       34,
     );
+    // GH-02: cap меньше долга не урезает запрос — иначе долг не закрыть.
     expect(
       GenerationRoundLoop.requestNextFor(
         remaining: 50,
         previousRoundYield: null,
         plannedCards: 50,
       ),
-      40,
+      50,
     );
     expect(
       GenerationRoundLoop.requestNextFor(
@@ -804,7 +825,7 @@ void main() {
         previousRoundYield: 0.0,
         plannedCards: 50,
       ),
-      40,
+      50,
     );
     expect(
       GenerationRoundLoop.requestNextFor(
@@ -817,6 +838,6 @@ void main() {
     expect(GenerationRoundLoop.topUpPerRoundCapFor(20), 20);
     expect(GenerationRoundLoop.topUpPerRoundCapFor(50), 40);
     expect(GenerationRoundLoop.topUpPerRoundCapFor(100), 80);
-    expect(GenerationRoundLoop.maxRounds, 2);
+    expect(GenerationRoundLoop.maxRoundsFor(50), greaterThanOrEqualTo(4));
   });
 }

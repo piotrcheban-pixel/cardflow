@@ -7,8 +7,8 @@ library;
 
 import 'package:dio/dio.dart';
 
-import 'package:cardflow/api/images/image_json.dart';
-import 'package:cardflow/api/images/image_provider.dart';
+import 'package:tezo/api/images/image_json.dart';
+import 'package:tezo/api/images/image_provider.dart';
 
 /// Провайдер Openverse.
 class OpenverseImageProvider implements ImageProvider {
@@ -17,7 +17,7 @@ class OpenverseImageProvider implements ImageProvider {
     required this.dio,
     Uri? endpoint,
     this.maxResults = 5,
-    this.userAgent = 'CardFlow/1.0',
+    this.userAgent = 'TEZO/1.0',
     this.timeout = const Duration(seconds: 10),
   }) : endpoint = endpoint ?? Uri.parse('https://api.openverse.org/v1/images/');
 

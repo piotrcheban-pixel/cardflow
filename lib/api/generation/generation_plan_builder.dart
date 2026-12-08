@@ -21,27 +21,27 @@ library;
 import 'dart:convert';
 import 'dart:developer' as developer;
 
-import 'package:cardflow/api/generation/card_json_schema.dart';
-import 'package:cardflow/api/generation/generation_images.dart';
-import 'package:cardflow/api/generation/generation_prompt.dart';
-import 'package:cardflow/api/prompts/system_prompt.dart';
-import 'package:cardflow/domain/generation/content_token_estimator.dart';
-import 'package:cardflow/domain/generation/content_unit.dart';
-import 'package:cardflow/domain/generation/document_image.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/generation/generation_budget.dart';
-import 'package:cardflow/domain/generation/generation_card_limit.dart';
-import 'package:cardflow/domain/generation/generation_planning_config.dart';
-import 'package:cardflow/domain/generation/generation_request_budget.dart';
-import 'package:cardflow/domain/generation/generation_chunk_planner.dart';
-import 'package:cardflow/domain/generation/generation_plan.dart';
-import 'package:cardflow/domain/generation/model_capabilities.dart';
-import 'package:cardflow/domain/generation/plan/quota_planner.dart';
-import 'package:cardflow/domain/generation/plan/selected_units.dart';
-import 'package:cardflow/domain/generation/plan/unit_builder.dart';
-import 'package:cardflow/domain/generation/prompt_only_request.dart';
-import 'package:cardflow/domain/generation/token_calibration.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
+import 'package:tezo/api/generation/card_json_schema.dart';
+import 'package:tezo/api/generation/generation_images.dart';
+import 'package:tezo/api/generation/generation_prompt.dart';
+import 'package:tezo/api/prompts/system_prompt.dart';
+import 'package:tezo/domain/generation/content_token_estimator.dart';
+import 'package:tezo/domain/generation/content_unit.dart';
+import 'package:tezo/domain/generation/document_image.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/generation_budget.dart';
+import 'package:tezo/domain/generation/generation_card_limit.dart';
+import 'package:tezo/domain/generation/generation_planning_config.dart';
+import 'package:tezo/domain/generation/generation_request_budget.dart';
+import 'package:tezo/domain/generation/generation_chunk_planner.dart';
+import 'package:tezo/domain/generation/generation_plan.dart';
+import 'package:tezo/domain/generation/model_capabilities.dart';
+import 'package:tezo/domain/generation/plan/quota_planner.dart';
+import 'package:tezo/domain/generation/plan/selected_units.dart';
+import 'package:tezo/domain/generation/plan/unit_builder.dart';
+import 'package:tezo/domain/generation/prompt_only_request.dart';
+import 'package:tezo/domain/generation/token_calibration.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
 
 /// Сборщик плана с калиброванным `tokensPerCard` (ADR-040 §9).
 ///
@@ -235,7 +235,7 @@ class GenerationPlanBuilder {
           'оценка=${quotaResult.estimatedCapacity}, цель=$quotaTarget';
       quotaDiagnostics?.call(message);
       assert(() {
-        developer.log(message, name: 'cardflow.generation.quota');
+        developer.log(message, name: 'tezo.generation.quota');
         return true;
       }());
     }

@@ -6,7 +6,7 @@
 /// участвует. Домен не зависит от Flutter.
 library;
 
-import 'package:cardflow/domain/generation/text/normalize.dart';
+import 'package:tezo/domain/generation/text/normalize.dart';
 
 /// Раздел материала для назначения (id + заголовок + текст).
 final class SectionText {

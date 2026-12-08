@@ -12,8 +12,8 @@
 /// именно дефекты и оставляет место для ручных баллов.
 library;
 
-import 'package:cardflow/domain/cards/content_hash.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
+import 'package:tezo/domain/cards/content_hash.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
 
 /// Лимиты длины карточки по канону SPEC A8.4.
 const int kQualityMaxFrontLength = 500;

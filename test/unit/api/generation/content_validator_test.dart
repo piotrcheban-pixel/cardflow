@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/card_content_validator.dart';
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/generation/card_image_kind.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
+import 'package:tezo/api/generation/card_content_validator.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/generation/card_image_kind.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
 
 /// Красная фаза итерации 3b: контентные правила A8.4 (пометки, а не удаление).
 void main() {

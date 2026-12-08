@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · формула</title>
+<style>
+@font-face { font-family: 'ManropeLocal'; src: url('file:///C:/Users/piotr/OneDrive/Desktop/CardFlow/assets/fonts/Manrope-Variable.ttf') format('truetype'); font-weight: 200 800; }
+@font-face { font-family: 'InterLocal'; src: url('file:///C:/Users/piotr/OneDrive/Desktop/CardFlow/assets/fonts/Inter-Variable.ttf') format('truetype'); font-weight: 100 900; }
+:root {
+  --canvas: #F8F7F2;
+  --paper: #FFFFFF;
+  --ink: #252A35;
+  --muted: #646B78;
+  --tertiary: #8B919C;
+  --primary: #315DEB;
+  --primary-pressed: #2447C4;
+  --primary-soft: #F1F4FE;
+  --primary-line: #DCE4FB;
+  --mint: #0F8A6B;
+  --mint-soft: #E7F7F0;
+  --mint-line: #CFEADD;
+  --track: #ECEBE6;
+  --divider: #F0EFEA;
+  --sand: #F4F1EB;
+  --sand-line: #E8E2D8;
+  --shadow: 0 8px 26px rgba(37, 42, 53, .07);
+  --shadow-soft: 0 6px 20px rgba(37, 42, 53, .06);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 390px; height: 844px; overflow: hidden; }
+body {
+  font-family: 'InterLocal', Inter, sans-serif;
+  color: var(--ink);
+  background: var(--canvas);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+.screen { position: relative; width: 390px; height: 844px; overflow: hidden; background: var(--canvas); }
+.manrope { font-family: 'ManropeLocal', Manrope, sans-serif; }
+.icon { display: block; flex: none; }
+.muted { color: var(--muted); }
+.tertiary { color: var(--tertiary); }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* shared chrome */
+.back { width: 44px; height: 44px; border: 0; background: transparent; display: grid;
+  place-items: center; color: var(--muted); padding: 0; margin-left: 2px; }
+.back svg { width: 20px; height: 20px; }
+.counter { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--muted);
+  font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+
+.kicker { display: flex; align-items: center; gap: 8px; font-size: 11px; line-height: 14px;
+  font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--mint); }
+.kicker i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.kicker.question { color: var(--mint); }
+.kicker.answer { color: var(--mint); }
+.kicker .line { width: 24px; height: 2px; border-radius: 2px; background: var(--mint-line); }
+
+.hint { display: flex; align-items: center; justify-content: center; gap: 7px;
+  font-size: 12px; line-height: 16px; font-weight: 500; color: var(--tertiary); }
+.hint .icon { color: var(--tertiary); }
+.hint b { font-weight: 600; color: var(--muted); }
+
+.btn { height: 48px; border: 0; border-radius: 12px; display: flex; align-items: center;
+  justify-content: center; gap: 8px; font-family: 'InterLocal', Inter, sans-serif;
+  font-size: 15px; line-height: 20px; font-weight: 600; letter-spacing: -.05px; width: 100%; }
+.btn.primary { background: var(--primary); color: #fff; }
+.btn.tonal { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-line); }
+.btn.mint { background: var(--mint); color: #fff; }
+.btn.ghost { background: transparent; color: var(--primary); }
+
+.media { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.media img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.fade { position: absolute; left: 0; right: 0; bottom: 0; height: 92px; pointer-events: none; }
+.formula { font-family: 'Cambria', 'Times New Roman', serif; font-style: italic;
+  letter-spacing: .01em; color: var(--ink); }
+.formula sub, .formula sup { font-size: .55em; font-style: normal; }
+
+.a-topline { position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--track); z-index: 4; }
+.a-topline span { display: block; height: 3px; width: 11.111%; background: var(--mint); }
+.a-topbar { height: 48px; margin-top: 3px; display: flex; align-items: center; gap: 4px; padding: 0 10px; }
+.a-deck { flex: 1; min-width: 0; font-family: 'ManropeLocal', Manrope, sans-serif;
+  font-weight: 700; font-size: 15px; line-height: 20px; letter-spacing: -.2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.a-card { position: absolute; left: 12px; right: 12px; top: 60px; bottom: 12px;
+  background: var(--paper); border-radius: 26px; box-shadow: var(--shadow);
+  overflow: hidden; display: flex; flex-direction: column; }
+.a-body { flex: 1; min-height: 0; padding: 24px 28px 22px; display: flex; flex-direction: column; }
+.a-body.center { justify-content: center; }
+.a-card.dark { background: var(--ink); color: #FDFBF6; }
+.a-card.dark .kicker { color: #8FE3C7; }
+.a-card.dark .hint { color: #AEB4C1; }
+.a-card.dark .hint .icon { color: #AEB4C1; }
+.a-card.dark .hint b { color: #E6E9F2; }
+.a-q { font-family: 'ManropeLocal', Manrope, sans-serif; font-weight: 700;
+  font-size: 34px; line-height: 46px; letter-spacing: -.9px; text-align: center;
+  margin: auto 0; max-width: 300px; align-self: center; }
+.a-a { font-size: 22px; line-height: 34px; letter-spacing: -.15px; text-align: center;
+  margin: auto 0; max-width: 300px; align-self: center; color: var(--ink); }
+.a-card.dark .a-a { color: #FDFBF6; }
+.a-foot { margin-top: auto; padding-top: 18px; }
+.a-media { height: 400px; flex: none; background: #FFFFFF; border-bottom: 1px solid var(--divider);
+  display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 0; }
+.a-media img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.a-media.tall { height: 360px; }
+.a-image-body { flex: 1; min-height: 0; padding: 20px 26px 20px; display: flex; flex-direction: column; }
+.a-image-q { font-family: 'ManropeLocal', Manrope, sans-serif; font-weight: 700;
+  font-size: 26px; line-height: 35px; letter-spacing: -.55px; margin: 12px 0 0; }
+.a-image-a { font-size: 19px; line-height: 30px; letter-spacing: -.1px; margin: 12px 0 0; }
+.a-card.dark .a-image-a { color: #FDFBF6; }
+.a-long-wrap { position: relative; margin-top: 12px; }
+.a-long { font-size: 17px; line-height: 29px; letter-spacing: -.05px; color: var(--ink);
+  margin: 0; max-height: 470px; overflow: hidden; }
+.a-long-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 70px;
+  background: linear-gradient(to bottom, rgba(37,42,53,0), var(--ink)); pointer-events: none; }
+.a-card.dark .a-long-fade { background: linear-gradient(to bottom, rgba(37,42,53,0), var(--ink)); }
+.a-card.dark .a-long { color: #E9ECF4; }
+.a-read { display: flex; align-items: center; gap: 7px; color: var(--primary);
+  font-size: 14px; line-height: 20px; font-weight: 600; margin-top: 10px; }
+.a-card.dark .a-read { color: #A9B9FF; }
+.a-formula-card { background: var(--sand); border-radius: 18px; padding: 30px 20px 26px;
+  text-align: center; margin-top: 18px; }
+.a-card.dark .a-formula-card { background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .08); }
+.a-formula { font-size: 48px; line-height: 58px; }
+.a-card.dark .a-formula { color: #FDFBF6; }
+.a-caption { font-size: 13px; line-height: 20px; color: var(--muted); margin-top: 8px; text-align: center; }
+.a-card.dark .a-caption { color: #AEB4C1; }
+.a-next { position: absolute; left: 12px; right: 12px; top: 720px; bottom: -120px;
+  background: var(--paper); border-radius: 26px; box-shadow: var(--shadow); overflow: hidden; padding: 20px 26px; }
+.a-next .kicker { opacity: .85; }
+.a-next-q { font-family: 'ManropeLocal', Manrope, sans-serif; font-weight: 700;
+  font-size: 24px; line-height: 33px; letter-spacing: -.5px; margin-top: 10px; color: var(--ink); }
+.a-pull { position: absolute; left: 50%; transform: translateX(-50%); top: 704px;
+  width: 38px; height: 4px; border-radius: 99px; background: #D8D6CF; z-index: 3; }
+.a-pos-next { position: absolute; right: 22px; top: 20px; }
+.a-end { align-items: center; text-align: center; padding: 28px 30px 28px; }
+.a-end-main { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.a-end .badge { width: 68px; height: 68px; border-radius: 50%; background: var(--mint-soft);
+  display: grid; place-items: center; color: var(--mint); margin: 0 auto 22px; }
+.a-end .badge svg { width: 30px; height: 30px; }
+.a-end-kicker { font-size: 11px; line-height: 14px; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--tertiary); }
+.a-end-title { font-family: 'ManropeLocal', Manrope, sans-serif; font-weight: 700;
+  font-size: 32px; line-height: 40px; letter-spacing: -.8px; margin: 10px 0 0; }
+.a-end-metric { font-family: 'ManropeLocal', Manrope, sans-serif; font-weight: 700;
+  font-size: 46px; line-height: 54px; color: var(--primary); margin: 22px 0 0; }
+.a-end-metric small { font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+.a-end-msg { font-size: 14px; line-height: 22px; color: var(--muted); margin: 8px 0 0; max-width: 260px; }
+.a-end .btn { margin-top: auto; }
+</style></head>
+<body><div class="screen">
+<div class="a-topline"><span style="width:11%"></span></div>
+<div class="a-topbar">
+  <button class="back" aria-label="Назад"><svg class="icon " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg></button>
+  <div class="a-deck">Биология клетки</div>
+  <div class="counter">1 / 9</div>
+</div>
+<div class="a-card dark"><div class="a-body center">
+  <div class="kicker answer"><i></i>Ответ</div>
+  <div class="a-formula-card">
+    <div class="formula a-formula">E<sub>0</sub> = mc<sup>2</sup></div>
+    <div class="a-caption">где m — масса покоя, c — скорость света в вакууме</div>
+  </div>
+  <div class="a-foot" style="width:100%"><div class="hint"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l4-4 4 4M12 3v14M16 17l-4 4-4-4M12 21V7" /></svg>Тап — вопрос · свайп ↑↓ — далее</div></div>
+</div></div>
+</div></body></html>

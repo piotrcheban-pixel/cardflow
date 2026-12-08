@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/generation_planning_config.dart';
-import 'package:cardflow/domain/generation/generation_request_budget.dart';
-import 'package:cardflow/domain/generation/model_limits.dart';
+import 'package:tezo/domain/generation/generation_planning_config.dart';
+import 'package:tezo/domain/generation/generation_request_budget.dart';
+import 'package:tezo/domain/generation/model_limits.dart';
 
 /// Итерация 7.18.3 §3: число провайдера, оценка, резерв и плановый бюджет —
 /// разные величины. «Точный» бюджет нельзя выдавать за результат `count_tokens`.

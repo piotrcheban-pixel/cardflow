@@ -1,0 +1,9 @@
+decks: 14
+cards: 392
+review_logs: 396
+media: 163
+session_presets: 0
+--- last review_logs ---
+ERR no such column: rated_at
+--- app.settings ---
+app.settings = {"version":1,"theme":"light","dynamic_color":false,"motion":"expressive","dyslexia_font":false,"text_scale":0.9,"high_contrast":false,"haptics":true,"desired_retention":0.9,"learning_steps_minutes":[1,10],"daily_new_limit":20,"daily_review_limit":200}

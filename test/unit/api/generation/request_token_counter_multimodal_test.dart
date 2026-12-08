@@ -4,11 +4,11 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/exact_token_cache.dart';
-import 'package:cardflow/api/generation/request_token_counter.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/provider_protocol.dart';
+import 'package:tezo/api/generation/exact_token_cache.dart';
+import 'package:tezo/api/generation/request_token_counter.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/provider_protocol.dart';
 
 import '../../../helpers/fake_http_adapter.dart';
 

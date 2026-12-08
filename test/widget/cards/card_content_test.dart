@@ -5,9 +5,9 @@ import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/ui/review/feed_card_view.dart';
-import 'package:cardflow/ui/review/review_card_view.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/ui/review/feed_card_view.dart';
+import 'package:tezo/ui/review/review_card_view.dart';
 
 import '../../helpers/pump_app.dart';
 

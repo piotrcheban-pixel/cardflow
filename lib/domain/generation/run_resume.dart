@@ -7,10 +7,10 @@
 /// восстановления говорит, с какого этапа и с каких партий продолжать.
 library;
 
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generation_ledger.dart';
-import 'package:cardflow/domain/generation/generation_run.dart';
-import 'package:cardflow/domain/generation/generation_run_snapshot.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generation_ledger.dart';
+import 'package:tezo/domain/generation/generation_run.dart';
+import 'package:tezo/domain/generation/generation_run_snapshot.dart';
 
 /// План продолжения сохранённого прогона.
 class GenerationResumePlan {

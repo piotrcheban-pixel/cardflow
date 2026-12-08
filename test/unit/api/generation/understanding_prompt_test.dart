@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:cardflow/api/generation/content_model.dart';
-import 'package:cardflow/api/prompts/understanding_prompt.dart';
+import 'package:tezo/api/generation/content_model.dart';
+import 'package:tezo/api/prompts/understanding_prompt.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Промпт понимания (этап Understanding, TASK «Срез 3»; срез «Строгая

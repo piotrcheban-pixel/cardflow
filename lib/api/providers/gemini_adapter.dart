@@ -1,17 +1,17 @@
 /// Адаптер Google Gemini `generateContent` со структурированным выводом (SPEC A8.2).
 library;
 
-import 'package:cardflow/api/generation/provider_schema.dart';
-import 'package:cardflow/api/providers/attachment_parts.dart';
-import 'package:cardflow/api/providers/generation_provider_adapter.dart';
-import 'package:cardflow/api/providers/provider_endpoint.dart';
-import 'package:cardflow/api/providers/provider_json.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_failure_reason.dart';
-import 'package:cardflow/domain/generation/generation_provider.dart';
-import 'package:cardflow/domain/generation/generation_result.dart';
-import 'package:cardflow/domain/generation/provider_protocol.dart';
+import 'package:tezo/api/generation/provider_schema.dart';
+import 'package:tezo/api/providers/attachment_parts.dart';
+import 'package:tezo/api/providers/generation_provider_adapter.dart';
+import 'package:tezo/api/providers/provider_endpoint.dart';
+import 'package:tezo/api/providers/provider_json.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_failure_reason.dart';
+import 'package:tezo/domain/generation/generation_provider.dart';
+import 'package:tezo/domain/generation/generation_result.dart';
+import 'package:tezo/domain/generation/provider_protocol.dart';
 
 /// Причины остановки Gemini, означающие отказ/safety-фильтр (SPEC A8.2).
 const Set<String> _refusalFinishReasons = <String>{

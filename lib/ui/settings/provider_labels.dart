@@ -7,10 +7,10 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/sourced.dart';
-import 'package:cardflow/domain/generation/provider_protocol.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/sourced.dart';
+import 'package:tezo/domain/generation/provider_protocol.dart';
+import 'package:tezo/l10n/app_localizations.dart';
 
 /// Локализованная подпись протокола.
 String providerProtocolLabel(AppLocalizations l10n, ProviderProtocol protocol) {

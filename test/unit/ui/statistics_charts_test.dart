@@ -1,8 +1,8 @@
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/statistics/statistics.dart';
-import 'package:cardflow/ui/statistics/statistics_charts.dart';
+import 'package:tezo/domain/statistics/statistics.dart';
+import 'package:tezo/ui/statistics/statistics_charts.dart';
 
 /// A6.5/ADR-019: подписи месяцев карты и геометрия недельного графика.
 void main() {
@@ -47,6 +47,79 @@ void main() {
         reason: 'подписи не должны наезжать друг на друга',
       );
     }
+  });
+
+  // CF-12 (REDESIGN-16): подпись месяца не должна обрезаться краем видимой
+  // зоны прокрутки — иначе на 390 px видно «нг» вместо «янв».
+  group('CF-12: подпись месяца внутри видимой зоны', () {
+    test('подпись, начатая левее зоны, сдвигается к её левому краю', () {
+      expect(
+        StatisticsHeatmap.clampMonthLabelX(
+          x: 100,
+          labelWidth: 30,
+          visibleLeft: 120,
+          visibleRight: 400,
+        ),
+        120,
+      );
+    });
+
+    test('подпись, выходящая за правый край, сдвигается внутрь', () {
+      expect(
+        StatisticsHeatmap.clampMonthLabelX(
+          x: 390,
+          labelWidth: 30,
+          visibleLeft: 120,
+          visibleRight: 400,
+        ),
+        370,
+      );
+    });
+
+    test('подпись целиком вне видимой зоны не рисуется', () {
+      expect(
+        StatisticsHeatmap.clampMonthLabelX(
+          x: 60,
+          labelWidth: 30,
+          visibleLeft: 120,
+          visibleRight: 400,
+        ),
+        isNull,
+      );
+      expect(
+        StatisticsHeatmap.clampMonthLabelX(
+          x: 420,
+          labelWidth: 30,
+          visibleLeft: 120,
+          visibleRight: 400,
+        ),
+        isNull,
+      );
+    });
+
+    test('подпись внутри зоны остаётся на своей колонке', () {
+      expect(
+        StatisticsHeatmap.clampMonthLabelX(
+          x: 200,
+          labelWidth: 30,
+          visibleLeft: 120,
+          visibleRight: 400,
+        ),
+        200,
+      );
+    });
+
+    test('последняя подпись не выходит за правый край карты', () {
+      expect(
+        StatisticsHeatmap.clampMonthLabelX(
+          x: 910,
+          labelWidth: 30,
+          visibleLeft: 0,
+          visibleRight: 927,
+        ),
+        897,
+      );
+    });
   });
 
   test('все месяцы года дают подписи, даже если попали на границу колонки', () {

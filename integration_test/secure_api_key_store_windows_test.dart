@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
-import 'package:cardflow/data/security/secure_api_key_store.dart';
+import 'package:tezo/data/security/secure_api_key_store.dart';
 
 /// Диагностика D3 итерации 7.5 (L28): реальное платформенное хранилище.
 ///

@@ -3,7 +3,7 @@
 // разбор `ready`-недобора через различимые слоты.
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/matrix_comparison.dart';
+import 'package:tezo/domain/generation/matrix_comparison.dart';
 
 void main() {
   group('cleanRate — доля от произведённых', () {

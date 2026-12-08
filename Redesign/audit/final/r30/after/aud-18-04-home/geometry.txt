@@ -1,0 +1,20 @@
+R30 KPI 360×800@100 %
+  decks-kpi-total: cell=65.3 box=65.3 painted=60.4 "ВСЕГО КАРТОЧЕК"
+  decks-kpi-studied: cell=55.3 box=53.8 painted=53.8 "ИЗУЧЕНО"
+  decks-kpi-decks: cell=55.3 box=41.8 painted=41.8 "КОЛОД"
+R30 KPI 360×800@130 %
+  decks-kpi-total: cell=98.7 box=98.7 painted=78.5 "ВСЕГО КАРТОЧЕК"
+  decks-kpi-studied: cell=98.7 box=70.0 painted=70.0 "ИЗУЧЕНО"
+  decks-kpi-decks: cell=98.7 box=54.4 painted=54.4 "КОЛОД"
+R30 KPI 360×800@150 %
+  decks-kpi-total: cell=98.7 box=98.7 painted=90.5 "ВСЕГО КАРТОЧЕК"
+  decks-kpi-studied: cell=98.7 box=80.7 painted=80.7 "ИЗУЧЕНО"
+  decks-kpi-decks: cell=98.7 box=62.8 painted=62.8 "КОЛОД"
+R30 KPI 320×720@150 %
+  decks-kpi-total: cell=134.0 box=134.0 painted=90.5 "ВСЕГО КАРТОЧЕК"
+  decks-kpi-studied: cell=134.0 box=80.7 painted=80.7 "ИЗУЧЕНО"
+  decks-kpi-decks: cell=134.0 box=62.8 painted=62.8 "КОЛОД"
+R30 KPI 1280×800@100 %
+  decks-kpi-total: cell=165.3 box=99.6 painted=99.6 "ВСЕГО КАРТОЧЕК"
+  decks-kpi-studied: cell=155.3 box=53.8 painted=53.8 "ИЗУЧЕНО"
+  decks-kpi-decks: cell=155.3 box=41.8 painted=41.8 "КОЛОД"

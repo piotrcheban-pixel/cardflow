@@ -28,8 +28,8 @@
 /// а не подменяет бюджеты журнала.
 library;
 
-import 'package:cardflow/domain/generation/dedup_report.dart';
-import 'package:cardflow/domain/generation/generation_plan.dart';
+import 'package:tezo/domain/generation/dedup_report.dart';
+import 'package:tezo/domain/generation/generation_plan.dart';
 
 /// Класс недобора: почему принято меньше, чем запрошено.
 ///
@@ -55,6 +55,15 @@ enum ShortfallKind {
   /// `validation_rejects`. Прежнее толкование (`journal/QUESTIONS.md` Q5)
   /// заменено, см. Q22.
   duplicates('duplicates'),
+
+  /// Предохранитель числа волн остановил добор, хотя материал не доказан
+  /// исчерпанным (GH-02). Отдельный класс нужен, чтобы UI не выдавал это за
+  /// «в материале мало фактов».
+  roundsExhausted('rounds_exhausted'),
+
+  /// Две волны подряд не дали принятых карточек при живом остатке: повтор
+  /// остановлен, причина — отдача модели/приёмки, а не исчерпание материала.
+  noProgress('no_progress'),
 
   /// Прогон отменён пользователем.
   cancelled('cancelled');
@@ -317,6 +326,8 @@ class GenerationLedger {
       ShortfallKind.cancelled,
       ShortfallKind.providerError,
       ShortfallKind.truncated,
+      ShortfallKind.roundsExhausted,
+      ShortfallKind.noProgress,
       ShortfallKind.exhaustedMaterial,
       ShortfallKind.validationRejects,
       ShortfallKind.duplicates,

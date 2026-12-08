@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/cards_json_extractor.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
+import 'package:tezo/api/generation/cards_json_extractor.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
 
 /// Разбор текста ответа модели (ADR-021): чистый JSON, markdown-ограждение,
 /// пояснения вокруг JSON и BOM.

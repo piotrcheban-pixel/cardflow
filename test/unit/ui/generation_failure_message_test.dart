@@ -2,9 +2,9 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/generation_failure_reason.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/generation/generation_failure_message.dart';
+import 'package:tezo/domain/generation/generation_failure_reason.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/generation/generation_failure_message.dart';
 
 /// У каждой причины сбоя фрагмента есть понятная строка ARB (fix-gen, Д6).
 void main() {

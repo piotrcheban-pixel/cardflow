@@ -6,15 +6,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/prompts/intent_router_prompt.dart';
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/transfer/media_store.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_job.dart';
-import 'package:cardflow/domain/generation/generation_run.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
-import 'package:cardflow/ui/state/app_providers.dart';
+import 'package:tezo/api/prompts/intent_router_prompt.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/transfer/media_store.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_job.dart';
+import 'package:tezo/domain/generation/generation_run.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
+import 'package:tezo/ui/state/app_providers.dart';
 
 import '../helpers/fake_http_adapter.dart';
 import '../helpers/generation_fakes.dart';

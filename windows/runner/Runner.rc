@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "ru.example" "\0"
-            VALUE "FileDescription", "cardflow" "\0"
+            VALUE "FileDescription", "TEZO" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "cardflow" "\0"
+            VALUE "InternalName", "tezo" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 ru.example. All rights reserved." "\0"
-            VALUE "OriginalFilename", "cardflow.exe" "\0"
-            VALUE "ProductName", "cardflow" "\0"
+            VALUE "OriginalFilename", "tezo.exe" "\0"
+            VALUE "ProductName", "TEZO" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

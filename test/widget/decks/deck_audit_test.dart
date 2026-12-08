@@ -1,8 +1,8 @@
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/decks/deck_summary.dart';
-import 'package:cardflow/domain/review/daily_limits.dart';
-import 'package:cardflow/domain/settings/app_settings.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/decks/deck_summary.dart';
+import 'package:tezo/domain/review/daily_limits.dart';
+import 'package:tezo/domain/settings/app_settings.dart';
+import 'package:tezo/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 

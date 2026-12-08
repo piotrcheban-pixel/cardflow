@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/ui/theme/app_tokens.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
 
-/// Диалог дизайн-системы CardFlow (ADR-038): ширина до 512 px, скругление 20,
+/// Диалог дизайн-системы TEZO (ADR-038): ширина до 512 px, скругление 20,
 /// шапка с заголовком/пояснением и кнопкой закрытия, прокручиваемое тело и
 /// нижний ряд действий.
 ///

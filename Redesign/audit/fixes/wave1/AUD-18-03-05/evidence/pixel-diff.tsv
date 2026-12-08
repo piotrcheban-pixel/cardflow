@@ -1,0 +1,16 @@
+scenario	changed_pixels	total_pixels	changed_percent	verdict
+classic2_320x720_150	107483	921600	11.663	changed
+classic_1280x800_100	0	4096000	0.000	unchanged
+classic_320x720_100	0	921600	0.000	unchanged
+classic_320x720_150	105183	921600	11.413	changed
+classic_360x800_150	17193	1152000	1.492	changed
+classic_390x844_150	56508	1316640	4.292	changed
+classic_800x600_100	149132	1920000	7.767	changed
+classic_long_values_320x720_150	112673	921600	12.226	changed
+feed_end_320x720_150	0	921600	0.000	unchanged
+feed_end_390x844_100	0	1316640	0.000	unchanged
+feed_end_route_320x720_150	0	921600	0.000	unchanged
+feed_timeup_320x720_150	0	921600	0.000	unchanged
+practice_320x720_150	0	921600	0.000	unchanged
+practice_390x844_100	0	1316640	0.000	unchanged
+timeup_390x844_150	130596	1316640	9.919	changed

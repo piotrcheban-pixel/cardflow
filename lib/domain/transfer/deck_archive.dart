@@ -1,13 +1,25 @@
 import 'dart:typed_data';
 
-import 'package:cardflow/domain/cards/card.dart';
+import 'package:tezo/domain/cards/card.dart';
 
 /// Версия публичного формата `.zip`-экспорта (SPEC 0.4.4: менять только с
 /// повышением версии). Контракт — ADR-006 и `docs/archive-format.md`.
 const int deckArchiveFormatVersion = 1;
 
-/// Имя приложения в `meta.json`.
-const String deckArchiveAppName = 'CardFlow';
+/// Имя приложения в `meta.json` (актуальное, с TEZO).
+const String deckArchiveAppName = 'TEZO';
+
+/// Историческое имя приложения в `meta.json` (архивы, созданные до
+/// ребрендинга CardFlow → TEZO).
+///
+/// Импорт принимает оба значения: архивы, экспортированные предыдущей
+/// версией, должны открываться без ручной правки (публичный формат ADR-006;
+/// структура архива не менялась).
+const String deckArchiveLegacyAppName = 'CardFlow';
+
+/// Известно ли приложению имя [value] в `meta.app`.
+bool isKnownDeckArchiveAppName(String value) =>
+    value == deckArchiveAppName || value == deckArchiveLegacyAppName;
 
 /// Имена файлов/каталогов архива (SPEC 0.4.4, A6.9).
 abstract final class DeckArchiveEntries {

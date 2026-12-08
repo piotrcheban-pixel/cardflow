@@ -5,12 +5,12 @@
 /// байты — действительно поддерживаемое изображение и годятся для карточки.
 library;
 
-import 'package:cardflow/api/images/image_dimensions.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generated_card_image.dart';
-import 'package:cardflow/domain/generation/image_bytes.dart';
-import 'package:cardflow/domain/generation/images/image_stage_models.dart';
-import 'package:cardflow/domain/generation/images/image_stage_ports.dart';
+import 'package:tezo/api/images/image_dimensions.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generated_card_image.dart';
+import 'package:tezo/domain/generation/image_bytes.dart';
+import 'package:tezo/domain/generation/images/image_stage_models.dart';
+import 'package:tezo/domain/generation/images/image_stage_ports.dart';
 
 /// Строгая проверка: сигнатура, MIME, размеры и пропорции.
 class StrictImageVerifier implements ImageVerifier {

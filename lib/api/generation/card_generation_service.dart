@@ -10,35 +10,35 @@ library;
 
 import 'package:dio/dio.dart';
 
-import 'package:cardflow/api/generation/card_content_validator.dart';
-import 'package:cardflow/api/generation/card_response_schema.dart';
-import 'package:cardflow/api/generation/cards_json_extractor.dart';
-import 'package:cardflow/api/generation/generation_caller.dart';
-import 'package:cardflow/api/generation/generation_diagnostics.dart';
-import 'package:cardflow/api/generation/generation_images.dart';
-import 'package:cardflow/api/generation/generation_prompt.dart';
-import 'package:cardflow/api/generation/generation_request_estimator.dart';
-import 'package:cardflow/api/generation/payload_card_caller.dart';
-import 'package:cardflow/api/generation/system_prompt.dart';
-import 'package:cardflow/api/http/generation_http_client.dart';
-import 'package:cardflow/api/providers/generation_provider_adapter.dart';
-import 'package:cardflow/domain/generation/api_key_store.dart';
-import 'package:cardflow/domain/generation/content_token_estimator.dart';
-import 'package:cardflow/domain/generation/document_image.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/generation/generation_chunk_planner.dart'
+import 'package:tezo/api/generation/card_content_validator.dart';
+import 'package:tezo/api/generation/card_response_schema.dart';
+import 'package:tezo/api/generation/cards_json_extractor.dart';
+import 'package:tezo/api/generation/generation_caller.dart';
+import 'package:tezo/api/generation/generation_diagnostics.dart';
+import 'package:tezo/api/generation/generation_images.dart';
+import 'package:tezo/api/generation/generation_prompt.dart';
+import 'package:tezo/api/generation/generation_request_estimator.dart';
+import 'package:tezo/api/generation/payload_card_caller.dart';
+import 'package:tezo/api/generation/system_prompt.dart';
+import 'package:tezo/api/http/generation_http_client.dart';
+import 'package:tezo/api/providers/generation_provider_adapter.dart';
+import 'package:tezo/domain/generation/api_key_store.dart';
+import 'package:tezo/domain/generation/content_token_estimator.dart';
+import 'package:tezo/domain/generation/document_image.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/generation_chunk_planner.dart'
     show GenerationChunkPlannerConfig;
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_failure_reason.dart';
-import 'package:cardflow/domain/generation/generation_provider.dart';
-import 'package:cardflow/domain/generation/generation_request.dart';
-import 'package:cardflow/domain/generation/generation_request_limits.dart';
-import 'package:cardflow/domain/generation/generation_result.dart';
-import 'package:cardflow/domain/generation/model_capabilities.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/provider_protocol.dart';
-import 'package:cardflow/domain/generation/shortfall_reason.dart';
-import 'package:cardflow/domain/text/text_sanitizer.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_failure_reason.dart';
+import 'package:tezo/domain/generation/generation_provider.dart';
+import 'package:tezo/domain/generation/generation_request.dart';
+import 'package:tezo/domain/generation/generation_request_limits.dart';
+import 'package:tezo/domain/generation/generation_result.dart';
+import 'package:tezo/domain/generation/model_capabilities.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/provider_protocol.dart';
+import 'package:tezo/domain/generation/shortfall_reason.dart';
+import 'package:tezo/domain/text/text_sanitizer.dart';
 
 /// Вызов модели и локальная валидация ответа (SPEC A8.2, A8.4–A8.6).
 class CardGenerationService implements GenerationCaller, PayloadCardCaller {

@@ -7,16 +7,16 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
-import 'package:cardflow/data/cards/card_row_mapper.dart';
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/transfer/media_store.dart';
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/cards/card_draft.dart';
-import 'package:cardflow/domain/cards/card_media.dart';
-import 'package:cardflow/domain/cards/card_repository.dart';
-import 'package:cardflow/domain/cards/card_scheduling.dart';
-import 'package:cardflow/domain/cards/content_hash.dart';
-import 'package:cardflow/domain/generation/image_bytes.dart';
+import 'package:tezo/data/cards/card_row_mapper.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/transfer/media_store.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/cards/card_draft.dart';
+import 'package:tezo/domain/cards/card_media.dart';
+import 'package:tezo/domain/cards/card_repository.dart';
+import 'package:tezo/domain/cards/card_scheduling.dart';
+import 'package:tezo/domain/cards/content_hash.dart';
+import 'package:tezo/domain/generation/image_bytes.dart';
 
 /// Репозиторий карточек поверх drift-БД.
 class DriftCardRepository implements CardRepository {

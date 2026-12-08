@@ -19,12 +19,12 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 
-import 'package:cardflow/api/generation/card_response_schema.dart';
-import 'package:cardflow/api/generation/cards_json_extractor.dart';
-import 'package:cardflow/api/generation/generation_prompt.dart';
-import 'package:cardflow/api/providers/generation_provider_adapter.dart';
-import 'package:cardflow/api/providers/openai_compatible_adapter.dart';
-import 'package:cardflow/api/prompts/system_prompt.dart';
+import 'package:tezo/api/generation/card_response_schema.dart';
+import 'package:tezo/api/generation/cards_json_extractor.dart';
+import 'package:tezo/api/generation/generation_prompt.dart';
+import 'package:tezo/api/providers/generation_provider_adapter.dart';
+import 'package:tezo/api/providers/openai_compatible_adapter.dart';
+import 'package:tezo/api/prompts/system_prompt.dart';
 
 Future<void> main() async {
   final String? key = Platform.environment['DEEPSEEK_API_KEY'];

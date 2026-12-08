@@ -11,14 +11,14 @@ library;
 
 import 'dart:convert';
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/domain/generation/api_key_store.dart';
-import 'package:cardflow/domain/generation/generation_settings_store.dart';
-import 'package:cardflow/domain/generation/openai_compatible_settings.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/provider_accounts_store.dart';
-import 'package:cardflow/domain/generation/provider_preset.dart';
-import 'package:cardflow/domain/generation/provider_protocol.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/domain/generation/api_key_store.dart';
+import 'package:tezo/domain/generation/generation_settings_store.dart';
+import 'package:tezo/domain/generation/openai_compatible_settings.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/provider_accounts_store.dart';
+import 'package:tezo/domain/generation/provider_preset.dart';
+import 'package:tezo/domain/generation/provider_protocol.dart';
 
 /// Хранит провайдеров в строке `app_settings` с ключом [settingKey].
 class DriftProviderAccountsStore implements ProviderAccountsStore {

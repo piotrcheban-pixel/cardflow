@@ -1,5 +1,5 @@
-import 'package:cardflow/domain/text/parser_exception.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
+import 'package:tezo/domain/text/parser_exception.dart';
+import 'package:tezo/l10n/app_localizations.dart';
 
 /// Человекочитаемое сообщение для кода ошибки парсинга файла (SPEC A8.3).
 ///

@@ -4,11 +4,11 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 
-import 'package:cardflow/api/images/image_provider.dart';
-import 'package:cardflow/api/images/image_providers.dart';
-import 'package:cardflow/api/images/image_search_service.dart';
-import 'package:cardflow/domain/generation/card_image_kind.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
+import 'package:tezo/api/images/image_provider.dart';
+import 'package:tezo/api/images/image_providers.dart';
+import 'package:tezo/api/images/image_search_service.dart';
+import 'package:tezo/domain/generation/card_image_kind.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
 
 import '../../../helpers/fake_http_adapter.dart';
 

@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "ru.example.cardflow"
+    namespace = "ru.example.tezo"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -15,7 +15,11 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        // applicationId намеренно сохранён прежним (ru.example.cardflow):
+        // это идентификатор установки и каталога данных Android. Его смена
+        // сделала бы существующую установку «другой программой» и потеряла
+        // доступ к колодам/карточкам. Пользовательское имя приложения — TEZO
+        // (android:label), namespace — ru.example.tezo. См. ADR-083.
         applicationId = "ru.example.cardflow"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.

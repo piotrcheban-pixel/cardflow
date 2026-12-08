@@ -4,7 +4,7 @@
 /// не меняется. Ключи API здесь не хранятся (SPEC 3.4).
 library;
 
-import 'package:cardflow/domain/settings/app_settings.dart';
+import 'package:tezo/domain/settings/app_settings.dart';
 
 /// Хранилище настроек приложения.
 abstract interface class AppSettingsStore {

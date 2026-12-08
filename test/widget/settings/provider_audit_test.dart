@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/components/app_dialogs.dart';
-import 'package:cardflow/ui/settings/generation_settings_screen.dart';
-import 'package:cardflow/ui/settings/provider_banner.dart';
-import 'package:cardflow/ui/settings/provider_labels.dart';
-import 'package:cardflow/ui/settings/settings_screen.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/components/app_dialogs.dart';
+import 'package:tezo/ui/settings/generation_settings_screen.dart';
+import 'package:tezo/ui/settings/provider_banner.dart';
+import 'package:tezo/ui/settings/provider_labels.dart';
+import 'package:tezo/ui/settings/settings_screen.dart';
 
 import '../../helpers/decks_fakes.dart';
 import '../../helpers/generation_fakes.dart';
@@ -154,8 +154,10 @@ void main() {
     final Finder chip = find.byKey(
       ValueKey<String>('settings-nav-${l10n.settingsNavAppearance}'),
     );
-    await tester.ensureVisible(chip);
-    await tester.pumpAndSettle();
+    // CF-05 (REDESIGN-16): вкладка видна в ряду и без `ensureVisible`.
+    // Сам `ensureVisible` для чипа в закреплённой панели прокручивает страницу
+    // до низа (особенность вложенного горизонтального viewport), активным
+    // становится последний раздел, и ряд законно уезжает к нему.
     await tester.tap(chip);
     await tester.pumpAndSettle();
 

@@ -1,0 +1,23 @@
+00:00 +0: loading C:/Users/piotr/OneDrive/Desktop/CardFlow/review_final/tools_audit_v2/render_states_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: empty session
+STATE empty|no keys
+SHOT state_empty_session_2k150 1707x940
+00:00 +1: load error
+STATE error|no keys
+SHOT state_error_session_2k150 1707x940
+00:00 +2: completed
+STATE completed|review-rating-good=277x68
+SHOT state_completed_2k150 1707x940
+00:01 +3: plan missing
+SHOT state_plan_missing_2k150 1707x940
+00:01 +4: loading frame
+SHOT state_loading_2k150 1707x940
+00:01 +5: empty decks first launch
+SHOT state_empty_decks_2k150 1707x940
+00:01 +6: deck screen overflow menu
+SHOT state_deck_menu_2k150 1707x940
+00:02 +7: deck delete dialog
+SHOT state_delete_deck_2k150 1707x940
+00:02 +8: (tearDownAll)
+00:02 +8: All tests passed!

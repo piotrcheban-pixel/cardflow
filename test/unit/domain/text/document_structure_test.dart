@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/text/document_structure.dart';
+import 'package:tezo/domain/text/document_structure.dart';
 
 /// Итерация «Качество карточек и изображения»: универсальное определение
 /// структуры документа по строкам (PDF/TXT/MD/RTF без стилей заголовков).

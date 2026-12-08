@@ -9,13 +9,18 @@
 /// от ИИ (`aiDistractors`, batch-запрос на колоду) и кэширует их вызывающим
 /// слоем. Если и их не хватает — карточка пропускается в Тесте
 /// (`buildQuestion == null`).
+///
+/// Приостановленная карточка (`suspended`) не даёт ни задания, ни варианта
+/// ответа (RM-01): её ответ не раскрывается даже при нехватке дистракторов.
+/// Отложенность (`buriedUntil`) здесь не проверяется — набор кандидатов
+/// сужает вызывающий слой через `studyEligibleCards`.
 library;
 
 import 'dart:math' as math;
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/study/answer_normalization.dart';
-import 'package:cardflow/domain/study/answer_type.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/study/answer_normalization.dart';
+import 'package:tezo/domain/study/answer_type.dart';
 
 /// Готовый вопрос Теста: варианты и индекс правильного.
 class DistractorSet {
@@ -36,6 +41,9 @@ class DistractorGenerator {
 
   /// Строит вопрос для [card] из [deck]; `null` — недостаточно дистракторов.
   ///
+  /// `null` также для приостановленной карточки: `suspended` не становится
+  /// заданием, а его ответ — вариантом (RM-01).
+  ///
   /// [seed] фиксирует перемешивание (в тестах), [aiDistractors] — ответ
   /// batch-запроса к ИИ для колод с малым числом подходящих ответов.
   ///
@@ -48,6 +56,7 @@ class DistractorGenerator {
     int seed = 0,
     List<String> aiDistractors = const <String>[],
   }) {
+    if (card.suspended) return null;
     final AnswerType type = AnswerTypes.classify(card);
     if (!AnswerTypes.isChoice(card)) return null;
     final String correct = card.back.trim();
@@ -84,6 +93,8 @@ class DistractorGenerator {
     final List<String> candidates = <String>[];
     for (final Card other in deck) {
       if (other.id == card.id) continue;
+      // RM-01: ответ приостановленной карточки не становится вариантом.
+      if (other.suspended) continue;
       if (AnswerTypes.classify(other) != type) continue;
       final String answer = other.back.trim();
       if (answer.isEmpty) continue;

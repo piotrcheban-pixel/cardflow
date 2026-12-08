@@ -1,0 +1,44 @@
+[
+ {
+  "file": "live_v11_04_feed_Q_2560x1410.png",
+  "viewport": "2560x1410",
+  "card": "2508x671",
+  "card_share_width": 98.0,
+  "card_share_height": 47.6,
+  "empty_bbox": 35.4,
+  "ink_share": 3.35,
+  "empty_rows_share": 77.9,
+  "longest_empty_band_px": 190,
+  "longest_empty_band_share": 29.4,
+  "longest_empty_band_card_share": 28.3,
+  "card_h": 671
+ },
+ {
+  "file": "live_v11_05_feed_A_2560x1410.png",
+  "viewport": "2560x1410",
+  "card": "2508x670",
+  "card_share_width": 98.0,
+  "card_share_height": 47.5,
+  "empty_bbox": 24.9,
+  "ink_share": 1.48,
+  "empty_rows_share": 82.8,
+  "longest_empty_band_px": 123,
+  "longest_empty_band_share": 19.0,
+  "longest_empty_band_card_share": 18.4,
+  "card_h": 670
+ },
+ {
+  "file": "live_v11_03_feed_Q_1920x1080.png",
+  "viewport": "1920x1080",
+  "card": "1868x544",
+  "card_share_width": 97.3,
+  "card_share_height": 50.4,
+  "empty_bbox": 37.6,
+  "ink_share": 3.77,
+  "empty_rows_share": 77.3,
+  "longest_empty_band_px": 151,
+  "longest_empty_band_share": 29.0,
+  "longest_empty_band_card_share": 27.8,
+  "card_h": 544
+ }
+]

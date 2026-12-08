@@ -7,15 +7,15 @@
 /// (fix-gen, Д6): остальные карточки сохраняются.
 library;
 
-import 'package:cardflow/api/generation/image_query_normalizer.dart';
-import 'package:cardflow/api/generation/latex_checker.dart';
-import 'package:cardflow/api/generation/latex_escape_repair.dart';
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/generation/card_image_kind.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generated_card_image_side.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_failure_reason.dart';
+import 'package:tezo/api/generation/image_query_normalizer.dart';
+import 'package:tezo/api/generation/latex_checker.dart';
+import 'package:tezo/api/generation/latex_escape_repair.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/generation/card_image_kind.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generated_card_image_side.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_failure_reason.dart';
 
 /// Результат локальной валидации ответа модели.
 class CardValidationOutcome {

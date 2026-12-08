@@ -2,8 +2,8 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/document_image.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/document_image.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
 
 /// Модель изображения документа (итерация L76, ADR-037): источник, положение
 /// на странице и порядок — расширение без ломки DOCX/PPTX/ODT-поведения.

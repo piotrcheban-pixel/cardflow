@@ -4,7 +4,7 @@ import 'dart:typed_data';
 
 import 'package:path/path.dart' as p;
 
-import 'package:cardflow/domain/cards/media_metadata.dart';
+import 'package:tezo/domain/cards/media_metadata.dart';
 
 /// Хранилище медиафайлов приложения (каталог `media/`).
 ///
@@ -188,7 +188,7 @@ class MediaStore {
   }
 
   /// Временный префикс имени файла (не совпадает с basename реального файла).
-  String _tempPrefix() => '.cardflow-tmp-';
+  String _tempPrefix() => '.tezo-tmp-';
 
   /// Уникальный номер временного файла в рамках процесса.
   int _nextSequence() {

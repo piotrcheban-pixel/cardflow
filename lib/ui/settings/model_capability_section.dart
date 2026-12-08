@@ -8,13 +8,13 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/domain/generation/model_limits.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/components/app_dialogs.dart';
-import 'package:cardflow/ui/components/app_surfaces.dart';
-import 'package:cardflow/ui/settings/provider_labels.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
+import 'package:tezo/domain/generation/model_limits.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/components/app_dialogs.dart';
+import 'package:tezo/ui/components/app_surfaces.dart';
+import 'package:tezo/ui/settings/provider_labels.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
 
 /// Тип загрузчика лимитов.
 typedef CapabilityLimitsLoader = Future<ModelLimits> Function();

@@ -97,7 +97,7 @@ abstract class AppLocalizations {
   /// Название приложения. Бренд, латиница допустима (SPEC 3.1).
   ///
   /// In ru, this message translates to:
-  /// **'CardFlow'**
+  /// **'TEZO'**
   String get appTitle;
 
   /// Кнопка отмены в диалогах (общая).
@@ -177,6 +177,48 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Создайте колоду вручную или импортируйте её из ZIP-архива.'**
   String get decksEmptyMessage;
+
+  /// Заголовок памятки первого запуска (REDESIGN-26).
+  ///
+  /// In ru, this message translates to:
+  /// **'С чего начать'**
+  String get decksEmptyStartTitle;
+
+  /// Шаг 1 памятки первого запуска.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создайте колоду'**
+  String get decksEmptyStartCreateTitle;
+
+  /// Пояснение шага 1 памятки.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название можно изменить позже.'**
+  String get decksEmptyStartCreateBody;
+
+  /// Шаг 2 памятки первого запуска.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте карточки'**
+  String get decksEmptyStartCardsTitle;
+
+  /// Пояснение шага 2 памятки.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вручную, из конспекта или ZIP.'**
+  String get decksEmptyStartCardsBody;
+
+  /// Шаг 3 памятки первого запуска.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начните повторять'**
+  String get decksEmptyStartStudyTitle;
+
+  /// Пояснение шага 3 памятки.
+  ///
+  /// In ru, this message translates to:
+  /// **'TEZO сам подберёт интервалы.'**
+  String get decksEmptyStartStudyBody;
 
   /// Пустой результат поиска/фильтра по колодам.
   ///
@@ -403,7 +445,7 @@ abstract class AppLocalizations {
   /// Ошибка импорта: неизвестная версия формата архива.
   ///
   /// In ru, this message translates to:
-  /// **'Версия архива не поддерживается. Обновите CardFlow.'**
+  /// **'Версия архива не поддерживается. Обновите TEZO.'**
   String get archiveErrorUnsupportedVersion;
 
   /// Ошибка импорта: файл не является корректным ZIP-архивом.
@@ -718,6 +760,18 @@ abstract class AppLocalizations {
   /// **'Карточка {position} из {total}'**
   String feedProgressSemantics(int position, int total);
 
+  /// Номер текущего цикла бесконечной ленты (ADR-080).
+  ///
+  /// In ru, this message translates to:
+  /// **'Цикл {cycle}'**
+  String feedCycleLabel(int cycle);
+
+  /// Семантическая подпись прогресса цикла ленты (ADR-080).
+  ///
+  /// In ru, this message translates to:
+  /// **'Цикл {cycle} · Карточка {position} из {total}'**
+  String feedCycleProgress(int cycle, int position, int total);
+
   /// Семантическая подсказка навигации в ленте (ADR-044).
   ///
   /// In ru, this message translates to:
@@ -736,11 +790,65 @@ abstract class AppLocalizations {
   /// **'Добавьте карточки или сгенерируйте их — лента покажет весь материал колоды.'**
   String get feedEmptyMessage;
 
-  /// Действие карточки ленты при длинном тексте: открыть читаемый лист (ADR-044).
+  /// Действие карточки ленты при длинном тексте: открыть читаемый лист (ADR-044, ADR-078).
   ///
   /// In ru, this message translates to:
-  /// **'Открыть полностью'**
+  /// **'Читать целиком'**
   String get feedReadFullText;
+
+  /// Подсказка на лицевой стороне ленты C+: тап раскрывает ответ (ADR-078).
+  ///
+  /// In ru, this message translates to:
+  /// **'Тап — ответ'**
+  String get feedQuestionHint;
+
+  /// Подсказка о вертикальном свайпе на первой карточке сессии ленты (ADR-078, Q4).
+  ///
+  /// In ru, this message translates to:
+  /// **'Свайп ↑↓ — листать'**
+  String get feedFirstSwipeHint;
+
+  /// Подсказка круглой кнопки на обороте карточки ленты (ADR-078).
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуться к вопросу'**
+  String get feedBackToQuestion;
+
+  /// Подсказка отдельной кнопки зума изображения в ленте; не переворачивает карточку (ADR-078, Q1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Увеличить изображение'**
+  String get feedExpandImage;
+
+  /// Семантическая подпись скелетона загрузки ленты (ADR-078, Q6).
+  ///
+  /// In ru, this message translates to:
+  /// **'Загрузка карточки'**
+  String get feedLoadingLabel;
+
+  /// Декоративный водяной знак вопроса на постере C+ (не читается скринридером).
+  ///
+  /// In ru, this message translates to:
+  /// **'?'**
+  String get feedWatermarkMark;
+
+  /// Счётчик позиции ленты, пока число карточек неизвестно.
+  ///
+  /// In ru, this message translates to:
+  /// **'— / —'**
+  String get feedUnknownPosition;
+
+  /// Действие листа полного текста ленты: явное переключение на сторону ответа (GH-01).
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать ответ'**
+  String get feedReaderShowAnswer;
+
+  /// Действие листа полного текста ленты: явное переключение на сторону вопроса (GH-01).
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать вопрос'**
+  String get feedReaderShowQuestion;
 
   /// Заголовок листа с полным текстом карточки в ленте (ADR-044).
   ///
@@ -1237,7 +1345,7 @@ abstract class AppLocalizations {
   /// Отказ ОС в записи в каталог данных приложения (ADR-047, owner-note 1.0.1): повтор не поможет, нужны права на папку.
   ///
   /// In ru, this message translates to:
-  /// **'Не удалось записать настройки: папка данных приложения недоступна для записи. Проверьте права доступа к папке и перезапустите CardFlow'**
+  /// **'Не удалось записать настройки: папка данных приложения недоступна для записи. Проверьте права доступа к папке и перезапустите TEZO'**
   String get settingsSavePermissionError;
 
   /// Ошибка загрузки настроек сервера (без сырых исключений).
@@ -1570,6 +1678,12 @@ abstract class AppLocalizations {
   /// **'Не удалось точно понять пожелание. Пожалуйста, уточните, какие именно разделы нужны.'**
   String get generationErrorWishesAmbiguous;
 
+  /// Ошибка режима дословного извлечения Q&A: блоки вопросов/ответов не найдены или не сопоставлены (GH-03).
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось найти пары «вопрос — ответ» для дословного извлечения. Проверьте, что в файлах есть блоки вопросов и ответов.'**
+  String get generationErrorExtractionNotFound;
+
   /// Заголовок диалога, когда LLM-роутер не смог однозначно выбрать разделы (ADR-072).
   ///
   /// In ru, this message translates to:
@@ -1846,6 +1960,18 @@ abstract class AppLocalizations {
   /// **'часть карточек оказалась дублями уже в колоде'**
   String get generationShortfallDuplicates;
 
+  /// Причина недобора: две волны подряд без принятых карточек при живом остатке (GH-02).
+  ///
+  /// In ru, this message translates to:
+  /// **'повтор остановлен: модель не выдала новых карточек'**
+  String get generationShortfallNoProgress;
+
+  /// Причина недобора: число волн добора исчерпано, материал не признан исчерпанным (GH-02).
+  ///
+  /// In ru, this message translates to:
+  /// **'остановлено предохранителем проходов: часть заказа не добрана'**
+  String get generationShortfallRoundsExhausted;
+
   /// Причина недобора: пользователь отменил генерацию.
   ///
   /// In ru, this message translates to:
@@ -1911,6 +2037,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Израсходовано токенов: {tokens}'**
   String generationReportTokens(int tokens);
+
+  /// Строка предпросмотра режима дословного извлечения Q&A (GH-03).
+  ///
+  /// In ru, this message translates to:
+  /// **'Извлечено дословно: {count}'**
+  String generationReportExtraction(int count);
 
   /// Ёмкость различимых слотов из GenerationReport: заказ больше неё (срез 14).
   ///
@@ -2145,6 +2277,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Картинка заменена'**
   String get generationPreviewImageReplaced;
+
+  /// Сообщение после добавления первой картинки стороны в предпросмотре (P3-04): пользователь не заменял существующую.
+  ///
+  /// In ru, this message translates to:
+  /// **'Картинка добавлена'**
+  String get generationPreviewImageAdded;
 
   /// Ошибка замены картинки в предпросмотре.
   ///
@@ -3213,6 +3351,24 @@ abstract class AppLocalizations {
   /// **'Состояние'**
   String get constructorStatesSection;
 
+  /// Короткое пояснение к фильтру «Карточки с частыми ошибками» (F-11/RM-13).
+  ///
+  /// In ru, this message translates to:
+  /// **'Частые ошибки: 8+ оценок «Не знаю» во всех режимах за всё время'**
+  String get constructorStatesSubtitle;
+
+  /// Заголовок подсказки к фильтру «Карточки с частыми ошибками» (F-11/RM-13).
+  ///
+  /// In ru, this message translates to:
+  /// **'Карточки с частыми ошибками'**
+  String get constructorStatesInfoTitle;
+
+  /// Полное объяснение критерия «Карточки с частыми ошибками»: порог, режимы, история, колоды, Undo.
+  ///
+  /// In ru, this message translates to:
+  /// **'«Карточки с частыми ошибками» — 8 и более оценок «Не знаю» во всех режимах, включая тренировку, за всё время. Учитываются выбранные колоды. Отменённые ответы не учитываются.'**
+  String get constructorStatesInfoMessage;
+
   /// Фильтр состояния: новые карточки.
   ///
   /// In ru, this message translates to:
@@ -3231,10 +3387,10 @@ abstract class AppLocalizations {
   /// **'Повторение'**
   String get constructorStateReview;
 
-  /// Фильтр состояния: 8+ провалов (SPEC A7.17).
+  /// Фильтр состояния: карточки с 8+ оценками «Не знаю» во всех режимах за всё время (SPEC A7.17, F-11/RM-13).
   ///
   /// In ru, this message translates to:
-  /// **'Пиявки'**
+  /// **'Карточки с частыми ошибками'**
   String get constructorStateLeeches;
 
   /// Заголовок блока выбора режима сессии.
@@ -3314,6 +3470,42 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Первые карточки — самые лёгкие'**
   String get constructorWarmupHint;
+
+  /// Для ленты лимит карточек — размер фиксированного пула (ADR-080).
+  ///
+  /// In ru, this message translates to:
+  /// **'Размер пула'**
+  String get constructorLimitSectionFeed;
+
+  /// Значение размера пула ленты (N cards, ADR-080).
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} карточка в пуле} few{{count} карточки в пуле} many{{count} карточек в пуле} other{{count} карточки в пуле}}'**
+  String constructorLimitPoolValue(int count);
+
+  /// Заголовок объяснения порядка для ленты (ADR-080).
+  ///
+  /// In ru, this message translates to:
+  /// **'Случайный порядок'**
+  String get constructorFeedOrderTitle;
+
+  /// Объяснение: для ленты shuffle не обещает фиксированный порядок (ADR-080).
+  ///
+  /// In ru, this message translates to:
+  /// **'Лента перемешивает карточки каждого цикла — порядок всегда случайный.'**
+  String get constructorFeedOrderHint;
+
+  /// Разминка в ленте действует только в первом цикле (ADR-080).
+  ///
+  /// In ru, this message translates to:
+  /// **'Самые лёгкие карточки — первыми в первом цикле'**
+  String get constructorWarmupFeedHint;
+
+  /// Интерливинг в ленте действует в каждом цикле (ADR-080).
+  ///
+  /// In ru, this message translates to:
+  /// **'Каждый цикл чередует карточки разных колод'**
+  String get constructorInterleaveFeedHint;
 
   /// Заголовок блока сохранённых пресетов.
   ///
@@ -3416,6 +3608,48 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Откройте конструктор и соберите сессию заново.'**
   String get reviewPlanMissingMessage;
+
+  /// Заголовок ожидания повтора Learning/Relearning в классической сессии (SM-007).
+  ///
+  /// In ru, this message translates to:
+  /// **'Основной проход завершён'**
+  String get reviewWaitingTitle;
+
+  /// Пояснение ожидания: время до ближайшего повтора.
+  ///
+  /// In ru, this message translates to:
+  /// **'Следующая карточка будет доступна через {time}.'**
+  String reviewWaitingMessage(String time);
+
+  /// Подпись под countdown: переход произойдёт сам.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повтор откроется автоматически'**
+  String get reviewWaitingNextHint;
+
+  /// Счётчик основного прохода на экране ожидания (SM-007).
+  ///
+  /// In ru, this message translates to:
+  /// **'Основной проход: {done} / {total}'**
+  String reviewWaitingMainProgress(int done, int total);
+
+  /// Счётчик выполненных повторов Learning/Relearning.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторных шагов: {count}'**
+  String reviewWaitingRepeats(int count);
+
+  /// Сколько карточек ждут следующего шага Learning/Relearning.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, =0{Нет ожидающих} one{Ожидает {count} карточка} few{Ожидают {count} карточки} many{Ожидают {count} карточек} other{Ожидают {count} карточки}}'**
+  String reviewWaitingPending(int count);
+
+  /// Досрочное завершение сессии из ожидания; расписание не меняется.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершить сессию'**
+  String get reviewFinishEarlyAction;
 
   /// Пункт оболочки: список колод (SPEC A6.1).
   ///
@@ -4275,11 +4509,23 @@ abstract class AppLocalizations {
   /// **'Ввод ответа'**
   String get typingTitle;
 
-  /// Подпись поля ввода ответа.
+  /// Подсказка (hint) поля ввода ответа.
   ///
   /// In ru, this message translates to:
   /// **'Введите ответ'**
   String get typingInputLabel;
+
+  /// Подпись поля ввода и строки сравнения с введённым ответом.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ваш ответ'**
+  String get typingYourAnswer;
+
+  /// Строка «Ваш ответ», когда пользователь сдался и не вводил ответ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответ не введён'**
+  String get typingAnswerNotGiven;
 
   /// Кнопка проверки введённого ответа.
   ///
@@ -4304,12 +4550,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Неверно'**
   String get typingWrong;
-
-  /// Показ правильного ответа после ошибки.
-  ///
-  /// In ru, this message translates to:
-  /// **'Правильный ответ: {answer}'**
-  String typingRightAnswer(String answer);
 
   /// Кнопка «Я был прав» после неверного ответа или опечатки.
   ///
@@ -4347,17 +4587,71 @@ abstract class AppLocalizations {
   /// **'Нужны карточки с коротким ответом (до 60 символов, без формул и переносов строк).'**
   String get typingEmptyMessage;
 
-  /// Итог: сколько ответов верно.
+  /// Итог: сколько ответов верно. Порядок аргументов: correct, total.
   ///
   /// In ru, this message translates to:
   /// **'Верно: {correct} из {total}'**
-  String studyResultsScore(int total, int correct);
+  String studyResultsScore(int correct, int total);
 
   /// Заголовок списка ошибочных карточек.
   ///
   /// In ru, this message translates to:
   /// **'Ошибки'**
   String get studyWrongListTitle;
+
+  /// Заголовок списка ошибочных карточек фазы повторения (RM-05).
+  ///
+  /// In ru, this message translates to:
+  /// **'Ошибки повторения'**
+  String get studyWrongListTitleRetry;
+
+  /// Блок результатов первого прохода режима Study (RM-05).
+  ///
+  /// In ru, this message translates to:
+  /// **'Основной проход'**
+  String get studyPhaseInitialTitle;
+
+  /// Блок результатов повтора ошибок режима Study (RM-05).
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторение'**
+  String get studyPhaseRetryTitle;
+
+  /// Итог одного прохода Study: точность и число верных ответов среди отвеченных (RM-05).
+  ///
+  /// In ru, this message translates to:
+  /// **'Точность: {percent}% · Верно: {correct} из {total}'**
+  String studyPhaseSummary(int percent, int correct, int total);
+
+  /// Повтор ошибок не потребовался: вторая фаза Study не выполнялась (RM-05).
+  ///
+  /// In ru, this message translates to:
+  /// **'Не выполнялось'**
+  String get studyPhaseNotPerformed;
+
+  /// Tooltip и семантика Undo, когда отменяется ответ основного прохода (RM-05).
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить ответ в основном проходе'**
+  String get studyUndoTargetInitial;
+
+  /// Tooltip и семантика Undo, когда отменяется ответ повторения (RM-05).
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить ответ в повторении'**
+  String get studyUndoTargetRetry;
+
+  /// Индикатор фазы следующей отмены Study: основной проход (RM-05).
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена: ответ в основном проходе'**
+  String get studyUndoIndicatorInitial;
+
+  /// Индикатор фазы следующей отмены Study: повторение (RM-05).
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена: ответ в повторении'**
+  String get studyUndoIndicatorRetry;
 
   /// Режим «Подбор пар» (7.16).
   ///
@@ -4482,7 +4776,7 @@ abstract class AppLocalizations {
   /// Ответ игрока неправильный.
   ///
   /// In ru, this message translates to:
-  /// **'Ошибка'**
+  /// **'Неверно'**
   String get trueFalseWrong;
 
   /// Показ правильного ответа после ошибки.
@@ -4580,6 +4874,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Закрыть навигацию'**
   String get shellCloseNavTooltip;
+
+  /// CF-19: кнопка раскрытия рейки 640–1024 px (появляются подписи разделов).
+  ///
+  /// In ru, this message translates to:
+  /// **'Развернуть навигацию'**
+  String get shellExpandNavTooltip;
+
+  /// CF-19: кнопка сворачивания раскрытой рейки обратно к иконкам.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свернуть навигацию'**
+  String get shellCollapseNavTooltip;
 
   /// Иконка настроек в верхней панели.
   ///
@@ -4713,6 +5019,72 @@ abstract class AppLocalizations {
   /// **'Новая колода'**
   String get decksNewDeck;
 
+  /// Основная кнопка пустого состояния главной страницы (REDESIGN-04, Q3).
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать колоду'**
+  String get decksCreateDeckAction;
+
+  /// Заголовок списка колод на главной (капсом через типографику).
+  ///
+  /// In ru, this message translates to:
+  /// **'Колоды'**
+  String get decksListTitle;
+
+  /// Заголовок нижнего листа «⋯» главной страницы.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действия'**
+  String get decksActionsTitle;
+
+  /// Подсказка кнопки «⋯» рядом с поиском на главной.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действия со списком'**
+  String get decksActionsTooltip;
+
+  /// Секция листа действий: режим отображения колод.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вид'**
+  String get decksViewTitle;
+
+  /// Пункт листа действий: импорт колоды из ZIP-архива.
+  ///
+  /// In ru, this message translates to:
+  /// **'Импорт ZIP'**
+  String get decksImportZipAction;
+
+  /// Подпись счётчика карточки колоды и метрики: карточки к повторению.
+  ///
+  /// In ru, this message translates to:
+  /// **'К повторению'**
+  String get deckCounterDue;
+
+  /// Подпись счётчика карточки колоды: начатые карточки.
+  ///
+  /// In ru, this message translates to:
+  /// **'В процессе'**
+  String get deckCounterInProgress;
+
+  /// Подпись счётчика карточки колоды: новые карточки.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новых'**
+  String get deckCounterNew;
+
+  /// Строка прогресса карточки колоды на главной.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изучено {studied} из {total}'**
+  String deckStudiedOfTotal(int studied, int total);
+
+  /// Процент изучения колоды (без пробела перед знаком).
+  ///
+  /// In ru, this message translates to:
+  /// **'{percent}%'**
+  String decksProgressPercent(int percent);
+
   /// Чип фильтра «Все»; счётчик рисуется отдельным бейджем (ADR-045).
   ///
   /// In ru, this message translates to:
@@ -4838,6 +5210,24 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Показать ответ'**
   String get reviewRevealAction;
+
+  /// Тихая подпись над кнопкой «Показать ответ» в нижнем доке (REDESIGN-08).
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответ скрыт'**
+  String get reviewAnswerHidden;
+
+  /// Подпись над четырьмя оценками после переворота карточки (REDESIGN-08).
+  ///
+  /// In ru, this message translates to:
+  /// **'Насколько легко вспомнилось?'**
+  String get reviewRatePrompt;
+
+  /// Кнопка полноэкранного просмотра изображения вопроса (REDESIGN-08).
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть изображение'**
+  String get reviewOpenImage;
 
   /// Чип метода планировщика в верхней панели сессии.
   ///
@@ -5490,7 +5880,7 @@ abstract class AppLocalizations {
   /// Пояснение режима «Классический» в листе режимов (находка D21).
   ///
   /// In ru, this message translates to:
-  /// **'По расписанию FSRS: вопрос, ответ и прогноз интервала'**
+  /// **'По расписанию FSRS: вопрос, ответ и четыре оценки'**
   String get reviewModeClassicSubtitle;
 
   /// Пояснение режима «Лента» в листе режимов (находка D21).
@@ -5703,36 +6093,6 @@ abstract class AppLocalizations {
   /// **'Выйти из проверки? Ответы уже сохранены.'**
   String get sessionExitStudyMessage;
 
-  /// Заголовок сводки завершённой сессии (аудит 2.0, P2-25).
-  ///
-  /// In ru, this message translates to:
-  /// **'Итог сессии'**
-  String get reviewSummaryTitle;
-
-  /// Длительность сессии в сводке (аудит 2.0, P2-25).
-  ///
-  /// In ru, this message translates to:
-  /// **'Время: {duration}'**
-  String reviewSummaryDuration(String duration);
-
-  /// Доля карточек, оценённых «Знаю» и «Легко», в сводке сессии.
-  ///
-  /// In ru, this message translates to:
-  /// **'Без ошибок: {percent} %'**
-  String reviewSummaryAccuracy(int percent);
-
-  /// Повторить сессию из сводки (аудит 2.0, P2-25).
-  ///
-  /// In ru, this message translates to:
-  /// **'Ещё раз'**
-  String get reviewAgainAction;
-
-  /// Перейти к колоде из сводки (аудит 2.0, P2-25).
-  ///
-  /// In ru, this message translates to:
-  /// **'К карточкам'**
-  String get reviewToDeckAction;
-
   /// Подсказка навигации в ленте на touch-устройстве (аудит 2.0, P3-08).
   ///
   /// In ru, this message translates to:
@@ -5754,7 +6114,7 @@ abstract class AppLocalizations {
   /// Заголовок первого запуска (аудит 2.0, P2-01).
   ///
   /// In ru, this message translates to:
-  /// **'Добро пожаловать в CardFlow'**
+  /// **'Добро пожаловать в TEZO'**
   String get decksWelcomeTitle;
 
   /// Пояснение первого запуска.
@@ -5919,6 +6279,24 @@ abstract class AppLocalizations {
   /// **'Время: {minutes} мин {seconds} с'**
   String matchTimeMinutes(int minutes, String seconds);
 
+  /// Только значение времени «Подбора пар» (лучшее время, итог) — без «Время:», чтобы не дублировать подпись.
+  ///
+  /// In ru, this message translates to:
+  /// **'{seconds} с'**
+  String matchDurationSeconds(String seconds);
+
+  /// Только значение времени «Подбора пар» от минуты (лучшее время, итог).
+  ///
+  /// In ru, this message translates to:
+  /// **'{minutes} мин {seconds} с'**
+  String matchDurationMinutes(int minutes, String seconds);
+
+  /// Подпись крупного числа времени на завершении «Подбора пар».
+  ///
+  /// In ru, this message translates to:
+  /// **'Время'**
+  String get matchTimeLabel;
+
   /// Прогресс «Подбора пар» (аудит 2.0, P2-23).
   ///
   /// In ru, this message translates to:
@@ -6009,18 +6387,6 @@ abstract class AppLocalizations {
   /// **'{current} / {total}'**
   String reviewCardCounterShort(int current, int total);
 
-  /// Заголовок завершения просмотра ленты (TASK 04).
-  ///
-  /// In ru, this message translates to:
-  /// **'Лента пройдена'**
-  String get feedEndTitle;
-
-  /// Итог завершения ленты: счётчик и отсутствие влияния на FSRS (TASK 04).
-  ///
-  /// In ru, this message translates to:
-  /// **'Просмотрено карточек: {count}. Расписание повторений не изменилось.'**
-  String feedEndMessage(int count);
-
   /// Подсказка на обороте карточки ленты: листание и возврат к вопросу (TASK 04).
   ///
   /// In ru, this message translates to:
@@ -6110,6 +6476,204 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Архивирована {date}'**
   String deckArchivedOn(String date);
+
+  /// Заголовок завершённой классической сессии (REDESIGN-13).
+  ///
+  /// In ru, this message translates to:
+  /// **'Сессия завершена'**
+  String get sessionCompletionTitle;
+
+  /// Полный итог классической сессии для семантики.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, =0{Нет оценённых карточек} one{{count} карточка повторена} few{{count} карточки повторено} many{{count} карточек повторено} other{{count} карточки повторено}}'**
+  String sessionCompletionResult(int count);
+
+  /// Подпись под крупным числом повторённых карточек.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{карточка повторена} few{карточки повторено} many{карточек повторено} other{карточки повторено}}'**
+  String sessionCompletionRatedUnit(int count);
+
+  /// Полный итог тренировки для семантики.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, =0{Нет пройденных карточек} one{{count} карточка пройдена} few{{count} карточки пройдено} many{{count} карточек пройдено} other{{count} карточки пройдено}}'**
+  String sessionCompletionPracticeResult(int count);
+
+  /// Подпись под крупным числом пройденных карточек.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{карточка пройдена} few{карточки пройдено} many{карточек пройдено} other{карточки пройдено}}'**
+  String sessionCompletionPracticeUnit(int count);
+
+  /// Заголовок завершения просмотра ленты (REDESIGN-13).
+  ///
+  /// In ru, this message translates to:
+  /// **'Конец ленты'**
+  String get sessionCompletionFeedTitle;
+
+  /// Полный итог ленты для семантики.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} карточка в ленте} few{{count} карточки в ленте} many{{count} карточек в ленте} other{{count} карточки в ленте}}'**
+  String sessionCompletionFeedResult(int count);
+
+  /// Подпись под крупным числом карточек в ленте.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{карточка в ленте} few{карточки в ленте} many{карточек в ленте} other{карточки в ленте}}'**
+  String sessionCompletionFeedUnit(int count);
+
+  /// Метрика: доля оценок «Знаю» и «Легко».
+  ///
+  /// In ru, this message translates to:
+  /// **'Уверенно'**
+  String get sessionCompletionConfident;
+
+  /// Пояснение к метрике «Уверенно».
+  ///
+  /// In ru, this message translates to:
+  /// **'Знаю и легко'**
+  String get sessionCompletionConfidentHint;
+
+  /// Метрика: карточки, оценённые «Не знаю» и «Затрудняюсь».
+  ///
+  /// In ru, this message translates to:
+  /// **'Сложные'**
+  String get sessionCompletionDifficult;
+
+  /// Пояснение к метрике «Сложные».
+  ///
+  /// In ru, this message translates to:
+  /// **'Не знаю и трудно'**
+  String get sessionCompletionDifficultHint;
+
+  /// Метрика длительности классической сессии.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время'**
+  String get sessionCompletionTime;
+
+  /// Метрика прогресса классической сессии по лимиту минут.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пройдено'**
+  String get sessionCompletionProgress;
+
+  /// Процент в метрике завершения.
+  ///
+  /// In ru, this message translates to:
+  /// **'{percent} %'**
+  String sessionCompletionPercent(int percent);
+
+  /// Остаток непройденных карточек при истечении времени.
+  ///
+  /// In ru, this message translates to:
+  /// **'Осталось {remaining} из {total} карточек'**
+  String sessionCompletionRemaining(int remaining, int total);
+
+  /// Позиция карточки при истечении времени в ленте.
+  ///
+  /// In ru, this message translates to:
+  /// **'Остановились на карточке {current} из {total}'**
+  String sessionCompletionFeedPosition(int current, int total);
+
+  /// Метрика завершения: сколько повторов Learning/Relearning оценено (SM-007).
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторные шаги'**
+  String get sessionCompletionRepeats;
+
+  /// Пояснение к разбивке оценок классической сессии.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карточки с трудностями вернутся раньше.'**
+  String get sessionCompletionDifficultyNote;
+
+  /// Пояснение завершения тренировки.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тренировка не меняет расписание повторений.'**
+  String get sessionCompletionPracticeNote;
+
+  /// Пояснение завершения ленты.
+  ///
+  /// In ru, this message translates to:
+  /// **'Просмотр не меняет расписание повторений.'**
+  String get sessionCompletionFeedNote;
+
+  /// CTA завершения при возврате в колоду.
+  ///
+  /// In ru, this message translates to:
+  /// **'К колоде'**
+  String get sessionCompletionToDeck;
+
+  /// CTA завершения при возврате в конструктор.
+  ///
+  /// In ru, this message translates to:
+  /// **'К конструктору'**
+  String get sessionCompletionToConstructor;
+
+  /// REDESIGN-28: CTA завершения глобальной очереди — возврат на главную библиотеку колод.
+  ///
+  /// In ru, this message translates to:
+  /// **'К колодам'**
+  String get sessionCompletionToDecks;
+
+  /// SM-013: действие экрана завершения — отменить последнюю оценку и вернуться к карточке.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить последнюю оценку'**
+  String get sessionCompletionUndo;
+
+  /// Пустое состояние ленты в review completion.
+  ///
+  /// In ru, this message translates to:
+  /// **'В колоде пока нет карточек'**
+  String get sessionCompletionFeedEmpty;
+
+  /// CF-04: заголовок страницы неизвестного маршрута.
+  ///
+  /// In ru, this message translates to:
+  /// **'Страница не найдена'**
+  String get routeNotFoundTitle;
+
+  /// CF-04: пояснение на странице неизвестного маршрута; сырые исключения не показываются.
+  ///
+  /// In ru, this message translates to:
+  /// **'Такой страницы нет или адрес устарел. Проверьте ссылку или вернитесь на главную — колоды и карточки на месте.'**
+  String get routeNotFoundMessage;
+
+  /// CF-04: возврат на главный экран со страницы неизвестного маршрута.
+  ///
+  /// In ru, this message translates to:
+  /// **'На главную'**
+  String get routeNotFoundHomeAction;
+
+  /// CF-10: короткий заголовок предпросмотра на узком экране (полный — «Предпросмотр карточек»).
+  ///
+  /// In ru, this message translates to:
+  /// **'Предпросмотр'**
+  String get generationPreviewTitleShort;
+
+  /// CF-05: подсказка кнопки прокрутки вкладок настроек влево.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предыдущие разделы настроек'**
+  String get settingsNavPrevious;
+
+  /// CF-05: подсказка кнопки прокрутки вкладок настроек вправо.
+  ///
+  /// In ru, this message translates to:
+  /// **'Следующие разделы настроек'**
+  String get settingsNavNext;
+
+  /// CF-05: подсказка компактного меню разделов настроек на телефоне.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все разделы настроек'**
+  String get settingsNavMenu;
 }
 
 class _AppLocalizationsDelegate

@@ -1,15 +1,15 @@
 import 'dart:typed_data';
 
-import 'package:cardflow/api/generation/content_model.dart';
-import 'package:cardflow/api/generation/content_model_builder.dart';
-import 'package:cardflow/api/parsers/docx_parser.dart';
-import 'package:cardflow/api/parsers/file_parsing_service.dart';
-import 'package:cardflow/api/parsers/pdf_parser.dart';
-import 'package:cardflow/api/parsers/pptx_parser.dart';
-import 'package:cardflow/api/parsers/txt_parser.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
-import 'package:cardflow/domain/text/parser_exception.dart';
+import 'package:tezo/api/generation/content_model.dart';
+import 'package:tezo/api/generation/content_model_builder.dart';
+import 'package:tezo/api/parsers/docx_parser.dart';
+import 'package:tezo/api/parsers/file_parsing_service.dart';
+import 'package:tezo/api/parsers/pdf_parser.dart';
+import 'package:tezo/api/parsers/pptx_parser.dart';
+import 'package:tezo/api/parsers/txt_parser.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
+import 'package:tezo/domain/text/parser_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../parsers/fixtures/document_fixtures.dart';
@@ -55,12 +55,9 @@ void main() {
 
   test('PDF: страница — раздел, колонтитул и номера страниц помечены', () async {
     final Uint8List bytes = buildPdfFromFixturePages(<PdfFixturePage>[
+      const PdfFixturePage(text: 'TEZO header\nFirst lesson paragraph.\n12'),
       const PdfFixturePage(
-        text: 'CardFlow header\nFirst lesson paragraph.\n12',
-      ),
-      const PdfFixturePage(
-        text:
-            'CardFlow header\nSecond lesson paragraph.\nFig. 2. Two nodes\n13',
+        text: 'TEZO header\nSecond lesson paragraph.\nFig. 2. Two nodes\n13',
       ),
     ]);
     final ParsedDocument parsed = await const PdfParser().parse(
@@ -90,7 +87,7 @@ void main() {
     expect(caption.noiseKind, NoiseKind.figureCaption);
     // Колонтитул повторяется в двух разделах — оба вхождения помечены.
     final List<Block> headers = model.blocks
-        .where((Block block) => block.text == 'CardFlow header')
+        .where((Block block) => block.text == 'TEZO header')
         .toList();
     expect(headers, hasLength(2));
     for (final Block header in headers) {
@@ -98,7 +95,7 @@ void main() {
     }
     expect(
       model.blocks
-          .where((Block block) => block.text == 'CardFlow header')
+          .where((Block block) => block.text == 'TEZO header')
           .map((Block block) => block.sectionId),
       <String>['doc:lesson.pdf#0', 'doc:lesson.pdf#1'],
     );

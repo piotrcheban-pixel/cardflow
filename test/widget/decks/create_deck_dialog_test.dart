@@ -2,11 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/domain/decks/deck_summary.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/app.dart';
-import 'package:cardflow/ui/components/app_dialogs.dart';
-import 'package:cardflow/ui/decks/decks_screen.dart';
+import 'package:tezo/domain/decks/deck_summary.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/app.dart';
+import 'package:tezo/ui/components/app_dialogs.dart';
+import 'package:tezo/ui/decks/decks_screen.dart';
 
 import '../../helpers/decks_fakes.dart';
 import '../../helpers/pump_app.dart';
@@ -20,7 +20,7 @@ import '../../helpers/settings_fakes.dart';
 /// вылетал из ветки, `showDialog`-фьючер не завершался — приложение показывало
 /// белый экран (`You have popped the last page off of the stack`) и повисало.
 ///
-/// Поэтому тест поднимает не изолированный экран, а `CardFlowApp` с настоящим
+/// Поэтому тест поднимает не изолированный экран, а `TezoApp` с настоящим
 /// `createAppRouter()`: без вложенного навигатора ветки дефект невоспроизводим
 /// (урок M5 из ретроспективы итерации 1 — фикс проверяется на проводке).
 void main() {
@@ -38,7 +38,7 @@ void main() {
           statisticsRepository: FakeStatisticsRepository(),
           appSettingsStore: FakeAppSettingsStore(),
         ),
-        child: const CardFlowApp(),
+        child: const TezoApp(),
       ),
     );
     await tester.pumpAndSettle();
@@ -107,7 +107,13 @@ void main() {
 
     await openCreateDialog(tester, l10n);
 
-    await tester.enterText(find.byType(TextField), '  ТОЭ  ');
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(AppDialog),
+        matching: find.byType(TextField),
+      ),
+      '  ТОЭ  ',
+    );
     await tester.tap(find.byKey(const ValueKey<String>('deck-name-submit')));
     await tester.pumpAndSettle();
 

@@ -1,0 +1,8 @@
+['key', 'value_json']
+['id', 'card_id', 'path', 'mime_type', 'size']
+media (163,)
+Traceback (most recent call last):
+  File "<string>", line 7, in <module>
+    for r in c.execute('select id,card_id,kind,path,length(path) from media limit 8'):
+             ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such column: kind

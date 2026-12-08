@@ -23,14 +23,14 @@ import 'dart:math' as math;
 
 import 'package:dio/dio.dart';
 
-import 'package:cardflow/api/generation/generation_caller.dart';
-import 'package:cardflow/api/http/generation_http_client.dart';
-import 'package:cardflow/api/providers/generation_provider_adapter.dart';
-import 'package:cardflow/domain/generation/generation_budget.dart'
+import 'package:tezo/api/generation/generation_caller.dart';
+import 'package:tezo/api/http/generation_http_client.dart';
+import 'package:tezo/api/providers/generation_provider_adapter.dart';
+import 'package:tezo/domain/generation/generation_budget.dart'
     show kBudgetBytesPerTokenBound;
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_request.dart';
-import 'package:cardflow/domain/generation/generation_result.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_request.dart';
+import 'package:tezo/domain/generation/generation_result.dart';
 
 import 'live_pricing.dart';
 

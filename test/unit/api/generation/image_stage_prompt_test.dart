@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/prompts/image_stage_prompt.dart';
-import 'package:cardflow/domain/generation/images/image_stage_models.dart';
+import 'package:tezo/api/prompts/image_stage_prompt.dart';
+import 'package:tezo/domain/generation/images/image_stage_models.dart';
 
 /// P8.1: промпт `image-stage-v1` — три стратегии вместо `image_required`.
 void main() {

@@ -15,9 +15,9 @@ import 'dart:typed_data';
 import 'package:image/image.dart' as image;
 import 'package:pdfrx/pdfrx.dart';
 
-import 'package:cardflow/api/parsers/pdfium_bootstrap.dart';
-import 'package:cardflow/api/parsers/scan_page_preprocess.dart';
-import 'package:cardflow/domain/text/parser_exception.dart';
+import 'package:tezo/api/parsers/pdfium_bootstrap.dart';
+import 'package:tezo/api/parsers/scan_page_preprocess.dart';
+import 'package:tezo/domain/text/parser_exception.dart';
 
 /// Отрендеренная страница PDF с номером (с 1).
 class PdfScanPageRender {

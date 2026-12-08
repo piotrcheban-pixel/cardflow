@@ -1,0 +1,4 @@
+Stage 0 RED: 3 passed, 5 failed (assertion-level, expected)
+Failed: Classic scene/dock/bar, card 500, progress segments, ratings dock, 150 % card
+Passed: info sheet, behavior evaluate/undo, position text (old strip still has 1 / 2)
+Log: stage0-red.log

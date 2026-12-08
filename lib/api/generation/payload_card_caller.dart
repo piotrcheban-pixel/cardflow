@@ -12,9 +12,9 @@ library;
 
 import 'package:dio/dio.dart';
 
-import 'package:cardflow/domain/generation/generation_request.dart';
-import 'package:cardflow/domain/generation/generation_result.dart';
-import 'package:cardflow/domain/generation/shortfall_reason.dart';
+import 'package:tezo/domain/generation/generation_request.dart';
+import 'package:tezo/domain/generation/generation_result.dart';
+import 'package:tezo/domain/generation/shortfall_reason.dart';
 
 /// Приёмник **сырых** карточек ответа: после поштучной проверки схемы и до
 /// контентной валидации (P4, конвейер приёмки).

@@ -7,9 +7,9 @@
 /// копии — `docs/prompts/gen-cards-v{3,4}.txt` (тесты сверяют байты).
 library;
 
-import 'package:cardflow/domain/generation/cards_batch.dart';
-import 'package:cardflow/domain/generation/knowledge_map.dart';
-import 'package:cardflow/domain/generation/run_card_context.dart';
+import 'package:tezo/domain/generation/cards_batch.dart';
+import 'package:tezo/domain/generation/knowledge_map.dart';
+import 'package:tezo/domain/generation/run_card_context.dart';
 
 /// Версия системного промпта этапа Generation: по умолчанию `gen-cards-v4`.
 ///

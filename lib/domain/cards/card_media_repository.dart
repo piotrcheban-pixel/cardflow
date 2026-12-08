@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:cardflow/domain/cards/media_metadata.dart';
+import 'package:tezo/domain/cards/media_metadata.dart';
 
 /// Чтение медиа карточек для сессий (без доступа UI к drift).
 abstract interface class CardMediaRepository {

@@ -79,6 +79,6 @@ class SettingsDiagnostics {
       target(settingsDiagnosticText(message));
       return;
     }
-    developer.log(settingsDiagnosticText(message), name: 'cardflow.settings');
+    developer.log(settingsDiagnosticText(message), name: 'tezo.settings');
   }
 }

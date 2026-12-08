@@ -1,9 +1,9 @@
 /// Результат генерации карточек (SPEC A8.5 шаг 7, A8.6 счётчик токенов).
 library;
 
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generation_provider.dart';
-import 'package:cardflow/domain/generation/shortfall_reason.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generation_provider.dart';
+import 'package:tezo/domain/generation/shortfall_reason.dart';
 
 /// Расход токенов провайдером (факт после ответа; оценка до — итерация 3c).
 class TokenUsage {

@@ -6,7 +6,7 @@
 /// HTTP-коды и тела ответов провайдера.
 library;
 
-import 'package:cardflow/domain/generation/generation_result.dart';
+import 'package:tezo/domain/generation/generation_result.dart';
 
 /// Запрос понимания одного фрагмента материала.
 class KnowledgeMapRequest {

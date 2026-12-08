@@ -8,13 +8,14 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'data/cards/media_garbage_collector.dart';
+import 'data/db/app_data_directory.dart';
 import 'data/db/app_database.dart';
 import 'data/db/database_opener.dart';
 import 'data/transfer/media_store.dart';
 import 'ui/app.dart';
 import 'ui/state/app_providers.dart';
 
-/// Точка входа CardFlow.
+/// Точка входа TEZO.
 ///
 /// Открывает файловую БД (ADR-005) и медиа-хранилище, передаёт их в граф
 /// провайдеров через `ProviderScope.overrides`, затем запускает приложение.
@@ -32,7 +33,14 @@ Future<void> main() async {
   final String? recoveredFileName;
   final bool storageReadOnly;
   try {
-    final Directory baseDirectory = await getApplicationSupportDirectory();
+    // Ребрендинг TEZO: на Windows путь application support зависит от
+    // ProductName в VERSIONINFO, поэтому данные существующей установки
+    // CardFlow копируются в новый каталог (старые не удаляются).
+    final Directory supportDirectory = await getApplicationSupportDirectory();
+    final AppSupportResolution resolution = await resolveAppSupportDirectory(
+      supportDirectory,
+    );
+    final Directory baseDirectory = resolution.supportDirectory;
     final OpenedDatabase opened = await openAppDatabaseWithRecovery(
       baseDirectory: baseDirectory,
     );
@@ -47,7 +55,7 @@ Future<void> main() async {
   } on Object catch (error, stackTrace) {
     // В release — только тип сбоя (ни путей, ни данных пользователя); полный
     // текст и стек доступны в debug-сборке для диагностики.
-    debugPrint('CardFlow: база данных не открыта (${error.runtimeType})');
+    debugPrint('TEZO: база данных не открыта (${error.runtimeType})');
     assert(() {
       debugPrint('$error\n$stackTrace');
       return true;
@@ -70,7 +78,7 @@ Future<void> main() async {
   runApp(
     UncontrolledProviderScope(
       container: container,
-      child: CardFlowApp(
+      child: TezoApp(
         recoveredDatabaseFileName: recoveredFileName,
         storageReadOnly: storageReadOnly,
       ),

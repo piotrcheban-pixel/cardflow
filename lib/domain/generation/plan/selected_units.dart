@@ -4,7 +4,7 @@
 /// документу: всё, что увидит модель, уже отобрано ограничением пожеланий.
 library;
 
-import 'package:cardflow/domain/generation/plan/unit.dart';
+import 'package:tezo/domain/generation/plan/unit.dart';
 
 /// Выбранные юниты плана.
 class SelectedUnits {

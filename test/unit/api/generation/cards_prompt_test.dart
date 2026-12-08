@@ -2,10 +2,10 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/prompts/cards_prompt.dart';
-import 'package:cardflow/domain/generation/allocation.dart';
-import 'package:cardflow/domain/generation/cards_batch.dart';
-import 'package:cardflow/domain/generation/knowledge_map.dart';
+import 'package:tezo/api/prompts/cards_prompt.dart';
+import 'package:tezo/domain/generation/allocation.dart';
+import 'package:tezo/domain/generation/cards_batch.dart';
+import 'package:tezo/domain/generation/knowledge_map.dart';
 
 /// Промпт генерации карточек по единицам: `gen-cards-v4` — дефолт (срез 18),
 /// `gen-cards-v3` сохранён для сверки и истории замеров.

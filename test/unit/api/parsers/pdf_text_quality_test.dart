@@ -1,4 +1,4 @@
-import 'package:cardflow/api/parsers/pdf_text_quality.dart';
+import 'package:tezo/api/parsers/pdf_text_quality.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Итерация 7.10, ADR-024: проверка «нечитаемого» текста из PDF.
@@ -16,7 +16,7 @@ void main() {
         ),
         isFalse,
       );
-      expect(quality.isUnreadable('Hello CardFlow PDF'), isFalse);
+      expect(quality.isUnreadable('Hello TEZO PDF'), isFalse);
       expect(quality.isUnreadable(''), isFalse);
     });
 

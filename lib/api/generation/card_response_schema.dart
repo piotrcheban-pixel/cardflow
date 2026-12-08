@@ -3,8 +3,8 @@ library;
 
 import 'package:json_schema/json_schema.dart';
 
-import 'package:cardflow/api/generation/card_json_schema.dart';
-import 'package:cardflow/domain/generation/shortfall_reason.dart';
+import 'package:tezo/api/generation/card_json_schema.dart';
+import 'package:tezo/domain/generation/shortfall_reason.dart';
 
 /// Результат поштучной проверки ответа модели по схеме.
 class CardPayloadValidation {

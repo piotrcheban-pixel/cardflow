@@ -1,4 +1,4 @@
-# ADR-038 — Визуальная система CardFlow v2: токены, компоненты и оболочка по макету Gemini/Stitch
+# ADR-038 — Визуальная система TEZO v2: токены, компоненты и оболочка по макету Gemini/Stitch
 
 **Дата:** 2026-11-19 · **Итерация:** redesign-2 · **Статус:** принято.
 Дополняет и в оспариваемой части заменяет [ADR-036](ADR-036-material3-clean-ui.md).
@@ -8,7 +8,7 @@
 После отмены «Nocturne» (ADR-035, ADR-036) визуальный слой снова был собран
 из `ColorScheme.fromSeed` и стандартных Material-виджетов: экраны на `AppBar`,
 `ListTile`, `M3ECard` и `NavigationBar`/`NavigationRail`. Владелец принял
-новый макет CardFlow v2 (Gemini/Stitch; исходники — `redesign/2/`, снимки
+новый макет TEZO v2 (Gemini/Stitch; исходники — `redesign/2/`, снимки
 экранов — `redesign/2/.aistudio/artifacts/brain/.../r2-*.png`) и требует
 перенести его в существующее приложение целиком, сохранив функциональность.
 

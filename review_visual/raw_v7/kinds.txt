@@ -1,0 +1,30 @@
+KIND COUNTS: Counter({'diagram': 131, 'photo': 9, 'illustration': 8})
+--- decks: kinds of their media ---
+'Вопросы для подготовки' kind=diagram n=18
+'Кинематика' kind=diagram n=14
+'Кинематика' kind=illustration n=1
+'ЛР3_Трехфазная_цепь_звездой_заполненный_журнал' kind=diagram n=32
+'ЛР3_Трехфазная_цепь_звездой_заполненный_журнал' kind=illustration n=2
+'ЛР3_Трехфазная_цепь_звездой_заполненный_журнал' kind=photo n=2
+'Тест карточек с картинками' kind=None n=1
+'Тест фигни' kind=diagram n=60
+'Тест фигни' kind=illustration n=2
+'Тест фигни' kind=photo n=4
+'Эл тех' kind=diagram n=7
+'Эл тех' kind=illustration n=3
+'Эл тех' kind=photo n=3
+'Электротехника' kind=None n=10
+'цуа' kind=None n=4
+--- first non-diagram cards ---
+891fba06 deck='Кинематика' kinds=['illustration'] front='Что изучает кинематика?'
+92afc66f deck='Эл тех' kinds=['photo'] front='Сколько опытов предусмотрено методикой проведения работы?'
+b276a8d0 deck='Эл тех' kinds=['illustration'] front='В какую таблицу заносят результаты измерений каждого опыта?'
+176b23ea deck='Эл тех' kinds=['photo'] front='Чем являются виртуальные цифровые приборы лабораторного моду'
+01c551f9 deck='Эл тех' kinds=['illustration'] front='Что надлежит сделать с теорией трехфазных цепей перед выполн'
+5beeed63 deck='Эл тех' kinds=['photo'] front='Как в рабочем окне виртуального модуля запускают каждый из о'
+575bd6cf deck='Эл тех' kinds=['illustration'] front='Что должно быть отмечено в выводах по проведенной работе?'
+71d72994 deck='Тест фигни' kinds=['illustration'] front='От чего защищает теплоустойчивость ограждения летом?'
+331deb01 deck='Тест фигни' kinds=['photo'] front='При какой среднесуточной температуре наружного воздуха прекр'
+b50d42c3 deck='Тест фигни' kinds=['photo'] front='Какая температура внутреннего воздуха принимается за расчётн'
+0d021595 deck='Тест фигни' kinds=['photo'] front='Какая величина обозначается $t_{\\text{в}}$ в расчёте требуем'
+2d53e81e deck='Тест фигни' kinds=['photo'] front='Что обозначает величина $t_{\\text{от}}$ в расчёте по условия'

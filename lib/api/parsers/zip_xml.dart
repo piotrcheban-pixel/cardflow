@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart' as arc;
-import 'package:cardflow/domain/text/parser_exception.dart';
+import 'package:tezo/domain/text/parser_exception.dart';
 import 'package:xml/xml.dart';
 
 /// Лимиты безопасного разбора ZIP-контейнеров (DOCX/PPTX/ODT/XLSX).

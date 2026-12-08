@@ -1,8 +1,8 @@
-import 'package:cardflow/domain/generation/card_allocator.dart';
-import 'package:cardflow/domain/generation/generation_planning_config.dart';
-import 'package:cardflow/domain/generation/input_planner.dart';
-import 'package:cardflow/domain/generation/model_limits.dart';
-import 'package:cardflow/domain/generation/output_batch_planner.dart';
+import 'package:tezo/domain/generation/card_allocator.dart';
+import 'package:tezo/domain/generation/generation_planning_config.dart';
+import 'package:tezo/domain/generation/input_planner.dart';
+import 'package:tezo/domain/generation/model_limits.dart';
+import 'package:tezo/domain/generation/output_batch_planner.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Итерация 7.20: партии ограничены вместимостью **одного** ответа, сумма

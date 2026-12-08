@@ -1,0 +1,522 @@
+00:00 +0: loading C:/Users/piotr/OneDrive/Desktop/CardFlow/review_final/tools_audit_v2/render_screens_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: decks fhd100
+FONTS decks|fhd100|20.0x14 18.0x21 15.0x22 14.5x43 15.4x1 16.0x11 38.0x1 17.0x1 17.6x4 30.0x4 12.0x6
+PAGE decks|fhd100|viewport=1920 columns=1440@360,1440@360,1440@360 share=75.0%
+OVERFLOW decks|fhd100|none
+SMALLBTN decks|fhd100|none
+RECT decks|fhd100|decks-kpi-total=339x104@384,199 decks-new-deck=170x48@1614,135 decks-import=117x48@1489,135 deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_decks_fhd100 1920x1080
+00:03 +1: deck fhd100
+FONTS deck|fhd100|14.0x4 14.5x30 16.0x1 15.0x2 24.2x1 21.0x3 20.0x13 18.0x9 17.0x8
+PAGE deck|fhd100|viewport=1920 columns= share=n/a%
+OVERFLOW deck|fhd100|none
+SMALLBTN deck|fhd100|none
+RECT deck|fhd100|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=1408x83@256,206 deck-add-card-button=206x48@1458,309 review-mode-classic=absent
+SHOT screen_deck_fhd100 1920x1080
+00:03 +2: settings fhd100
+FONTS settings|fhd100|20.0x18 18.0x1 15.0x32 14.5x13 15.4x1 38.0x1 17.0x10 16.0x15 21.0x5
+PAGE settings|fhd100|viewport=1920 columns=1440@360,1280@440,1440@360 share=75.0%
+OVERFLOW settings|fhd100|none
+SMALLBTN settings|fhd100|none
+RECT settings|fhd100|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_settings_fhd100 1920x1080
+00:03 +3: statistics fhd100
+FONTS statistics|fhd100|20.0x7 18.0x1 15.0x7 14.5x3 15.4x1 38.0x1 17.0x2 39.6x1 26.0x1
+PAGE statistics|fhd100|viewport=1920 columns=1440@360,1440@360 share=75.0%
+OVERFLOW statistics|fhd100|none
+SMALLBTN statistics|fhd100|none
+RECT statistics|fhd100|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_statistics_fhd100 1920x1080
+00:04 +4: generation fhd100
+FONTS generation|fhd100|16.0x2 14.5x2 38.0x1 17.0x5 21.0x4 15.0x12 24.0x2 20.0x1
+PAGE generation|fhd100|viewport=1920 columns=640@640 share=33.3%
+OVERFLOW generation|fhd100|none
+SMALLBTN generation|fhd100|none
+RECT generation|fhd100|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_generation_fhd100 1920x1080
+00:04 +5: constructor fhd100
+FONTS constructor|fhd100|21.0x7 15.0x20 18.0x3 24.0x1 14.5x1
+PAGE constructor|fhd100|viewport=1920 columns= share=n/a%
+OVERFLOW constructor|fhd100|ЛРЗ_Трехфазная_цепь_
+SMALLBTN constructor|fhd100|none
+RECT constructor|fhd100|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_constructor_fhd100 1920x1080
+00:04 +6: test fhd100
+FONTS test|fhd100|15.0x1 14.5x2 27.2x1 17.0x4 20.0x1 18.0x1
+PAGE test|fhd100|viewport=1920 columns= share=n/a%
+OVERFLOW test|fhd100|none
+SMALLBTN test|fhd100|none
+RECT test|fhd100|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_test_fhd100 1920x1080
+00:04 +7: typing fhd100
+FONTS typing|fhd100|15.0x4 14.5x2 22.0x1 20.0x1 18.0x1
+PAGE typing|fhd100|viewport=1920 columns= share=n/a%
+OVERFLOW typing|fhd100|none
+SMALLBTN typing|fhd100|none
+RECT typing|fhd100|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_typing_fhd100 1920x1080
+00:04 +8: match fhd100
+FONTS match|fhd100|16.0x14 15.0x2 20.0x1 18.0x1
+PAGE match|fhd100|viewport=1920 columns= share=n/a%
+OVERFLOW match|fhd100|none
+SMALLBTN match|fhd100|none
+RECT match|fhd100|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_match_fhd100 1920x1080
+00:04 +9: truefalse fhd100
+FONTS truefalse|fhd100|15.0x3 14.5x3 22.0x1 18.0x4 20.0x1
+PAGE truefalse|fhd100|viewport=1920 columns= share=n/a%
+OVERFLOW truefalse|fhd100|none
+SMALLBTN truefalse|fhd100|none
+RECT truefalse|fhd100|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_truefalse_fhd100 1920x1080
+00:05 +10: cardform fhd100
+FONTS cardform|fhd100|15.0x12 18.0x2 14.5x4 16.0x2 20.0x4 17.0x1 21.0x1
+PAGE cardform|fhd100|viewport=1920 columns=640@640 share=33.3%
+OVERFLOW cardform|fhd100|none
+SMALLBTN cardform|fhd100|none
+RECT cardform|fhd100|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_cardform_fhd100 1920x1080
+00:05 +11: practice fhd100
+FONTS practice|fhd100|15.0x1 14.5x2 35.8x1 17.0x1 20.0x1 18.0x1
+PAGE practice|fhd100|viewport=1920 columns= share=n/a%
+OVERFLOW practice|fhd100|none
+SMALLBTN practice|fhd100|none
+RECT practice|fhd100|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_practice_fhd100 1920x1080
+00:05 +12: decks w1680
+FONTS decks|w1680|20.0x14 18.0x21 15.0x22 14.5x43 15.4x1 16.0x11 38.0x1 17.0x1 17.6x4 30.0x4 12.0x6
+PAGE decks|w1680|viewport=1680 columns=1280@320,1280@320,1280@320 share=76.2%
+OVERFLOW decks|w1680|none
+SMALLBTN decks|w1680|none
+RECT decks|w1680|decks-kpi-total=299x104@344,199 decks-new-deck=170x48@1414,135 decks-import=117x48@1289,135 deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_decks_w1680 1680x1050
+00:05 +13: deck w1680
+FONTS deck|w1680|14.0x4 14.5x30 16.0x1 15.0x2 24.2x1 21.0x3 20.0x13 18.0x9 17.0x8
+PAGE deck|w1680|viewport=1680 columns= share=n/a%
+OVERFLOW deck|w1680|none
+SMALLBTN deck|w1680|none
+RECT deck|w1680|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=1248x83@216,206 deck-add-card-button=206x48@1258,309 review-mode-classic=absent
+SHOT screen_deck_w1680 1680x1050
+00:05 +14: settings w1680
+FONTS settings|w1680|20.0x18 18.0x1 15.0x32 14.5x13 15.4x1 38.0x1 17.0x10 16.0x15 21.0x5
+PAGE settings|w1680|viewport=1680 columns=1280@320,1280@320,1280@320 share=76.2%
+OVERFLOW settings|w1680|none
+SMALLBTN settings|w1680|none
+RECT settings|w1680|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_settings_w1680 1680x1050
+00:06 +15: statistics w1680
+FONTS statistics|w1680|20.0x7 18.0x1 15.0x7 14.5x3 15.4x1 38.0x1 17.0x2 39.6x1 26.0x1
+PAGE statistics|w1680|viewport=1680 columns=1280@320,1280@320 share=76.2%
+OVERFLOW statistics|w1680|none
+SMALLBTN statistics|w1680|none
+RECT statistics|w1680|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_statistics_w1680 1680x1050
+00:06 +16: generation w1680
+FONTS generation|w1680|16.0x2 14.5x2 38.0x1 17.0x5 21.0x4 15.0x12 24.0x2 20.0x1
+PAGE generation|w1680|viewport=1680 columns=640@520 share=38.1%
+OVERFLOW generation|w1680|none
+SMALLBTN generation|w1680|none
+RECT generation|w1680|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_generation_w1680 1680x1050
+00:06 +17: constructor w1680
+FONTS constructor|w1680|21.0x7 15.0x20 18.0x3 24.0x1 14.5x1
+PAGE constructor|w1680|viewport=1680 columns= share=n/a%
+OVERFLOW constructor|w1680|ЛРЗ_Трехфазная_цепь_
+SMALLBTN constructor|w1680|none
+RECT constructor|w1680|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_constructor_w1680 1680x1050
+00:06 +18: test w1680
+FONTS test|w1680|15.0x1 14.5x2 27.2x1 17.0x4 20.0x1 18.0x1
+PAGE test|w1680|viewport=1680 columns= share=n/a%
+OVERFLOW test|w1680|none
+SMALLBTN test|w1680|none
+RECT test|w1680|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_test_w1680 1680x1050
+00:06 +19: typing w1680
+FONTS typing|w1680|15.0x4 14.5x2 22.0x1 20.0x1 18.0x1
+PAGE typing|w1680|viewport=1680 columns= share=n/a%
+OVERFLOW typing|w1680|none
+SMALLBTN typing|w1680|none
+RECT typing|w1680|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_typing_w1680 1680x1050
+00:07 +20: match w1680
+FONTS match|w1680|16.0x14 15.0x2 20.0x1 18.0x1
+PAGE match|w1680|viewport=1680 columns= share=n/a%
+OVERFLOW match|w1680|none
+SMALLBTN match|w1680|none
+RECT match|w1680|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_match_w1680 1680x1050
+00:07 +21: truefalse w1680
+FONTS truefalse|w1680|15.0x3 14.5x3 22.0x1 18.0x4 20.0x1
+PAGE truefalse|w1680|viewport=1680 columns= share=n/a%
+OVERFLOW truefalse|w1680|none
+SMALLBTN truefalse|w1680|none
+RECT truefalse|w1680|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_truefalse_w1680 1680x1050
+00:07 +22: cardform w1680
+FONTS cardform|w1680|15.0x12 18.0x2 14.5x4 16.0x2 20.0x4 17.0x1 21.0x1
+PAGE cardform|w1680|viewport=1680 columns=640@520 share=38.1%
+OVERFLOW cardform|w1680|none
+SMALLBTN cardform|w1680|none
+RECT cardform|w1680|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_cardform_w1680 1680x1050
+00:07 +23: practice w1680
+FONTS practice|w1680|15.0x1 14.5x2 35.8x1 17.0x1 20.0x1 18.0x1
+PAGE practice|w1680|viewport=1680 columns= share=n/a%
+OVERFLOW practice|w1680|none
+SMALLBTN practice|w1680|none
+RECT practice|w1680|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_practice_w1680 1680x1050
+00:07 +24: decks w1440
+FONTS decks|w1440|20.0x14 18.0x21 15.0x22 14.5x43 15.4x1 16.0x11 38.0x1 17.0x1 17.6x4 30.0x4 12.0x6
+PAGE decks|w1440|viewport=1440 columns=1200@240,1200@240,1200@240 share=83.3%
+OVERFLOW decks|w1440|none
+SMALLBTN decks|w1440|none
+RECT decks|w1440|decks-kpi-total=279x104@264,199 decks-new-deck=170x48@1254,135 decks-import=117x48@1129,135 deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_decks_w1440 1440x900
+00:08 +25: deck w1440
+FONTS deck|w1440|14.0x4 14.5x24 16.0x1 15.0x2 24.2x1 21.0x3 20.0x11 18.0x7 17.0x6
+PAGE deck|w1440|viewport=1440 columns= share=n/a%
+OVERFLOW deck|w1440|none
+SMALLBTN deck|w1440|none
+RECT deck|w1440|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=1248x83@96,206 deck-add-card-button=206x48@1138,309 review-mode-classic=absent
+SHOT screen_deck_w1440 1440x900
+00:08 +26: settings w1440
+FONTS settings|w1440|20.0x18 18.0x1 15.0x32 14.5x13 15.4x1 38.0x1 17.0x10 16.0x15 21.0x5
+PAGE settings|w1440|viewport=1440 columns=1200@240,1200@240,1200@240 share=83.3%
+OVERFLOW settings|w1440|none
+SMALLBTN settings|w1440|none
+RECT settings|w1440|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_settings_w1440 1440x900
+00:09 +27: statistics w1440
+FONTS statistics|w1440|20.0x7 18.0x1 15.0x7 14.5x3 15.4x1 38.0x1 17.0x2 39.6x1 26.0x1
+PAGE statistics|w1440|viewport=1440 columns=1200@240,1200@240 share=83.3%
+OVERFLOW statistics|w1440|none
+SMALLBTN statistics|w1440|none
+RECT statistics|w1440|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_statistics_w1440 1440x900
+00:09 +28: generation w1440
+FONTS generation|w1440|16.0x2 14.5x2 38.0x1 17.0x5 21.0x4 15.0x12 24.0x2 20.0x1
+PAGE generation|w1440|viewport=1440 columns=640@400 share=44.4%
+OVERFLOW generation|w1440|none
+SMALLBTN generation|w1440|none
+RECT generation|w1440|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_generation_w1440 1440x900
+00:09 +29: constructor w1440
+FONTS constructor|w1440|21.0x6 15.0x18 18.0x2 14.5x1
+PAGE constructor|w1440|viewport=1440 columns= share=n/a%
+OVERFLOW constructor|w1440|ЛРЗ_Трехфазная_цепь_
+SMALLBTN constructor|w1440|none
+RECT constructor|w1440|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_constructor_w1440 1440x900
+00:09 +30: test w1440
+FONTS test|w1440|15.0x1 14.5x2 27.2x1 17.0x4 20.0x1 18.0x1
+PAGE test|w1440|viewport=1440 columns= share=n/a%
+OVERFLOW test|w1440|none
+SMALLBTN test|w1440|none
+RECT test|w1440|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_test_w1440 1440x900
+00:09 +31: typing w1440
+FONTS typing|w1440|15.0x4 14.5x2 22.0x1 20.0x1 18.0x1
+PAGE typing|w1440|viewport=1440 columns= share=n/a%
+OVERFLOW typing|w1440|none
+SMALLBTN typing|w1440|none
+RECT typing|w1440|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_typing_w1440 1440x900
+00:09 +32: match w1440
+FONTS match|w1440|16.0x14 15.0x2 20.0x1 18.0x1
+PAGE match|w1440|viewport=1440 columns= share=n/a%
+OVERFLOW match|w1440|none
+SMALLBTN match|w1440|none
+RECT match|w1440|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_match_w1440 1440x900
+00:10 +33: truefalse w1440
+FONTS truefalse|w1440|15.0x3 14.5x3 22.0x1 18.0x4 20.0x1
+PAGE truefalse|w1440|viewport=1440 columns= share=n/a%
+OVERFLOW truefalse|w1440|none
+SMALLBTN truefalse|w1440|none
+RECT truefalse|w1440|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_truefalse_w1440 1440x900
+00:10 +34: cardform w1440
+FONTS cardform|w1440|15.0x12 18.0x2 14.5x4 16.0x2 20.0x4 17.0x1 21.0x1
+PAGE cardform|w1440|viewport=1440 columns=640@400 share=44.4%
+OVERFLOW cardform|w1440|none
+SMALLBTN cardform|w1440|none
+RECT cardform|w1440|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_cardform_w1440 1440x900
+00:10 +35: practice w1440
+FONTS practice|w1440|15.0x1 14.5x2 35.8x1 17.0x1 20.0x1 18.0x1
+PAGE practice|w1440|viewport=1440 columns= share=n/a%
+OVERFLOW practice|w1440|none
+SMALLBTN practice|w1440|none
+RECT practice|w1440|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_practice_w1440 1440x900
+00:10 +36: decks w1366
+FONTS decks|w1366|20.0x14 18.0x21 15.0x26 14.5x42 15.4x1 16.0x11 38.0x1 17.0x1 12.0x6
+PAGE decks|w1366|viewport=1366 columns=1126@240,1126@240,1126@240 share=82.4%
+OVERFLOW decks|w1366|none
+SMALLBTN decks|w1366|none
+RECT decks|w1366|decks-kpi-total=155x22@264,172 decks-new-deck=170x48@1180,108 decks-import=117x48@1055,108 deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_decks_w1366 1366x768
+00:10 +37: deck w1366
+FONTS deck|w1366|14.0x4 14.5x21 16.0x1 15.0x2 24.2x1 21.0x3 20.0x10 18.0x6 17.0x5
+PAGE deck|w1366|viewport=1366 columns= share=n/a%
+OVERFLOW deck|w1366|none
+SMALLBTN deck|w1366|none
+RECT deck|w1366|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=1248x83@59,206 deck-add-card-button=206x48@1101,309 review-mode-classic=absent
+SHOT screen_deck_w1366 1366x768
+00:11 +38: settings w1366
+FONTS settings|w1366|20.0x18 18.0x1 15.0x32 14.5x13 15.4x1 38.0x1 17.0x10 16.0x15 21.0x5
+PAGE settings|w1366|viewport=1366 columns=1126@240,1126@240,1126@240 share=82.4%
+OVERFLOW settings|w1366|none
+SMALLBTN settings|w1366|none
+RECT settings|w1366|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_settings_w1366 1366x768
+00:11 +39: statistics w1366
+FONTS statistics|w1366|20.0x7 18.0x1 15.0x7 14.5x3 15.4x1 38.0x1 17.0x2 39.6x1 26.0x1
+PAGE statistics|w1366|viewport=1366 columns=1126@240,1126@240 share=82.4%
+OVERFLOW statistics|w1366|none
+SMALLBTN statistics|w1366|none
+RECT statistics|w1366|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_statistics_w1366 1366x768
+00:11 +40: generation w1366
+FONTS generation|w1366|16.0x2 14.5x2 38.0x1 17.0x5 21.0x4 15.0x12 24.0x2 20.0x1
+PAGE generation|w1366|viewport=1366 columns=640@363 share=46.9%
+OVERFLOW generation|w1366|none
+SMALLBTN generation|w1366|none
+RECT generation|w1366|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_generation_w1366 1366x768
+00:11 +41: constructor w1366
+FONTS constructor|w1366|21.0x5 15.0x16 14.5x1
+PAGE constructor|w1366|viewport=1366 columns= share=n/a%
+OVERFLOW constructor|w1366|ЛРЗ_Трехфазная_цепь_
+SMALLBTN constructor|w1366|none
+RECT constructor|w1366|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_constructor_w1366 1366x768
+00:11 +42: test w1366
+FONTS test|w1366|15.0x1 14.5x2 27.2x1 17.0x4 20.0x1 18.0x1
+PAGE test|w1366|viewport=1366 columns= share=n/a%
+OVERFLOW test|w1366|none
+SMALLBTN test|w1366|none
+RECT test|w1366|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_test_w1366 1366x768
+00:11 +43: typing w1366
+FONTS typing|w1366|15.0x4 14.5x2 22.0x1 20.0x1 18.0x1
+PAGE typing|w1366|viewport=1366 columns= share=n/a%
+OVERFLOW typing|w1366|none
+SMALLBTN typing|w1366|none
+RECT typing|w1366|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_typing_w1366 1366x768
+00:12 +44: match w1366
+FONTS match|w1366|16.0x14 15.0x2 20.0x1 18.0x1
+PAGE match|w1366|viewport=1366 columns= share=n/a%
+OVERFLOW match|w1366|none
+SMALLBTN match|w1366|none
+RECT match|w1366|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_match_w1366 1366x768
+00:12 +45: truefalse w1366
+FONTS truefalse|w1366|15.0x3 14.5x3 22.0x1 18.0x4 20.0x1
+PAGE truefalse|w1366|viewport=1366 columns= share=n/a%
+OVERFLOW truefalse|w1366|none
+SMALLBTN truefalse|w1366|none
+RECT truefalse|w1366|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_truefalse_w1366 1366x768
+00:12 +46: cardform w1366
+FONTS cardform|w1366|15.0x12 18.0x2 14.5x4 16.0x2 20.0x4 17.0x1 21.0x1
+PAGE cardform|w1366|viewport=1366 columns=640@363 share=46.9%
+OVERFLOW cardform|w1366|none
+SMALLBTN cardform|w1366|none
+RECT cardform|w1366|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_cardform_w1366 1366x768
+00:12 +47: practice w1366
+FONTS practice|w1366|15.0x1 14.5x2 35.8x1 17.0x1 20.0x1 18.0x1
+PAGE practice|w1366|viewport=1366 columns= share=n/a%
+OVERFLOW practice|w1366|none
+SMALLBTN practice|w1366|none
+RECT practice|w1366|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_practice_w1366 1366x768
+00:12 +48: decks wuxga
+FONTS decks|wuxga|20.0x14 18.0x21 15.0x22 14.5x43 15.4x1 16.0x11 38.0x1 17.0x1 17.6x4 30.0x4 12.0x6
+PAGE decks|wuxga|viewport=1280 columns=1040@240,1040@240,1040@240 share=81.3%
+OVERFLOW decks|wuxga|ЛРЗ_Трехфазная_цепь_
+SMALLBTN decks|wuxga|none
+RECT decks|wuxga|decks-kpi-total=239x104@264,199 decks-new-deck=170x48@1094,135 decks-import=117x48@969,135 deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_decks_wuxga 1280x1024
+00:13 +49: deck wuxga
+FONTS deck|wuxga|14.0x4 14.5x27 16.0x1 15.0x2 24.2x1 21.0x3 20.0x12 18.0x8 17.0x7
+PAGE deck|wuxga|viewport=1280 columns= share=n/a%
+OVERFLOW deck|wuxga|none
+SMALLBTN deck|wuxga|none
+RECT deck|wuxga|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=1248x83@16,206 deck-add-card-button=206x48@1058,309 review-mode-classic=absent
+SHOT screen_deck_wuxga 1280x1024
+00:13 +50: settings wuxga
+FONTS settings|wuxga|20.0x18 18.0x1 15.0x32 14.5x13 15.4x1 38.0x1 17.0x10 16.0x15 21.0x5
+PAGE settings|wuxga|viewport=1280 columns=1040@240,1040@240,1040@240 share=81.3%
+OVERFLOW settings|wuxga|none
+SMALLBTN settings|wuxga|none
+RECT settings|wuxga|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_settings_wuxga 1280x1024
+00:13 +51: statistics wuxga
+FONTS statistics|wuxga|20.0x7 18.0x1 15.0x7 14.5x3 15.4x1 38.0x1 17.0x2 39.6x1 26.0x1
+PAGE statistics|wuxga|viewport=1280 columns=1040@240,1040@240 share=81.3%
+OVERFLOW statistics|wuxga|none
+SMALLBTN statistics|wuxga|none
+RECT statistics|wuxga|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_statistics_wuxga 1280x1024
+00:13 +52: generation wuxga
+FONTS generation|wuxga|16.0x2 14.5x2 38.0x1 17.0x5 21.0x4 15.0x12 24.0x2 20.0x1
+PAGE generation|wuxga|viewport=1280 columns=640@320 share=50.0%
+OVERFLOW generation|wuxga|none
+SMALLBTN generation|wuxga|none
+RECT generation|wuxga|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_generation_wuxga 1280x1024
+00:13 +53: constructor wuxga
+FONTS constructor|wuxga|21.0x7 15.0x20 18.0x3 24.0x1 14.5x1
+PAGE constructor|wuxga|viewport=1280 columns= share=n/a%
+OVERFLOW constructor|wuxga|ЛРЗ_Трехфазная_цепь_
+SMALLBTN constructor|wuxga|none
+RECT constructor|wuxga|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_constructor_wuxga 1280x1024
+00:13 +54: test wuxga
+FONTS test|wuxga|15.0x1 14.5x2 27.2x1 17.0x4 20.0x1 18.0x1
+PAGE test|wuxga|viewport=1280 columns= share=n/a%
+OVERFLOW test|wuxga|none
+SMALLBTN test|wuxga|none
+RECT test|wuxga|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_test_wuxga 1280x1024
+00:14 +55: typing wuxga
+FONTS typing|wuxga|15.0x4 14.5x2 22.0x1 20.0x1 18.0x1
+PAGE typing|wuxga|viewport=1280 columns= share=n/a%
+OVERFLOW typing|wuxga|none
+SMALLBTN typing|wuxga|none
+RECT typing|wuxga|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_typing_wuxga 1280x1024
+00:14 +56: match wuxga
+FONTS match|wuxga|16.0x14 15.0x2 20.0x1 18.0x1
+PAGE match|wuxga|viewport=1280 columns= share=n/a%
+OVERFLOW match|wuxga|none
+SMALLBTN match|wuxga|none
+RECT match|wuxga|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_match_wuxga 1280x1024
+00:14 +57: truefalse wuxga
+FONTS truefalse|wuxga|15.0x3 14.5x3 22.0x1 18.0x4 20.0x1
+PAGE truefalse|wuxga|viewport=1280 columns= share=n/a%
+OVERFLOW truefalse|wuxga|none
+SMALLBTN truefalse|wuxga|none
+RECT truefalse|wuxga|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_truefalse_wuxga 1280x1024
+00:14 +58: cardform wuxga
+FONTS cardform|wuxga|15.0x12 18.0x2 14.5x4 16.0x2 20.0x4 17.0x1 21.0x1
+PAGE cardform|wuxga|viewport=1280 columns=640@320 share=50.0%
+OVERFLOW cardform|wuxga|none
+SMALLBTN cardform|wuxga|none
+RECT cardform|wuxga|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_cardform_wuxga 1280x1024
+00:14 +59: practice wuxga
+FONTS practice|wuxga|15.0x1 14.5x2 35.8x1 17.0x1 20.0x1 18.0x1
+PAGE practice|wuxga|viewport=1280 columns= share=n/a%
+OVERFLOW practice|wuxga|none
+SMALLBTN practice|wuxga|none
+RECT practice|wuxga|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_practice_wuxga 1280x1024
+00:14 +60: decks w21x9
+FONTS decks|w21x9|20.0x14 18.0x21 15.0x22 14.5x43 15.4x1 16.0x11 38.0x1 17.0x1 17.6x4 30.0x4 12.0x6
+PAGE decks|w21x9|viewport=2560 columns=2016@392,2016@392,2016@392 share=78.8%
+OVERFLOW decks|w21x9|none
+SMALLBTN decks|w21x9|none
+RECT decks|w21x9|decks-kpi-total=483x104@416,199 decks-new-deck=170x48@2222,135 decks-import=117x48@2097,135 deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_decks_w21x9 2560x1080
+00:14 +61: deck w21x9
+FONTS deck|w21x9|14.0x4 14.5x30 16.0x1 15.0x2 24.2x1 21.0x3 20.0x13 18.0x9 17.0x8
+PAGE deck|w21x9|viewport=2560 columns= share=n/a%
+OVERFLOW deck|w21x9|none
+SMALLBTN deck|w21x9|none
+RECT deck|w21x9|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=1984x83@288,206 deck-add-card-button=206x48@2066,309 review-mode-classic=absent
+SHOT screen_deck_w21x9 2560x1080
+00:15 +62: settings w21x9
+FONTS settings|w21x9|20.0x18 18.0x1 15.0x32 14.5x13 15.4x1 38.0x1 17.0x10 16.0x15 21.0x5
+PAGE settings|w21x9|viewport=2560 columns=2016@392,1280@760,2016@392 share=78.8%
+OVERFLOW settings|w21x9|none
+SMALLBTN settings|w21x9|none
+RECT settings|w21x9|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_settings_w21x9 2560x1080
+00:15 +63: statistics w21x9
+FONTS statistics|w21x9|20.0x7 18.0x1 15.0x7 14.5x3 15.4x1 38.0x1 17.0x2 39.6x1 26.0x1
+PAGE statistics|w21x9|viewport=2560 columns=2016@392,2016@392 share=78.8%
+OVERFLOW statistics|w21x9|none
+SMALLBTN statistics|w21x9|none
+RECT statistics|w21x9|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_statistics_w21x9 2560x1080
+00:15 +64: generation w21x9
+FONTS generation|w21x9|16.0x2 14.5x2 38.0x1 17.0x5 21.0x4 15.0x12 24.0x2 20.0x1
+PAGE generation|w21x9|viewport=2560 columns=640@960 share=25.0%
+OVERFLOW generation|w21x9|none
+SMALLBTN generation|w21x9|none
+RECT generation|w21x9|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_generation_w21x9 2560x1080
+00:15 +65: constructor w21x9
+FONTS constructor|w21x9|21.0x7 15.0x20 18.0x3 24.0x1 14.5x1
+PAGE constructor|w21x9|viewport=2560 columns= share=n/a%
+OVERFLOW constructor|w21x9|ЛРЗ_Трехфазная_цепь_
+SMALLBTN constructor|w21x9|none
+RECT constructor|w21x9|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_constructor_w21x9 2560x1080
+00:15 +66: test w21x9
+FONTS test|w21x9|15.0x1 14.5x2 27.2x1 17.0x4 20.0x1 18.0x1
+PAGE test|w21x9|viewport=2560 columns= share=n/a%
+OVERFLOW test|w21x9|none
+SMALLBTN test|w21x9|none
+RECT test|w21x9|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_test_w21x9 2560x1080
+00:15 +67: typing w21x9
+FONTS typing|w21x9|15.0x4 14.5x2 22.0x1 20.0x1 18.0x1
+PAGE typing|w21x9|viewport=2560 columns= share=n/a%
+OVERFLOW typing|w21x9|none
+SMALLBTN typing|w21x9|none
+RECT typing|w21x9|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_typing_w21x9 2560x1080
+00:15 +68: match w21x9
+FONTS match|w21x9|16.0x14 15.0x2 20.0x1 18.0x1
+PAGE match|w21x9|viewport=2560 columns= share=n/a%
+OVERFLOW match|w21x9|none
+SMALLBTN match|w21x9|none
+RECT match|w21x9|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_match_w21x9 2560x1080
+00:16 +69: truefalse w21x9
+FONTS truefalse|w21x9|15.0x3 14.5x3 22.0x1 18.0x4 20.0x1
+PAGE truefalse|w21x9|viewport=2560 columns= share=n/a%
+OVERFLOW truefalse|w21x9|none
+SMALLBTN truefalse|w21x9|none
+RECT truefalse|w21x9|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_truefalse_w21x9 2560x1080
+00:16 +70: cardform w21x9
+FONTS cardform|w21x9|15.0x12 18.0x2 14.5x4 16.0x2 20.0x4 17.0x1 21.0x1
+PAGE cardform|w21x9|viewport=2560 columns=640@960 share=25.0%
+OVERFLOW cardform|w21x9|none
+SMALLBTN cardform|w21x9|none
+RECT cardform|w21x9|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_cardform_w21x9 2560x1080
+00:16 +71: practice w21x9
+FONTS practice|w21x9|15.0x1 14.5x2 35.8x1 17.0x1 20.0x1 18.0x1
+PAGE practice|w21x9|viewport=2560 columns= share=n/a%
+OVERFLOW practice|w21x9|none
+SMALLBTN practice|w21x9|none
+RECT practice|w21x9|decks-kpi-total=absent decks-new-deck=absent decks-import=absent deck-start-session=absent deck-add-card-button=absent review-mode-classic=absent
+SHOT screen_practice_w21x9 2560x1080
+00:16 +72: exit dialog 2k
+RECT exitDialog|2k150|review-exit-confirm=86x55@1000,496 review-exit-cancel=132x55@860,496
+FONTS exitDialog|2k150|23.4x1 16.7x3
+PAGE exitDialog|2k150|viewport=1707 columns= share=n/a%
+SHOT screen_exit_dialog_2k150 1707x940
+00:16 +73: modes sheet 2k
+RECT modesSheet|2k150|review-mode-classic=356x80@493,438 review-mode-feed=356x80@857,438 review-mode-practice=356x80@493,526 review-mode-test=356x80@493,639 review-mode-typing=356x80@857,639 review-mode-match=356x80@493,727 review-mode-true-false=356x80@857,727 review-mode-constructor=356x80@493,840
+SHOT screen_modes_sheet_2k150 1707x940
+00:17 +74: delete deck dialog 2k
+SHOT screen_deck_overflow_2k150 1707x940
+00:17 +75: decks dark 2k
+SHOT screen_decks_dark_2k150 1707x940
+00:17 +76: settings appearance dark 2k
+SHOT screen_settings_dark_2k150 1707x940
+00:17 +77: (tearDownAll)
+00:17 +77: All tests passed!

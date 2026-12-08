@@ -3,25 +3,25 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/card_generation_service.dart';
-import 'package:cardflow/api/generation/card_json_schema.dart';
-import 'package:cardflow/api/generation/generation_prompt.dart';
-import 'package:cardflow/api/generation/generation_plan_builder.dart';
-import 'package:cardflow/api/generation/system_prompt.dart';
-import 'package:cardflow/api/providers/generation_provider_adapter.dart';
-import 'package:cardflow/api/providers/anthropic_adapter.dart';
-import 'package:cardflow/api/providers/openai_compatible_adapter.dart';
-import 'package:cardflow/domain/generation/document_image.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_plan.dart';
-import 'package:cardflow/domain/generation/generation_request.dart';
-import 'package:cardflow/domain/generation/generation_result.dart';
-import 'package:cardflow/domain/generation/model_capabilities.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/provider_protocol.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
+import 'package:tezo/api/generation/card_generation_service.dart';
+import 'package:tezo/api/generation/card_json_schema.dart';
+import 'package:tezo/api/generation/generation_prompt.dart';
+import 'package:tezo/api/generation/generation_plan_builder.dart';
+import 'package:tezo/api/generation/system_prompt.dart';
+import 'package:tezo/api/providers/generation_provider_adapter.dart';
+import 'package:tezo/api/providers/anthropic_adapter.dart';
+import 'package:tezo/api/providers/openai_compatible_adapter.dart';
+import 'package:tezo/domain/generation/document_image.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_plan.dart';
+import 'package:tezo/domain/generation/generation_request.dart';
+import 'package:tezo/domain/generation/generation_result.dart';
+import 'package:tezo/domain/generation/model_capabilities.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/provider_protocol.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
 
 import '../../../helpers/generation_fakes.dart';
 

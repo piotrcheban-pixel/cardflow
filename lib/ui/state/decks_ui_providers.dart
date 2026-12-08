@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/decks/deck.dart';
-import 'package:cardflow/domain/decks/deck_query.dart';
-import 'package:cardflow/domain/decks/deck_summary.dart';
-import 'package:cardflow/ui/state/app_providers.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/decks/deck.dart';
+import 'package:tezo/domain/decks/deck_query.dart';
+import 'package:tezo/domain/decks/deck_summary.dart';
+import 'package:tezo/ui/state/app_providers.dart';
 
 /// UI-состояние экрана «Колоды» (итерация 1): поиск, фильтр, список, колода.
 ///
@@ -39,45 +39,13 @@ class DecksQueryNotifier extends Notifier<DeckQuery> {
 final NotifierProvider<DecksQueryNotifier, DeckQuery> decksQueryProvider =
     NotifierProvider<DecksQueryNotifier, DeckQuery>(DecksQueryNotifier.new);
 
-/// Видимость поля поиска на экране «Колоды» (иконка search — переключатель).
-class DecksSearchVisibilityNotifier extends Notifier<bool> {
-  @override
-  bool build() => false;
-
-  /// Открывает/закрывает поле поиска; при открытии просит фокус для ввода.
-  void toggle() {
-    state = !state;
-    if (state) ref.read(decksSearchFocusProvider.notifier).request();
-  }
-
-  /// Открывает поле поиска (боковая панель / горячая клавиша).
-  ///
-  /// Кнопка «Найти колоду» обязана довести пользователя до ввода запроса:
-  /// поле не только появляется, но и получает фокус (находка «кнопка не
-  /// работает» — визуально появлялось поле, но клавиатура в него не попадала).
-  void open() {
-    state = true;
-    ref.read(decksSearchFocusProvider.notifier).request();
-  }
-
-  /// Закрывает поле поиска.
-  void close() => state = false;
-}
-
-/// Видимость поля поиска.
-final NotifierProvider<DecksSearchVisibilityNotifier, bool>
-decksSearchVisibleProvider =
-    NotifierProvider<DecksSearchVisibilityNotifier, bool>(
-      DecksSearchVisibilityNotifier.new,
-    );
-
 /// Запрос фокуса на поле поиска колод.
 ///
-/// Кнопка «Найти колоду» в боковой панели (и иконка поиска на узком экране)
-/// не просто показывает поле — пользователь должен сразу набирать запрос.
-/// Штатный `autofocus` не подходит: на широком экране поле видно всегда, и
-/// автофокус отбирал бы фокус при каждом входе в раздел. Поэтому открытие
-/// поиска увеличивает счётчик, а поле реагирует на его изменение.
+/// Поле поиска на главной видно всегда (REDESIGN-04), но фокус по-прежнему
+/// передаётся действием оболочки «Найти колоду»: пользователь сразу набирает
+/// запрос. Штатный `autofocus` не подходит — он отбирал бы фокус при каждом
+/// входе в раздел. Поэтому открытие поиска увеличивает счётчик, а поле
+/// реагирует на его изменение.
 class DecksSearchFocusNotifier extends Notifier<int> {
   @override
   int build() => 0;

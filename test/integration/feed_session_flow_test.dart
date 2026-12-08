@@ -4,17 +4,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/transfer/media_store.dart';
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/cards/card_draft.dart';
-import 'package:cardflow/ui/review/feed_session_engine.dart';
-import 'package:cardflow/ui/state/app_providers.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/transfer/media_store.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/cards/card_draft.dart';
+import 'package:tezo/ui/review/feed_session_engine.dart';
+import 'package:tezo/ui/state/app_providers.dart';
 
-/// Сквозной сценарий ленты на реальной in-memory drift-БД (ADR-044).
+import '../unit/data/db/test_support.dart';
+
+/// Сквозной сценарий ленты на реальной in-memory drift-БД (ADR-044, ADR-080).
 ///
-/// Лента — свободный просмотр: ни листание, ни раскрытие ответа не должны
-/// создавать `review_logs`, менять `due`/`fsrs_json`/`state` карточки.
+/// Лента — свободный просмотр бесконечными циклами: ни листание, ни раскрытие
+/// ответа, ни переход между циклами не создают `review_logs` и не меняют
+/// `due`/`fsrs_json`/`state` карточек.
 void main() {
   late AppDatabase db;
   late Directory mediaDirectory;
@@ -40,7 +43,7 @@ void main() {
     }
   });
 
-  test('просмотр ленты не пишет review_logs и не меняет расписание', () async {
+  test('циклы ленты не пишут review_logs и не меняют расписание', () async {
     await db
         .into(db.decks)
         .insert(
@@ -67,22 +70,40 @@ void main() {
     final cards = await cardRepository.cardsByDeck('deck-1');
     final before = <String, Card>{for (final Card card in cards) card.id: card};
 
-    final engine = FeedSessionEngine(cards: cards)..start();
-    expect(engine.state.total, 2);
-    expect(engine.state.current!.card.id, first.id);
+    final FeedSessionEngine engine = FeedSessionEngine(cards: cards, seed: 7)
+      ..start();
+    expect(engine.state.poolSize, 2);
+    expect(
+      <String>{engine.visitAt(0)!.card.id, engine.visitAt(1)!.card.id},
+      <String>{first.id, second.id},
+    );
 
-    // Листание вперёд/назад, раскрытие ответа, быстрый повторный визит.
+    // Первый цикл: листание и раскрытие ответа конкретного посещения.
     engine.visit(1);
     engine.toggleReveal();
-    expect(engine.state.items[1].revealed, isTrue);
+    expect(engine.state.current!.revealed, isTrue);
     engine.visit(0);
     expect(
-      engine.state.items[1].revealed,
+      engine.visitAt(1)!.revealed,
       isTrue,
-      reason: 'раскрытие хранится по карточке',
+      reason: 'раскрытие хранится по посещению',
     );
     engine.toggleReveal();
-    expect(engine.state.items[0].revealed, isTrue);
+    expect(engine.visitAt(0)!.revealed, isTrue);
+
+    // Второй цикл: та же карточка — новое посещение с закрытым ответом.
+    final String firstVisitCard = engine.visitAt(0)!.card.id;
+    engine.visit(2);
+    expect(engine.state.cycleNumber, 2);
+    expect(engine.state.current!.card.id, firstVisitCard);
+    expect(
+      engine.state.current!.revealed,
+      isFalse,
+      reason: 'новое посещение начинается закрытым',
+    );
+    engine.visit(0);
+    expect(engine.visitAt(0)!.revealed, isTrue);
+    expect(engine.visitAt(2)!.revealed, isFalse);
 
     // Ни одной записи повторения: лента не является классическим повторением.
     expect(await db.select(db.reviewLogs).get(), isEmpty);
@@ -93,7 +114,124 @@ void main() {
       expect(after.state, original.state, reason: 'состояние не меняется');
       expect(after.suspended, original.suspended);
     }
+  });
 
-    expect(second.id, isNot(first.id));
+  test('приостановленная карточка не входит в пул ленты', () async {
+    await insertDeckRow(
+      db,
+      id: 'deck-1',
+      name: 'Электротехника',
+      createdAt: createdTime.millisecondsSinceEpoch,
+      updatedAt: createdTime.millisecondsSinceEpoch,
+    );
+    await insertCardRow(
+      db,
+      id: 'active',
+      deckId: 'deck-1',
+      front: 'Активная',
+      createdAt: createdTime.millisecondsSinceEpoch,
+      updatedAt: createdTime.millisecondsSinceEpoch,
+    );
+    await insertCardRow(
+      db,
+      id: 'paused',
+      deckId: 'deck-1',
+      front: 'Пауза',
+      suspended: 1,
+      createdAt: createdTime
+          .add(const Duration(minutes: 1))
+          .millisecondsSinceEpoch,
+      updatedAt: createdTime
+          .add(const Duration(minutes: 1))
+          .millisecondsSinceEpoch,
+    );
+
+    final cards = await container
+        .read(cardRepositoryProvider)
+        .cardsByDeck('deck-1');
+    expect(cards, hasLength(2), reason: 'чтение карточек не фильтрует паузу');
+
+    final FeedSessionEngine engine = FeedSessionEngine(cards: cards, seed: 1)
+      ..start();
+
+    expect(engine.state.poolSize, 1);
+    expect(engine.state.current!.card.id, 'active');
+    final CardRow pausedRow = await (db.select(
+      db.cards,
+    )..where((t) => t.id.equals('paused'))).getSingle();
+    expect(pausedRow.suspended, 1);
+    expect(await db.select(db.reviewLogs).get(), isEmpty);
+  });
+
+  /// F-10 / RM-12, решение A (2026-12-07): `buriedUntil` не ограничивает
+  /// ленту, и лента остаётся свободным просмотром **без FSRS** (SM-011):
+  /// показ отложенной карточки не создаёт событий и не трогает расписание.
+  test('F10-1/F10-8: buried-карточка в ленте не пишет FSRS', () async {
+    await insertDeckRow(
+      db,
+      id: 'deck-1',
+      name: 'Электротехника',
+      createdAt: createdTime.millisecondsSinceEpoch,
+      updatedAt: createdTime.millisecondsSinceEpoch,
+    );
+    final int buriedAt = DateTime.utc(2026, 12, 7, 13).millisecondsSinceEpoch;
+    await insertCardRow(
+      db,
+      id: 'buried-future',
+      deckId: 'deck-1',
+      front: 'Отложенная',
+      due: createdTime.millisecondsSinceEpoch,
+      buriedUntil: buriedAt,
+      createdAt: createdTime.millisecondsSinceEpoch,
+      updatedAt: createdTime.millisecondsSinceEpoch,
+    );
+    await insertCardRow(
+      db,
+      id: 'plain',
+      deckId: 'deck-1',
+      front: 'Обычная',
+      createdAt: createdTime
+          .add(const Duration(minutes: 1))
+          .millisecondsSinceEpoch,
+      updatedAt: createdTime
+          .add(const Duration(minutes: 1))
+          .millisecondsSinceEpoch,
+    );
+
+    final cards = await container
+        .read(cardRepositoryProvider)
+        .cardsByDeck('deck-1');
+    expect(cards.map((Card card) => card.id).toSet(), <String>{
+      'buried-future',
+      'plain',
+    }, reason: 'чтение карточек не фильтрует buried');
+
+    final FeedSessionEngine engine = FeedSessionEngine(cards: cards, seed: 4)
+      ..start();
+    expect(engine.state.poolSize, 2);
+    expect(
+      <String>{engine.visitAt(0)!.card.id, engine.visitAt(1)!.card.id},
+      <String>{'buried-future', 'plain'},
+      reason: 'решение A: buried-карточка видна в ленте',
+    );
+
+    // Листание, раскрытие и переход в следующий цикл — без FSRS-событий.
+    engine.toggleReveal();
+    engine.visit(1);
+    engine.visit(2);
+    expect(engine.state.cycleNumber, 2);
+
+    expect(await db.select(db.reviewLogs).get(), isEmpty);
+    final CardRow buriedRow = await (db.select(
+      db.cards,
+    )..where((t) => t.id.equals('buried-future'))).getSingle();
+    expect(buriedRow.buriedUntil, buriedAt, reason: 'buried не сбрасывается');
+    expect(buriedRow.state, 'new', reason: 'состояние не изменилось');
+    expect(buriedRow.fsrsJson, isNull, reason: 'FSRS-состояние не создано');
+    expect(
+      buriedRow.due,
+      createdTime.millisecondsSinceEpoch,
+      reason: 'due не пересчитан',
+    );
   });
 }

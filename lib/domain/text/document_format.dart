@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:cardflow/domain/text/parser_exception.dart';
+import 'package:tezo/domain/text/parser_exception.dart';
 
 /// Форматы документов, которые принимает генерация карточек (SPEC A8.3).
 ///

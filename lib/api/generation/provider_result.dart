@@ -7,9 +7,9 @@
 /// при этом не переписываются: нормализация — надстройка.
 library;
 
-import 'package:cardflow/api/providers/generation_provider_adapter.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_result.dart';
+import 'package:tezo/api/providers/generation_provider_adapter.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_result.dart';
 
 /// Причина остановки ответа модели в едином словаре адаптеров.
 enum ProviderFinishReason {

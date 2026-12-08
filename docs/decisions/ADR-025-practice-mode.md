@@ -69,3 +69,53 @@ Owner note 7.11: «Нужен режим "Тренировка" (Practice), чт
 - `lib/domain/review/practice_queue.dart`, `lib/domain/review/practice_repository.dart`,
   `lib/data/review/drift_practice_repository.dart`,
   `lib/ui/review/practice_session_*.dart`, `lib/ui/state/review_limits.dart`.
+
+## Аддендум (2026-12-06, RM-04): критерий — `scheduled_days`, а не `mode`
+
+Решение и обоснование варианта C сохранены; уточняется только механизм, которым
+тренировка исключается из FSRS-потоков, и семантика «сложности».
+
+1. **Лимиты и статистика исключают тренировку по `scheduled_days IS NULL`, а не по
+   `mode = 'practice'`** (SM-003/SM-006). SQL дневного расхода —
+   `WHERE reviewed_at >= ? AND reviewed_at < ? AND scheduled_days IS NOT NULL`
+   (`drift_daily_usage_repository.dart`); FSRS-метрики статистики фильтруют
+   `ReviewSample.isFsrsEvent` (`statistics.dart`). Практика исключена как следствие:
+   её writer всегда пишет `scheduled_days = NULL`. Утверждения §«Варианты» (строка C),
+   §«Решение» п. 3 и §«Последствия» «`usageOnDay` исключает `mode = 'practice'`»
+   читаются именно так — `mode` здесь не критерий.
+2. **`mode` не классификатор.** `test`/`typing`/`true_false` пишут оба вида строк:
+   due-карточка — настоящий FSRS-номер `scheduled_days`, future-due — тренировку
+   (`mode` режима), Retry — **`mode = 'practice'`** (`IMPLEMENTATION_03` §4.4: Retry
+   осознанно теряет исходный `mode` в журнале). Поэтому «исключить `practice` по mode»
+   скрыло бы Retry только случайно.
+3. **§«Последствия»: «слабые темы статистики учитывают и `Again` из тренировки» —
+   заменено SM-006.** Weak topics и удержание считаются только по FSRS-событиям,
+   тренировочный `Again` туда не попадает. Счётчик «Пиявок» конструктора
+   (`LeechRepository`, `rating = 1` по всем `mode`) по-прежнему учитывает тренировку —
+   это отдельный фильтр, а не статистика (§7 ADR-018). Расхождение двух семантик
+   «сложности» — открытый продуктовый вопрос F-11 (RM-13), а не дефект.
+4. **Карточка не меняется** — подтверждено: `PracticeRepository` делает только
+   `INSERT`/`DELETE` `review_logs`, `cards` не трогает. Доказательство — unit-набор
+   `practice_session_engine_test` (fake-порт) и интеграционный
+   `test/integration/daily_limits_flow_test.dart` на **реальной drift-БД** с
+   production-графом провайдеров.
+5. **Гейт раскрытия** — `PracticeSessionEngine.rate` не проверяет `revealed` (гейт на
+   экране/клавиатуре): открытая находка F-08, RM-06.
+
+Undo тренировки удаляет строку по точному `logId` и `mode` — контракт не менялся
+(см. дополнение об Undo в ADR-008/ADR-081).
+
+## Аддендум (2026-12-06, RM-13): F-11 закрыт, leech и weak topics остаются разными
+
+Решение владельца от 6 декабря 2026 года — **вариант A**: leech-фильтр
+конструктора сохраняет подсчёт `rating = 1` по всем `mode` (включая Practice и
+Retry), без фильтра `scheduled_days` и без окна дат; порог 8; область —
+выбранные колоды. Пользовательское название — «Карточки с частыми ошибками»
+(подробно — аддендум ADR-018 от 2026-12-06, RM-13).
+
+Weak topics этим решением **не меняется**: это отдельная FSRS-метрика (365 дней,
+теги, 5 повторов / 20 % Again, Top-5). Пункт 3 аддендума RM-04 об открытом
+вопросе F-11 является историческим; вопрос закрыт. SQL и runtime-алгоритм
+leech не менялись.
+
+

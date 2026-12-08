@@ -9,14 +9,14 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/domain/generation/generation_plan.dart';
-import 'package:cardflow/domain/generation/generation_request_budget.dart';
-import 'package:cardflow/domain/generation/input_planner.dart';
-import 'package:cardflow/domain/generation/model_limits.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/generation/plan_warning_message.dart';
-import 'package:cardflow/ui/settings/provider_labels.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
+import 'package:tezo/domain/generation/generation_plan.dart';
+import 'package:tezo/domain/generation/generation_request_budget.dart';
+import 'package:tezo/domain/generation/input_planner.dart';
+import 'package:tezo/domain/generation/model_limits.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/generation/plan_warning_message.dart';
+import 'package:tezo/ui/settings/provider_labels.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
 
 /// Блок «Подробнее» плана генерации.
 class GenerationPlanDetails extends StatelessWidget {

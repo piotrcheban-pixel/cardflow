@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/scheduling/rating.dart';
-import 'package:cardflow/ui/study/match_screen.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/scheduling/rating.dart';
+import 'package:tezo/ui/study/match_screen.dart';
 
 import '../../helpers/decks_fakes.dart';
 import '../../helpers/pump_app.dart';
@@ -218,7 +218,14 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
 
       expect(state.reviews.ratings, <Rating>[Rating.again]);
-      expect(find.text(l10n.trueFalseWrong), findsOneWidget);
+      // REDESIGN-17 (CF-17): после ответа кнопки остаются видимыми (выбранная
+      // подсвечена), поэтому вердикт проверяем внутри панели результата.
+      expect(
+        tester
+            .widget<Text>(find.byKey(const ValueKey<String>('tf-feedback')))
+            .data,
+        l10n.trueFalseWrong,
+      );
       expect(
         find.text(l10n.trueFalseExplanation(answers.first)),
         findsOneWidget,
@@ -327,7 +334,15 @@ void main() {
     );
     final l10n = l10nOf(tester);
 
-    expect(find.text(l10n.testProgressSemantics(1, 6)), findsOneWidget);
-    expect(find.text(l10n.testProgressSemantics(0, 6)), findsNothing);
+    // REDESIGN-17 (CF-17): счётчик переехал в общую Study-шапку; прогресс
+    // остаётся семантически подписанным «Карточка 1 из 6».
+    expect(find.text(l10n.reviewCardCounterShort(1, 6)), findsOneWidget);
+    expect(find.text(l10n.reviewCardCounterShort(0, 6)), findsNothing);
+    expect(
+      tester
+          .getSemantics(find.byKey(const ValueKey<String>('review-progress')))
+          .label,
+      l10n.reviewCardCounter(1, 6),
+    );
   });
 }

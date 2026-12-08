@@ -1,22 +1,22 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/cards/card_draft.dart';
-import 'package:cardflow/domain/cards/card_media.dart';
-import 'package:cardflow/domain/cards/card_media_repository.dart';
-import 'package:cardflow/domain/cards/card_repository.dart';
-import 'package:cardflow/domain/cards/content_hash.dart';
-import 'package:cardflow/domain/cards/media_metadata.dart';
-import 'package:cardflow/domain/study/match_best_store.dart';
-import 'package:cardflow/domain/decks/deck.dart';
-import 'package:cardflow/domain/decks/deck_query.dart';
-import 'package:cardflow/domain/decks/deck_repository.dart';
-import 'package:cardflow/domain/decks/deck_summary.dart';
-import 'package:cardflow/domain/text/normalization.dart';
-import 'package:cardflow/domain/transfer/deck_archive.dart';
-import 'package:cardflow/domain/transfer/deck_transfer_service.dart';
-import 'package:cardflow/domain/transfer/file_gateway.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/cards/card_draft.dart';
+import 'package:tezo/domain/cards/card_media.dart';
+import 'package:tezo/domain/cards/card_media_repository.dart';
+import 'package:tezo/domain/cards/card_repository.dart';
+import 'package:tezo/domain/cards/content_hash.dart';
+import 'package:tezo/domain/cards/media_metadata.dart';
+import 'package:tezo/domain/study/match_best_store.dart';
+import 'package:tezo/domain/decks/deck.dart';
+import 'package:tezo/domain/decks/deck_query.dart';
+import 'package:tezo/domain/decks/deck_repository.dart';
+import 'package:tezo/domain/decks/deck_summary.dart';
+import 'package:tezo/domain/text/normalization.dart';
+import 'package:tezo/domain/transfer/deck_archive.dart';
+import 'package:tezo/domain/transfer/deck_transfer_service.dart';
+import 'package:tezo/domain/transfer/file_gateway.dart';
 
 /// Фейковые реализации domain-контрактов для widget-тестов UI.
 ///

@@ -1,0 +1,109 @@
+00:00 +0: loading C:/Users/piotr/OneDrive/Desktop/CardFlow/tool/cf07_spike/matrix_invariants_test.dart
+00:00 +0: C:/Users/piotr/OneDrive/Desktop/CardFlow/tool/cf07_spike/matrix_invariants_test.dart: (setUpAll)
+00:00 +0: C:/Users/piotr/OneDrive/Desktop/CardFlow/tool/cf07_spike/matrix_invariants_test.dart: матрица: ширины × масштабы × шрифты × 13 типов содержимого
+Shell: short (17 симв.): cold median=0.046 p95=0.094 max=0.113 mean=0.049; warm median=0.004 p95=0.005 max=0.006 mean=0.004
+Shell: medium (134 симв.): cold median=0.192 p95=0.377 max=1.106 mean=0.219; warm median=0.036 p95=0.065 max=0.074 mean=0.037
+Shell: long (658 симв.): cold median=0.540 p95=1.125 max=1.403 mean=0.605; warm median=0.054 p95=0.167 max=0.368 mean=0.068
+00:00 +1: C:/Users/piotr/OneDrive/Desktop/CardFlow/tool/cf07_spike/matrix_invariants_test.dart: матрица: ширины × масштабы × шрифты × 13 типов содержимого
+Shell: scale=1.0 short: plain median=0.024 p95=0.057 max=0.112 mean=0.030; soft median=0.030 p95=0.041 max=0.044 mean=0.032; painter median=0.088 p95=0.217 max=0.380 mean=0.105; доп. стоимость painter/plain = 3.67x
+Shell: scale=1.0 medium: plain median=0.042 p95=0.105 max=0.175 mean=0.051; soft median=0.036 p95=0.069 max=0.141 mean=0.039; painter median=0.310 p95=0.479 max=0.693 mean=0.316; доп. стоимость painter/plain = 7.38x
+Shell: scale=1.0 long: plain median=0.053 p95=0.126 max=0.150 mean=0.067; soft median=0.084 p95=0.143 max=0.168 mean=0.079; painter median=1.214 p95=1.808 max=1.973 mean=1.235; доп. стоимость painter/plain = 22.91x
+Shell: scale=1.5 short: plain median=0.023 p95=0.047 max=0.116 mean=0.027; soft median=0.023 p95=0.044 max=0.068 mean=0.025; painter median=0.074 p95=0.122 max=0.174 mean=0.078; доп. стоимость painter/plain = 3.22x
+Shell: scale=1.5 medium: plain median=0.034 p95=0.081 max=0.214 mean=0.040; soft median=0.030 p95=0.047 max=0.081 mean=0.030; painter median=0.271 p95=0.453 max=0.741 mean=0.272; доп. стоимость painter/plain = 7.97x
+Shell: 0 [0..16] endsSH=true prev=SH next=м "Сверхп|ро|во|ди|"
+Shell: 1 [16..31] endsSH=true prev=SH next=т "мость вы|со|ко|"
+Shell: 2 [31..49] endsSH=false prev=  next=и "тем|пе|ра|тур|ная "
+Shell: 3 [49..65] endsSH=true prev=SH next=р "и низ|ко|тем|пе|"
+Shell: 4 [65..81] endsSH=false prev=  next=— "ра|тур|ная фазы "
+Shell: 5 [81..92] endsSH=false prev=  next=э "— пред|мет "
+Shell: 6 [92..108] endsSH=true prev=SH next=ч "элект|ро|тех|ни|"
+Shell: 7 [108..116] endsSH=false prev=  next=ф "че|ской "
+Shell: 8 [116..123] endsSH=false prev=. next=∅ "физики."
+00:00 +2: C:/Users/piotr/OneDrive/Desktop/CardFlow/tool/cf07_spike/matrix_invariants_test.dart: матрица: ширины × масштабы × шрифты × 13 типов содержимого
+Shell: TSV: C:\Users\piotr\OneDrive\Desktop\CardFlow/Redesign/audit/final/cf07/data/matrix_invariants.tsv (585 строк)
+Shell: Всего переносов: 2039, из них с дефисом: 2039
+Shell: Дефис не влезает в колонку: 601 (29.5 %), макс. выход: 21.45 px
+Shell: Выход дефиса за колонку: p50=0.00 p90=9.97 p95=13.37 p99=17.38 max=21.45 px (n=2039)
+Shell: Выход > 0: 601; > 5 px: 393; > 10 px: 202; > 15 px: 58; > 20 px: 5
+Shell: Строк: plain=4783, с U+00AD=4478
+Shell: Разрывы по символам: до=1128, после U+00AD=154
+Shell: Строк шире колонки: 0; нарушений инвариантов: 0
+00:00 +3: C:/Users/piotr/OneDrive/Desktop/CardFlow/tool/cf07_spike/perf_test.dart: layout: plain vs U+00AD vs painter-анализ, мс
+Shell: scale=1.5 long: plain median=0.082 p95=0.143 max=0.227 mean=0.088; soft median=0.047 p95=0.111 max=0.138 mean=0.057; painter median=2.308 p95=2.973 max=5.841 mean=2.327; доп. стоимость painter/plain = 28.15x
+00:00 +4: C:/Users/piotr/OneDrive/Desktop/CardFlow/tool/cf07_spike/probe_painter_test.dart: painter: дефис на реальном переносе, координаты в колонке
+00:00 +5: C:/Users/piotr/OneDrive/Desktop/CardFlow/tool/cf07_spike/probe_painter_test.dart: painter: дефис на реальном переносе, координаты в колонке
+00:00 +6: C:/Users/piotr/OneDrive/Desktop/CardFlow/tool/cf07_spike/probe_painter_test.dart: painter: дефис на реальном переносе, координаты в колонке
+Shell: russianBreakPoints(17 букв): median=0.004 p95=0.011 max=0.365 mean=0.006
+Shell: russianBreakPoints(16 букв): median=0.004 p95=0.012 max=2.880 mean=0.008
+00:00 +7: C:/Users/piotr/OneDrive/Desktop/CardFlow/tool/cf07_spike/probe_painter_test.dart: painter: дефис на реальном переносе, координаты в колонке
+Shell: base  = 337.883544921875
+Shell: soft  = 332.9835205078125
+Shell: hard  = 424.45941162109375
+Shell: dash "-" = 12.3200044631958
+Shell: 1 в d=16.28 | 2 ы d=22.21 | 3 SH d=-0.70 | 4 с d=16.68 | 5 о d=18.46 | 6 SH d=-0.70 | 7 к d=15.67 | 8 о d=18.12 | 9 SH d=-0.70 | 10 т d=15.78 | 11 е d=17.50 | 12 м d=21.74 | 13 SH d=-0.70 | 14 п d=18.15 | 15 е d=17.96 | 16 SH d=-0.70 | 17 р d=18.40 | 18 а d=17.16 | 19 SH d=-0.70 | 20 т d=15.26 | 21 у d=16.64 | 22 р d=18.40 | 23 SH d=-0.70 | 24 н d=18.60 | 25 а d=17.16 | 26 я d=17.39
+00:00 +8: C:/Users/piotr/OneDrive/Desktop/CardFlow/tool/cf07_spike/probe_painter_test.dart: painter: дефис на реальном переносе, координаты в колонке
+Shell: dash advance=12.32 px
+Shell: line 0: "Сверхп|ро|во|ди|мость " w=305.3 left=-0.3 slack=5.0 sh=false/false fits=false
+Shell: line 1: "на|блю|да|ет|ся у ряда " w=297.3 left=-0.3 slack=13.0 sh=false/false fits=true
+Shell: line 2: "ме|тал|лов при низких " w=310.0 left=-0.3 slack=0.3 sh=false/false fits=false
+Shell: line 3: "тем|пе|ра|ту|рах." w=216.5 left=-0.3 slack=93.8 sh=false/false fits=true
+00:00 +9: C:/Users/piotr/OneDrive/Desktop/CardFlow/tool/cf07_spike/probe_painter_test.dart: painter: дефис на реальном переносе, координаты в колонке
+Shell: window=320.0 width=240.0 charBreaks=1
+Shell: window=360.0 width=280.0 charBreaks=1
+Shell: window=390.0 width=310.0 charBreaks=0
+Shell: window=430.0 width=350.0 charBreaks=0
+Shell: window=800.0 width=728.0 charBreaks=0
+00:00 +10: C:/Users/piotr/OneDrive/Desktop/CardFlow/tool/cf07_spike/probe_painter_test.dart: painter: дефис на реальном переносе, координаты в колонке
+Shell: width=240.0 line=0 "вы|со|ко|тем|пе|ра|" left=4.9 w=230.2 slack=4.9 dash=12.3 fits=false
+Shell: width=240.0 line=1 "тур|ная" left=68.6 w=102.7 slack=68.6 dash=12.3 fits=true
+Shell: width=280.0 line=0 "вы|со|ко|тем|пе|ра|" left=24.9 w=230.2 slack=24.9 dash=12.3 fits=true
+Shell: width=280.0 line=1 "тур|ная" left=88.6 w=102.7 slack=88.6 dash=12.3 fits=true
+Shell: width=310.0 line=0 "вы|со|ко|тем|пе|ра|тур|" left=15.1 w=279.8 slack=15.1 dash=12.3 fits=true
+Shell: width=310.0 line=1 "ная" left=128.4 w=53.1 slack=128.4 dash=12.3 fits=true
+Shell: width=350.0 line=0 "вы|со|ко|тем|пе|ра|тур|ная" left=0.0 w=333.0 slack=17.0 dash=12.3 fits=true
+00:00 +11: C:/Users/piotr/OneDrive/Desktop/CardFlow/tool/cf07_spike/probe_painter_test.dart: painter: дефис на реальном переносе, координаты в колонке
+Shell: width=240.0 lines=2 softBreaks=1 marks=1 tight=1 overhangMax=2.21
+00:01 +12: C:/Users/piotr/OneDrive/Desktop/CardFlow/tool/cf07_spike/probe_soft_hyphen_test.dart: U+00AD: перенос по мягкому дефису в Flutter 3.47.9
+Shell: TSV: C:\Users\piotr\OneDrive\Desktop\CardFlow/Redesign/audit/final/cf07/data/soft_hyphen_lines.tsv (836 строк)
+Shell: Переносов на U+00AD: 181 (в строках: 181); разрывов по символам в plain: 102; разрывов на U+00AD в plain-ветке: 0; дефис не влезает в колонку: 48 (26.5 %)
+00:01 +13: C:/Users/piotr/OneDrive/Desktop/CardFlow/tool/cf07_spike/probe_painter_test.dart: painter: нет дефиса, если слово помещается целиком
+Shell: soft =
+Shell: вы|со|ко|тем|пе|ра| w=230.24119567871094
+Shell: тур|ная w=102.74232482910156
+Shell: plain =
+Shell: высокотемперату w=266.34552001953125
+Shell: рная w=71.53802490234375
+Shell: ширина: plain=337.883544921875 soft=332.9835205078125 delta=-4.9000244140625 SH=7 perSH=-0.700
+00:01 +14: C:/Users/piotr/OneDrive/Desktop/CardFlow/tool/cf07_spike/probe_painter_test.dart: painter: нет дефиса, если слово помещается целиком
+00:01 +15: C:/Users/piotr/OneDrive/Desktop/CardFlow/tool/cf07_spike/probe_soft_hyphen_test.dart: (tearDownAll)
+00:01 +15: C:/Users/piotr/OneDrive/Desktop/CardFlow/tool/cf07_spike/probe_painter_test.dart: painter: resize пересчитывает дефисы (нет «застрявших»)
+Shell: resize: было 2 строк / 1 дефисов, стало 1 / 0
+00:01 +16: C:/Users/piotr/OneDrive/Desktop/CardFlow/tool/cf07_spike/probe_painter_test.dart: painter: 150 % масштаб
+Shell: 150%: lines=3 breaks=2 marks=2 tight=0 overhang=0.00
+00:01 +17: C:/Users/piotr/OneDrive/Desktop/CardFlow/tool/cf07_spike/probe_painter_test.dart: semantics: метка без U+00AD
+Shell: semantics label="высокотемпературная"
+00:01 +18: C:/Users/piotr/OneDrive/Desktop/CardFlow/tool/cf07_spike/probe_painter_test.dart: semantics: без override виден U+00AD (фиксация проблемы)
+Shell: semantics без override: "вы­со­ко­тем­пе­ра­тур­ная"
+00:01 +19: C:/Users/piotr/OneDrive/Desktop/CardFlow/tool/cf07_spike/probe_painter_test.dart: hit testing: тап проходит сквозь painter
+00:01 +20: C:/Users/piotr/OneDrive/Desktop/CardFlow/tool/cf07_spike/quality_test.dart: качество правил против TeX-паттернов
+Shell: maxLines=1: lines=1 marks=0
+00:01 +21: C:/Users/piotr/OneDrive/Desktop/CardFlow/tool/cf07_spike/quality_test.dart: качество правил против TeX-паттернов
+Shell: richtext: lines=4 breaks=1 marks=1
+00:01 +22: C:/Users/piotr/OneDrive/Desktop/CardFlow/tool/cf07_spike/quality_test.dart: качество правил против TeX-паттернов
+Shell: Паттернов: 4772, исключений: 184, макс. длина: 7
+00:01 +23: C:/Users/piotr/OneDrive/Desktop/CardFlow/tool/cf07_spike/quality_test.dart: качество правил против TeX-паттернов
+Shell: TSV: C:\Users\piotr\OneDrive\Desktop\CardFlow/Redesign/audit/final/cf07/data/quality_vs_tex.tsv (153 слов)
+Shell: Точек переноса: ours=554, ref=449, совпало=397
+Shell: precision=71.7 % (строгая: 71.7 %), recall=88.4 %
+Shell: Слова без опасных переносов: 52 из 153; опасных точек: 157; пропущено эталонных: 52
+Shell: Слова, полностью совпавшие с эталоном: 31.4 %
+Shell: Эталонные примеры: высокотемпературная → вы-со-ко-темпе-ра-тур-ная; сверхпроводимость → сверхпро-во-димость; электротехническая → элек-тро-тех-ни-че-ская; низкотемпературная → низ-ко-темпе-ра-тур-ная; трёхфазная → трёхфаз-ная; полупроводниковый → по-лу-про-вод-ни-ко-вый
+Shell: Опасные примеры: вы-со-ко-тем-пе-ра-тур-ная; сверхп-ро-во-ди-мость; элект-ро-тех-ни-че-ская; низ-ко-тем-пе-ра-тур-ная; трёх-фа-зная; кри-стал-ло-гра-фи-че-ский; транс-фор-ма-тор; элект-ро-дви-га-тель; тер-мо-ди-на-ми-ка; элект-ро-маг-нит-ный
+00:01 +24: C:/Users/piotr/OneDrive/Desktop/CardFlow/tool/cf07_spike/probe_painter_test.dart: RichText с распознавателем: override убирает действие ссылки
+Shell: link semantics: label="См. высокотемпературная ссылка и всё." tap=false
+00:01 +25: C:/Users/piotr/OneDrive/Desktop/CardFlow/tool/cf07_spike/probe_painter_test.dart: advance U+00AD и дефиса по шрифтам
+Shell: Manrope: base=337.88 soft=332.98 dash=12.32 SH=7 perSH=-0.700
+Shell: Inter: base=241.52 soft=240.47 dash=9.97 SH=7 perSH=-0.150
+Shell: OpenDyslexic: base=352.37 soft=352.37 dash=14.42 SH=7 perSH=0.000
+00:01 +26: C:/Users/piotr/OneDrive/Desktop/CardFlow/tool/cf07_spike/probe_painter_test.dart: (tearDownAll)
+00:01 +26: All tests passed!

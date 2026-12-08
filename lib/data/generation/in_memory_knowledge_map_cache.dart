@@ -6,8 +6,8 @@
 /// здесь, чтобы этап понимания не зависел от хранилища.
 library;
 
-import 'package:cardflow/domain/generation/knowledge_map.dart';
-import 'package:cardflow/domain/generation/ports.dart';
+import 'package:tezo/domain/generation/knowledge_map.dart';
+import 'package:tezo/domain/generation/ports.dart';
 
 /// Кэш карт знаний в памяти процесса.
 class InMemoryKnowledgeMapCache implements KnowledgeMapCache<KnowledgeMap> {

@@ -1,0 +1,14 @@
+Flutter SDK: C:\Users\piotr\fvm\versions\3.47.9
+Flutter: 3.47.9 (Framework c197ca5199, 2026-10-29), Dart 3.13.7
+
+Command: Select-String -Pattern 'hyphen' -CaseSensitive:$false in packages/flutter/lib/src/painting/text_style.dart
+Result: no matches
+
+Command: recursive search 'hyphen' in packages/flutter/lib/src (all .dart)
+Matches: only unrelated docs (diagnostics.dart/print.dart 'doesn't hyphenate', search fields 'hyphen characters', licenses 'eighty hyphens')
+
+Command: recursive search 'hyphen' in bin/cache/pkg/sky_engine/lib/ui/*.dart
+Result: no matches in dart:ui (only dart:html mention 'hyphenate-character' in dart2js library)
+
+Conclusion: Hyphens API / hyphens parameter absent in Flutter 3.47.9.
+

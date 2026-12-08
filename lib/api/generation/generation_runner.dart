@@ -12,11 +12,11 @@ library;
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 
-import 'package:cardflow/api/generation/generation_cancellation.dart';
-import 'package:cardflow/api/generation/generation_p_path.dart';
-import 'package:cardflow/data/generation/drift_generation_plan_store.dart';
-import 'package:cardflow/domain/generation/generation_run.dart';
-import 'package:cardflow/domain/generation/persistence/generation_plan_snapshot.dart';
+import 'package:tezo/api/generation/generation_cancellation.dart';
+import 'package:tezo/api/generation/generation_p_path.dart';
+import 'package:tezo/data/generation/drift_generation_plan_store.dart';
+import 'package:tezo/domain/generation/generation_run.dart';
+import 'package:tezo/domain/generation/persistence/generation_plan_snapshot.dart';
 
 /// Оркестратор генерации (контракт для UI).
 abstract interface class GenerationRunner {

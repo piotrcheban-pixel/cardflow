@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/acceptance/quota_contract.dart';
-import 'package:cardflow/domain/generation/acceptance/quota_ledger.dart';
+import 'package:tezo/domain/generation/acceptance/quota_contract.dart';
+import 'package:tezo/domain/generation/acceptance/quota_ledger.dart';
 
 GenerationQuotas _quotas(Map<String, int> values) {
   var planned = 0;
@@ -91,13 +91,15 @@ void main() {
       expect(ledger.totalRemaining, 40);
     });
 
-    test('exhaust переносит положительный остаток активному юниту', () {
+    test('exhaust помечает юнит исчерпанным и не двигает квоту (P7)', () {
       final QuotaLedger ledger = QuotaLedger.fromQuotas(
         _quotas(<String, int>{'a': 30, 'b': 20}),
       );
       final QuotaLedger after = ledger.exhaust('a');
-      expect(after.remainingByUnit['a'], 0);
-      expect(after.remainingByUnit['b'], 50);
+      // Перенос квоты увеличил бы quotaTarget приёмника, а снимок P7 это
+      // запрещает (ADR-068). Остаток остаётся честным долгом.
+      expect(after.remainingByUnit['a'], 30);
+      expect(after.remainingByUnit['b'], 20);
       expect(after.activeTargetByUnit['a'], 0);
       expect(after.totalRemaining, 50, reason: 'сумма не теряется');
       expect(after.isExhausted('a'), isTrue);
@@ -113,16 +115,20 @@ void main() {
       expect(after.activeTargetByUnit['a'], 0);
     });
 
-    test('серия перераспределений сохраняет сумму остатка', () {
+    test('исчерпание сохраняет сумму остатка и не двигает квоту', () {
       QuotaLedger ledger = QuotaLedger.fromQuotas(
         _quotas(<String, int>{'a': 10, 'b': 20, 'c': 30}),
       );
       ledger = ledger.recordAccepted('a', count: 4);
       ledger = ledger.exhaust('a');
       expect(ledger.totalRemaining, 56);
+      expect(ledger.remainingByUnit, <String, int>{'a': 6, 'b': 20, 'c': 30});
       ledger = ledger.exhaust('b');
       expect(ledger.totalRemaining, 56);
-      expect(ledger.remainingByUnit['c'], 56);
+      expect(ledger.remainingByUnit['b'], 20);
+      expect(ledger.remainingByUnit['c'], 30);
+      expect(ledger.isExhausted('a'), isTrue);
+      expect(ledger.isExhausted('b'), isTrue);
     });
 
     test('distributeByWeights — наибольшие остатки и стабильный порядок', () {

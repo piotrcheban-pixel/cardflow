@@ -1,0 +1,4 @@
+  File "<string>", line 4
+    print([r[0] for r in c.execute(\"select name from sqlite_master where type='table' order by name\")])
+                                    ^
+SyntaxError: unexpected character after line continuation character

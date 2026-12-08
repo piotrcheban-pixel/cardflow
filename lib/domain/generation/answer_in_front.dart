@@ -11,7 +11,7 @@
 /// достигает [kAnswerInFrontOverlapThreshold], карточка отклоняется.
 library;
 
-import 'package:cardflow/domain/generation/text/normalize.dart';
+import 'package:tezo/domain/generation/text/normalize.dart';
 
 /// Минимальная длина слова `back`, которое считается ключевым термом.
 ///

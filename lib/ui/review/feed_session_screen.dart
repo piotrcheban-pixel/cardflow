@@ -7,41 +7,30 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/decks/deck.dart';
-import 'package:cardflow/domain/session/session_plan.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/components/app_surfaces.dart';
-import 'package:cardflow/ui/motion.dart';
-import 'package:cardflow/ui/review/feed_card_view.dart';
-import 'package:cardflow/ui/review/feed_keyboard.dart';
-import 'package:cardflow/ui/review/feed_progress_bar.dart';
-import 'package:cardflow/ui/review/feed_session_engine.dart';
-import 'package:cardflow/ui/review/review_chrome.dart';
-import 'package:cardflow/ui/review/session_media.dart';
-import 'package:cardflow/ui/review/session_notice.dart';
-import 'package:cardflow/ui/state/app_providers.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
-import 'package:cardflow/ui/theme/app_typography.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/decks/deck.dart';
+import 'package:tezo/domain/session/session_origin.dart';
+import 'package:tezo/domain/session/session_plan.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/motion.dart';
+import 'package:tezo/ui/review/completion/review_completion_empty_view.dart';
+import 'package:tezo/ui/review/completion/session_completion_data.dart';
+import 'package:tezo/ui/review/completion/session_completion_view.dart';
+import 'package:tezo/ui/review/feed/feed_chrome.dart';
+import 'package:tezo/ui/review/feed/feed_progress_rail.dart';
+import 'package:tezo/ui/review/feed/feed_theme.dart';
+import 'package:tezo/ui/review/feed_card_view.dart';
+import 'package:tezo/ui/review/feed_keyboard.dart';
+import 'package:tezo/ui/review/feed_session_engine.dart';
+import 'package:tezo/ui/review/review_chrome.dart';
+import 'package:tezo/ui/review/session_media.dart';
+import 'package:tezo/ui/review/session_notice.dart';
+import 'package:tezo/ui/state/app_providers.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
 
-/// Экран режима «Лента» — свободный просмотр карточек (ADR-044).
-///
-/// Это **не** классическая сессия в другой раскладке:
-///
-/// * одна карточка на страницу, вертикальный `PageView`: свайп вверх/вниз,
-///   колесо мыши, тачпад и клавиши листают на соседнюю карточку;
-/// * после перехода сразу видна следующая карточка — никакого «докрутите
-///   колесо», пустых кадров и исчезающих карточек;
-/// * никаких оценок, FSRS, дневных лимитов, авто-продвижения и undo: свайп —
-///   навигация, а не ответ. Расписание повторений не меняется;
-/// * тап по карточке раскрывает и скрывает ответ;
-/// * длинный текст не прокручивается внутри страницы (это ломало вертикальные
-///   свайпы): карточка показывает действие «Открыть полностью».
+/// Экран режима «Лента» C+ / Visual Feed (ADR-044, ADR-078).
 class FeedSessionScreen extends ConsumerStatefulWidget {
   /// Создаёт экран ленты для колоды [deckId].
-  ///
-  /// [plan] — очередь конструктора (SPEC A6.7, ADR-018): набор и порядок
-  /// карточек уже выбраны пользователем.
   const FeedSessionScreen({this.deckId, this.plan, super.key});
 
   /// Идентификатор колоды.
@@ -66,17 +55,24 @@ class _FeedSessionScreenState extends ConsumerState<FeedSessionScreen>
   bool _timeExpired = false;
   bool _animating = false;
 
-  /// Индекс страницы, которую видит пользователь (`total` — итог ленты).
-  int _visibleIndex = 0;
+  /// Подсказка о свайпе видна только до первого пользовательского drag (Q4).
+  bool _swipeHintDismissed = false;
+  bool _dragStarted = false;
 
-  /// Пользователь долистал до итоговой страницы после последней карточки.
-  bool _endReached = false;
+  /// Индекс страницы, которую видит пользователь.
+  int _visibleIndex = 0;
   double _wheelAccumulator = 0;
   Timer? _wheelReset;
   Timer? _budgetTimer;
   SessionMedia _media = SessionMedia.empty;
 
   bool get _hasSource => widget.plan != null || widget.deckId != null;
+
+  /// Источник сессии для CTA завершения (REDESIGN-28).
+  ///
+  /// План несёт origin с момента создания; маршрут колоды плана не создаёт —
+  /// это сессия колоды.
+  SessionOrigin get _origin => widget.plan?.origin ?? SessionOrigin.deck;
 
   /// Haptics включены в настройках (A6.6, ADR-019 §2).
   bool get _hapticsEnabled => ref.read(effectiveAppSettingsProvider).haptics;
@@ -111,6 +107,7 @@ class _FeedSessionScreenState extends ConsumerState<FeedSessionScreen>
       _loadFailed = false;
       _planMissing = false;
       _timeExpired = false;
+      _swipeHintDismissed = false;
     });
     try {
       final SessionPlan? plan = widget.plan;
@@ -126,10 +123,10 @@ class _FeedSessionScreenState extends ConsumerState<FeedSessionScreen>
           : null;
       final SessionMedia media = await loadSessionMedia(ref, cards);
       if (!mounted) return;
-      final FeedSessionEngine engine = FeedSessionEngine(
-        cards: cards,
-        prebuilt: plan != null,
-      )..addListener(_onEngineChanged);
+      final FeedSessionEngine engine = plan != null
+          ? FeedSessionEngine.fromPlan(plan)
+          : FeedSessionEngine(cards: cards);
+      engine.addListener(_onEngineChanged);
       engine.start();
       setState(() {
         _deck = deck;
@@ -148,8 +145,6 @@ class _FeedSessionScreenState extends ConsumerState<FeedSessionScreen>
     }
   }
 
-  /// Лимит минут конструктора (SPEC A6.7): по истечении просмотр
-  /// останавливается, карточки не оцениваются и расписание не меняется.
   void _startBudgetTimer(Duration? budget) {
     _budgetTimer?.cancel();
     _budgetTimer = null;
@@ -178,8 +173,8 @@ class _FeedSessionScreenState extends ConsumerState<FeedSessionScreen>
         _animating ||
         !_pageController.hasClients ||
         _timeExpired ||
+        engine.state.isEmpty ||
         index < 0 ||
-        index > engine.state.total ||
         index == _visibleIndex) {
       return;
     }
@@ -190,8 +185,6 @@ class _FeedSessionScreenState extends ConsumerState<FeedSessionScreen>
       } else {
         await _pageController.animateToPage(
           index,
-          // Полноэкранный переход ленты — 240 мс: быстрее, чем 300 мс
-          // прежней анимации, и без пружины (лента листается часто).
           duration: AppMotion.duration(context, AppDurations.medium),
           curve: AppMotion.enter,
         );
@@ -201,29 +194,20 @@ class _FeedSessionScreenState extends ConsumerState<FeedSessionScreen>
     }
   }
 
-  /// Завершение вертикального перехода страницы ленты.
-  ///
-  /// TASK 04 (M-13): после последней карточки есть отдельная итоговая
-  /// страница — свайп вверх больше не «ничего не делает», а показывает
-  /// результат просмотра и кнопку выхода.
   void _onPageChanged(int index) {
+    final bool userSwipe = _dragStarted && index != _visibleIndex;
+    _dragStarted = false;
     _visibleIndex = index;
-    final FeedSessionEngine? engine = _engine;
-    final int total = engine?.state.total ?? 0;
-    if (index >= total) {
-      if (!_endReached) setState(() => _endReached = true);
-      return;
-    }
-    if (_endReached) setState(() => _endReached = false);
-    engine?.visit(index);
+    if (userSwipe) _dismissSwipeHint();
+    _engine?.visit(index);
   }
 
-  /// Колесо мыши и тачпад: одно движение — одна карточка.
-  ///
-  /// Обработчик стоит на самой странице (глубже `Scrollable` PageView) и
-  /// забирает событие через `pointerSignalResolver`, поэтому колесо не
-  /// проваливается во вложенный скролл и не требует «докрутить» страницу.
-  /// Мелкие дельты тачпада накапливаются до порога; сброс — 220 мс.
+  /// Первый пользовательский вертикальный drag скрывает подсказку Q4.
+  void _dismissSwipeHint() {
+    if (_swipeHintDismissed || !mounted) return;
+    setState(() => _swipeHintDismissed = true);
+  }
+
   void _onPointerSignal(PointerSignalEvent event) {
     if (event is! PointerScrollEvent) return;
     if (event.scrollDelta.dy == 0) return;
@@ -235,7 +219,6 @@ class _FeedSessionScreenState extends ConsumerState<FeedSessionScreen>
       if (engine == null || _timeExpired) return;
       final double dy = resolved.scrollDelta.dy;
       if (dy == 0) return;
-      // Одно и то же направление суммируется, смена — сбрасывает накопление.
       if (_wheelAccumulator != 0 && _wheelAccumulator.sign != dy.sign) {
         _wheelAccumulator = 0;
       }
@@ -253,17 +236,14 @@ class _FeedSessionScreenState extends ConsumerState<FeedSessionScreen>
 
   void _toggleReveal() {
     final FeedSessionEngine? engine = _engine;
-    if (engine == null || _timeExpired || _endReached) return;
+    if (engine == null || _timeExpired) return;
     _toggleRevealAt(engine.state.index);
   }
 
-  /// Раскрывает ответ конкретной карточки (тап по видимой странице).
   void _toggleRevealAt(int index) {
     final FeedSessionEngine? engine = _engine;
-    if (engine == null || _timeExpired || _endReached) return;
-    final List<FeedSessionItem> items = engine.state.items;
-    if (index < 0 || index >= items.length) return;
-    final bool willReveal = !items[index].revealed;
+    if (engine == null || _timeExpired || index < 0) return;
+    final bool willReveal = !engine.revealedAt(index);
     engine.toggleRevealAt(index);
     if (willReveal && _hapticsEnabled) {
       unawaited(HapticFeedback.selectionClick());
@@ -279,14 +259,13 @@ class _FeedSessionScreenState extends ConsumerState<FeedSessionScreen>
       onPrevious: () => unawaited(_goTo(engine.state.index - 1)),
       onReveal: _toggleReveal,
       onFirst: () => unawaited(_goTo(0)),
-      onLast: () => unawaited(_goTo(engine.state.total - 1)),
       onClose: () => unawaited(_confirmExit()),
     );
   }
 
   Future<void> _confirmExit() async {
     final FeedSessionEngine? engine = _engine;
-    if (engine == null || engine.state.total == 0 || _timeExpired) {
+    if (engine == null || engine.state.isEmpty || _timeExpired) {
       _leave();
       return;
     }
@@ -313,10 +292,6 @@ class _FeedSessionScreenState extends ConsumerState<FeedSessionScreen>
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final FeedSessionState? state = _engine?.state;
-    final bool terminal =
-        _planMissing ||
-        _timeExpired ||
-        (!_loading && !_loadFailed && (state?.total ?? 0) == 0);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (bool didPop, Object? result) {
@@ -324,12 +299,12 @@ class _FeedSessionScreenState extends ConsumerState<FeedSessionScreen>
         unawaited(_confirmExit());
       },
       child: Scaffold(
-        backgroundColor: Theme.of(context).colorScheme.surface,
+        backgroundColor: FeedTheme.canvas(context),
         body: SafeArea(
           child: Focus(
             autofocus: true,
             onKeyEvent: _handleKey,
-            child: _buildBody(context, l10n, state, terminal: terminal),
+            child: _buildBody(context, l10n, state),
           ),
         ),
       ),
@@ -339,233 +314,201 @@ class _FeedSessionScreenState extends ConsumerState<FeedSessionScreen>
   Widget _buildBody(
     BuildContext context,
     AppLocalizations l10n,
-    FeedSessionState? state, {
-    required bool terminal,
-  }) {
-    if (_loading) return const ReviewLoadingView();
-    if (_planMissing) return ReviewPlanMissingView(onBack: _leave);
+    FeedSessionState? state,
+  ) {
+    if (_loading) return const FeedSkeleton();
+    if (_planMissing) return FeedPlanMissingView(onBack: _leave);
     if (_loadFailed || state == null) {
-      return ReviewLoadErrorView(onRetry: _retry);
+      return FeedErrorView(onRetry: _retry);
     }
-    if (state.total == 0) {
-      return ReviewEmptyView(
-        title: l10n.feedEmptyTitle,
+    if (state.isEmpty || state.visit == null) {
+      return ReviewCompletionEmptyView(
+        title: l10n.sessionCompletionFeedEmpty,
         message: l10n.feedEmptyMessage,
         onBack: _leave,
+        notice: sessionNotice == null ? null : buildSessionNotice(),
       );
     }
     if (_timeExpired) {
-      return _FeedTimeUpView(viewed: state.index + 1, onDone: _leave);
+      return SessionCompletionView(
+        data: FeedTimeUpCompletion(
+          currentPosition: state.positionInCycle,
+          totalCount: state.poolSize,
+          origin: _origin,
+        ),
+        onPrimary: _leave,
+      );
     }
-    final double windowWidth = MediaQuery.sizeOf(context).width;
-    final double windowHeight = MediaQuery.sizeOf(context).height;
-    final bool compact = windowHeight < 560;
-    // Карточка ленты живёт в той же контентной колонке, что классика:
-    // 72 % окна на десктопе (иначе на 2K текст тонет в белом поле) и почти
-    // вся ширина на телефоне. Прогресс и рейка навигации выровнены по ней.
-    final double cardWidth = math.min(
-      AppSizes.studyCardWidth(windowWidth),
-      windowWidth - AppSpacing.sm * 2,
-    );
-    final double gutter = math.max(0, (windowWidth - cardWidth) / 2);
-    // Высота листа: на телефоне карточка занимает всю полезную область, на
-    // десктопе — 78 % рабочей высоты (полноэкранный «пустой холст» на 2K
-    // выглядит как неиспользованное пространство, а не как карточка).
-    final double pageHeight = math.max(
-      320,
-      windowHeight - AppSizes.headerHeightFor(context) - (compact ? 34 : 58),
-    );
-    final double cardHeight = windowWidth >= 900
-        ? math.min(pageHeight, pageHeight * 0.78)
-        : pageHeight;
     final String deckLabel =
         _deck?.name ??
         (_deckCount > 1
             ? l10n.sessionDeckCountLabel(_deckCount)
             : l10n.reviewModeFeed);
+    final double width = MediaQuery.sizeOf(context).width;
+    final double cardWidth = FeedTheme.cardWidthFor(width);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        _FeedHeader(
-          title: deckLabel,
-          showClose: !terminal,
-          // TASK 04: на телефоне чип «Лента» отнимал у названия колоды место;
-          // режим и так очевиден по композиции.
-          showModeChip: windowWidth >= AppSizes.mobileBreakpoint,
-          onClose: _confirmExit,
-        ),
-        Center(
-          child: SizedBox(
-            width: cardWidth,
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                compact ? AppSpacing.xs : AppSpacing.md,
-                compact ? 0 : AppSpacing.xs,
-                compact ? AppSpacing.xs : AppSpacing.md,
-                compact ? 0 : AppSpacing.xs,
-              ),
-              child: FeedProgressBar(
-                total: state.total,
-                currentIndex: _endReached
-                    ? state.total - 1
-                    : math.min(state.index, state.total - 1),
-                onSeek: (int index) => unawaited(_goTo(index)),
-              ),
-            ),
-          ),
-        ),
         Expanded(
-          child: Stack(
-            children: <Widget>[
-              PageView.builder(
-                key: const ValueKey<String>('feed-page-view'),
-                controller: _pageController,
-                scrollDirection: Axis.vertical,
-                // TASK 04: после последней карточки — итоговая страница, чтобы
-                // свайп вверх не упирался в границу без объяснения.
-                itemCount: state.total + 1,
-                // Страница всегда целиком: никаких частичных положений после
-                // свайпа и никакой инерционной прокрутки через несколько карточек.
-                physics: const PageScrollPhysics(),
-                allowImplicitScrolling: false,
-                onPageChanged: _onPageChanged,
-                itemBuilder: (BuildContext context, int index) {
-                  if (index >= state.total) {
-                    return _FeedEndView(
-                      total: state.total,
-                      cardWidth: cardWidth,
-                      onDone: _leave,
-                    );
-                  }
-                  final FeedSessionItem item = state.items[index];
-                  return Listener(
-                    behavior: HitTestBehavior.opaque,
-                    onPointerSignal: _onPointerSignal,
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              final double bodyHeight = constraints.maxHeight.isFinite
+                  ? constraints.maxHeight
+                  : MediaQuery.sizeOf(context).height;
+              final double cardLeft = FeedTheme.cardLeftFor(width);
+              final double cardRight = FeedTheme.cardRightFor(width);
+              final double stageHeight = math.max(
+                240,
+                bodyHeight - FeedTheme.headerHeight - FeedTheme.stageInset * 2,
+              );
+              final bool compact = stageHeight < 560;
+              Widget page(Widget child) {
+                // PageView всегда занимает всю высоту, а карточка получает
+                // верхний отступ под overlay-шапку.
+                return Padding(
+                  padding: EdgeInsets.only(
+                    top: FeedTheme.headerHeight,
+                    left: cardLeft,
+                    right: cardRight,
+                  ),
+                  child: Center(
+                    child: SizedBox(
+                      width: cardWidth,
+                      height: stageHeight,
+                      child: child,
+                    ),
+                  ),
+                );
+              }
+
+              return Stack(
+                children: <Widget>[
+                  Positioned.fill(
+                    child: NotificationListener<ScrollNotification>(
+                      onNotification: (ScrollNotification notification) {
+                        if (notification is ScrollStartNotification &&
+                            notification.dragDetails != null) {
+                          _dragStarted = true;
+                        } else if (notification is ScrollEndNotification) {
+                          // Если drag не привёл к смене страницы, подсказка
+                          // остаётся: Q4 требует именно успешный свайп.
+                          _dragStarted = false;
+                        }
+                        return false;
+                      },
+                      // Бесконечная лента (ADR-080): `itemCount` не задаётся,
+                      // конечной страницы нет. `PageScrollPhysics` снапит не
+                      // больше одной страницы за жест; последовательность
+                      // посещений от порядка вызовов itemBuilder не зависит.
+                      child: PageView.builder(
+                        key: const ValueKey<String>('feed-page-view'),
+                        controller: _pageController,
+                        scrollDirection: Axis.vertical,
+                        physics: const PageScrollPhysics(),
+                        allowImplicitScrolling: false,
+                        onPageChanged: _onPageChanged,
+                        itemBuilder: (BuildContext context, int index) {
+                          final FeedVisit? visit = _engine?.visitAt(index);
+                          if (visit == null) return const SizedBox.shrink();
+                          return Listener(
+                            behavior: HitTestBehavior.opaque,
+                            onPointerSignal: _onPointerSignal,
+                            child: page(
+                              FeedCardView(
+                                key: ValueKey<String>('feed-card-${visit.id}'),
+                                front: visit.card.front,
+                                back: visit.card.back,
+                                card: visit.card,
+                                mediaBytes: _media.bytes,
+                                mediaMetadata: _media.metadata,
+                                onRetryMedia: () => _retryMedia(visit.card),
+                                revealed: visit.revealed,
+                                compact: compact,
+                                position: visit.position,
+                                total: state.poolSize,
+                                showSwipeHint:
+                                    !_swipeHintDismissed &&
+                                    index == 0 &&
+                                    state.poolSize > 1,
+                                onTap: () => _toggleRevealAt(index),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    child: FeedHeader(
+                      title: deckLabel,
+                      position: state.positionInCycle,
+                      total: state.poolSize,
+                      cycleNumber: state.cycleNumber,
+                      onClose: _confirmExit,
+                    ),
+                  ),
+                  Positioned(
+                    right: FeedTheme.railRightFor(width),
+                    top: FeedTheme.headerHeight,
+                    bottom: 0,
                     child: Center(
                       child: SizedBox(
-                        width: cardWidth,
-                        height: cardHeight,
-                        child: FeedCardView(
-                          key: ValueKey<String>('feed-card-${item.card.id}'),
-                          front: item.card.front,
-                          back: item.card.back,
-                          card: item.card,
-                          mediaBytes: _media.bytes,
-                          mediaMetadata: _media.metadata,
-                          onRetryMedia: () => _retryMedia(item.card),
-                          revealed: item.revealed,
-                          compact: compact,
-                          onTap: () => _toggleRevealAt(index),
+                        height: stageHeight,
+                        child: FeedProgressRail(
+                          total: state.poolSize,
+                          currentIndex: math.max(0, state.positionInCycle - 1),
                         ),
                       ),
                     ),
-                  );
-                },
-              ),
-              if (windowWidth >= 1000 && state.total > 1 && gutter >= 120)
-                Positioned(
-                  right: math.max(AppSpacing.sm, gutter - 56),
-                  top: 0,
-                  bottom: 0,
-                  child: Center(
-                    child: _FeedNavRail(
-                      canPrevious: state.canGoPrevious,
-                      canNext: state.canGoNext,
-                      onPrevious: () => unawaited(_goTo(state.index - 1)),
-                      onNext: () => unawaited(_goTo(state.index + 1)),
-                    ),
                   ),
-                ),
-            ],
+                  if (FeedTheme.navRailRightFor(width) != null &&
+                      state.poolSize > 1)
+                    Positioned(
+                      right: FeedTheme.navRailRightFor(width)!,
+                      top: FeedTheme.headerHeight,
+                      bottom: 0,
+                      child: Center(
+                        child: _FeedNavRail(
+                          canPrevious: state.canGoPrevious,
+                          canNext: state.canGoNext,
+                          onPrevious: () => unawaited(_goTo(state.index - 1)),
+                          onNext: () => unawaited(_goTo(state.index + 1)),
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
         ),
+        // AUD-18-01-R2: сообщение — отдельный in-flow слот под сценой, а не
+        // Positioned поверх карточки/рейки. Высота забирается у PageView,
+        // поэтому прямоугольник сообщения не пересекает карточку; при
+        // закрытии слот исчезает без пустого места.
         if (sessionNotice != null)
-          SessionNotice(
-            message: sessionNotice!,
-            onDismiss: dismissSessionNotice,
-            dismissTooltip: l10n.sessionNoticeDismiss,
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              FeedTheme.cardLeftFor(width),
+              0,
+              FeedTheme.cardRightFor(width),
+              AppSpacing.md,
+            ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: cardWidth),
+                child: buildSessionNotice(),
+              ),
+            ),
           ),
       ],
     );
   }
 }
 
-/// Шапка ленты: выход, название колоды и бейдж режима просмотра.
-class _FeedHeader extends StatelessWidget {
-  const _FeedHeader({
-    required this.title,
-    required this.showClose,
-    required this.showModeChip,
-    required this.onClose,
-  });
-
-  final String title;
-  final bool showClose;
-
-  /// Показывать ли чип «Лента»; на телефоне он скрыт (TASK 04, M-14).
-  final bool showModeChip;
-  final VoidCallback onClose;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
-    return SizedBox(
-      height: AppSizes.headerHeightFor(context),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-        child: Row(
-          children: <Widget>[
-            if (showClose)
-              IconButton(
-                key: const ValueKey<String>('review-close'),
-                tooltip: l10n.reviewCloseTooltip,
-                icon: const Icon(Icons.arrow_back, size: AppSizes.navIcon),
-                onPressed: onClose,
-              )
-            else
-              const SizedBox(width: AppSpacing.sm),
-            const SizedBox(width: AppSpacing.xxs),
-            Expanded(
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleMedium,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            if (showModeChip)
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xs,
-                  vertical: 3,
-                ),
-                decoration: BoxDecoration(
-                  color: scheme.primary.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(AppRadii.xs),
-                  border: Border.all(
-                    color: scheme.primary.withValues(alpha: 0.28),
-                  ),
-                ),
-                child: Text(
-                  // Аудит 2.0 (P3-08): режим называется «Лента» везде — чип
-                  // «Просмотр» расходился с названием в листе режимов.
-                  l10n.feedBrowseBadgeV2,
-                  key: const ValueKey<String>('feed-browse-badge'),
-                  style: AppTypography.caption(context, color: scheme.primary),
-                ),
-              ),
-            const SizedBox(width: AppSpacing.xs),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Вертикальная рейка навигации для мыши (десктоп).
+/// Вертикальная рейка-шевроны для мыши (десктоп, сохранённый контракт).
 class _FeedNavRail extends StatelessWidget {
   const _FeedNavRail({
     required this.canPrevious,
@@ -591,9 +534,9 @@ class _FeedNavRail extends StatelessWidget {
           tooltip: l10n.feedPreviousTooltip,
           onPressed: canPrevious ? onPrevious : null,
           style: IconButton.styleFrom(
-            backgroundColor: scheme.surfaceContainerLowest,
+            backgroundColor: FeedTheme.surface(context),
             disabledForegroundColor: scheme.outlineVariant,
-            side: BorderSide(color: scheme.outlineVariant),
+            side: BorderSide(color: FeedTheme.divider(context)),
           ),
           icon: const Icon(Icons.keyboard_arrow_up, size: AppSizes.iconLarge),
         ),
@@ -603,94 +546,13 @@ class _FeedNavRail extends StatelessWidget {
           tooltip: l10n.feedNextTooltip,
           onPressed: canNext ? onNext : null,
           style: IconButton.styleFrom(
-            backgroundColor: scheme.surfaceContainerLowest,
+            backgroundColor: FeedTheme.surface(context),
             disabledForegroundColor: scheme.outlineVariant,
-            side: BorderSide(color: scheme.outlineVariant),
+            side: BorderSide(color: FeedTheme.divider(context)),
           ),
           icon: const Icon(Icons.keyboard_arrow_down, size: AppSizes.iconLarge),
         ),
       ],
-    );
-  }
-}
-
-/// Итог просмотра: пользователь долистал ленту до конца (TASK 04).
-class _FeedEndView extends StatelessWidget {
-  const _FeedEndView({
-    required this.total,
-    required this.cardWidth,
-    required this.onDone,
-  });
-
-  final int total;
-  final double cardWidth;
-  final VoidCallback onDone;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: cardWidth),
-          child: AppEmptyState(
-            key: const ValueKey<String>('feed-end'),
-            hero: true,
-            icon: Icons.done_all,
-            metric: Text(total.toString()),
-            title: l10n.feedEndTitle,
-            message: l10n.feedEndMessage(total),
-            actions: <Widget>[
-              FilledButton(
-                key: const ValueKey<String>('feed-end-done'),
-                onPressed: onDone,
-                child: Text(l10n.reviewDone),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Итог просмотра по лимиту минут конструктора (ADR-018).
-class _FeedTimeUpView extends StatelessWidget {
-  const _FeedTimeUpView({required this.viewed, required this.onDone});
-
-  final int viewed;
-  final VoidCallback onDone;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: AppSizes.studyCardWidth(MediaQuery.sizeOf(context).width),
-          ),
-          child: AppEmptyState(
-            hero: true,
-            icon: Icons.timer_off_outlined,
-            metric: Text(viewed.toString()),
-            title: l10n.reviewTimeUpTitle,
-            message: l10n.feedTimeUpMessage(viewed),
-            actions: <Widget>[
-              FilledButton(
-                key: const ValueKey<String>('feed-timeup-done'),
-                onPressed: onDone,
-                child: Text(l10n.reviewDone),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

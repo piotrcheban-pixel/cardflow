@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
-import 'package:cardflow/api/parsers/pdf_scan_pages.dart';
-import 'package:cardflow/domain/generation/document_image.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
+import 'package:tezo/api/parsers/pdf_scan_pages.dart';
+import 'package:tezo/domain/generation/document_image.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:pdfrx/pdfrx.dart';

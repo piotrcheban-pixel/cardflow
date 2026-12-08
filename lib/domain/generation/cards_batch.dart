@@ -15,9 +15,9 @@
 /// v3 не менялся, v4 (дефолт среза 18) описывает его в разделе ВХОД.
 library;
 
-import 'package:cardflow/domain/generation/allocation.dart';
-import 'package:cardflow/domain/generation/knowledge_map.dart';
-import 'package:cardflow/domain/generation/run_card_context.dart';
+import 'package:tezo/domain/generation/allocation.dart';
+import 'package:tezo/domain/generation/knowledge_map.dart';
+import 'package:tezo/domain/generation/run_card_context.dart';
 
 /// Уже принятая карточка текущего батча: front и утверждение её единицы.
 ///

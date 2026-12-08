@@ -10,7 +10,7 @@
 /// сверки байтов и истории (правило ограничения добавлено в v2).
 library;
 
-import 'package:cardflow/api/generation/content_model.dart';
+import 'package:tezo/api/generation/content_model.dart';
 
 /// Версия системного промпта понимания.
 const String understandingPromptVersion = 'gen-map-v2';

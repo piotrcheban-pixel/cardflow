@@ -1,4 +1,4 @@
-import 'package:cardflow/api/parsers/pdf_page_classifier.dart';
+import 'package:tezo/api/parsers/pdf_page_classifier.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Классификация страниц PDF (итерация L76, ADR-037): один документ может

@@ -2,11 +2,11 @@ import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import 'package:cardflow/domain/cards/latex_markup.dart';
-import 'package:cardflow/domain/study/answer_matcher.dart';
-import 'package:cardflow/ui/cards/content/card_text.dart';
-import 'package:cardflow/ui/cards/content/inline_latex_text.dart';
-import 'package:cardflow/ui/study/typing_screen.dart';
+import 'package:tezo/domain/cards/latex_markup.dart';
+import 'package:tezo/domain/study/answer_matcher.dart';
+import 'package:tezo/ui/cards/content/card_text.dart';
+import 'package:tezo/ui/cards/content/inline_latex_text.dart';
+import 'package:tezo/ui/study/typing_answer_comparison.dart';
 
 import '../../helpers/pump_app.dart';
 

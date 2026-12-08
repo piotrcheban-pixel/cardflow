@@ -19,9 +19,9 @@
 /// («только про трансформаторы») сопоставляется по префиксам слов.
 library;
 
-import 'package:cardflow/domain/generation/document_image.dart';
-import 'package:cardflow/domain/text/document_structure.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
+import 'package:tezo/domain/generation/document_image.dart';
+import 'package:tezo/domain/text/document_structure.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
 
 /// Что именно ограничивают пожелания.
 enum WishesScopeKind {

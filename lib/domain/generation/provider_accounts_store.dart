@@ -5,7 +5,7 @@
 /// в `ApiKeyStore` (secure storage, SPEC 3.4).
 library;
 
-import 'package:cardflow/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
 
 /// Хранилище провайдеров генерации.
 abstract interface class ProviderAccountsStore {

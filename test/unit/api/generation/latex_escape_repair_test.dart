@@ -2,12 +2,12 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/cards_json_extractor.dart';
-import 'package:cardflow/api/generation/latex_escape_repair.dart';
-import 'package:cardflow/api/generation/latex_checker.dart';
-import 'package:cardflow/domain/cards/latex_markup.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_failure_reason.dart';
+import 'package:tezo/api/generation/cards_json_extractor.dart';
+import 'package:tezo/api/generation/latex_escape_repair.dart';
+import 'package:tezo/api/generation/latex_checker.dart';
+import 'package:tezo/domain/cards/latex_markup.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_failure_reason.dart';
 
 /// Фикстуры реальных «плохих» ответов модели (fix-gen, шаг 1 → шаг 5).
 ///

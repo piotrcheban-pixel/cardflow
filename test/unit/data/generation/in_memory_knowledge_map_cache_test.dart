@@ -1,5 +1,5 @@
-import 'package:cardflow/data/generation/in_memory_knowledge_map_cache.dart';
-import 'package:cardflow/domain/generation/knowledge_map.dart';
+import 'package:tezo/data/generation/in_memory_knowledge_map_cache.dart';
+import 'package:tezo/domain/generation/knowledge_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// In-memory реализация порта `KnowledgeMapCache` (TASK «Срез 3»; миграция БД

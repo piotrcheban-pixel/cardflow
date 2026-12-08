@@ -11,11 +11,11 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 
-import 'package:cardflow/api/generation/generation_diagnostics.dart';
-import 'package:cardflow/api/images/image_providers.dart';
-import 'package:cardflow/api/images/image_search_service.dart';
-import 'package:cardflow/domain/generation/card_image_kind.dart';
-import 'package:cardflow/domain/generation/generated_card_image.dart';
+import 'package:tezo/api/generation/generation_diagnostics.dart';
+import 'package:tezo/api/images/image_providers.dart';
+import 'package:tezo/api/images/image_search_service.dart';
+import 'package:tezo/domain/generation/card_image_kind.dart';
+import 'package:tezo/domain/generation/generated_card_image.dart';
 
 const List<({String query, String? fallback, GeneratedCardImageKind kind})>
 queries = <({String query, String? fallback, GeneratedCardImageKind kind})>[

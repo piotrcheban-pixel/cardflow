@@ -9,9 +9,9 @@
 /// этапе Dedup среза 13.
 library;
 
-import 'package:cardflow/domain/generation/dedup_report.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/validation/semantic_matcher.dart';
+import 'package:tezo/domain/generation/dedup_report.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/validation/semantic_matcher.dart';
 
 /// Результат проверки кандидата: уровень каскада и вторая сторона пары.
 final class DuplicateHit {

@@ -10,10 +10,10 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 
-import 'package:cardflow/api/generation/request_token_counter.dart';
-import 'package:cardflow/domain/generation/document_image.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
+import 'package:tezo/api/generation/request_token_counter.dart';
+import 'package:tezo/domain/generation/document_image.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
 
 /// Версия формы запроса подсчёта: при изменении набора частей ключ меняется.
 ///

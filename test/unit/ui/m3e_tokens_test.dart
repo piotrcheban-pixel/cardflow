@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:cardflow/ui/m3e/m3e.dart' as m3e;
-import 'package:cardflow/ui/motion.dart';
-import 'package:cardflow/ui/theme/app_theme.dart';
+import 'package:tezo/ui/m3e/m3e.dart' as m3e;
+import 'package:tezo/ui/motion.dart';
+import 'package:tezo/ui/theme/app_theme.dart';
 import 'package:flutter/widgets.dart' show Brightness;
 import 'package:flutter_test/flutter_test.dart';
 

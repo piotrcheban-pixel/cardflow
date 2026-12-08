@@ -5,7 +5,7 @@
          ИИ на Android падала на первом же запросе к провайдеру. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="CardFlow"
+        android:label="TEZO"
         android:name="${applicationName}"
         android:allowBackup="false"
         android:fullBackupContent="false"

@@ -3,12 +3,12 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/generation/card_image_kind.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generated_card_image.dart';
-import 'package:cardflow/domain/generation/generated_card_json.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/generation/card_image_kind.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generated_card_image.dart';
+import 'package:tezo/domain/generation/generated_card_json.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
 
 void main() {
   final Uint8List bytes = Uint8List.fromList(<int>[

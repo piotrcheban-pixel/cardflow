@@ -1,4 +1,4 @@
-/// Режимы изучения CardFlow (итерация 7.15).
+/// Режимы изучения TEZO (итерация 7.15).
 ///
 /// `classic`, `feed` и `practice` существуют с прошлых итераций; `test` (Тест),
 /// `typing` (Ввод ответа), `match` (Подбор пар) и `true_false` (Верно/Неверно)
@@ -8,6 +8,7 @@
 /// Политика FSRS (ADR-032): режим пишет расписание только для карточек, которые
 /// пора повторять (`StudyFsrsPolicy`); остальные карточки проходятся как
 /// тренировка — журнал `review_logs` без `scheduled_days`/`actual_days`.
+/// Лента не является повторением (ADR-044): она не пишет ни FSRS, ни журнал.
 library;
 
 /// Режим изучения.
@@ -41,13 +42,22 @@ enum StudyMode {
   /// Значение для `review_logs.mode`.
   final String wireName;
 
-  /// Пишет ли режим журнал оценок (match — только таймер/результат).
-  bool get writesReviewLog => this != constructor && this != match;
+  /// Пишет ли режим журнал оценок.
+  ///
+  /// Лента — свободный просмотр (ADR-044): ни `review_logs`, ни FSRS. Пары —
+  /// только таймер/результат (7.16). Тренировка пишет журнал `mode=practice`
+  /// без `scheduled_days` (ADR-025), поэтому для неё `true`.
+  bool get writesReviewLog => switch (this) {
+    feed || constructor || match => false,
+    classic || practice || test || typing || trueFalse => true,
+  };
 
   /// Может ли режим писать расписание FSRS для due-карточек.
+  ///
+  /// Лента — свободный просмотр (ADR-044): Scheduler и FSRS-запись запрещены.
   bool get canWriteFsrs => switch (this) {
-    classic || feed || test || typing || trueFalse => true,
-    practice || constructor || match => false,
+    classic || test || typing || trueFalse => true,
+    feed || practice || constructor || match => false,
   };
 
   /// Разбирает wire-значение; `null` — неизвестный режим.

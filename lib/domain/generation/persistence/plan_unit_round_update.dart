@@ -7,7 +7,7 @@
 /// (не дельты — повтор идемпотентен) отдельными записями.
 library;
 
-import 'package:cardflow/domain/generation/persistence/plan_unit_status.dart';
+import 'package:tezo/domain/generation/persistence/plan_unit_status.dart';
 
 /// Изменение полей юнита плана за раунд; `null` — поле не меняется.
 final class PlanUnitRoundUpdate {

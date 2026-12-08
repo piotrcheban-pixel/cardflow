@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/generation_request_limits.dart';
-import 'package:cardflow/domain/generation/model_capabilities.dart';
+import 'package:tezo/domain/generation/generation_request_limits.dart';
+import 'package:tezo/domain/generation/model_capabilities.dart';
 
 /// TASK 03: fallback «8 image-частей» — явное допущение, а не факт модели.
 void main() {

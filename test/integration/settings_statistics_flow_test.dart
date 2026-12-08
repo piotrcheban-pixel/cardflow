@@ -5,12 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/db/epoch.dart';
-import 'package:cardflow/domain/scheduling/scheduler.dart';
-import 'package:cardflow/domain/settings/app_settings.dart';
-import 'package:cardflow/domain/statistics/statistics.dart';
-import 'package:cardflow/ui/state/app_providers.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/db/epoch.dart';
+import 'package:tezo/domain/scheduling/scheduler.dart';
+import 'package:tezo/domain/settings/app_settings.dart';
+import 'package:tezo/domain/statistics/statistics.dart';
+import 'package:tezo/ui/state/app_providers.dart';
 
 import '../unit/data/db/test_support.dart';
 
@@ -90,6 +90,7 @@ void main() {
                 reviewedAt: toEpochMs(day.subtract(Duration(days: index))),
                 mode: 'classic',
                 recognitionFlag: const Value<int>(0),
+                scheduledDays: const Value<double?>(10),
               ),
             );
       }

@@ -5,12 +5,12 @@
 /// мало фактов; полнота заказа и изображения — после них.
 library;
 
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generation_ledger.dart';
-import 'package:cardflow/domain/generation/generation_report.dart';
-import 'package:cardflow/domain/generation/generation_run.dart';
-import 'package:cardflow/domain/generation/images/image_stage_models.dart';
-import 'package:cardflow/domain/generation/input_planner.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generation_ledger.dart';
+import 'package:tezo/domain/generation/generation_report.dart';
+import 'package:tezo/domain/generation/generation_run.dart';
+import 'package:tezo/domain/generation/images/image_stage_models.dart';
+import 'package:tezo/domain/generation/input_planner.dart';
 
 /// Исход генерации для строки сводки.
 enum GenerationResultOutcome {
@@ -136,6 +136,20 @@ class GenerationResultSummary {
     if (report.shortfallReasons.containsKey(ShortfallKind.exhaustedMaterial)) {
       return true;
     }
+    // GH-02: явная машинная причина (rounds_exhausted, truncated,
+    // validation_rejects, provider_error, duplicates) важнее оценки ёмкости.
+    // `materialCapacity` — предварительная оценка UI, а не доказательство
+    // исчерпания материала; выдавать её за «в материале мало фактов» нельзя.
+    final bool explicitNonMaterial =
+        reasons.any(
+          (ShortfallKind kind) =>
+              kind != ShortfallKind.exhaustedMaterial &&
+              kind != ShortfallKind.cancelled,
+        ) ||
+        report.shortfallReasons.keys.any(
+          (ShortfallKind kind) => kind != ShortfallKind.exhaustedMaterial,
+        );
+    if (explicitNonMaterial) return false;
     final int? capacity = report.materialCapacity;
     return capacity != null && capacity > 0 && capacity < requested;
   }

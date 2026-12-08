@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/text/document_structure.dart';
+import 'package:tezo/domain/text/document_structure.dart';
 
 /// P1, п.5: главный результат — границы работ на реальном документе.
 ///

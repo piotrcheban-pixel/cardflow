@@ -16,11 +16,11 @@
 /// предпросмотр мог показать «отброшенные», не теряя сам факт блокировки.
 library;
 
-import 'package:cardflow/api/generation/content_model.dart';
-import 'package:cardflow/api/generation/validation/card_validator.dart';
-import 'package:cardflow/domain/generation/card_gate.dart';
-import 'package:cardflow/domain/generation/card_trivia.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
+import 'package:tezo/api/generation/content_model.dart';
+import 'package:tezo/api/generation/validation/card_validator.dart';
+import 'package:tezo/domain/generation/card_gate.dart';
+import 'package:tezo/domain/generation/card_trivia.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
 
 /// Гейт карточки на существующем [CardValidator].
 class CardValidatorGate implements CardGate {

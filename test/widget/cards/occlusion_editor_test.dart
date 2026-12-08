@@ -4,8 +4,8 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/domain/cards/occlusion.dart';
-import 'package:cardflow/ui/cards/occlusion_mask_editor.dart';
+import 'package:tezo/domain/cards/occlusion.dart';
+import 'package:tezo/ui/cards/occlusion_mask_editor.dart';
 
 import '../../helpers/pump_app.dart';
 

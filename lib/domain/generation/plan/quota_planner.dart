@@ -14,7 +14,7 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:cardflow/domain/generation/plan/unit.dart';
+import 'package:tezo/domain/generation/plan/unit.dart';
 
 /// Сколько символов «полезного» текста приходится на одну карточку.
 ///
@@ -22,6 +22,12 @@ import 'package:cardflow/domain/generation/plan/unit.dart';
 /// (`docs/analysis/capacity-calibration.md`); подкручивать C под желаемый
 /// результат запрещено.
 const int kCapacityCharsPerCard = 140;
+
+/// Минимум полезного текста, чтобы юнит вообще получал квоту.
+///
+/// Заголовок без содержания («Выводы», 6 символов) не материал: раньше он
+/// получал 1 карточку, модель возвращала 0, и заказ 50 честно обрывался на 49.
+const int kMinUsableCharsForQuota = 40;
 
 /// Во сколько раз планировочная ёмкость выше оценки.
 const double kPlanningCapacityFactor = 1.5;
@@ -157,15 +163,26 @@ PlanResult planQuotas({
     );
   }
   // Шаг 0: пригодный материал.
-  final List<Unit> eligible = <Unit>[
+  List<Unit> eligible = <Unit>[
     for (final Unit unit in units)
       if (unit.mass > 0 &&
-          unit.usableChars > 0 &&
+          unit.usableChars >= kMinUsableCharsForQuota &&
           unit.kind != UnitKind.service)
         unit,
   ];
   if (eligible.isEmpty) {
-    return const PlanInfeasible(PlanInfeasibleReason.noMaterial);
+    // Крошечный документ: не отказываем совсем, но квоту получают только
+    // реально непустые юниты.
+    eligible = <Unit>[
+      for (final Unit unit in units)
+        if (unit.mass > 0 &&
+            unit.usableChars > 0 &&
+            unit.kind != UnitKind.service)
+          unit,
+    ];
+    if (eligible.isEmpty) {
+      return const PlanInfeasible(PlanInfeasibleReason.noMaterial);
+    }
   }
   final int totalCapacity = eligible.fold<int>(
     0,

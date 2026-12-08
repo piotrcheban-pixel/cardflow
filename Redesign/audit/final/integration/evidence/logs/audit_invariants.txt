@@ -1,0 +1,14 @@
+00:00 +0: loading C:/Users/piotr/OneDrive/Desktop/CardFlow/tool/audit18/invariants_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: I1 feed does not touch FSRS/review_logs
+00:01 +1: I2 double rating writes one log
+00:01 +2: I3 practice does not touch FSRS
+00:01 +3: I4 cancel exit keeps state
+00:02 +4: I5 completion CTA matches origin
+00:02 +5: I6 classic empty state
+00:02 +6: I7 feed back returns to deck
+00:02 +7: I8 feed end shows no ratings
+00:03 +8: I9 classic time up blocks rating
+00:03 +9: I10 double tap deck start
+00:03 +10: (tearDownAll)
+00:03 +10: All tests passed!

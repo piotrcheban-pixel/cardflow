@@ -1,0 +1,3 @@
+R30 ADD-IMAGE message
+  replaced="Картинка заменена" found=0
+  added-found=1

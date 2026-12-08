@@ -1,4 +1,4 @@
-# Зависимости CardFlow
+# Зависимости TEZO
 
 **Дата проверки:** 2026-11-11 · **Автор:** deps-researcher (task-1, итерация 0)
 **Метод:** каждый пакет проверен по pub.dev API (`https://pub.dev/api/packages/<name>`, `https://pub.dev/api/packages/<name>/score`), странице пакета и исходникам репозитория. Версии — реально существующие на 2026-11-11, не по памяти.
@@ -219,7 +219,7 @@ dev_dependencies:
 | S-ENC — `enough_convert` 1.7.1 | **успешен:** `Windows1251Codec` и `Koi8rCodec` (именно так; не `Koi8RCodec`) encode/decode roundtrip для русского текста; `name` = `windows-1251`, `KOI8-R`. Encode ограничен картой символов (для фикстур учесть), decode — без ограничений |
 | S-OOXML — `archive` 4.6.0 + `xml` 7.0.1 | **успешен:** zip-контейнер DOCX/PPTX/ODT разбирается; в `xml` 7 у `XmlElement` нет значения в `.value` — текст берётся `element.innerText` |
 | S-XLSX — `excel_plus` 2.29.2 | **успешен:** `Excel.decodeBytes` читает минимальный XLSX; формула приходит как `FormulaCellValue`, `toString()` = формула, а **`cachedValue`** = значение из `<v>` (SPEC A8.3: «формулы — по кэшированному значению») |
-| S-PDF — `pdfrx` 2.12.0 | **успешен:** `pdfrxInitialize()` (Dart-вариант, без Flutter-binding) + `PdfDocument.openData` + `page.loadText()` → текст «Hello CardFlow PDF» из программно собранного PDF |
+| S-PDF — `pdfrx` 2.12.0 | **успешен:** `pdfrxInitialize()` (Dart-вариант, без Flutter-binding) + `PdfDocument.openData` + `page.loadText()` → текст «Hello TEZO PDF» из программно собранного PDF |
 | S-PDF-isolate — `Isolate.run` | **успешен:** извлечение текста PDF работает внутри отдельного изолята (`pdfrxInitialize` внутри изолята) — A8.3 «тяжёлые файлы в изоляте» выполнимо для всех форматов |
 
 **CI/L26 (подтверждено прогоном 43484685899):** тесты PDF-парсера в `flutter test` на Linux/macOS не получают PDFium из native assets; исправлено CI-бутстрапом pinned PDFium (`bblanchon/pdfium-binaries` `chromium/8125`, sha256, `PDFIUM_PATH`) на всех трёх ОС — см. §10, ADR-010 §11 и `journal/iteration-3a/fix-l26.md`.
@@ -281,6 +281,17 @@ dev_dependencies:
 (Flutter проецирует его в ось `wght`, спайк ADR-035). Файл лежит в репозитории — сеть во
 время работы приложения не используется (AGENTS: внешние шрифты запрещены). Новых
 pub-зависимостей нет; `flutter pub get` граф не изменил.
+
+**Типографика главной страницы (REDESIGN-04, ADR-077, 2026-12-03):**
+`assets/fonts/Manrope-Variable.ttf` — переменный Manrope (ось `wght` 200…800),
+**SIL Open Font License 1.1** (`assets/fonts/OFL-Manrope.txt`), источник — `google/fonts`
+(`ofl/manrope`, 164 700 Б, OFL). Объявлен в `pubspec.yaml` как семейство `Manrope`;
+используется локальными токенами `AppTypography.deck*` для заголовков и цифр главной
+страницы («Мои колоды», имя колоды, счётчики, процент). Остальной интерфейс — Inter,
+шрифт дислексии по-прежнему перекрывает оба семейства через `textTheme.apply`.
+Вес задаётся `FontWeight` (ось `wght`), как у Inter. Файл в репозитории — сеть во время
+работы приложения не используется. Новых pub-зависимостей нет; `flutter pub get` граф
+не изменил.
 
 ## 13. Фактическое состояние после итерации 7.5 (2026-11-14)
 

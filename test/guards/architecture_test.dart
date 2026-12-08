@@ -144,7 +144,7 @@ void main() {
       expect(
         architectureViolations(
           'lib/domain/generation/ports.dart',
-          "import 'dart:async';\nimport 'package:cardflow/domain/generation/generation_run.dart';",
+          "import 'dart:async';\nimport 'package:tezo/domain/generation/generation_run.dart';",
         ),
         isEmpty,
       );

@@ -23,15 +23,15 @@ import 'package:material_ui/material_ui.dart' hide Card;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/db/database_opener.dart';
-import 'package:cardflow/data/transfer/media_store.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/app.dart';
-import 'package:cardflow/ui/decks/decks_screen.dart';
-import 'package:cardflow/ui/generation/generation_preview_screen.dart';
-import 'package:cardflow/ui/generation/generation_screen.dart';
-import 'package:cardflow/ui/state/app_providers.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/db/database_opener.dart';
+import 'package:tezo/data/transfer/media_store.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/app.dart';
+import 'package:tezo/ui/decks/decks_screen.dart';
+import 'package:tezo/ui/generation/generation_preview_screen.dart';
+import 'package:tezo/ui/generation/generation_screen.dart';
+import 'package:tezo/ui/state/app_providers.dart';
 
 /// Уровень целостности текущего процесса (диагностика окружения).
 Future<String> processIntegrity() async {
@@ -134,7 +134,7 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: CardFlowApp(storageReadOnly: opened.storageReadOnly),
+        child: TezoApp(storageReadOnly: opened.storageReadOnly),
       ),
     );
     await tester.pumpAndSettle();
@@ -221,7 +221,7 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: CardFlowApp(storageReadOnly: opened.storageReadOnly),
+        child: TezoApp(storageReadOnly: opened.storageReadOnly),
       ),
     );
     await tester.pumpAndSettle();

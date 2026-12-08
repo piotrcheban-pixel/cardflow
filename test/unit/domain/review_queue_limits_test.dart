@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/review/review_queue.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/review/review_queue.dart';
 
 import '../../helpers/decks_fakes.dart';
 

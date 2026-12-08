@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
-import 'package:cardflow/api/parsers/zip_xml.dart';
-import 'package:cardflow/domain/text/parser_exception.dart';
+import 'package:tezo/api/parsers/zip_xml.dart';
+import 'package:tezo/domain/text/parser_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Собирает ZIP из произвольных байтовых записей.

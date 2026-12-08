@@ -1,36 +1,42 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/domain/cards/card.dart' as domain;
-import 'package:cardflow/domain/decks/deck_query.dart';
-import 'package:cardflow/domain/decks/deck_summary.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/components/app_buttons.dart';
-import 'package:cardflow/ui/components/app_filter_chip.dart';
-import 'package:cardflow/ui/components/app_layout.dart';
-import 'package:cardflow/ui/components/app_surfaces.dart';
-import 'package:cardflow/ui/decks/deck_actions.dart';
-import 'package:cardflow/ui/decks/deck_card_tile.dart';
-import 'package:cardflow/ui/decks/deck_modes_sheet.dart';
-import 'package:cardflow/ui/router/app_router.dart';
-import 'package:cardflow/ui/settings/provider_banner.dart';
-import 'package:cardflow/ui/state/app_providers.dart';
-import 'package:cardflow/ui/state/decks_ui_providers.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
-import 'package:cardflow/ui/theme/app_typography.dart';
+import 'package:tezo/domain/cards/card.dart' as domain;
+import 'package:tezo/domain/decks/deck_query.dart';
+import 'package:tezo/domain/decks/deck_summary.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/session/session_plan.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/components/app_layout.dart';
+import 'package:tezo/ui/components/app_surfaces.dart';
+import 'package:tezo/ui/decks/deck_actions.dart';
+import 'package:tezo/ui/decks/deck_card_tile.dart';
+import 'package:tezo/ui/decks/deck_filter_strip.dart';
+import 'package:tezo/ui/decks/deck_library_layout.dart';
+import 'package:tezo/ui/decks/deck_modes_sheet.dart';
+import 'package:tezo/ui/decks/deck_showcase_card.dart';
+import 'package:tezo/ui/decks/deck_study_summary.dart';
+import 'package:tezo/ui/decks/decks_actions_sheet.dart';
+import 'package:tezo/ui/decks/global_review.dart';
+import 'package:tezo/ui/format/app_dates.dart';
+import 'package:tezo/ui/router/app_router.dart';
+import 'package:tezo/ui/settings/provider_banner.dart';
+import 'package:tezo/ui/shell/home_chrome_scope.dart';
+import 'package:tezo/ui/state/app_providers.dart';
+import 'package:tezo/ui/state/decks_ui_providers.dart';
+import 'package:tezo/ui/state/review_limits.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
+import 'package:tezo/ui/theme/app_typography.dart';
 
-/// Действие контекстного меню колоды.
-// Контекстное меню колоды — общий `showDeckContextMenu` (V8).
-
-/// Экран «Мои колоды» (SPEC A6.2, ADR-038).
+/// Экран «Мои колоды» (SPEC A6.2, ADR-038; REDESIGN-04).
 ///
-/// Шапка с реальными счётчиками, KPI-плитки, панель поиска/фильтров/сортировки,
-/// сетка карточек колод. Полностью сохранены: поиск, фильтры, архив свайпом и
-/// из меню с undo, переименование, экспорт/импорт ZIP, удаление с
-/// подтверждением и создание колоды.
+/// Утверждённый макет Deck First: шапка с H1 и «Новая колода», строка четырёх
+/// метрик, постоянно видимый поиск с фильтром внутри, чипы фильтра, строка
+/// «КОЛОДЫ / По срочности» и карточки-витрины. Функциональность сохранена
+/// полностью: создание, поиск, фильтры, сортировка, импорт, сетка/список,
+/// запуск сессии, просмотр выученной/пустой колоды, меню действий, свайп-архив
+/// с undo, баннер провайдера и все состояния загрузки/ошибки/пустоты.
 class DecksScreen extends ConsumerWidget {
   /// Создаёт экран.
   const DecksScreen({super.key});
@@ -48,6 +54,8 @@ class DecksScreen extends ConsumerWidget {
       allDeckSummariesProvider,
     );
     final List<DeckSummary> decks = allSummaries.value ?? const <DeckSummary>[];
+    final List<DeckSummary> loadedDecks =
+        summaries.value ?? const <DeckSummary>[];
 
     final int totalCards = decks.fold<int>(
       0,
@@ -63,131 +71,65 @@ class DecksScreen extends ConsumerWidget {
     );
     final bool loaded = summaries.hasValue;
     final Size window = MediaQuery.sizeOf(context);
-    // Аудит v4 (V29): на низком окне шапка+метрики+тулбар съедали первый
-    // экран — сворачиваем надзаголовок, оставляя заголовок, подзаголовок,
-    // действия и фильтры.
-    final bool compactHeight = window.height < 820;
-    // Очень низкое окно: KPI-строка и подзаголовок сворачиваются целиком,
-    // чтобы первая колода была видна без прокрутки (аудит v4, V29).
+    // Аудит v4 (V29): на низком окне шапка+метрики+панели съедали первый экран.
     final bool veryCompact = window.height < 560;
-    // Узкая шапка: вместо двух подписанных кнопок — иконки с подсказками
-    // (аудит v4: на 390 px три кнопки в Wrap занимали три строки).
-    final bool narrowHeader = window.width < 720;
-    // Пустой результат поиска/фильтра: KPI-плитки не нужны — экран объясняет
-    // пустоту и предлагает сбросить фильтры (аудит v4, V29).
     final bool filteredEmpty =
         loaded &&
         decks.isNotEmpty &&
         (query.normalizedSearch.isNotEmpty || query.filter != DeckFilter.all) &&
-        (summaries.value ?? const <DeckSummary>[]).isEmpty;
-    // Первый запуск: пустая база без фильтров — KPI и панель фильтров не нужны,
-    // первым видно пустое состояние с действиями (находка D16).
+        loadedDecks.isEmpty;
+    // Первый запуск: пустая база без фильтров. Метрики, поиск и заголовок
+    // списка не показываются — первым видно пустое состояние (макет).
     final bool firstLaunch =
         loaded &&
-        (summaries.value ?? const <DeckSummary>[]).isEmpty &&
+        loadedDecks.isEmpty &&
         decks.isEmpty &&
         query.normalizedSearch.isEmpty &&
         query.filter == DeckFilter.all;
     final bool showChrome = !firstLaunch;
-    // Находка F7: «основной провайдер не настроен» виден уже на главной.
     final ProviderAccount? activeProvider = ref
         .watch(providerAccountsProvider)
         .value
         ?.active;
     final bool providerBroken =
         activeProvider != null && !activeProvider.isConfigured;
+    final double bottomInset = MediaQuery.viewPaddingOf(context).bottom;
+    final bool shellHeader =
+        HomeChromeScope.maybeOf(context)?.providesHeader ?? false;
+    final double horizontalPadding = AppSizes.libraryHorizontalPadding(
+      window.width,
+    );
+    final double contentWidth = AppSizes.libraryContentWidth(context);
+    final bool wideToolbar = contentWidth >= 880;
 
     return Scaffold(
+      backgroundColor: AppColors.deckCanvas(Theme.of(context).colorScheme),
       body: AppPageScaffold(
-        header: AppPageHeader(
-          title: l10n.decksTitle,
-          // Аудит v4 (V9): число «к повторению» живёт только в KPI и в
-          // сайдбаре — из подзаголовка и бейджа-надзаголовка оно убрано.
-          subtitle: veryCompact
-              ? null
-              : Text(l10n.decksSubtitleDecks(decks.length)),
-          // Аудит 2.0 (§1.2): надзаголовок «Интервальное повторение» дублирует
-          // описание продукта и на телефоне занимает строку первого экрана.
-          overline: compactHeight || window.width < 720
-              ? null
-              : Text(l10n.decksOverline),
-          // V11: шапка больше не прячет «создать» на первом запуске (аудит
-          // 2.0, P2-01/P2-05): путь к первой колоде доступен в один клик,
-          // а пустое состояние дублирует только как подсказку.
-          actions: <Widget>[
-            if (narrowHeader)
-              FilledButton.icon(
-                key: const ValueKey<String>('decks-new-deck'),
-                onPressed: () => createDeckManually(context, ref),
-                icon: const Icon(Icons.add),
-                label: Text(l10n.decksNewDeck),
-                style: AppButtons.large(context),
-              ),
-            if (narrowHeader)
-              PopupMenuButton<void>(
-                key: const ValueKey<String>('decks-narrow-actions'),
-                icon: const Icon(Icons.more_horiz_outlined),
-                onSelected: (void _) => importDeckZip(context, ref),
-                itemBuilder: (BuildContext context) => <PopupMenuEntry<void>>[
-                  PopupMenuItem<void>(
-                    child: ListTile(
-                      leading: const Icon(Icons.file_download_outlined),
-                      title: Text(l10n.decksImportButton),
-                      contentPadding: EdgeInsets.zero,
-                    ),
-                  ),
-                ],
-              )
-            else ...<Widget>[
-              OutlinedButton.icon(
-                key: const ValueKey<String>('decks-import'),
-                onPressed: () => importDeckZip(context, ref),
-                icon: const Icon(Icons.file_download_outlined),
-                label: Text(l10n.decksImportButton),
-              ),
-              FilledButton.icon(
-                key: const ValueKey<String>('decks-new-deck'),
-                onPressed: () => createDeckManually(context, ref),
-                icon: const Icon(Icons.add),
-                label: Text(l10n.decksNewDeck),
-                style: AppButtons.large(context),
-              ),
-            ],
-          ],
-        ),
+        maxWidth: contentWidth + horizontalPadding * 2,
+        horizontalPadding: horizontalPadding,
+        headerPadding: EdgeInsets.zero,
+        bottomPadding: AppSpacing.md + bottomInset,
+        header: shellHeader
+            ? const SizedBox.shrink()
+            : _DecksHeader(showCreate: !firstLaunch),
         slivers: <Widget>[
           if (providerBroken) const PrimaryProviderBanner(),
-          // Находка D16: на низком окне (800×600) четыре KPI-плитки съедали
-          // экран, и пустое состояние/первая колода уходили под сгиб. На
-          // низком окне KPI сжимаются в одну строку, а на первом запуске
-          // (пустая база) метрики и панель фильтров не показываются вовсе —
-          // первым видно пустое состояние с действиями.
-          if (showChrome && !filteredEmpty && !veryCompact) ...<Widget>[
-            // Аудит 2.0 (P2/§1.2): на телефоне 2×2 KPI-плитки съедали первый
-            // экран — до первой колоды было видно только счётчики. Узкий экран
-            // получает компактную строку метрик.
-            if (compactHeight || window.width < 720)
-              _MetricsLine(
-                totalCards: totalCards,
-                dueCards: dueCards,
-                studiedCards: studiedCards,
-                decks: decks.length,
-              )
-            else
-              _MetricsStrip(
-                totalCards: totalCards,
-                dueCards: dueCards,
-                studiedCards: studiedCards,
-                decks: decks.length,
-              ),
-          ],
           if (showChrome)
-            _DecksToolbar(
+            _DeckControls(
+              loaded: loaded,
+              showMetrics: loaded && !veryCompact,
+              showListHeader:
+                  loaded && !filteredEmpty && loadedDecks.isNotEmpty,
+              totalCards: totalCards,
+              dueCards: dueCards,
+              studiedCards: studiedCards,
+              decksCount: decks.length,
               query: query,
               sort: sort,
-              viewMode: viewMode,
               counts: _FilterCounts.fromSummaries(decks),
-              veryCompact: veryCompact,
+              wideToolbar: wideToolbar,
+              onOpenActions: () => _openActionsSheet(context, ref),
+              onStudyGlobal: () => _startGlobalStudy(context, ref),
             ),
           summaries.when(
             loading: () => const _DecksLoading(),
@@ -196,15 +138,9 @@ class DecksScreen extends ConsumerWidget {
               retryLabel: l10n.retry,
               onRetry: () => ref.invalidate(deckSummariesProvider),
             ),
-            data: (List<DeckSummary> loadedDecks) {
-              if (loadedDecks.isEmpty) {
-                final bool filtered =
-                    query.normalizedSearch.isNotEmpty ||
-                    query.filter != DeckFilter.all;
-                if (filtered) {
-                  // Находка D17: пустой результат поиска говорит про поиск,
-                  // а не про «создайте колоду вручную».
-                  final String search = query.normalizedSearch;
+            data: (List<DeckSummary> visibleDecks) {
+              if (visibleDecks.isEmpty) {
+                if (filteredEmpty) {
                   return ConstrainedBox(
                     constraints: BoxConstraints(
                       minHeight: AppSizes.studyCardMinHeightFor(context),
@@ -214,12 +150,12 @@ class DecksScreen extends ConsumerWidget {
                       child: AppEmptyState(
                         hero: true,
                         icon: Icons.search_off,
-                        title: search.isNotEmpty
-                            ? l10n.decksNoResultsForQuery(search)
+                        title: query.normalizedSearch.isNotEmpty
+                            ? l10n.decksNoResultsForQuery(
+                                query.normalizedSearch,
+                              )
                             : l10n.decksNoResults,
                         message: l10n.decksFilterEmptyHint,
-                        // V11: «создать» уже есть в шапке страницы — в панели
-                        // только сброс фильтра, без дубля действия.
                         actions: <Widget>[
                           FilledButton(
                             key: const ValueKey<String>('decks-reset-filters'),
@@ -238,10 +174,10 @@ class DecksScreen extends ConsumerWidget {
                     ),
                   );
                 }
-                return _FirstLaunchEmptyState();
+                return const _DecksEmptyState();
               }
               return _DeckCollection(
-                summaries: _sortDecks(loadedDecks, sort),
+                summaries: _sortDecks(visibleDecks, sort),
                 viewMode: viewMode,
                 onOpen: (DeckSummary summary) =>
                     context.push('/decks/${summary.deck.id}'),
@@ -257,6 +193,59 @@ class DecksScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  /// Запуск общей очереди повторения с главной (REDESIGN-26).
+  ///
+  /// Использует существующий `ReviewQueue.build` (порядок due/id и остаток
+  /// дневного лимита) и существующий маршрут `/session/classic` с `SessionPlan`.
+  /// Это не обучение первой колоды и не копия FSRS.
+  Future<void> _startGlobalStudy(BuildContext context, WidgetRef ref) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final List<DeckSummary> summaries =
+        ref.read(allDeckSummariesProvider).value ?? const <DeckSummary>[];
+    if (summaries.isEmpty) {
+      showAppMessage(context, l10n.decksEmptyTitle);
+      return;
+    }
+    final GlobalReviewPlanner planner = GlobalReviewPlanner(
+      cardRepository: ref.read(cardRepositoryProvider),
+      readLimits: () => readRemainingReviewLimits(ref),
+    );
+    try {
+      final SessionPlan? plan = await planner.build(
+        deckIds: <String>[
+          for (final DeckSummary summary in summaries) summary.deck.id,
+        ],
+        now: DateTime.now(),
+      );
+      if (!context.mounted) return;
+      if (plan == null) {
+        showAppMessage(context, l10n.reviewDailyLimitTitle);
+        return;
+      }
+      await context.push(AppRoutes.sessionClassicPath, extra: plan);
+    } on Object {
+      if (context.mounted) showAppMessage(context, l10n.genericError);
+    }
+  }
+
+  /// Лист «⋯»: сортировка, вид, импорт (эталон §11).
+  Future<void> _openActionsSheet(BuildContext context, WidgetRef ref) async {
+    final DecksSheetSelection? selection = await showDecksActionsSheet(
+      context,
+      sort: ref.read(decksSortProvider),
+      viewMode: ref.read(decksViewModeProvider),
+    );
+    if (selection == null || !context.mounted) return;
+    switch (selection) {
+      case DecksSortSelection(:final value):
+        ref.read(decksSortProvider.notifier).set(value);
+      case DecksViewSelection(:final value):
+        ref.read(decksViewModeProvider.notifier).set(value);
+      case DecksImportSelection():
+        await importDeckZip(context, ref);
+    }
   }
 
   static List<DeckSummary> _sortDecks(List<DeckSummary> decks, DecksSort sort) {
@@ -312,11 +301,7 @@ class DecksScreen extends ConsumerWidget {
     }
   }
 
-  /// Запуск сессии из карточки колоды (аудит v4, V5).
-  ///
-  /// Раньше кнопка «Учить» открывала экран колоды — то же, что тап по
-  /// карточке, и не начинала сессию. Теперь она открывает тот же лист режимов,
-  /// что панель «Начать сессию» на экране колоды: путь к действию один.
+  /// Запуск сессии из карточки колоды: лист режимов (аудит v4, V5).
   Future<void> _startStudy(
     BuildContext context,
     WidgetRef ref,
@@ -387,444 +372,238 @@ class DecksScreen extends ConsumerWidget {
   }
 }
 
-/// Надзаголовок: реальный остаток повторений и метод планировщика.
-/// Полоса KPI-плиток.
-class _MetricsStrip extends StatelessWidget {
-  const _MetricsStrip({
-    required this.totalCards,
-    required this.dueCards,
-    required this.studiedCards,
-    required this.decks,
-  });
+/// Шапка страницы: H1 и основное действие справа.
+///
+/// REDESIGN-04.1: подзаголовок «N колод в работе» убран — количество колод
+/// показывает KPI «Колод», дублирование информации не нужно.
+/// Q3 (REDESIGN-04): на пустой базе кнопка «Новая колода» скрыта — единственный
+/// основной CTA находится в пустом состоянии («Создать колоду»), дубля нет.
+class _DecksHeader extends ConsumerWidget {
+  const _DecksHeader({required this.showCreate});
 
-  final int totalCards;
-  final int dueCards;
-  final int studiedCards;
-  final int decks;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
-    final NumberFormat number = NumberFormat.decimalPattern('ru');
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        final int columns = constraints.maxWidth >= 620 ? 4 : 2;
-        final double gap = AppSpacing.sm;
-        final double width =
-            (constraints.maxWidth - gap * (columns - 1)) / columns;
-        final List<Widget> tiles = <Widget>[
-          AppStatTile(
-            key: const ValueKey<String>('decks-kpi-total'),
-            label: l10n.decksMetricTotal,
-            value: number.format(totalCards),
-            icon: Icons.style_outlined,
-            iconColor: scheme.primary,
-          ),
-          AppStatTile(
-            key: const ValueKey<String>('decks-kpi-due'),
-            label: l10n.decksMetricDue,
-            value: number.format(dueCards),
-            icon: Icons.schedule,
-            // Аудит v4 (V9/V16): хелпер-дубль подписи убран, тон — акцент.
-            iconColor: scheme.primary,
-          ),
-          AppStatTile(
-            key: const ValueKey<String>('decks-kpi-studied'),
-            label: l10n.decksMetricStudied,
-            value: number.format(studiedCards),
-            icon: Icons.task_alt,
-            iconColor: scheme.secondary,
-          ),
-          AppStatTile(
-            key: const ValueKey<String>('decks-kpi-decks'),
-            // Аудит 2.0 (P3-07): «1 Колод» — подпись согласуется с числом.
-            label: l10n.decksMetricDecksLabel(decks),
-            value: number.format(decks),
-            icon: Icons.view_agenda_outlined,
-            iconColor: scheme.primary,
-          ),
-        ];
-        return Wrap(
-          spacing: gap,
-          runSpacing: gap,
-          children: <Widget>[
-            for (final Widget tile in tiles)
-              SizedBox(width: width, child: tile),
-          ],
-        );
-      },
-    );
-  }
-}
-
-/// Счётчики для чипов фильтра.
-class _FilterCounts {
-  const _FilterCounts({
-    required this.all,
-    required this.withNew,
-    required this.inProgress,
-    required this.due,
-  });
-
-  factory _FilterCounts.fromSummaries(List<DeckSummary> decks) => _FilterCounts(
-    all: decks.length,
-    withNew: decks.where((DeckSummary deck) => deck.newCards > 0).length,
-    inProgress: decks
-        .where((DeckSummary deck) => deck.inProgressCards > 0)
-        .length,
-    due: decks.where((DeckSummary deck) => deck.dueCards > 0).length,
-  );
-
-  final int all;
-  final int withNew;
-  final int inProgress;
-  final int due;
-}
-
-/// Панель поиска, фильтров, сортировки и режима отображения.
-class _DecksToolbar extends ConsumerWidget {
-  const _DecksToolbar({
-    required this.query,
-    required this.sort,
-    required this.viewMode,
-    required this.counts,
-    this.veryCompact = false,
-  });
-
-  final DeckQuery query;
-  final DecksSort sort;
-  final DecksViewMode viewMode;
-  final _FilterCounts counts;
-
-  /// Очень низкое окно (< 560 лог. px): чипы фильтра уходят в меню.
-  final bool veryCompact;
+  final bool showCreate;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
-    final bool searchVisible = ref.watch(decksSearchVisibleProvider);
-    final bool filtersVisible = ref.watch(decksFiltersVisibleProvider);
+    final ColorScheme scheme = Theme.of(context).colorScheme;
     final double width = MediaQuery.sizeOf(context).width;
-    final bool wide = width >= 900;
-    final bool compactControls = width < 520;
-    // Аудит v2 (A1) + редизайн v3: на телефоне поле поиска сжималось до
-    // «ктр» — сортировка и переключатель вида занимали ту же строку. Ниже
-    // 420 лог. px оба управления уходят в overflow-меню, и поиск получает
-    // ширину, достаточную для подсказки и запроса.
-    final bool ultraNarrow = width < 420;
-
-    const Widget search = _DecksSearchField();
-    final Widget controls = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        PopupMenuButton<DecksSort>(
-          key: const ValueKey<String>('decks-sort'),
-          tooltip: l10n.decksSortTooltip,
-          initialValue: sort,
-          onSelected: (DecksSort value) =>
-              ref.read(decksSortProvider.notifier).set(value),
-          itemBuilder: (BuildContext context) => <PopupMenuEntry<DecksSort>>[
-            for (final DecksSort value in DecksSort.values)
-              PopupMenuItem<DecksSort>(
-                value: value,
-                child: Text(_sortLabel(l10n, value)),
-              ),
-          ],
-          child: Container(
-            height: 40,
-            width: compactControls ? 40 : null,
-            padding: EdgeInsets.symmetric(
-              horizontal: compactControls ? 0 : AppSpacing.sm,
-            ),
-            decoration: BoxDecoration(
-              color: scheme.surface,
-              borderRadius: BorderRadius.circular(AppRadii.control),
-              border: Border.all(color: scheme.outlineVariant),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Icon(
-                  Icons.sort,
-                  size: AppSizes.iconSmall,
-                  color: scheme.outline,
-                ),
-                if (!compactControls) ...<Widget>[
-                  const SizedBox(width: 6),
-                  Text(
-                    _sortLabel(l10n, sort),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: scheme.onSurface,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  Icon(
-                    Icons.expand_more,
-                    size: AppSizes.iconSmall,
-                    color: scheme.outline,
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(width: AppSpacing.xs),
-        Container(
-          height: 40,
-          padding: const EdgeInsets.all(3),
-          decoration: BoxDecoration(
-            color: scheme.surfaceContainer,
-            borderRadius: BorderRadius.circular(AppRadii.control),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              _ViewModeButton(
-                key: const ValueKey<String>('decks-view-grid'),
-                icon: Icons.grid_view,
-                tooltip: l10n.decksViewGrid,
-                selected: viewMode == DecksViewMode.grid,
-                onPressed: () => ref
-                    .read(decksViewModeProvider.notifier)
-                    .set(DecksViewMode.grid),
-              ),
-              _ViewModeButton(
-                key: const ValueKey<String>('decks-view-list'),
-                icon: Icons.view_list,
-                tooltip: l10n.decksViewList,
-                selected: viewMode == DecksViewMode.list,
-                onPressed: () => ref
-                    .read(decksViewModeProvider.notifier)
-                    .set(DecksViewMode.list),
-              ),
-            ],
-          ),
-        ),
-      ],
+    final double textScale = MediaQuery.textScalerOf(context).scale(1);
+    final bool iconOnly = textScale > 1.2 || width < 360;
+    final bool wide = width >= AppSizes.railBreakpoint;
+    final Widget title = Text(
+      l10n.decksTitle,
+      maxLines: null,
+      softWrap: true,
+      overflow: TextOverflow.visible,
+      style: AppTypography.deckBarTitle(
+        context,
+        wide: wide,
+        color: AppColors.deckTextPrimary(scheme),
+      ),
     );
 
-    final Widget overflowMenu = PopupMenuButton<String>(
-      key: const ValueKey<String>('decks-controls-menu'),
-      tooltip: l10n.decksSortTooltip,
-      icon: const Icon(Icons.more_vert, size: AppSizes.navIcon),
-      onSelected: (String value) {
-        if (value.startsWith('sort:')) {
-          ref
-              .read(decksSortProvider.notifier)
-              .set(DecksSort.values.byName(value.substring(5)));
-          return;
-        }
-        ref
-            .read(decksViewModeProvider.notifier)
-            .set(DecksViewMode.values.byName(value.substring(5)));
-      },
-      itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
-        for (final DecksSort value in DecksSort.values)
-          CheckedPopupMenuItem<String>(
-            key: ValueKey<String>('decks-sort-${value.name}'),
-            value: 'sort:${value.name}',
-            checked: sort == value,
-            child: Text(_sortLabel(l10n, value)),
-          ),
-        const PopupMenuDivider(),
-        for (final DecksViewMode value in DecksViewMode.values)
-          CheckedPopupMenuItem<String>(
-            key: ValueKey<String>('decks-view-${value.name}'),
-            value: 'view:${value.name}',
-            checked: viewMode == value,
-            child: Text(
-              value == DecksViewMode.grid
-                  ? l10n.decksViewGrid
-                  : l10n.decksViewList,
+    final Widget? create = !showCreate
+        ? null
+        : iconOnly
+        ? IconButton(
+            key: const ValueKey<String>('decks-new-deck'),
+            tooltip: l10n.decksNewDeck,
+            onPressed: () => createDeckManually(context, ref),
+            icon: const Icon(Icons.add, size: AppSizes.icon),
+            style: IconButton.styleFrom(
+              backgroundColor: AppColors.deckPrimary(scheme),
+              foregroundColor: AppColors.deckOnPrimary(scheme),
+              shape: const CircleBorder(),
+              minimumSize: const Size(
+                AppSizes.minTouchTarget,
+                AppSizes.minTouchTarget,
+              ),
             ),
-          ),
-      ],
-    );
-
-    // Аудит v4 (V29): на очень низком окне ряд чипов фильтра не помещается —
-    // фильтр уходит в меню-иконку, экран остаётся однострочным.
-    final Widget filterControl = veryCompact
-        ? PopupMenuButton<int>(
-            key: const ValueKey<String>('decks-filter-compact'),
-            tooltip: l10n.decksFilterTooltip,
-            icon: Badge(
-              isLabelVisible: query.filter != DeckFilter.all,
-              child: const Icon(Icons.filter_list),
-            ),
-            onSelected: (int index) => ref
-                .read(decksQueryProvider.notifier)
-                .setFilter(DeckFilter.values[index]),
-            itemBuilder: (BuildContext context) => <PopupMenuEntry<int>>[
-              for (int index = 0; index < 4; index++)
-                CheckedPopupMenuItem<int>(
-                  value: index,
-                  checked: query.filter == DeckFilter.values[index],
-                  child: Text(
-                    l10n.decksFilterMenuItem(
-                      _filterName(l10n, index),
-                      _filterCount(counts, index),
-                    ),
-                  ),
-                ),
-            ],
           )
-        : IconButton(
-            tooltip: l10n.decksFilterTooltip,
-            icon: const Icon(Icons.filter_list),
-            onPressed: () {
-              ref.read(decksSearchVisibleProvider.notifier).close();
-              ref.read(decksFiltersVisibleProvider.notifier).toggle();
-            },
+        : FilledButton.icon(
+            key: const ValueKey<String>('decks-new-deck'),
+            onPressed: () => createDeckManually(context, ref),
+            icon: const Icon(Icons.add, size: AppSizes.icon),
+            label: Text(l10n.decksNewDeck),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, AppSizes.buttonHeight),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.sm + 2,
+              ),
+              backgroundColor: AppColors.deckPrimary(scheme),
+              foregroundColor: AppColors.deckOnPrimary(scheme),
+              textStyle: AppTypography.deckButtonMd(context),
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(AppRadii.input)),
+              ),
+            ),
           );
 
-    final Widget searchRow = Row(
-      children: <Widget>[
-        if (!wide && !searchVisible) ...<Widget>[
-          IconButton(
-            tooltip: l10n.decksSearchTooltip,
-            icon: const Icon(Icons.search),
-            onPressed: () =>
-                ref.read(decksSearchVisibleProvider.notifier).toggle(),
-          ),
-          filterControl,
-          const Spacer(),
-          if (ultraNarrow) overflowMenu else controls,
-        ] else if (!wide) ...<Widget>[
-          Expanded(child: search),
-          filterControl,
-          if (ultraNarrow) overflowMenu else controls,
-        ] else ...<Widget>[
-          Expanded(child: search),
-          const SizedBox(width: AppSpacing.xs),
-          controls,
-        ],
-      ],
-    );
-
-    return AppPanel(
-      padding: const EdgeInsets.all(AppSpacing.xs + 2),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: <Widget>[
-          searchRow,
-          if (filtersVisible && !veryCompact) ...<Widget>[
-            const SizedBox(height: AppSpacing.xs),
-            // Аудит v4 (V28): на узком экране ряд чипов обрезался по краю.
-            // `Wrap` переносит их на вторую строку — ни один фильтр не скрыт.
-            Wrap(
-              spacing: AppSpacing.xxs + 2,
-              runSpacing: AppSpacing.xs,
-              children: <Widget>[
-                for (int index = 0; index < 4; index++)
-                  AppFilterChip(
-                    key: ValueKey<String>(
-                      'decks-filter-${DeckFilter.values[index].name}',
-                    ),
-                    label: _filterName(l10n, index),
-                    count: _filterCount(counts, index),
-                    selected: query.filter == DeckFilter.values[index],
-                    danger: index == 3,
-                    onPressed: () => ref
-                        .read(decksQueryProvider.notifier)
-                        .setFilter(DeckFilter.values[index]),
-                  ),
-              ],
-            ),
+          Expanded(child: title),
+          if (create != null) ...<Widget>[
+            const SizedBox(width: AppSpacing.sm),
+            create,
           ],
         ],
       ),
     );
   }
-
-  static String _sortLabel(AppLocalizations l10n, DecksSort sort) =>
-      switch (sort) {
-        DecksSort.due => l10n.decksSortDue,
-        DecksSort.progress => l10n.decksSortProgress,
-        DecksSort.cards => l10n.decksSortCards,
-        DecksSort.name => l10n.decksSortName,
-      };
-
-  static String _filterName(AppLocalizations l10n, int index) =>
-      switch (index) {
-        0 => l10n.decksFilterAll,
-        1 => l10n.decksFilterNew,
-        2 => l10n.decksFilterInProgress,
-        _ => l10n.decksFilterDue,
-      };
-
-  static int _filterCount(_FilterCounts counts, int index) => switch (index) {
-    0 => counts.all,
-    1 => counts.withNew,
-    2 => counts.inProgress,
-    _ => counts.due,
-  };
 }
 
-/// Кнопка режима отображения (сетка/список).
-class _ViewModeButton extends StatelessWidget {
-  const _ViewModeButton({
-    required this.icon,
-    required this.tooltip,
-    required this.selected,
-    required this.onPressed,
-    super.key,
+/// Панель управления: блок обучения/KPI, поиск, фильтры и сортировка.
+class _DeckControls extends ConsumerWidget {
+  const _DeckControls({
+    required this.loaded,
+    required this.showMetrics,
+    required this.showListHeader,
+    required this.totalCards,
+    required this.dueCards,
+    required this.studiedCards,
+    required this.decksCount,
+    required this.query,
+    required this.sort,
+    required this.counts,
+    required this.wideToolbar,
+    required this.onOpenActions,
+    required this.onStudyGlobal,
   });
 
-  final IconData icon;
-  final String tooltip;
-  final bool selected;
-  final VoidCallback onPressed;
+  final bool loaded;
+  final bool showMetrics;
+  final bool showListHeader;
+  final int totalCards;
+  final int dueCards;
+  final int studiedCards;
+  final int decksCount;
+  final DeckQuery query;
+  final DecksSort sort;
+  final _FilterCounts counts;
+  final bool wideToolbar;
+  final VoidCallback onOpenActions;
+  final VoidCallback onStudyGlobal;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final bool filtersVisible = ref.watch(decksFiltersVisibleProvider);
+    final Widget filters = DeckFilterStrip(
+      items: <DeckFilterItem>[
+        DeckFilterItem(
+          filter: DeckFilter.all,
+          label: l10n.decksFilterAll,
+          count: counts.all,
+        ),
+        DeckFilterItem(
+          filter: DeckFilter.withNewCards,
+          label: l10n.decksFilterNew,
+          count: counts.withNew,
+        ),
+        DeckFilterItem(
+          filter: DeckFilter.inProgress,
+          label: l10n.decksFilterInProgress,
+          count: counts.inProgress,
+        ),
+        DeckFilterItem(
+          filter: DeckFilter.due,
+          label: l10n.decksFilterDue,
+          count: counts.due,
+        ),
+      ],
+      selected: query.filter,
+      onSelected: (DeckFilter value) =>
+          ref.read(decksQueryProvider.notifier).setFilter(value),
+      semanticsLabel: l10n.decksFilterTooltip,
+    );
+
+    final Widget? metrics = showMetrics
+        ? DeckStudySummary(
+            totalCards: totalCards,
+            dueCards: dueCards,
+            studiedCards: studiedCards,
+            decksCount: decksCount,
+            onStudy: onStudyGlobal,
+          )
+        : null;
+
+    if (wideToolbar) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (metrics != null) ...<Widget>[
+            metrics,
+            const SizedBox(height: AppSpacing.sm),
+          ],
+          Row(
+            children: <Widget>[
+              const SizedBox(width: 300, child: _DecksSearchField()),
+              const SizedBox(width: AppSpacing.xs + 2),
+              Expanded(
+                child: loaded && filtersVisible
+                    ? filters
+                    : const SizedBox.shrink(),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              _DeckSortButton(
+                key: const ValueKey<String>('decks-sort-toolbar'),
+                sort: sort,
+              ),
+              _DeckActionsButton(onOpenActions: onOpenActions),
+            ],
+          ),
+          if (showListHeader) ...<Widget>[
+            const SizedBox(height: AppSpacing.sm),
+            const _DeckListHeader(showSort: false),
+          ],
+        ],
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        if (metrics != null) ...<Widget>[
+          metrics,
+          const SizedBox(height: AppSpacing.sm),
+        ],
+        _DeckSearchRow(onOpenActions: onOpenActions),
+        if (loaded && filtersVisible) ...<Widget>[
+          const SizedBox(height: AppSpacing.xs),
+          SizedBox(width: double.infinity, child: filters),
+        ],
+        if (showListHeader) ...<Widget>[
+          const SizedBox(height: AppSpacing.sm + 2),
+          _DeckListHeader(sort: sort),
+        ],
+      ],
+    );
+  }
+}
+
+/// Строка поиска (всегда видима) + кнопка «⋯» листа действий.
+class _DeckSearchRow extends StatelessWidget {
+  const _DeckSearchRow({required this.onOpenActions});
+
+  final VoidCallback onOpenActions;
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    return Tooltip(
-      message: tooltip,
-      child: InkWell(
-        onTap: onPressed,
-        borderRadius: BorderRadius.circular(AppRadii.sm),
-        child: Container(
-          // Находка A4: цель 44×44 (было 30×30), визуальный квадрат — внутри.
-          width: AppSizes.minTouchTarget,
-          height: AppSizes.minTouchTarget,
-          alignment: Alignment.center,
-          child: Container(
-            width: 30,
-            height: 30,
-            decoration: BoxDecoration(
-              color: selected
-                  ? scheme.surfaceContainerLowest
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(AppRadii.sm),
-              boxShadow: selected
-                  ? <BoxShadow>[
-                      BoxShadow(
-                        color: scheme.shadow.withValues(alpha: 0.08),
-                        blurRadius: 2,
-                        offset: const Offset(0, 1),
-                      ),
-                    ]
-                  : null,
-            ),
-            alignment: Alignment.center,
-            child: Icon(
-              icon,
-              size: AppSizes.iconSmall,
-              color: selected ? scheme.onSurface : scheme.onSurfaceVariant,
-            ),
-          ),
-        ),
-      ),
+    return Row(
+      children: <Widget>[
+        const Expanded(child: _DecksSearchField()),
+        const SizedBox(width: AppSpacing.xs),
+        _DeckActionsButton(onOpenActions: onOpenActions),
+      ],
     );
   }
 }
 
-/// Поле поиска колод.
+/// Поле поиска колод: лупа, ввод, очистка и кнопка фильтра внутри поля.
 class _DecksSearchField extends ConsumerStatefulWidget {
   const _DecksSearchField();
 
@@ -858,13 +637,10 @@ class _DecksSearchFieldState extends ConsumerState<_DecksSearchField> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
+    final ColorScheme scheme = Theme.of(context).colorScheme;
     final String search = ref.watch(decksQueryProvider).search;
-    // «Найти колоду» в боковой панели и иконка поиска на узком экране не
-    // только показывают поле, но и передают ему фокус: пользователь сразу
-    // печатает запрос (находка «кнопка не работает»). Токен нужен потому, что
-    // на широком экране поле уже видно — простого появления недостаточно.
+    // «Найти колоду» в боковой панели не только показывает раздел, но и
+    // передаёт фокус полю: пользователь сразу печатает запрос.
     final int focusToken = ref.watch(decksSearchFocusProvider);
     if (focusToken != _focusToken) {
       _focusToken = focusToken;
@@ -881,23 +657,23 @@ class _DecksSearchFieldState extends ConsumerState<_DecksSearchField> {
       );
     }
     final bool focused = _focusNode.hasFocus;
+    final Color secondary = AppColors.deckTextSecondary(scheme);
     return Container(
       height: 44,
-      padding: const EdgeInsets.only(left: AppSpacing.sm, right: 4),
+      padding: const EdgeInsets.only(left: AppSpacing.sm, right: 2),
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(AppRadii.control),
-        border: Border.all(
-          color: focused ? scheme.primary : scheme.outlineVariant,
-          width: focused ? 1.5 : AppSizes.borderWidth,
-        ),
+        color: AppColors.deckSurface(scheme),
+        borderRadius: BorderRadius.circular(AppRadii.input),
+        border: focused
+            ? Border.all(color: AppColors.deckPrimary(scheme), width: 1.5)
+            : null,
       ),
       child: Row(
         children: <Widget>[
           Icon(
             Icons.search,
             size: AppSizes.icon,
-            color: focused ? scheme.primary : scheme.outline,
+            color: focused ? AppColors.deckPrimary(scheme) : secondary,
           ),
           const SizedBox(width: 6),
           Expanded(
@@ -908,9 +684,11 @@ class _DecksSearchFieldState extends ConsumerState<_DecksSearchField> {
               autofocus: false,
               onChanged: (String value) =>
                   ref.read(decksQueryProvider.notifier).setSearch(value),
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: scheme.onSurface,
+              style: AppTypography.deckFieldText(
+                context,
+                color: AppColors.deckTextPrimary(scheme),
               ),
+              cursorColor: AppColors.deckPrimary(scheme),
               decoration: InputDecoration(
                 isDense: true,
                 filled: false,
@@ -919,8 +697,9 @@ class _DecksSearchFieldState extends ConsumerState<_DecksSearchField> {
                 focusedBorder: InputBorder.none,
                 contentPadding: EdgeInsets.zero,
                 hintText: l10n.decksSearchHint,
-                hintStyle: theme.textTheme.bodyMedium?.copyWith(
-                  color: scheme.onSurfaceVariant,
+                hintStyle: AppTypography.deckFieldText(
+                  context,
+                  color: secondary,
                 ),
               ),
             ),
@@ -931,11 +710,134 @@ class _DecksSearchFieldState extends ConsumerState<_DecksSearchField> {
               icon: const Icon(Icons.close, size: AppSizes.iconSmall),
               constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
               padding: EdgeInsets.zero,
+              color: secondary,
               onPressed: () {
                 _controller.clear();
                 ref.read(decksQueryProvider.notifier).clearSearch();
                 _focusNode.requestFocus();
               },
+            ),
+          IconButton(
+            tooltip: l10n.decksFilterTooltip,
+            icon: const Icon(Icons.tune, size: AppSizes.icon),
+            color: secondary,
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            padding: EdgeInsets.zero,
+            onPressed: () =>
+                ref.read(decksFiltersVisibleProvider.notifier).toggle(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DeckActionsButton extends StatelessWidget {
+  const _DeckActionsButton({required this.onOpenActions});
+
+  final VoidCallback onOpenActions;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    return IconButton(
+      key: const ValueKey<String>('decks-controls-menu'),
+      tooltip: l10n.decksActionsTooltip,
+      onPressed: onOpenActions,
+      icon: const Icon(Icons.more_horiz, size: AppSizes.icon),
+      style: IconButton.styleFrom(
+        foregroundColor: AppColors.deckTextSecondary(scheme),
+        minimumSize: const Size(
+          AppSizes.minTouchTarget,
+          AppSizes.minTouchTarget,
+        ),
+      ),
+    );
+  }
+}
+
+/// Кнопка сортировки с меню четырёх значений.
+class _DeckSortButton extends ConsumerWidget {
+  const _DeckSortButton({required this.sort, super.key});
+
+  final DecksSort sort;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final Color primary = AppColors.deckPrimary(Theme.of(context).colorScheme);
+    return PopupMenuButton<DecksSort>(
+      tooltip: l10n.decksSortTooltip,
+      initialValue: sort,
+      onSelected: (DecksSort value) =>
+          ref.read(decksSortProvider.notifier).set(value),
+      itemBuilder: (BuildContext context) => <PopupMenuEntry<DecksSort>>[
+        for (final DecksSort value in DecksSort.values)
+          CheckedPopupMenuItem<DecksSort>(
+            key: ValueKey<String>('decks-sort-header-${value.name}'),
+            value: value,
+            checked: sort == value,
+            child: Text(_sortLabel(l10n, value)),
+          ),
+      ],
+      child: SizedBox(
+        height: AppSizes.minTouchTarget,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Text(
+              _sortLabel(l10n, sort),
+              style: AppTypography.deckBodyMd(
+                context,
+                color: primary,
+              ).copyWith(fontWeight: FontWeight.w600),
+            ),
+            Icon(Icons.expand_more, size: 16, color: primary),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static String _sortLabel(AppLocalizations l10n, DecksSort sort) =>
+      switch (sort) {
+        DecksSort.due => l10n.decksSortDue,
+        DecksSort.progress => l10n.decksSortProgress,
+        DecksSort.cards => l10n.decksSortCards,
+        DecksSort.name => l10n.decksSortName,
+      };
+}
+
+/// Строка «КОЛОДЫ» и (на телефоне) сортировка в один тап.
+class _DeckListHeader extends StatelessWidget {
+  const _DeckListHeader({this.sort, this.showSort = true});
+
+  final DecksSort? sort;
+  final bool showSort;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    return Padding(
+      // От строки «КОЛОДЫ» до первой карточки — 20 px (4 здесь + поле sliver).
+      padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Text(
+              l10n.decksListTitle.toUpperCase(),
+              style: AppTypography.deckLabelSection(
+                context,
+                color: AppColors.deckTextSecondary(scheme),
+              ),
+            ),
+          ),
+          if (showSort && sort != null)
+            _DeckSortButton(
+              key: const ValueKey<String>('decks-sort-header'),
+              sort: sort!,
             ),
         ],
       ),
@@ -943,7 +845,7 @@ class _DecksSearchFieldState extends ConsumerState<_DecksSearchField> {
   }
 }
 
-/// Сетка/список карточек колод.
+/// Сетка/список карточек колод со свайп-архивацией.
 class _DeckCollection extends StatelessWidget {
   const _DeckCollection({
     required this.summaries,
@@ -965,15 +867,6 @@ class _DeckCollection extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
-        final int columns = switch (viewMode) {
-          DecksViewMode.list => 1,
-          DecksViewMode.grid => deckGridColumns(constraints.maxWidth),
-        };
-        final double gap = AppSpacing.md;
-        final double width =
-            (constraints.maxWidth - gap * (columns - 1)) / columns;
-        // Аудит 2.0 (P2-06): «список» показывал одну колоду на экран.
-        // Теперь это компактные строки 84–96 px — плотность выше сетки.
         if (viewMode == DecksViewMode.list) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -992,7 +885,7 @@ class _DeckCollection extends StatelessWidget {
                   background: const _ArchiveSwipeBackground(),
                   onDismissed: (DismissDirection direction) =>
                       onArchive(summaries[index]),
-                  child: _DeckRow(
+                  child: _DeckListRow(
                     summary: summaries[index],
                     maxWidth: constraints.maxWidth,
                     onOpen: () => onOpen(summaries[index]),
@@ -1004,15 +897,17 @@ class _DeckCollection extends StatelessWidget {
             ],
           );
         }
-        // Явная ширина, как и в архиве: одиночная плитка не должна
-        // «уезжать» в центр из-за сжатия `Wrap` внутри `AppContentWidth`.
+        final double width = deckLibraryCardWidth(
+          constraints.maxWidth,
+          summaries.length,
+        );
         return SizedBox(
           width: constraints.maxWidth,
           child: Wrap(
             alignment: WrapAlignment.start,
             crossAxisAlignment: WrapCrossAlignment.start,
-            spacing: gap,
-            runSpacing: gap,
+            spacing: kDeckGridGap,
+            runSpacing: kDeckGridGap,
             children: <Widget>[
               for (final DeckSummary summary in summaries)
                 SizedBox(
@@ -1023,7 +918,7 @@ class _DeckCollection extends StatelessWidget {
                     background: const _ArchiveSwipeBackground(),
                     onDismissed: (DismissDirection direction) =>
                         onArchive(summary),
-                    child: AppDeckCardTile(
+                    child: DeckShowcaseCard(
                       summary: summary,
                       onOpen: () => onOpen(summary),
                       onStudy: () => onStudy(summary),
@@ -1039,12 +934,10 @@ class _DeckCollection extends StatelessWidget {
   }
 }
 
-/// Компактная строка колоды для режима «список» (аудит 2.0, P2-06).
-///
-/// Высота 84–96 px: имя, состояние, число карточек, мини-прогресс и действия —
-/// как в списках Anki/Quizlet, а не растянутая на всю ширину плитка.
-class _DeckRow extends StatelessWidget {
-  const _DeckRow({
+/// Компактная строка колоды для режима «список» (макет её не покрывает:
+/// структура сохранена, приведена к палитре и типографике главной).
+class _DeckListRow extends StatelessWidget {
+  const _DeckListRow({
     required this.summary,
     required this.maxWidth,
     required this.onOpen,
@@ -1068,144 +961,137 @@ class _DeckRow extends StatelessWidget {
     final double progress = total == 0 ? 0 : studied / total;
     final bool hasWork = summary.dueCards > 0 || summary.newCards > 0;
     final bool narrow = maxWidth < 720;
-    final bool veryNarrow = maxWidth < 520;
-    final Widget status = summary.totalCards == 0
-        ? AppStatusChip(
-            label: l10n.deckCardsEmpty,
-            tone: AppStatusTone.neutral,
-            dense: true,
-          )
-        : summary.dueCards > 0
-        ? AppStatusChip(
-            label: l10n.deckDueCount(summary.dueCards),
-            tone: AppStatusTone.info,
-            icon: Icons.schedule,
-            dense: true,
-          )
-        : summary.newCards > 0
-        ? AppStatusChip(
-            label: l10n.deckNewCount(summary.newCards),
-            tone: AppStatusTone.neutral,
-            dense: true,
-          )
-        : AppStatusChip(
-            label: l10n.deckAllReviewed,
-            tone: AppStatusTone.success,
-            icon: Icons.check_circle,
-            dense: true,
-          );
-    return AppPanel(
-      key: ValueKey<String>('deck-row-${summary.deck.id}'),
-      onTap: onOpen,
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        AppSpacing.sm,
-        AppSpacing.xs,
-        AppSpacing.sm,
+    return Material(
+      color: AppColors.deckSurface(scheme),
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadii.card),
       ),
-      radius: AppRadii.input,
-      child: Row(
-        children: <Widget>[
-          AppDeckMonogram(name: summary.deck.name, size: veryNarrow ? 36 : 44),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Text(
-                  summary.deck.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleMedium,
-                ),
-                const SizedBox(height: 2),
-                Wrap(
-                  spacing: AppSpacing.xs,
-                  runSpacing: 2,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+      child: InkWell(
+        onTap: onOpen,
+        overlayColor: WidgetStateProperty.resolveWith<Color?>(
+          (Set<WidgetState> states) => states.contains(WidgetState.pressed)
+              ? AppColors.deckCardPressed(scheme)
+              : null,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.sm,
+            AppSpacing.xs + 2,
+            AppSpacing.xxs,
+            AppSpacing.xs + 2,
+          ),
+          child: Row(
+            children: <Widget>[
+              AppDeckMonogram(name: summary.deck.name, size: 40, mint: true),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    status,
                     Text(
-                      l10n.deckCardCount(total),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
+                      summary.deck.name,
+                      maxLines: null,
+                      softWrap: true,
+                      overflow: TextOverflow.visible,
+                      style: AppTypography.deckButtonLg(
+                        context,
+                        color: AppColors.deckTextPrimary(scheme),
                       ),
                     ),
-                    if (total > 0)
-                      Text(
-                        l10n.statisticsRetentionValue((progress * 100).round()),
-                        style: AppTypography.numeric(
-                          context,
-                          color: progress >= 1
-                              ? scheme.secondary
-                              : scheme.onSurfaceVariant,
-                        ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.deckUpdated(
+                        formatRelativeDateInline(summary.deck.updatedAt),
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.deckBodySm(
+                        context,
+                        color: AppColors.deckTextSecondary(scheme),
+                      ),
+                    ),
+                    if (!narrow) ...<Widget>[
+                      const SizedBox(height: AppSpacing.xxs + 2),
+                      AppProgressBar(
+                        value: progress,
+                        height: 4,
+                        color: AppColors.deckMintFill(scheme),
+                        trackColor: AppColors.deckTrack(scheme),
+                        semanticsLabel: l10n.decksProgressLabel,
+                      ),
+                    ],
                   ],
                 ),
-                if (!veryNarrow) ...<Widget>[
-                  const SizedBox(height: AppSpacing.xxs + 2),
-                  AppProgressBar(
-                    value: progress,
-                    height: 4,
-                    color: progress >= 1 ? scheme.secondary : scheme.primary,
-                    semanticsLabel: l10n.decksProgressLabel,
-                  ),
-                ],
-              ],
-            ),
-          ),
-          if (!narrow) ...<Widget>[
-            const SizedBox(width: AppSpacing.sm),
-            hasWork
-                ? OutlinedButton.icon(
-                    key: ValueKey<String>('deck-study-${summary.deck.id}'),
-                    onPressed: onStudy,
-                    icon: const Icon(
-                      Icons.play_arrow,
-                      size: AppSizes.iconSmall,
-                    ),
-                    label: Text(l10n.deckStudyAction),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, AppSizes.minTouchTarget),
-                      foregroundColor: scheme.primary,
-                    ),
-                  )
-                : OutlinedButton.icon(
-                    key: ValueKey<String>('deck-study-${summary.deck.id}'),
-                    onPressed: onOpen,
-                    icon: const Icon(
-                      Icons.visibility_outlined,
-                      size: AppSizes.iconSmall,
-                    ),
-                    label: Text(l10n.deckReviewAction),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, AppSizes.minTouchTarget),
-                    ),
-                  ),
-          ],
-          IconButton(
-            key: ValueKey<String>('deck-menu-${summary.deck.id}'),
-            tooltip: l10n.deckMoreActions,
-            icon: const Icon(Icons.more_horiz, size: AppSizes.icon),
-            onPressed: onMenu,
-            style: IconButton.styleFrom(
-              foregroundColor: scheme.outline,
-              minimumSize: const Size(
-                AppSizes.minTouchTarget,
-                AppSizes.minTouchTarget,
               ),
-              padding: EdgeInsets.zero,
-            ),
+              const SizedBox(width: AppSpacing.xs),
+              Text(
+                l10n.decksProgressPercent((progress * 100).round()),
+                style: AppTypography.deckMetricSmall(
+                  context,
+                  color: AppColors.deckTextPrimary(scheme),
+                ),
+              ),
+              if (!narrow) ...<Widget>[
+                const SizedBox(width: AppSpacing.xs),
+                hasWork
+                    ? FilledButton(
+                        key: ValueKey<String>('deck-study-${summary.deck.id}'),
+                        onPressed: onStudy,
+                        style: ButtonStyle(
+                          minimumSize: const WidgetStatePropertyAll<Size>(
+                            Size(0, AppSizes.buttonHeight),
+                          ),
+                          padding:
+                              const WidgetStatePropertyAll<EdgeInsetsGeometry>(
+                                EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                              ),
+                          backgroundColor: WidgetStatePropertyAll<Color>(
+                            AppColors.deckPrimary(scheme),
+                          ),
+                          foregroundColor: WidgetStatePropertyAll<Color>(
+                            AppColors.deckOnPrimary(scheme),
+                          ),
+                          textStyle: WidgetStatePropertyAll<TextStyle>(
+                            AppTypography.deckButtonMd(context),
+                          ),
+                        ),
+                        child: Text(l10n.deckStudyAction),
+                      )
+                    : OutlinedButton(
+                        key: ValueKey<String>('deck-study-${summary.deck.id}'),
+                        onPressed: onOpen,
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, AppSizes.buttonHeight),
+                          foregroundColor: AppColors.deckPrimary(scheme),
+                        ),
+                        child: Text(l10n.deckReviewAction),
+                      ),
+              ],
+              IconButton(
+                key: ValueKey<String>('deck-menu-${summary.deck.id}'),
+                tooltip: l10n.deckMoreActions,
+                icon: const Icon(Icons.more_horiz, size: AppSizes.icon),
+                onPressed: onMenu,
+                style: IconButton.styleFrom(
+                  foregroundColor: AppColors.deckTextSecondary(scheme),
+                  minimumSize: const Size(
+                    AppSizes.minTouchTarget,
+                    AppSizes.minTouchTarget,
+                  ),
+                  padding: EdgeInsets.zero,
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
-/// Фон свайпа «в архив».
+/// Фон свайпа «в архив»: светлая подложка акцента (макет §8).
 class _ArchiveSwipeBackground extends StatelessWidget {
   const _ArchiveSwipeBackground();
 
@@ -1214,112 +1100,305 @@ class _ArchiveSwipeBackground extends StatelessWidget {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     return Container(
       decoration: BoxDecoration(
-        color: scheme.errorContainer,
-        borderRadius: AppRadii.cardRadius,
+        color: AppColors.deckPrimaryTint(scheme),
+        borderRadius: BorderRadius.circular(AppRadii.panel),
       ),
       alignment: AlignmentDirectional.centerEnd,
-      padding: const EdgeInsetsDirectional.only(end: AppSpacing.xl),
-      child: Icon(Icons.archive_outlined, color: scheme.onErrorContainer),
+      padding: const EdgeInsetsDirectional.only(end: AppSpacing.lg),
+      child: Icon(
+        Icons.archive_outlined,
+        color: AppColors.deckTextSecondary(scheme),
+      ),
     );
   }
 }
 
-/// Скелетон списка колод: геометрия карточек вместо голого спиннера (F22).
+/// Скелетон списка колод: геометрия витрины вместо голого спиннера (F22).
 class _DecksLoading extends StatelessWidget {
   const _DecksLoading();
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
-        final int columns = constraints.maxWidth >= 1700
-            ? 4
-            : constraints.maxWidth >= 900
-            ? 3
-            : constraints.maxWidth >= 600
-            ? 2
-            : 1;
-        final double gap = AppSpacing.md;
+        final int columns = deckLibraryColumns(constraints.maxWidth);
+        const double gap = kDeckGridGap;
         final double width =
             (constraints.maxWidth - gap * (columns - 1)) / columns;
-        return Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.sm),
-          child: Wrap(
-            spacing: gap,
-            runSpacing: gap,
-            children: <Widget>[
-              for (int index = 0; index < columns * 2; index++)
-                SizedBox(
-                  width: width,
-                  child: AppPanel(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        const AppSkeleton(width: 160, height: 20),
-                        const SizedBox(height: AppSpacing.sm),
-                        const AppSkeleton(width: 220, height: 16),
-                        const SizedBox(height: AppSpacing.md),
-                        const AppSkeleton(height: 6),
-                        const SizedBox(height: AppSpacing.md),
-                        const AppSkeleton(width: 120, height: 16),
-                      ],
-                    ),
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: <Widget>[
+            for (int index = 0; index < columns * 2; index++)
+              SizedBox(
+                width: width,
+                child: Container(
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  decoration: BoxDecoration(
+                    color: AppColors.deckSurface(scheme),
+                    borderRadius: BorderRadius.circular(AppRadii.card),
+                  ),
+                  child: const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      AppSkeleton(width: 160, height: 18),
+                      SizedBox(height: AppSpacing.xs),
+                      AppSkeleton(width: 220, height: 14),
+                      SizedBox(height: AppSpacing.xs),
+                      AppSkeleton(height: 4),
+                      SizedBox(height: AppSpacing.xs),
+                      AppSkeleton(width: 120, height: 14),
+                    ],
                   ),
                 ),
-            ],
-          ),
+              ),
+          ],
         );
       },
     );
   }
 }
 
-/// Компактная строка KPI для низких окон (находка D16).
-///
-/// Четыре плитки высотой ~100 px на 800×600 съедали экран; в одну строку те же
-/// числа занимают ~40 px, а информация остаётся доступной.
-class _MetricsLine extends StatelessWidget {
-  const _MetricsLine({
-    required this.totalCards,
-    required this.dueCards,
-    required this.studiedCards,
-    required this.decks,
-  });
+/// Пустое состояние первого запуска (макет §10, решение Q3).
+class _DecksEmptyState extends ConsumerWidget {
+  const _DecksEmptyState();
 
-  final int totalCards;
-  final int dueCards;
-  final int studiedCards;
-  final int decks;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final bool stacked =
+        MediaQuery.sizeOf(context).width < AppSizes.mobileBreakpoint;
+    final double window = MediaQuery.sizeOf(context).width;
+    final bool wide = window >= 1100;
+    final double rightWidth = window >= 1280 ? 424 : 360;
+
+    final Widget aiNote = Text(
+      l10n.decksWelcomeAiNote,
+      style: AppTypography.deckBodyMd(
+        context,
+        color: AppColors.deckTextSecondary(scheme),
+      ),
+    );
+    final Widget aiAction = TextButton(
+      key: const ValueKey<String>('decks-welcome-ai-setup'),
+      style: TextButton.styleFrom(
+        foregroundColor: AppColors.deckPrimary(scheme),
+        textStyle: AppTypography.deckButtonMd(context),
+      ),
+      onPressed: () => context.push(AppRoutes.generationSettingsPath),
+      child: Text(l10n.decksWelcomeAiAction),
+    );
+    final Widget aiPanel = Container(
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: AppColors.deckPrimaryTint(scheme),
+        borderRadius: BorderRadius.circular(AppRadii.input),
+      ),
+      child: stacked
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[aiNote, aiAction],
+            )
+          : Row(
+              children: <Widget>[
+                Expanded(child: aiNote),
+                aiAction,
+              ],
+            ),
+    );
+
+    final BorderRadius radius = BorderRadius.circular(AppRadii.input);
+    final ButtonStyle primaryStyle = FilledButton.styleFrom(
+      minimumSize: const Size.fromHeight(AppSizes.buttonHeightLarge),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      backgroundColor: AppColors.deckPrimary(scheme),
+      foregroundColor: AppColors.deckOnPrimary(scheme),
+      textStyle: AppTypography.deckButtonLg(context),
+      shape: RoundedRectangleBorder(borderRadius: radius),
+    );
+    final ButtonStyle outlinedStyle = OutlinedButton.styleFrom(
+      minimumSize: const Size.fromHeight(AppSizes.buttonHeightLarge),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      foregroundColor: AppColors.deckPrimary(scheme),
+      side: BorderSide(color: AppColors.deckPrimary(scheme), width: 1.5),
+      textStyle: AppTypography.deckButtonLg(context),
+      shape: RoundedRectangleBorder(borderRadius: radius),
+    );
+
+    final Widget actions = ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: wide ? 360 : 320),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          FilledButton.icon(
+            key: const ValueKey<String>('decks-empty-create'),
+            onPressed: () => createDeckManually(context, ref),
+            icon: const Icon(Icons.add, size: AppSizes.icon),
+            label: Text(l10n.decksCreateDeckAction),
+            style: primaryStyle,
+          ),
+          const SizedBox(height: AppSpacing.sm + 2),
+          OutlinedButton.icon(
+            key: const ValueKey<String>('decks-empty-generate'),
+            onPressed: () => context.push(AppRoutes.generationPath),
+            icon: const Icon(Icons.auto_awesome_outlined),
+            label: Text(l10n.decksCreateGenerate),
+            style: outlinedStyle,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          TextButton.icon(
+            key: const ValueKey<String>('decks-empty-import'),
+            onPressed: () => importDeckZip(context, ref),
+            icon: const Icon(Icons.file_download_outlined),
+            label: Text(l10n.decksImportButton),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.deckPrimary(scheme),
+              minimumSize: const Size.fromHeight(AppSizes.buttonHeight),
+              textStyle: AppTypography.deckButtonMd(context),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    final Widget icon = Container(
+      width: 64,
+      height: 64,
+      decoration: BoxDecoration(
+        color: AppColors.deckMintSurface(scheme),
+        shape: BoxShape.circle,
+      ),
+      alignment: Alignment.center,
+      child: Icon(
+        Icons.layers_outlined,
+        size: 28,
+        color: AppColors.deckMintText(scheme),
+      ),
+    );
+
+    final Widget intro = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: wide
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
+      children: <Widget>[
+        icon,
+        const SizedBox(height: AppSpacing.xl),
+        Text(
+          l10n.decksEmptyTitle,
+          textAlign: wide ? TextAlign.start : TextAlign.center,
+          style: AppTypography.deckEmptyTitle(
+            context,
+            wide: wide,
+            color: AppColors.deckTextPrimary(scheme),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: wide ? 380 : 300),
+          child: Text(
+            l10n.decksEmptyMessage,
+            textAlign: wide ? TextAlign.start : TextAlign.center,
+            style: AppTypography.deckBodyLg(
+              context,
+              color: AppColors.deckTextSecondary(scheme),
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        actions,
+        if (!wide) ...<Widget>[
+          const SizedBox(height: AppSpacing.xxl),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: aiPanel,
+          ),
+        ],
+      ],
+    );
+
+    if (wide) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(48, 200, 48, AppSpacing.xxl),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Expanded(child: intro),
+            const SizedBox(width: AppSpacing.xxxl),
+            SizedBox(
+              width: rightWidth,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  _EmptyStartCard(l10n: l10n),
+                  const SizedBox(height: AppSpacing.md),
+                  aiPanel,
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Padding(
+      padding: EdgeInsets.only(
+        top: MediaQuery.sizeOf(context).height < 700 ? 48 : 120,
+        bottom: AppSpacing.xxl,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: <Widget>[intro],
+      ),
+    );
+  }
+}
+
+/// Памятка «С чего начать» на пустом desktop-экране (концепция C).
+class _EmptyStartCard extends StatelessWidget {
+  const _EmptyStartCard({required this.l10n});
+
+  final AppLocalizations l10n;
 
   @override
   Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: Wrap(
-        spacing: AppSpacing.md,
-        runSpacing: AppSpacing.xs,
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: AppColors.deckSurface(scheme),
+        borderRadius: BorderRadius.circular(AppRadii.card),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          _MetricValue(
-            key: const ValueKey<String>('decks-kpi-total'),
-            label: l10n.decksMetricTotal,
-            value: totalCards,
+          Text(
+            l10n.decksEmptyStartTitle.toUpperCase(),
+            style: AppTypography.deckLabelSection(
+              context,
+              color: AppColors.deckTextSecondary(scheme),
+            ),
           ),
-          _MetricValue(
-            key: const ValueKey<String>('decks-kpi-due'),
-            label: l10n.decksMetricDue,
-            value: dueCards,
+          const SizedBox(height: AppSpacing.md),
+          _EmptyStartStep(
+            number: 1,
+            title: l10n.decksEmptyStartCreateTitle,
+            body: l10n.decksEmptyStartCreateBody,
           ),
-          _MetricValue(
-            key: const ValueKey<String>('decks-kpi-studied'),
-            label: l10n.decksMetricStudied,
-            value: studiedCards,
+          const SizedBox(height: AppSpacing.md),
+          _EmptyStartStep(
+            number: 2,
+            title: l10n.decksEmptyStartCardsTitle,
+            body: l10n.decksEmptyStartCardsBody,
           ),
-          _MetricValue(
-            key: const ValueKey<String>('decks-kpi-decks'),
-            label: l10n.decksMetricDecksLabel(decks),
-            value: decks,
+          const SizedBox(height: AppSpacing.md),
+          _EmptyStartStep(
+            number: 3,
+            title: l10n.decksEmptyStartStudyTitle,
+            body: l10n.decksEmptyStartStudyBody,
           ),
         ],
       ),
@@ -1327,33 +1406,62 @@ class _MetricsLine extends StatelessWidget {
   }
 }
 
-class _MetricValue extends StatelessWidget {
-  const _MetricValue({required this.label, required this.value, super.key});
+class _EmptyStartStep extends StatelessWidget {
+  const _EmptyStartStep({
+    required this.number,
+    required this.title,
+    required this.body,
+  });
 
-  final String label;
-  final int value;
+  final int number;
+  final String title;
+  final String body;
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final String numberText = '$number';
     return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.baseline,
-      textBaseline: TextBaseline.alphabetic,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(
-          NumberFormat.decimalPattern('ru').format(value),
-          style: AppTypography.numeric(context, color: scheme.onSurface),
-        ),
-        const SizedBox(width: AppSpacing.xxs + 2),
-        // Аудит v2 (A1): на 260 лог. px подпись метрики не влезала в строку.
-        Flexible(
+        Container(
+          width: 24,
+          height: 24,
+          decoration: BoxDecoration(
+            color: AppColors.deckMintSurface(scheme),
+            shape: BoxShape.circle,
+          ),
+          alignment: Alignment.center,
           child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.overline(context),
+            numberText,
+            style: AppTypography.deckCounterValue(
+              context,
+              color: AppColors.deckMintText(scheme),
+            ),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(
+                title,
+                style: AppTypography.deckButtonMd(
+                  context,
+                  color: AppColors.deckTextPrimary(scheme),
+                ),
+              ),
+              const SizedBox(height: 1),
+              Text(
+                body,
+                style: AppTypography.deckBodySm(
+                  context,
+                  color: AppColors.deckTextSecondary(scheme),
+                ),
+              ),
+            ],
           ),
         ),
       ],
@@ -1361,116 +1469,26 @@ class _MetricValue extends StatelessWidget {
   }
 }
 
-/// Пустое состояние первого запуска (находка D16).
-///
-/// Аудит 2.0 (P2-01): вместо «ошибки» провайдера и пустой панели — приветствие
-/// с явными шагами: создать колоду, импортировать готовую, сгенерировать
-/// карточки. AI-подсказка нейтральная: ИИ не обязателен.
-class _FirstLaunchEmptyState extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
-    // Owner-note (итерация «Фикс мобильного Empty State»): блок был собран
-    // `Row`, где `TextButton` забирал свою неделимую ширину, а `Expanded`
-    // получал остаток. На 390×844 тексту оставалось 36,8 px (42 строки,
-    // ~2 символа в строке), на 360×800 — 6,8 px (77 строк, по одной букве),
-    // при кегле 150 % — RenderFlex overflow 53 px. На мобильной ширине блок
-    // вертикальный: текст на всю ширину, действие под ним.
-    final bool stacked =
-        MediaQuery.sizeOf(context).width < AppSizes.mobileBreakpoint;
+/// Счётчики для чипов фильтра.
+class _FilterCounts {
+  const _FilterCounts({
+    required this.all,
+    required this.withNew,
+    required this.inProgress,
+    required this.due,
+  });
 
-    final Widget aiNote = Row(
-      children: <Widget>[
-        Icon(
-          Icons.auto_awesome_outlined,
-          size: AppSizes.iconLarge,
-          color: scheme.onSurfaceVariant,
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: Text(
-            l10n.decksWelcomeAiNote,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: scheme.onSurfaceVariant,
-            ),
-          ),
-        ),
-      ],
-    );
-    final Widget aiAction = TextButton(
-      key: const ValueKey<String>('decks-welcome-ai-setup'),
-      onPressed: () => context.push(AppRoutes.generationSettingsPath),
-      child: Text(l10n.decksWelcomeAiAction),
-    );
+  factory _FilterCounts.fromSummaries(List<DeckSummary> decks) => _FilterCounts(
+    all: decks.length,
+    withNew: decks.where((DeckSummary deck) => deck.newCards > 0).length,
+    inProgress: decks
+        .where((DeckSummary deck) => deck.inProgressCards > 0)
+        .length,
+    due: decks.where((DeckSummary deck) => deck.dueCards > 0).length,
+  );
 
-    return ConstrainedBox(
-      // V2: пустое состояние — не миниатюра, а полноценный экран высотой с
-      // карточку сессии (≥40 % площади).
-      constraints: BoxConstraints(
-        minHeight: AppSizes.studyCardMinHeightFor(context),
-      ),
-      child: SizedBox(
-        width: double.infinity,
-        child: AppEmptyState(
-          hero: true,
-          icon: Icons.style_outlined,
-          title: l10n.decksWelcomeTitle,
-          message: l10n.decksWelcomeMessage,
-          body: DecoratedBox(
-            decoration: BoxDecoration(
-              color: scheme.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(AppRadii.input),
-            ),
-            // STEP 2 аудита: у плашки не было внутренних отступов — иконка и
-            // строка действия упирались в её край. 12 px дают плашке «воздух»
-            // и на телефоне, и на десктопе.
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              child: stacked
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        aiNote,
-                        const SizedBox(height: AppSpacing.xxs),
-                        // Действие под текстом, по левому краю блока: цель
-                        // касания 44 px задаёт тема, строка не растягивается
-                        // на всю ширину — это второстепенное действие.
-                        aiAction,
-                      ],
-                    )
-                  : Row(
-                      children: <Widget>[
-                        Expanded(child: aiNote),
-                        aiAction,
-                      ],
-                    ),
-            ),
-          ),
-          actions: <Widget>[
-            FilledButton(
-              key: const ValueKey<String>('decks-empty-create'),
-              onPressed: () => createDeckManually(context, ref),
-              child: Text(l10n.decksCreateButton),
-            ),
-            // F35: второй вход — явно другой по смыслу: AI-иконка и outlined,
-            // а не вторая равнозначная кнопка.
-            OutlinedButton.icon(
-              key: const ValueKey<String>('decks-empty-generate'),
-              onPressed: () => context.push(AppRoutes.generationPath),
-              icon: const Icon(Icons.auto_awesome_outlined),
-              label: Text(l10n.decksCreateGenerate),
-            ),
-            TextButton.icon(
-              key: const ValueKey<String>('decks-empty-import'),
-              onPressed: () => importDeckZip(context, ref),
-              icon: const Icon(Icons.file_download_outlined),
-              label: Text(l10n.decksImportButton),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  final int all;
+  final int withNew;
+  final int inProgress;
+  final int due;
 }

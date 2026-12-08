@@ -1,14 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/coverage/coverage_element.dart';
-import 'package:cardflow/domain/generation/coverage/coverage_extractor.dart';
-import 'package:cardflow/domain/generation/coverage/coverage_prompt.dart';
-import 'package:cardflow/domain/generation/coverage/coverage_state.dart';
-import 'package:cardflow/domain/generation/plan/unit.dart';
-import 'package:cardflow/domain/generation/plan/unit_builder.dart';
-import 'package:cardflow/domain/generation/token_estimator.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
+import 'package:tezo/domain/generation/coverage/coverage_element.dart';
+import 'package:tezo/domain/generation/coverage/coverage_extractor.dart';
+import 'package:tezo/domain/generation/coverage/coverage_prompt.dart';
+import 'package:tezo/domain/generation/coverage/coverage_state.dart';
+import 'package:tezo/domain/generation/plan/unit.dart';
+import 'package:tezo/domain/generation/plan/unit_builder.dart';
+import 'package:tezo/domain/generation/token_estimator.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
 
 /// P3.1: покрытие строится на смысловых юнитах P1, а не на разделах парсера.
 ///

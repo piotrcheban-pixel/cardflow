@@ -9,16 +9,17 @@
 /// коды (`journal/QUESTIONS.md` Q17).
 library;
 
-import 'package:cardflow/domain/generation/allocation.dart';
-import 'package:cardflow/domain/generation/card_reason_code.dart';
-import 'package:cardflow/domain/generation/dedup_report.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generation_ledger.dart';
-import 'package:cardflow/domain/generation/generation_result.dart';
-import 'package:cardflow/domain/generation/generation_run.dart';
-import 'package:cardflow/domain/generation/images/image_stage_models.dart';
-import 'package:cardflow/domain/generation/outcome_counts.dart';
-import 'package:cardflow/domain/generation/replenish_stage.dart';
+import 'package:tezo/domain/generation/allocation.dart';
+import 'package:tezo/domain/generation/card_reason_code.dart';
+import 'package:tezo/domain/generation/dedup_report.dart';
+import 'package:tezo/domain/generation/extraction/extraction_report.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generation_ledger.dart';
+import 'package:tezo/domain/generation/generation_result.dart';
+import 'package:tezo/domain/generation/generation_run.dart';
+import 'package:tezo/domain/generation/images/image_stage_models.dart';
+import 'package:tezo/domain/generation/outcome_counts.dart';
+import 'package:tezo/domain/generation/replenish_stage.dart';
 
 /// Машинный код причины «в материале нет текстового слоя» (срез 11, п. 10).
 ///
@@ -183,6 +184,7 @@ class GenerationReport {
     List<String> understandingFailures = const <String>[],
     this.guards,
     this.imageStage,
+    this.extraction,
   }) : reasons = List<String>.unmodifiable(reasons),
        unitCoverage = List<UnitCoverage>.unmodifiable(unitCoverage),
        tokensByStage = Map<GenerationStage, TokenUsage>.unmodifiable(
@@ -394,6 +396,9 @@ class GenerationReport {
 
   /// Покрытие единиц знания: заказ и принятое по каждой.
   final List<UnitCoverage> unitCoverage;
+
+  /// Отчёт режима дословного извлечения Q&A; `null` — обычная генерация.
+  final ExtractionReport? extraction;
 
   /// Расход токенов по этапам (первый проход и добор).
   ///

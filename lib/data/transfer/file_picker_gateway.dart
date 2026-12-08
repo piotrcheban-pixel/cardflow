@@ -4,8 +4,8 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
-import 'package:cardflow/domain/transfer/deck_archive.dart';
-import 'package:cardflow/domain/transfer/file_gateway.dart';
+import 'package:tezo/domain/transfer/deck_archive.dart';
+import 'package:tezo/domain/transfer/file_gateway.dart';
 
 /// Поддерживает ли платформа стартовый каталог в диалоге сохранения (ADR-047).
 ///
@@ -17,12 +17,12 @@ bool get _desktopSupportsInitialDirectory =>
 /// Добавляет расширение `.zip`, если его ещё нет (сравнение без учёта
 /// регистра), и обрезает пробелы вокруг имени.
 ///
-/// Для пустого имени возвращается запасное `cardflow.zip` (ADR-006 п.8:
+/// Для пустого имени возвращается запасное `tezo.zip` (ADR-006 п.8:
 /// имя файла экспорта выводится из имени колоды).
 String ensureZipExtension(String fileName) {
   final trimmed = fileName.trim();
   if (trimmed.isEmpty) {
-    return 'cardflow.zip';
+    return 'tezo.zip';
   }
   if (trimmed.toLowerCase().endsWith('.zip')) {
     return trimmed;

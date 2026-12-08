@@ -10,9 +10,9 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/cards/media_metadata.dart';
-import 'package:cardflow/ui/state/app_providers.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/cards/media_metadata.dart';
+import 'package:tezo/ui/state/app_providers.dart';
 
 /// Медиа сессии: байты и метаданные по `media.id`.
 class SessionMedia {

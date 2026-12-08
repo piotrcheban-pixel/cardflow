@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/cards/card.dart' as cards;
-import 'package:cardflow/domain/cards/card_scheduling.dart';
-import 'package:cardflow/domain/scheduling/scheduler.dart';
+import 'package:tezo/domain/cards/card.dart' as cards;
+import 'package:tezo/domain/cards/card_scheduling.dart';
+import 'package:tezo/domain/scheduling/scheduler.dart';
 
 /// Красная фаза итерации 2: маппинг доменной карточки и FSRS-снимка.
 ///

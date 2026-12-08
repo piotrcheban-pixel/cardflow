@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/generation_plan.dart';
-import 'package:cardflow/domain/generation/generation_plan_splitter.dart';
+import 'package:tezo/domain/generation/generation_plan.dart';
+import 'package:tezo/domain/generation/generation_plan_splitter.dart';
 
 /// 7.18.1 §2.3: перепланирование после переполнения контекста с бюджетом ×0.8.
 void main() {

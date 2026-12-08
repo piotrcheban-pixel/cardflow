@@ -1,21 +1,21 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/content_model.dart';
-import 'package:cardflow/api/generation/content_model_builder.dart';
-import 'package:cardflow/api/generation/http_knowledge_map_caller.dart';
-import 'package:cardflow/api/generation/knowledge_map_caller.dart';
-import 'package:cardflow/api/generation/understanding_service.dart';
-import 'package:cardflow/api/http/generation_http_client.dart';
-import 'package:cardflow/api/http/retry_policy.dart';
-import 'package:cardflow/api/prompts/understanding_prompt.dart';
-import 'package:cardflow/api/providers/generation_provider_adapter.dart';
-import 'package:cardflow/data/generation/in_memory_knowledge_map_cache.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/provider_protocol.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
+import 'package:tezo/api/generation/content_model.dart';
+import 'package:tezo/api/generation/content_model_builder.dart';
+import 'package:tezo/api/generation/http_knowledge_map_caller.dart';
+import 'package:tezo/api/generation/knowledge_map_caller.dart';
+import 'package:tezo/api/generation/understanding_service.dart';
+import 'package:tezo/api/http/generation_http_client.dart';
+import 'package:tezo/api/http/retry_policy.dart';
+import 'package:tezo/api/prompts/understanding_prompt.dart';
+import 'package:tezo/api/providers/generation_provider_adapter.dart';
+import 'package:tezo/data/generation/in_memory_knowledge_map_cache.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/provider_protocol.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
 
 import '../../../helpers/generation_fakes.dart';
 

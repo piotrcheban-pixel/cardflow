@@ -9,12 +9,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/api/generation/generation_audit.dart';
-import 'package:cardflow/data/generation/generation_audit_file.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/decks/deck_actions.dart' show showAppMessage;
-import 'package:cardflow/ui/state/app_providers.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
+import 'package:tezo/api/generation/generation_audit.dart';
+import 'package:tezo/data/generation/generation_audit_file.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/decks/deck_actions.dart' show showAppMessage;
+import 'package:tezo/ui/state/app_providers.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
 
 /// Экран журнала диагностики генерации.
 class GenerationDiagnosticsScreen extends ConsumerWidget {

@@ -3,21 +3,21 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/cards_batch_port.dart';
-import 'package:cardflow/api/http/generation_http_client.dart';
-import 'package:cardflow/api/prompts/cards_prompt.dart';
-import 'package:cardflow/api/providers/generation_provider_adapter.dart';
-import 'package:cardflow/api/providers/openai_compatible_adapter.dart';
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/generation/allocation.dart';
-import 'package:cardflow/domain/generation/api_key_store.dart';
-import 'package:cardflow/domain/generation/cards_batch.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_result.dart';
-import 'package:cardflow/domain/generation/knowledge_map.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/provider_protocol.dart';
+import 'package:tezo/api/generation/cards_batch_port.dart';
+import 'package:tezo/api/http/generation_http_client.dart';
+import 'package:tezo/api/prompts/cards_prompt.dart';
+import 'package:tezo/api/providers/generation_provider_adapter.dart';
+import 'package:tezo/api/providers/openai_compatible_adapter.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/generation/allocation.dart';
+import 'package:tezo/domain/generation/api_key_store.dart';
+import 'package:tezo/domain/generation/cards_batch.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_result.dart';
+import 'package:tezo/domain/generation/knowledge_map.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/provider_protocol.dart';
 
 /// Срез 5, п. 1: `LlmPort` реализуется поверх **существующих** адаптеров.
 /// Срез 18: порт строит запрос **дефолтным** промптом `gen-cards-v4` (единицы

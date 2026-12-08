@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/generation/candidate_deduper.dart';
-import 'package:cardflow/domain/generation/dedup_report.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/validation/semantic_matcher.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/generation/candidate_deduper.dart';
+import 'package:tezo/domain/generation/dedup_report.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/validation/semantic_matcher.dart';
 
 /// Контракт среза 16, часть 2: проверка кандидата на смысловой дубль **до**
 /// принятия. Каскад тот же, что у этапа Dedup (ADR-050 §3.4) — новых правил

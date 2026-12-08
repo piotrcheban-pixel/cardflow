@@ -8,7 +8,7 @@
 /// (7.17, ADR-034). Остальные карточки в этих режимах пропускаются.
 library;
 
-import 'package:cardflow/domain/cards/card.dart';
+import 'package:tezo/domain/cards/card.dart';
 
 /// Тип ответа карточки.
 enum AnswerType {

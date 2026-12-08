@@ -12,9 +12,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:cardflow/api/http/log_redaction.dart';
-import 'package:cardflow/domain/generation/generation_run.dart';
-import 'package:cardflow/domain/generation/token_accounting.dart';
+import 'package:tezo/api/http/log_redaction.dart';
+import 'package:tezo/domain/generation/generation_run.dart';
+import 'package:tezo/domain/generation/token_accounting.dart';
 
 import 'live_budget.dart';
 import 'live_pricing.dart';
@@ -401,7 +401,7 @@ class LiveRunRecorder {
   /// Создаёт рекордер.
   LiveRunRecorder({this.reportPath = 'build/live/live-runs.jsonl'});
 
-  /// Путь по умолчанию (переопределяется `CARDFLOW_LIVE_REPORT`).
+  /// Путь по умолчанию (переопределяется `TEZO_LIVE_REPORT`).
   final String reportPath;
 
   /// Записи в порядке добавления.

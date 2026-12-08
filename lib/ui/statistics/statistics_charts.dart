@@ -17,10 +17,10 @@ import 'dart:math' as math;
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/domain/statistics/statistics.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
-import 'package:cardflow/ui/theme/app_typography.dart';
+import 'package:tezo/domain/statistics/statistics.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
+import 'package:tezo/ui/theme/app_typography.dart';
 
 /// Ширина столбца столбчатого графика при любой ширине колонки.
 ///
@@ -460,17 +460,55 @@ class StatisticsHeatmap extends StatefulWidget {
     String Function(DateTime day) format,
   ) => _StatisticsHeatmapState.heatmapMonthLabels(days, format);
 
+  /// Положение подписи месяца с учётом видимой зоны прокрутки (CF-12).
+  ///
+  /// Возвращает `null`, если подпись целиком вне видимой зоны; иначе — `x`,
+  /// сдвинутый внутрь зоны, чтобы край карточки не обрезал буквы («нг» вместо
+  /// «янв»). Внутри видимой зоны подпись остаётся на своей колонке.
+  @visibleForTesting
+  static double? clampMonthLabelX({
+    required double x,
+    required double labelWidth,
+    required double visibleLeft,
+    required double visibleRight,
+  }) {
+    if (visibleRight <= visibleLeft) return null;
+    final double maxX = visibleRight - labelWidth;
+    if (x + labelWidth <= visibleLeft || x >= visibleRight) return null;
+    if (maxX <= visibleLeft) return visibleLeft;
+    return x.clamp(visibleLeft, maxX).toDouble();
+  }
+
   @override
   State<StatisticsHeatmap> createState() => _StatisticsHeatmapState();
 }
 
 class _StatisticsHeatmapState extends State<StatisticsHeatmap> {
   final ScrollController _scroll = ScrollController();
+
+  /// Пиксели горизонтальной прокрутки: нужны художнику, чтобы не рисовать
+  /// подпись месяца, обрезанную краем видимой зоны.
+  final ValueNotifier<double> _scrollPixels = ValueNotifier<double>(0);
   bool _canScroll = false;
 
   @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_handleScroll);
+  }
+
+  void _handleScroll() {
+    if (_scroll.hasClients) {
+      _scrollPixels.value = _scroll.position.pixels;
+    }
+  }
+
+  @override
   void dispose() {
-    _scroll.dispose();
+    _scroll
+      ..removeListener(_handleScroll)
+      ..dispose();
+    _scrollPixels.dispose();
     super.dispose();
   }
 
@@ -510,20 +548,46 @@ class _StatisticsHeatmapState extends State<StatisticsHeatmap> {
         final Widget sized = SizedBox(
           width: chartWidth,
           height: chartHeight,
-          child: CustomPaint(
-            key: const ValueKey<String>('statistics-heatmap'),
-            size: Size(chartWidth, chartHeight),
-            painter: _HeatmapPainter(
-              days: days,
-              monthLabels: labels,
-              cell: cell,
-              step: step,
-              top: labelHeight + AppSpacing.xxs,
-              emptyColor: scheme.outlineVariant,
-              color: scheme.primary,
-              labelStyle: labelStyle,
-              textScaler: textScaler,
-            ),
+          child: ValueListenableBuilder<double>(
+            valueListenable: _scrollPixels,
+            builder: (BuildContext context, double pixels, Widget? child) {
+              // На первом кадре размеры содержимого ещё не известны —
+              // `maxScrollExtent` в этот момент бросает null-check.
+              final ScrollPosition? position = _scroll.hasClients
+                  ? _scroll.position
+                  : null;
+              final bool scrollable =
+                  position != null &&
+                  position.hasContentDimensions &&
+                  position.hasViewportDimension;
+              // `reverse: true`: при нуле прокрутки видна правая часть карты.
+              final double visibleLeft = scrollable
+                  ? (position.maxScrollExtent - pixels).clamp(0.0, chartWidth)
+                  : 0;
+              final double visibleRight = scrollable
+                  ? (visibleLeft + position.viewportDimension).clamp(
+                      0.0,
+                      chartWidth,
+                    )
+                  : chartWidth;
+              return CustomPaint(
+                key: const ValueKey<String>('statistics-heatmap'),
+                size: Size(chartWidth, chartHeight),
+                painter: _HeatmapPainter(
+                  days: days,
+                  monthLabels: labels,
+                  cell: cell,
+                  step: step,
+                  top: labelHeight + AppSpacing.xxs,
+                  emptyColor: scheme.outlineVariant,
+                  color: scheme.primary,
+                  labelStyle: labelStyle,
+                  textScaler: textScaler,
+                  visibleLeft: visibleLeft,
+                  visibleRight: visibleRight,
+                ),
+              );
+            },
           ),
         );
         if (!available.isFinite || available >= chartWidth) {
@@ -607,6 +671,8 @@ class _HeatmapPainter extends CustomPainter {
     required this.color,
     required this.labelStyle,
     required this.textScaler,
+    required this.visibleLeft,
+    required this.visibleRight,
   });
 
   final List<DayCount> days;
@@ -618,6 +684,10 @@ class _HeatmapPainter extends CustomPainter {
   final Color color;
   final TextStyle labelStyle;
   final TextScaler textScaler;
+
+  /// Видимая зона прокрутки по X в координатах карты (CF-12).
+  final double visibleLeft;
+  final double visibleRight;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -648,7 +718,15 @@ class _HeatmapPainter extends CustomPainter {
         textDirection: TextDirection.ltr,
         textScaler: textScaler,
       )..layout();
-      painter.paint(canvas, Offset(column * step, 0));
+      final double? x = StatisticsHeatmap.clampMonthLabelX(
+        x: column * step,
+        labelWidth: painter.width,
+        visibleLeft: visibleLeft,
+        visibleRight: visibleRight,
+      );
+      if (x != null) {
+        painter.paint(canvas, Offset(x, 0));
+      }
       painter.dispose();
     }
   }
@@ -667,5 +745,7 @@ class _HeatmapPainter extends CustomPainter {
       oldDelegate.emptyColor != emptyColor ||
       oldDelegate.color != color ||
       oldDelegate.labelStyle != labelStyle ||
-      oldDelegate.textScaler != textScaler;
+      oldDelegate.textScaler != textScaler ||
+      oldDelegate.visibleLeft != visibleLeft ||
+      oldDelegate.visibleRight != visibleRight;
 }

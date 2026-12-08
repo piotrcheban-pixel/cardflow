@@ -1,11 +1,11 @@
 import 'dart:typed_data';
 
-import 'package:cardflow/api/parsers/document_parser.dart';
-import 'package:cardflow/api/parsers/parsed_document_builder.dart';
-import 'package:cardflow/api/parsers/zip_xml.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
-import 'package:cardflow/domain/text/parser_exception.dart';
+import 'package:tezo/api/parsers/document_parser.dart';
+import 'package:tezo/api/parsers/parsed_document_builder.dart';
+import 'package:tezo/api/parsers/zip_xml.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
+import 'package:tezo/domain/text/parser_exception.dart';
 import 'package:excel_plus/excel_plus.dart';
 
 /// Парсер XLSX через `excel_plus` (SPEC A8.3).

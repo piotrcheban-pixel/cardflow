@@ -1,6 +1,6 @@
-import 'package:cardflow/domain/generation/completion_verdict.dart';
-import 'package:cardflow/domain/generation/generation_job.dart';
-import 'package:cardflow/domain/generation/generation_ledger.dart';
+import 'package:tezo/domain/generation/completion_verdict.dart';
+import 'package:tezo/domain/generation/generation_job.dart';
+import 'package:tezo/domain/generation/generation_ledger.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Партия журнала: [accepted] + [duplicates] + [invalid] = произведено.

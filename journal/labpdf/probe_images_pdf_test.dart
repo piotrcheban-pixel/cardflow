@@ -9,8 +9,8 @@ library;
 
 import 'dart:io';
 
-import 'package:cardflow/api/parsers/pdf_parser.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
+import 'package:tezo/api/parsers/pdf_parser.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

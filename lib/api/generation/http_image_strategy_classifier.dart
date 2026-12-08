@@ -10,26 +10,26 @@ library;
 
 import 'package:json_schema/json_schema.dart';
 
-import 'package:cardflow/api/generation/cards_batch_engine.dart';
-import 'package:cardflow/api/generation/cards_json_extractor.dart';
-import 'package:cardflow/api/generation/image_query_normalizer.dart';
-import 'package:cardflow/api/generation/provider_result.dart';
-import 'package:cardflow/api/generation/provider_schema.dart';
-import 'package:cardflow/api/http/generation_http_client.dart';
-import 'package:cardflow/api/http/retry_policy.dart';
-import 'package:cardflow/api/prompts/image_stage_prompt.dart';
-import 'package:cardflow/api/providers/generation_adapters.dart';
-import 'package:cardflow/api/providers/generation_provider_adapter.dart';
-import 'package:cardflow/domain/generation/api_key_store.dart';
-import 'package:cardflow/domain/generation/card_image_kind.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_provider.dart';
-import 'package:cardflow/domain/generation/images/image_stage_models.dart';
-import 'package:cardflow/domain/generation/images/image_stage_ports.dart';
-import 'package:cardflow/domain/generation/images/image_strategy.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/provider_protocol.dart';
-import 'package:cardflow/domain/generation/schema_compat_profile.dart';
+import 'package:tezo/api/generation/cards_batch_engine.dart';
+import 'package:tezo/api/generation/cards_json_extractor.dart';
+import 'package:tezo/api/generation/image_query_normalizer.dart';
+import 'package:tezo/api/generation/provider_result.dart';
+import 'package:tezo/api/generation/provider_schema.dart';
+import 'package:tezo/api/http/generation_http_client.dart';
+import 'package:tezo/api/http/retry_policy.dart';
+import 'package:tezo/api/prompts/image_stage_prompt.dart';
+import 'package:tezo/api/providers/generation_adapters.dart';
+import 'package:tezo/api/providers/generation_provider_adapter.dart';
+import 'package:tezo/domain/generation/api_key_store.dart';
+import 'package:tezo/domain/generation/card_image_kind.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_provider.dart';
+import 'package:tezo/domain/generation/images/image_stage_models.dart';
+import 'package:tezo/domain/generation/images/image_stage_ports.dart';
+import 'package:tezo/domain/generation/images/image_strategy.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/provider_protocol.dart';
+import 'package:tezo/domain/generation/schema_compat_profile.dart';
 
 /// Схема ответа классификатора под протокол аккаунта.
 Map<String, Object?> imageStageSchemaFor(ProviderSchemaFlavor flavor) =>

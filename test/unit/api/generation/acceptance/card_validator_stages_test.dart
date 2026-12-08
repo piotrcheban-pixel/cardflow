@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/acceptance/card_validator_stages.dart';
-import 'package:cardflow/api/generation/validation/card_validator.dart'
+import 'package:tezo/api/generation/acceptance/card_validator_stages.dart';
+import 'package:tezo/api/generation/validation/card_validator.dart'
     hide CardVerdict;
-import 'package:cardflow/domain/generation/acceptance/answer_in_front_stage.dart';
-import 'package:cardflow/domain/generation/acceptance/pipeline.dart';
+import 'package:tezo/domain/generation/acceptance/answer_in_front_stage.dart';
+import 'package:tezo/domain/generation/acceptance/pipeline.dart';
 
 AcceptanceCard _card({
   Object? front = 'Что такое импульс?',

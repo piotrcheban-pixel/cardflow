@@ -1,0 +1,41 @@
+# CF-19 / CF-20 — RED (до production-изменений)
+
+Команда:
+  fvm flutter test test/widget/navigation/rail_labels_test.dart \
+                    test/widget/generation/generation_preview_zero_blocks_test.dart --no-pub
+
+Результат: 6 passed / 20 failed, exit 1. Все падения — assertion-level
+(TestFailure), ошибок компиляции нет.
+Лог: vidence/cf19-cf20/red-cf19-cf20.log.
+
+## CF-19 — 13 падений (ожидаемых)
+
+- нет кнопки shell-rail-toggle (Found 0 widgets with key) — 6 тестов;
+- в свёрнутой рейке подпись «Статистика» уже видна только как Tooltip? нет:
+  «Found 1 widget with text "Статистика" descending from rail» после наведения —
+  проверка «подписи не зависят от hover» падала на отсутствии раскрытия;
+- пустая семантика пункта (Expected: contains 'Статистика' / Actual: '');
+- раскрытия нет → нет подписей, нет ширины 200–264, нет переключения
+  Expand/Collapse tooltip, нет клавиатурного фокуса у пунктов
+  (ocusNode == null у InkWell);
+- нет проверки перекрытия контента при раскрытии (раскрытия нет).
+
+## CF-20 — 7 падений (ожидаемых)
+
+- generation-mark-no-source показан у prompt-only карточки;
+- секции generation-preview-question-images-0 / -answer-images-0
+  рисуются с «(0)» и «Нет изображений…»;
+- компактных кнопок generation-preview-question-add-0 / -answer-add-0 нет;
+- «добавление изображения из пустого блока» недоступно;
+- prompt-only карточка выше лимита компактности.
+
+## 6 прошедших тестов — защита существующего поведения
+
+- иконки и порядок семи пунктов;
+- границы адаптивности 640/800/1024/1280;
+- телефон (< 640) — Drawer, рейки нет;
+- реальные изображения: заголовок с числом, картинка, действия;
+- источник + изображения: показаны оба, «Без источника» нет;
+- реальная пометка imageNotFound не скрыта.
+
+Эти тесты зелёные и до изменений — значит новая фича не должна их сломать.

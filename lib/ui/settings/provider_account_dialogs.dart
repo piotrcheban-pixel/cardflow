@@ -9,13 +9,13 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/api/providers/provider_endpoint.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/provider_preset.dart';
-import 'package:cardflow/domain/generation/provider_protocol.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/components/app_dialogs.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
+import 'package:tezo/api/providers/provider_endpoint.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/provider_preset.dart';
+import 'package:tezo/domain/generation/provider_protocol.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/components/app_dialogs.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
 
 import 'provider_labels.dart';
 

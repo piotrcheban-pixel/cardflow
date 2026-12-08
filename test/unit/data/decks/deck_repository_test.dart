@@ -7,12 +7,12 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/decks/drift_deck_repository.dart';
-import 'package:cardflow/data/transfer/media_store.dart';
-import 'package:cardflow/domain/decks/deck.dart';
-import 'package:cardflow/domain/decks/deck_query.dart';
-import 'package:cardflow/domain/decks/deck_summary.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/decks/drift_deck_repository.dart';
+import 'package:tezo/data/transfer/media_store.dart';
+import 'package:tezo/domain/decks/deck.dart';
+import 'package:tezo/domain/decks/deck_query.dart';
+import 'package:tezo/domain/decks/deck_summary.dart';
 
 import '../db/test_support.dart';
 

@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parser_exception.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parser_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../api/parsers/fixtures/document_fixtures.dart';

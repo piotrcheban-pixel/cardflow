@@ -2,9 +2,9 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/generation_request_estimator.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/generation/token_accounting.dart';
+import 'package:tezo/api/generation/generation_request_estimator.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/token_accounting.dart';
 
 /// TASK 03, раздел 2: единая оценка собранного запроса.
 void main() {

@@ -2,10 +2,10 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/cards/card_draft.dart';
-import 'package:cardflow/domain/cards/card_media.dart';
-import 'package:cardflow/domain/cards/occlusion.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/cards/card_draft.dart';
+import 'package:tezo/domain/cards/card_media.dart';
+import 'package:tezo/domain/cards/occlusion.dart';
 
 void main() {
   const validOcclusion = OcclusionDocument(

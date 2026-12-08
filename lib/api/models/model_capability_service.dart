@@ -9,13 +9,13 @@ library;
 
 import 'package:dio/dio.dart';
 
-import 'package:cardflow/api/models/model_discovery.dart';
-import 'package:cardflow/domain/generation/model_capability_cache.dart';
-import 'package:cardflow/domain/generation/model_capability_discovery.dart';
-import 'package:cardflow/domain/generation/model_limits.dart';
-import 'package:cardflow/domain/generation/model_limits_resolver.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/provider_preset.dart';
+import 'package:tezo/api/models/model_discovery.dart';
+import 'package:tezo/domain/generation/model_capability_cache.dart';
+import 'package:tezo/domain/generation/model_capability_discovery.dart';
+import 'package:tezo/domain/generation/model_limits.dart';
+import 'package:tezo/domain/generation/model_limits_resolver.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/provider_preset.dart';
 
 /// Результат обновления кэша (для UI: статус, дата, источник).
 final class CapabilityRefresh {

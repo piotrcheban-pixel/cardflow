@@ -13,11 +13,11 @@ library;
 
 import 'dart:typed_data';
 
-import 'package:cardflow/api/parsers/document_images.dart';
-import 'package:cardflow/api/parsers/pdf_page_regions.dart';
-import 'package:cardflow/api/parsers/pdf_scan_renderer.dart';
-import 'package:cardflow/domain/generation/document_image.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
+import 'package:tezo/api/parsers/document_images.dart';
+import 'package:tezo/api/parsers/pdf_page_regions.dart';
+import 'package:tezo/api/parsers/pdf_scan_renderer.dart';
+import 'package:tezo/domain/generation/document_image.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
 
 /// Одна страница скана: рендер и найденные области.
 class PdfScanPage {

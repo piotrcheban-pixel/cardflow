@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/text/normalize.dart';
+import 'package:tezo/domain/generation/text/normalize.dart';
 
 /// P3: единая нормализация домена для покрытия, near-dup и answerInFront.
 void main() {

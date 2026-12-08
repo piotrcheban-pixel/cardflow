@@ -1,0 +1,68 @@
+[
+ {
+  "file": "live_37_decks_2560x1410.png",
+  "viewport": "2560x1410",
+  "pane": "2200x1326",
+  "content_bbox": "1860x1269",
+  "used_pane_width_pct": 84.5,
+  "used_pane_height_pct": 95.7,
+  "left_margin_px": 176,
+  "right_margin_px": 165,
+  "bottom_margin_px": 11
+ },
+ {
+  "file": "live_50_deck_2560x1410.png",
+  "viewport": "2560x1410",
+  "pane": "2200x1326",
+  "content_bbox": "1929x1316",
+  "used_pane_width_pct": 87.7,
+  "used_pane_height_pct": 99.2,
+  "left_margin_px": 0,
+  "right_margin_px": 272,
+  "bottom_margin_px": 1
+ },
+ {
+  "file": "live_33_generation_2560x1410.png",
+  "viewport": "2560x1410",
+  "pane": "2200x1326",
+  "content_bbox": "1953x1292",
+  "used_pane_width_pct": 88.8,
+  "used_pane_height_pct": 97.4,
+  "left_margin_px": 0,
+  "right_margin_px": 248,
+  "bottom_margin_px": 25
+ },
+ {
+  "file": "live_34_constructor_2560x1410.png",
+  "viewport": "2560x1410",
+  "pane": "2200x1326",
+  "content_bbox": "1952x1298",
+  "used_pane_width_pct": 88.7,
+  "used_pane_height_pct": 97.9,
+  "left_margin_px": 0,
+  "right_margin_px": 249,
+  "bottom_margin_px": 19
+ },
+ {
+  "file": "live_35_statistics_2560x1410.png",
+  "viewport": "2560x1410",
+  "pane": "2200x1326",
+  "content_bbox": "1848x1266",
+  "used_pane_width_pct": 84.0,
+  "used_pane_height_pct": 95.5,
+  "left_margin_px": 176,
+  "right_margin_px": 177,
+  "bottom_margin_px": 18
+ },
+ {
+  "file": "live_36_settings_2560x1410.png",
+  "viewport": "2560x1410",
+  "pane": "2200x1326",
+  "content_bbox": "1848x1261",
+  "used_pane_width_pct": 84.0,
+  "used_pane_height_pct": 95.1,
+  "left_margin_px": 176,
+  "right_margin_px": 177,
+  "bottom_margin_px": 23
+ }
+]

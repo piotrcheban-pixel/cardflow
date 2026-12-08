@@ -4,15 +4,14 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/decks/deck_summary.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/review/review_card_view.dart';
-import 'package:cardflow/ui/review/review_session_screen.dart';
-import 'package:cardflow/ui/review/review_toolbar.dart';
-import 'package:cardflow/ui/study/study_session_chrome.dart';
-import 'package:cardflow/ui/theme/app_theme.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/decks/deck_summary.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/review/classic/classic_study_card.dart';
+import 'package:tezo/ui/review/review_session_screen.dart';
+import 'package:tezo/ui/study/study_session_chrome.dart';
+import 'package:tezo/ui/theme/app_theme.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
 
 import '../../helpers/decks_fakes.dart';
 import '../../helpers/pump_app.dart';
@@ -126,14 +125,20 @@ void main() {
           find.byKey(const ValueKey<String>('review-keyboard-hints-front')),
           findsNothing,
         );
-        expect(find.byType(ReviewToolbar), findsNothing);
+        expect(
+          find.byKey(const ValueKey<String>('review-rating-panel')),
+          findsNothing,
+        );
         expect(
           find.byKey(const ValueKey<String>('review-reveal')),
           findsOneWidget,
           reason: 'единственное действие лицевой стороны',
         );
         await reveal(tester);
-        expect(find.byType(ReviewToolbar), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey<String>('review-rating-panel')),
+          findsOneWidget,
+        );
         for (final String name in <String>['again', 'hard', 'good', 'easy']) {
           final FilledButton button = tester.widget<FilledButton>(
             find.byKey(ValueKey<String>('review-rating-$name')),
@@ -334,28 +339,34 @@ void main() {
   });
 
   group('G9: движение', () {
-    testWidgets('переворот 280–350 мс, панель оценок появляется fade', (
+    testWidgets('переворот 320 мс, оценки появляются после него', (
       WidgetTester tester,
     ) async {
       expect(
-        kReviewCardFlipDuration.inMilliseconds,
+        kClassicStudyFlipDuration.inMilliseconds,
         inInclusiveRange(280, 350),
       );
       await pumpSession(tester, const Size(1920, 1080));
       await tester.tap(find.byKey(const ValueKey<String>('review-card')));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 320));
-      // Панель создана в момент смены лица — она ещё не полностью проявилась.
-      final Finder opacity = find.descendant(
-        of: find.byKey(const ValueKey<String>('review-rating-panel')),
-        matching: find.byType(Opacity),
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(
+        find.byKey(const ValueKey<String>('review-rating-panel')),
+        findsNothing,
+        reason: 'пока карточка переворачивается, оценок ещё нет',
       );
-      expect(opacity, findsWidgets, reason: 'G9: появление — через Opacity');
-      final double start = tester.widget<Opacity>(opacity.first).opacity;
-      expect(start, lessThan(1.0), reason: 'панель проявляется, а не мигает');
-      await tester.pump(const Duration(milliseconds: 260));
-      final double finish = tester.widget<Opacity>(opacity.first).opacity;
-      expect(finish, 1.0);
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(
+        find.byKey(const ValueKey<String>('review-rating-panel')),
+        findsOneWidget,
+        reason: 'после переворота док показывает оценки',
+      );
+      for (final String name in <String>['again', 'hard', 'good', 'easy']) {
+        expect(
+          find.byKey(ValueKey<String>('review-rating-$name')),
+          findsOneWidget,
+        );
+      }
     });
   });
 
@@ -381,9 +392,23 @@ void main() {
         expect(card.height, greaterThanOrEqualTo(120));
         await reveal(tester);
         expect(tester.takeException(), isNull);
-        // G10: все четыре оценки доступны и лежат внутри карточки.
+        // G10 (B+): оценки — в нижнем доке, а не внутри карточки; док не
+        // выходит за экран, все четыре действия доступны.
         final Rect cardAnswered = tester.getRect(
           find.byKey(const ValueKey<String>('review-card')),
+        );
+        final Rect dock = tester.getRect(
+          find.byKey(const ValueKey<String>('review-dock')),
+        );
+        expect(
+          dock.top,
+          greaterThanOrEqualTo(cardAnswered.bottom - 0.5),
+          reason: 'G10: док должен быть под карточкой',
+        );
+        expect(
+          dock.bottom,
+          lessThanOrEqualTo(tester.view.physicalSize.height + 0.5),
+          reason: 'G10: док выходит за экран',
         );
         for (final String name in <String>['again', 'hard', 'good', 'easy']) {
           final Rect button = tester.getRect(
@@ -391,12 +416,11 @@ void main() {
           );
           expect(
             button.bottom,
-            lessThanOrEqualTo(cardAnswered.bottom + 0.5),
-            reason: 'G10: «$name» выходит за нижнюю кромку карточки',
+            lessThanOrEqualTo(tester.view.physicalSize.height + 0.5),
+            reason: 'G10: «$name» выходит за нижнюю кромку экрана',
           );
-          expect(button.top, greaterThanOrEqualTo(cardAnswered.top - 0.5));
-          // TASK 04 / ADR-046: на телефоне компактная кнопка 48 px; цель
-          // касания остаётся ≥44, поэтому «доступность» гейта не ослаблена.
+          expect(button.top, greaterThanOrEqualTo(dock.top - 0.5));
+          // TASK 04 / ADR-046: цель касания не меньше 44.
           expect(
             button.height,
             greaterThanOrEqualTo(AppSizes.minTouchTarget),

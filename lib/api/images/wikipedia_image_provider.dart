@@ -8,8 +8,8 @@ library;
 
 import 'package:dio/dio.dart';
 
-import 'package:cardflow/api/images/image_json.dart';
-import 'package:cardflow/api/images/image_provider.dart';
+import 'package:tezo/api/images/image_json.dart';
+import 'package:tezo/api/images/image_provider.dart';
 
 /// Провайдер превью статей Wikipedia.
 class WikipediaImageProvider implements ImageProvider {
@@ -19,8 +19,7 @@ class WikipediaImageProvider implements ImageProvider {
     this.languages = const <String>['ru', 'en'],
     this.maxResults = 3,
     this.thumbWidth = 800,
-    this.userAgent =
-        'CardFlow/1.0 (https://github.com/piotrcheban-pixel/cardflow)',
+    this.userAgent = 'TEZO/1.0 (https://github.com/piotrcheban-pixel/cardflow)',
     this.timeout = const Duration(seconds: 10),
   });
 

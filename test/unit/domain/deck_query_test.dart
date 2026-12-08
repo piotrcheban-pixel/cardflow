@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/decks/deck_query.dart';
-import 'package:cardflow/domain/text/normalization.dart';
+import 'package:tezo/domain/decks/deck_query.dart';
+import 'package:tezo/domain/text/normalization.dart';
 
 void main() {
   group('normalizeForComparison', () {

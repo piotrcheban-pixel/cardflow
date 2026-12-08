@@ -1,0 +1,26 @@
+# CF-19/CF-20 — контрольная точка (baseline)
+
+Дата: 2026-12-04 (MSK)
+HEAD: c00a46bfd1d04c0acf02c38fde4c18b153545098
+Ветка: main
+
+## Коммиты
+Коммиты не создавались (запрет задания). Все изменения предыдущих этапов
+сохранены в рабочем дереве; reset/clean/checkout/stash не использовались.
+
+## Полный прогон (baseline)
+Команда: fvm flutter test --no-pub --exclude-tags golden,live
+Результат: 06:48 +4048 ~1: All tests passed!
+Лог: evidence/cf19-cf20/baseline-full-test.log
+
+## git diff --stat (итог)
+ 63 files changed, 7103 insertions(+), 4748 deletions(-)
+
+## git status: всего строк
+372
+
+## diff без изменений со стороны CF-19/CF-20
+На момент baseline production-код CF-19/CF-20 ещё не менялся: добавлены только
+RED-тесты (test/widget/navigation/rail_labels_test.dart,
+test/widget/generation/generation_preview_zero_blocks_test.dart) и
+audit-harness tool/audit17/shots_cf19_cf20_test.dart.

@@ -6,7 +6,7 @@
 /// в отладочный лог (ADR-024), а пользователю показывается строка ARB.
 library;
 
-import 'package:cardflow/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
 
 /// Внутренняя причина сбоя фрагмента.
 enum GenerationFailureReason {
@@ -69,7 +69,10 @@ enum GenerationFailureReason {
   scanScopeUnsupported('scan_scope_unsupported'),
 
   /// LLM-роутер не понял пожелание однозначно (ADR-072).
-  wishesAmbiguous('wishes_ambiguous');
+  wishesAmbiguous('wishes_ambiguous'),
+
+  /// Просили дословное извлечение Q&A, но пары не найдены (GH-03).
+  extractionNotFound('extraction_not_found');
 
   const GenerationFailureReason(this.code);
 
@@ -104,6 +107,7 @@ enum GenerationFailureReason {
       GenerationErrorCode.wishesScopeNotFound => scopeNotFound,
       GenerationErrorCode.scanScopeUnsupported => scanScopeUnsupported,
       GenerationErrorCode.wishesAmbiguous => wishesAmbiguous,
+      GenerationErrorCode.extractionNotFound => extractionNotFound,
     };
   }
 

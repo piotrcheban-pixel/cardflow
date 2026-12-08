@@ -7,7 +7,7 @@
 /// - Anthropic — union → `anyOf: [{type: T}, {type: "null"}]`.
 library;
 
-import 'package:cardflow/api/generation/card_json_schema.dart';
+import 'package:tezo/api/generation/card_json_schema.dart';
 
 /// Возможности провайдера, влияющие на проекцию схемы.
 enum ProviderSchemaFlavor {

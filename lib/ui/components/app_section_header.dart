@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/ui/components/app_info_hint.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
+import 'package:tezo/ui/components/app_info_hint.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
 
 /// Заголовок секции формы: название, необязательная подсказка и действие.
 ///

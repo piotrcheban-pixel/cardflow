@@ -1,0 +1,2 @@
+Building Windows application...                                    54,5s
+√ Built build\windows\x64\runner\Release\cardflow.exe

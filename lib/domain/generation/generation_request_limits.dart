@@ -16,7 +16,7 @@
 /// Домен не зависит от Flutter.
 library;
 
-import 'package:cardflow/domain/generation/model_capabilities.dart';
+import 'package:tezo/domain/generation/model_capabilities.dart';
 
 /// Лимиты одного запроса с указанием источника каждого значения.
 class GenerationRequestLimits {

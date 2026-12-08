@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/token_accounting.dart';
+import 'package:tezo/domain/generation/token_accounting.dart';
 
 /// TASK 03: оценка ≠ факт, неизвестное ≠ 0, калибровка по `usage`.
 void main() {

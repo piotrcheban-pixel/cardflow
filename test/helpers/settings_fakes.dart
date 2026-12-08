@@ -1,8 +1,8 @@
-import 'package:cardflow/domain/settings/app_settings.dart';
-import 'package:cardflow/domain/settings/app_settings_store.dart';
-import 'package:cardflow/domain/statistics/statistics.dart';
-import 'package:cardflow/domain/statistics/statistics_repository.dart';
-import 'package:cardflow/ui/settings/external_link_launcher.dart';
+import 'package:tezo/domain/settings/app_settings.dart';
+import 'package:tezo/domain/settings/app_settings_store.dart';
+import 'package:tezo/domain/statistics/statistics.dart';
+import 'package:tezo/domain/statistics/statistics_repository.dart';
+import 'package:tezo/ui/settings/external_link_launcher.dart';
 
 /// Настройки генерации для тестов: P-путь единственный, переключателя нет.
 AppSettings generationSettings() => AppSettings.defaults;

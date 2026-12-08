@@ -1,0 +1,12 @@
+CF-19 / CF-20 — Classic pixel-parity (Q2)
+
+Команда: fvm flutter test tool/audit17/classic_parity_test.dart --no-pub --update-goldens --tags golden
+Лог: evidence/cf19-cf20/classic-parity.log
+
+SHA-256 до (после True/False):      evidence/cf19-cf20/classic-before-hashes.txt
+SHA-256 после (после CF-19/CF-20):  evidence/cf19-cf20/classic-after-hashes.txt
+
+Сравнение Compare-Object: различий нет (0 строк) → классика отрисована
+байт-в-байт идентично; 0 изменённых пикселей.
+Изменения CF-19/CF-20 лежат в оболочке 640–1024 и экране предпросмотра
+генерации, Classic не затрагивают.

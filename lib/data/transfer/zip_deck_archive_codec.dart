@@ -3,9 +3,9 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart' hide ArchiveException;
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/transfer/archive_codec.dart';
-import 'package:cardflow/domain/transfer/deck_archive.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/transfer/archive_codec.dart';
+import 'package:tezo/domain/transfer/deck_archive.dart';
 
 /// Реализация кодека публичного `.zip`-формата колоды v1 (SPEC 0.4.4, A6.9).
 ///
@@ -595,8 +595,8 @@ class ZipDeckArchiveCodec implements DeckArchiveCodec {
     return value;
   }
 
-  /// Проверяет обязательное поле `app` (docs/archive-format.md: всегда
-  /// `"CardFlow"`).
+  /// Проверяет обязательное поле `app` (docs/archive-format.md: актуальное
+  /// имя — `"TEZO"`, архивы до ребрендинга — `"CardFlow"`).
   void _decodeApp(Map<String, Object?> meta) {
     final value = meta['app'];
     if (value is! String) {
@@ -605,7 +605,7 @@ class ZipDeckArchiveCodec implements DeckArchiveCodec {
         details: 'meta.app: ожидалась строка',
       );
     }
-    if (value != deckArchiveAppName) {
+    if (!isKnownDeckArchiveAppName(value)) {
       throw ArchiveException(
         ArchiveErrorCode.invalidMeta,
         details: 'meta.app="$value", ожидалось "$deckArchiveAppName"',

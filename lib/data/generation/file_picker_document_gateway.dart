@@ -23,10 +23,10 @@ import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-import 'package:cardflow/api/parsers/parser_diagnostics.dart';
-import 'package:cardflow/domain/generation/document_gateway.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parser_exception.dart';
+import 'package:tezo/api/parsers/parser_diagnostics.dart';
+import 'package:tezo/domain/generation/document_gateway.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parser_exception.dart';
 
 /// Фильтр форматов A8.3 в пикере (включая `.doc`/`.ppt`/`.xls` — для понятной
 /// ошибки «формат не поддерживается», ADR-003/ADR-049) и изображения JPG/PNG.
@@ -96,7 +96,7 @@ class FilePickerDocumentGateway implements DocumentGateway {
   final ParserDiagnostics diagnostics;
 
   /// Сколько раз подряд могли не прочитать URI (для сообщения об ошибке).
-  static const String _temporarySubdirectory = 'cardflow-import';
+  static const String _temporarySubdirectory = 'tezo-import';
 
   @override
   Future<List<PickedDocument>> pickDocuments() async {

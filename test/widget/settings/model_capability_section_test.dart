@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/model_limits.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/settings/model_capability_section.dart';
+import 'package:tezo/domain/generation/model_limits.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/settings/model_capability_section.dart';
 
 import '../../helpers/generation_fakes.dart';
 import '../../helpers/pump_app.dart' show ruLocalizationDelegates;

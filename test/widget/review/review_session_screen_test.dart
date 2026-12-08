@@ -1,19 +1,24 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/decks/deck_summary.dart';
-import 'package:cardflow/domain/review/daily_limits.dart';
-import 'package:cardflow/domain/scheduling/rating.dart';
-import 'package:cardflow/domain/session/session_plan.dart';
-import 'package:cardflow/domain/settings/app_settings.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/decks/deck_screen.dart';
-import 'package:cardflow/ui/review/practice_session_screen.dart';
-import 'package:cardflow/ui/review/review_session_screen.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/decks/deck_summary.dart';
+import 'package:tezo/domain/review/daily_limits.dart';
+import 'package:tezo/domain/scheduling/rating.dart';
+import 'package:tezo/domain/session/session_origin.dart';
+import 'package:tezo/domain/session/session_plan.dart';
+import 'package:tezo/domain/settings/app_settings.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/decks/deck_screen.dart';
+import 'package:tezo/ui/review/completion/session_completion_data.dart';
+import 'package:tezo/ui/review/completion/session_completion_view.dart';
+import 'package:tezo/ui/review/practice_session_screen.dart';
+import 'package:tezo/ui/review/review_session_screen.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
 
 import '../../helpers/decks_fakes.dart';
 import '../../helpers/pump_app.dart';
@@ -101,7 +106,10 @@ void main() {
     expect(find.byType(ReviewSessionScreen), findsOneWidget);
     expect(find.text('Первый вопрос'), findsOneWidget);
     expect(find.text('Первый ответ'), findsNothing, reason: 'ответ скрыт');
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('review-progress')),
+      findsOneWidget,
+    );
     // Аудит v7 (G1): состояние «вопрос» не содержит панели оценок вообще.
     for (final String label in <String>[
       l10n.ratingAgain,
@@ -161,7 +169,13 @@ void main() {
     await tester.tap(find.byKey(const ValueKey<String>('review-rating-good')));
     await tester.pumpAndSettle();
 
-    expect(find.text(l10n.reviewCompletedTitle), findsOneWidget);
+    // SM-007: карточка, оставленная Scheduler в Learning, ждёт повтор,
+    // поэтому сессия не завершается — показывается ожидание.
+    expect(
+      find.byKey(const ValueKey<String>('review-waiting')),
+      findsOneWidget,
+    );
+    expect(find.text(l10n.reviewWaitingPending(1)), findsOneWidget);
     expect(find.text('Второй вопрос'), findsNothing);
     expect(reviews.cardIds, <String>['card-1']);
   });
@@ -313,7 +327,10 @@ void main() {
     expect(reviews.cardIds, <String>['card-1']);
     expect(reviews.modes.single, 'classic');
     expect(find.text('Второй вопрос'), findsOneWidget);
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('review-progress')),
+      findsOneWidget,
+    );
     expect(l10n.reviewTitle, isNotEmpty);
   });
 
@@ -364,17 +381,55 @@ void main() {
 
     reviews.previousCard = deckCards.first;
     await reveal(tester);
-    await tester.tap(find.byKey(const ValueKey<String>('review-rating-good')));
+    await tester.tap(find.byKey(const ValueKey<String>('review-rating-easy')));
     await tester.pumpAndSettle();
     reviews.previousCard = deckCards.last;
     await reveal(tester);
-    await tester.tap(find.byKey(const ValueKey<String>('review-rating-good')));
+    await tester.tap(find.byKey(const ValueKey<String>('review-rating-easy')));
     await tester.pumpAndSettle();
 
-    expect(find.text(l10n.reviewCompletedTitle), findsOneWidget);
-    expect(find.text(l10n.reviewCompletedMessage(2)), findsOneWidget);
-    // Аудит 2.0 (P2-25): из сводки — «К карточкам» (второе действие «Ещё раз»).
-    expect(find.text(l10n.reviewToDeckAction), findsOneWidget);
+    expect(find.text(l10n.sessionCompletionTitle), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('completion-result')),
+      findsOneWidget,
+    );
+    expect(find.text(l10n.sessionCompletionRatedUnit(2)), findsOneWidget);
+    expect(find.text(l10n.sessionCompletionToDeck), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('review-completed-again')),
+      findsNothing,
+    );
+  });
+
+  testWidgets('снимок длительности завершения не пересчитывается в build', (
+    WidgetTester tester,
+  ) async {
+    final List<Card> deckCards = twoCards();
+    await pumpSession(tester, overrides: overridesFor(deckCards));
+    reviews.previousCard = deckCards.first;
+    await reveal(tester);
+    await tester.tap(find.byKey(const ValueKey<String>('review-rating-easy')));
+    await tester.pumpAndSettle();
+    reviews.previousCard = deckCards.last;
+    await reveal(tester);
+    await tester.tap(find.byKey(const ValueKey<String>('review-rating-easy')));
+    await tester.pumpAndSettle();
+
+    final SessionCompletionView view = tester.widget<SessionCompletionView>(
+      find.byType(SessionCompletionView),
+    );
+    final Duration snapshot = (view.data as ClassicCompletion).elapsed;
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(seconds: 1)),
+    );
+    tester.platformDispatcher.textScaleFactorTestValue = 1.1;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pump();
+    final SessionCompletionView rebuilt = tester.widget<SessionCompletionView>(
+      find.byType(SessionCompletionView),
+    );
+
+    expect((rebuilt.data as ClassicCompletion).elapsed, snapshot);
   });
 
   testWidgets('пустая очередь — пустое состояние с кнопкой «Назад»', (
@@ -674,6 +729,13 @@ void main() {
           );
           await tester.pumpAndSettle();
         }
+        // SM-007: после основного прохода Learning-карточки ждут шага, поэтому
+        // сессия завершается действием «Завершить сессию» — оно и даёт haptic
+        // завершения (mediumImpact).
+        await tester.tap(
+          find.byKey(const ValueKey<String>('review-finish-early')),
+        );
+        await tester.pumpAndSettle();
 
         expect(haptics, <Object?>[
           'HapticFeedbackType.selectionClick', // раскрытие 1-й карточки
@@ -732,16 +794,17 @@ void main() {
     ) async {
       final deckCards = twoCards();
       await pumpSession(tester, overrides: overridesFor(deckCards));
+      final AppLocalizations l10n = l10nOf(tester);
       final BuildContext context = tester.element(
         find.byType(ReviewSessionScreen),
       );
       final ColorScheme scheme = Theme.of(context).colorScheme;
 
-      LinearProgressIndicator progress() =>
-          tester.widget<LinearProgressIndicator>(
-            find.byType(LinearProgressIndicator),
-          );
-      expect(progress().value, 0);
+      Semantics progress() => tester.widget<Semantics>(
+        find.byKey(const ValueKey<String>('review-progress')),
+      );
+      String progressLabel() => progress().properties.label ?? '';
+      expect(progressLabel(), l10n.reviewCardCounter(1, 2));
       reviews.previousCard = deckCards.first;
       await reveal(tester);
 
@@ -766,7 +829,7 @@ void main() {
         find.byKey(const ValueKey<String>('review-rating-good')),
       );
       await tester.pumpAndSettle();
-      expect(progress().value, 0.5);
+      expect(progressLabel(), l10n.reviewCardCounter(2, 2));
     });
 
     testWidgets('системный back открывает диалог выхода (M2)', (
@@ -811,13 +874,15 @@ void main() {
   });
 
   group('план конструктора (SPEC A6.7, ADR-018)', () {
+    // Экран использует реальный clock (DateTime.now), поэтому due задаётся
+    // относительно текущего момента: карточка плана действительно просрочена.
     List<Card> planCards() => <Card>[
       makeCard(
         id: 'p1',
         deckId: 'deck-1',
         front: 'Плановый вопрос',
         state: CardState.review,
-        due: DateTime.utc(2026, 12, 1),
+        due: DateTime.now().toUtc().subtract(const Duration(hours: 1)),
       ),
       makeCard(
         id: 'p2',
@@ -840,11 +905,12 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('порядок плана сохраняется, будущие due не отбрасываются', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('порядок плана сохраняется', (WidgetTester tester) async {
       final List<Card> planned = planCards();
-      await pumpPlan(tester, plan: SessionPlan(cards: planned));
+      await pumpPlan(
+        tester,
+        plan: SessionPlan(cards: planned, origin: SessionOrigin.constructor),
+      );
       // План не ходит в репозиторий карточек: экран работает только с планом.
       cards.cardsByDeckError = StateError('репозиторий не должен вызываться');
 
@@ -853,11 +919,137 @@ void main() {
       expect(find.text('Второй плановый'), findsNothing);
     });
 
+    testWidgets('future-due из плана не показывается и не оценивается', (
+      WidgetTester tester,
+    ) async {
+      final List<Card> planned = <Card>[
+        makeCard(
+          id: 'future',
+          deckId: 'deck-1',
+          front: 'Будущая плановая',
+          state: CardState.review,
+          due: DateTime.now().toUtc().add(const Duration(days: 2)),
+        ),
+        makeCard(
+          id: 'p2',
+          deckId: 'deck-1',
+          front: 'Второй плановый',
+          createdAt: DateTime.utc(2026, 11, 14, 10, 1),
+        ),
+      ];
+      await pumpPlan(
+        tester,
+        plan: SessionPlan(cards: planned, origin: SessionOrigin.constructor),
+      );
+
+      expect(find.text('Будущая плановая'), findsNothing);
+      expect(find.text('Второй плановый'), findsOneWidget);
+
+      reviews.previousCard = planned.last;
+      await reveal(tester);
+      await tester.tap(
+        find.byKey(const ValueKey<String>('review-rating-good')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(reviews.cardIds, <String>['p2']);
+    });
+
+    testWidgets(
+      'F-07/RM-08: suspended из плана не показывается и не оценивается',
+      (WidgetTester tester) async {
+        final List<Card> planned = <Card>[
+          makeCard(
+            id: 'suspended',
+            deckId: 'deck-1',
+            front: 'Приостановленная плановая',
+            suspended: true,
+          ),
+          makeCard(
+            id: 'p-active',
+            deckId: 'deck-1',
+            front: 'Активная плановая',
+            state: CardState.review,
+            due: DateTime.now().toUtc().subtract(const Duration(hours: 1)),
+          ),
+        ];
+        await pumpPlan(
+          tester,
+          plan: SessionPlan(cards: planned, origin: SessionOrigin.constructor),
+        );
+
+        expect(
+          find.text('Приостановленная плановая'),
+          findsNothing,
+          reason: 'suspended не становится карточкой сессии даже из плана',
+        );
+        expect(find.text('Активная плановая'), findsOneWidget);
+
+        reviews.previousCard = planned.last;
+        await reveal(tester);
+        await tester.tap(
+          find.byKey(const ValueKey<String>('review-rating-easy')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(reviews.cardIds, <String>['p-active']);
+      },
+    );
+
+    testWidgets(
+      'F-07/RM-08: план только с suspended — сессия пуста, оценок нет',
+      (WidgetTester tester) async {
+        final List<Card> planned = <Card>[
+          makeCard(
+            id: 'suspended',
+            deckId: 'deck-1',
+            front: 'Приостановленная плановая',
+            suspended: true,
+          ),
+        ];
+        await pumpPlan(
+          tester,
+          plan: SessionPlan(cards: planned, origin: SessionOrigin.constructor),
+        );
+
+        expect(
+          find.byKey(const ValueKey<String>('review-reveal')),
+          findsNothing,
+          reason: 'плана без доступных карточек недостаточно для сессии',
+        );
+        expect(reviews.ratings, isEmpty);
+      },
+    );
+
+    testWidgets('план только с future-due: сессия пуста, оценок нет', (
+      WidgetTester tester,
+    ) async {
+      final List<Card> planned = <Card>[
+        makeCard(
+          id: 'future',
+          deckId: 'deck-1',
+          front: 'Будущая плановая',
+          state: CardState.review,
+          due: DateTime.now().toUtc().add(const Duration(days: 2)),
+        ),
+      ];
+      await pumpPlan(
+        tester,
+        plan: SessionPlan(cards: planned, origin: SessionOrigin.constructor),
+      );
+
+      expect(find.byKey(const ValueKey<String>('review-reveal')), findsNothing);
+      expect(reviews.ratings, isEmpty);
+    });
+
     testWidgets('оценка плановой сессии пишется с mode=classic', (
       WidgetTester tester,
     ) async {
       final List<Card> planned = planCards();
-      await pumpPlan(tester, plan: SessionPlan(cards: planned));
+      await pumpPlan(
+        tester,
+        plan: SessionPlan(cards: planned, origin: SessionOrigin.constructor),
+      );
       reviews.previousCard = planned.first;
       await reveal(tester);
 
@@ -879,6 +1071,7 @@ void main() {
         tester,
         plan: SessionPlan(
           cards: planned,
+          origin: SessionOrigin.constructor,
           timeBudget: const Duration(minutes: 1),
         ),
       );
@@ -894,7 +1087,9 @@ void main() {
       await tester.pump();
 
       expect(find.text(l10n.reviewTimeUpTitle), findsOneWidget);
-      expect(find.text(l10n.reviewTimeUpMessage(0)), findsOneWidget);
+      expect(find.text(l10n.sessionCompletionRemaining(2, 2)), findsOneWidget);
+      expect(find.text(l10n.sessionCompletionPercent(0)), findsOneWidget);
+      expect(find.text(l10n.sessionCompletionToConstructor), findsOneWidget);
       expect(find.byKey(const ValueKey<String>('review-reveal')), findsNothing);
       expect(reviews.ratings, isEmpty);
     });
@@ -907,6 +1102,7 @@ void main() {
         tester,
         plan: SessionPlan(
           cards: planned,
+          origin: SessionOrigin.constructor,
           timeBudget: const Duration(minutes: 1),
         ),
       );
@@ -935,6 +1131,1096 @@ void main() {
       expect(find.text(l10n.reviewPlanMissingTitle), findsOneWidget);
       expect(find.text(l10n.reviewPlanMissingMessage), findsOneWidget);
       expect(find.text(l10n.reviewBack), findsOneWidget);
+    });
+  });
+
+  group('SM-007: ожидание Learning/Relearning, автопереход и Undo', () {
+    late DateTime fakeNow;
+
+    List<Card> learningCards() => <Card>[
+      makeCard(
+        id: 'w1',
+        deckId: 'deck-1',
+        front: 'Первый вопрос учения',
+        back: 'Первый ответ учения',
+        createdAt: DateTime.utc(2026, 11, 13, 10),
+      ),
+      makeCard(
+        id: 'w2',
+        deckId: 'deck-1',
+        front: 'Второй вопрос учения',
+        back: 'Второй ответ учения',
+        createdAt: DateTime.utc(2026, 11, 13, 10, 1),
+      ),
+    ];
+
+    Future<void> pumpLearningSession(
+      WidgetTester tester,
+      List<Card> deckCards, {
+      SessionPlan? plan,
+    }) async {
+      fakeNow = DateTime.utc(2026, 12, 6, 12);
+      await tester.pumpWidget(
+        appWithHome(
+          overrides: overridesFor(deckCards),
+          home: plan == null
+              ? ReviewSessionScreen(deckId: 'deck-1', clock: () => fakeNow)
+              : ReviewSessionScreen(plan: plan, clock: () => fakeNow),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> rateGood(WidgetTester tester, Card card) async {
+      reviews.previousCard = card;
+      await reveal(tester);
+      await tester.tap(
+        find.byKey(const ValueKey<String>('review-rating-good')),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> reachWaiting(WidgetTester tester, List<Card> deckCards) async {
+      await pumpLearningSession(tester, deckCards);
+      await rateGood(tester, deckCards[0]);
+      await rateGood(tester, deckCards[1]);
+    }
+
+    testWidgets('после основного прохода показывается ожидание повтора', (
+      WidgetTester tester,
+    ) async {
+      final List<Card> deckCards = learningCards();
+      await reachWaiting(tester, deckCards);
+      final AppLocalizations l10n = l10nOf(tester);
+
+      expect(
+        find.byKey(const ValueKey<String>('review-waiting')),
+        findsOneWidget,
+      );
+      expect(find.text(l10n.reviewWaitingTitle), findsOneWidget);
+      expect(find.text(l10n.reviewWaitingMainProgress(2, 2)), findsOneWidget);
+      expect(find.text(l10n.reviewWaitingRepeats(0)), findsOneWidget);
+      expect(find.text(l10n.reviewWaitingPending(2)), findsOneWidget);
+      expect(find.text(l10n.reviewWaitingMessage('10:00')), findsOneWidget);
+      expect(find.text(l10n.reviewFinishEarlyAction), findsOneWidget);
+      // Карточка недоступна: ни оценок, ни раскрытия.
+      for (final String name in <String>['again', 'hard', 'good', 'easy']) {
+        expect(
+          find.byKey(ValueKey<String>('review-rating-$name')),
+          findsNothing,
+        );
+      }
+      expect(find.byKey(const ValueKey<String>('review-reveal')), findsNothing);
+    });
+
+    testWidgets('Learning-карточка не прерывает основной проход', (
+      WidgetTester tester,
+    ) async {
+      final List<Card> deckCards = learningCards();
+      await pumpLearningSession(tester, deckCards);
+
+      await rateGood(tester, deckCards[0]);
+
+      expect(find.text('Первый вопрос учения'), findsNothing);
+      expect(find.text('Второй вопрос учения'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('review-waiting')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('countdown тикает, не уходит в минус и ждёт свой due', (
+      WidgetTester tester,
+    ) async {
+      final List<Card> deckCards = learningCards();
+      await reachWaiting(tester, deckCards);
+      final AppLocalizations l10n = l10nOf(tester);
+      expect(find.text(l10n.reviewWaitingMessage('10:00')), findsOneWidget);
+
+      fakeNow = fakeNow.add(const Duration(minutes: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(l10n.reviewWaitingMessage('9:00')), findsOneWidget);
+
+      // Часы ушли дальше due, но таймер перехода ещё не сработал: countdown
+      // clamp-ится нулём и не показывает отрицательное значение.
+      fakeNow = fakeNow.add(const Duration(minutes: 30));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(l10n.reviewWaitingMessage('0:00')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('review-waiting')),
+        findsOneWidget,
+      );
+
+      await tester.pump(const Duration(minutes: 10));
+      await tester.pumpAndSettle();
+      expect(find.text('Первый вопрос учения'), findsOneWidget);
+    });
+
+    testWidgets('наступление due автоматически возвращает карточку', (
+      WidgetTester tester,
+    ) async {
+      final List<Card> deckCards = learningCards();
+      await reachWaiting(tester, deckCards);
+
+      fakeNow = fakeNow.add(const Duration(minutes: 10));
+      await tester.pump(const Duration(minutes: 10));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey<String>('review-waiting')),
+        findsNothing,
+      );
+      expect(find.text('Первый вопрос учения'), findsOneWidget);
+      expect(
+        find.text('Первый ответ учения'),
+        findsNothing,
+        reason: 'ответ скрыт',
+      );
+      expect(
+        find.byKey(const ValueKey<String>('review-reveal')),
+        findsOneWidget,
+      );
+      // Никакой автоматической оценки: записей по-прежнему две.
+      expect(reviews.ratings, hasLength(2));
+    });
+
+    testWidgets('возврат из фона перепроверяет время ожидания', (
+      WidgetTester tester,
+    ) async {
+      final List<Card> deckCards = learningCards();
+      await reachWaiting(tester, deckCards);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      fakeNow = fakeNow.add(const Duration(minutes: 12));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Первый вопрос учения'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('review-waiting')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('таймер и resume не выдают одну карточку дважды', (
+      WidgetTester tester,
+    ) async {
+      final List<Card> deckCards = learningCards();
+      await reachWaiting(tester, deckCards);
+
+      fakeNow = fakeNow.add(const Duration(minutes: 10));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      await tester.pump(const Duration(minutes: 10));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Первый вопрос учения'), findsOneWidget);
+      expect(reviews.ratings, hasLength(2));
+    });
+
+    testWidgets('повторный шаг снова переводит в ожидание и считает шаги', (
+      WidgetTester tester,
+    ) async {
+      final List<Card> deckCards = learningCards();
+      await reachWaiting(tester, deckCards);
+      final AppLocalizations l10n = l10nOf(tester);
+      fakeNow = fakeNow.add(const Duration(minutes: 10));
+      await tester.pump(const Duration(minutes: 10));
+      await tester.pumpAndSettle();
+      // Обе карточки стали доступны одновременно: сначала первая (по порядку
+      // добавления), после её оценки — вторая.
+      expect(find.text('Первый вопрос учения'), findsOneWidget);
+
+      reviews.previousCard = deckCards.first;
+      await reveal(tester);
+      await tester.tap(
+        find.byKey(const ValueKey<String>('review-rating-again')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Второй вопрос учения'), findsOneWidget);
+
+      reviews.previousCard = deckCards.last;
+      await reveal(tester);
+      await tester.tap(
+        find.byKey(const ValueKey<String>('review-rating-again')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey<String>('review-waiting')),
+        findsOneWidget,
+      );
+      expect(find.text(l10n.reviewWaitingRepeats(2)), findsOneWidget);
+      expect(find.text(l10n.reviewWaitingPending(2)), findsOneWidget);
+      expect(find.text(l10n.reviewWaitingMessage('1:00')), findsOneWidget);
+    });
+
+    testWidgets('доступные жесты и клавиши в ожидании ничего не ломают', (
+      WidgetTester tester,
+    ) async {
+      final List<Card> deckCards = learningCards();
+      await reachWaiting(tester, deckCards);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pumpAndSettle();
+      for (final LogicalKeyboardKey key in <LogicalKeyboardKey>[
+        LogicalKeyboardKey.digit1,
+        LogicalKeyboardKey.digit2,
+        LogicalKeyboardKey.digit3,
+        LogicalKeyboardKey.digit4,
+      ]) {
+        await tester.sendKeyEvent(key);
+        await tester.pumpAndSettle();
+      }
+
+      expect(
+        find.byKey(const ValueKey<String>('review-waiting')),
+        findsOneWidget,
+      );
+      expect(reviews.ratings, hasLength(2));
+    });
+
+    testWidgets('Undo из ожидания возвращает предыдущую карточку', (
+      WidgetTester tester,
+    ) async {
+      final List<Card> deckCards = learningCards();
+      await reachWaiting(tester, deckCards);
+
+      await tester.tap(find.byKey(const ValueKey<String>('review-undo')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey<String>('review-waiting')),
+        findsNothing,
+      );
+      expect(find.text('Второй вопрос учения'), findsOneWidget);
+      expect(find.text('Второй ответ учения'), findsOneWidget);
+    });
+
+    testWidgets(
+      '«Завершить сессию» не меняет расписание и останавливает таймер',
+      (WidgetTester tester) async {
+        final List<Card> deckCards = learningCards();
+        await reachWaiting(tester, deckCards);
+
+        await tester.tap(
+          find.byKey(const ValueKey<String>('review-finish-early')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const ValueKey<String>('session-completion')),
+          findsOneWidget,
+        );
+        expect(
+          find.text(l10nOf(tester).sessionCompletionRatedUnit(2)),
+          findsOneWidget,
+        );
+        expect(reviews.ratings, hasLength(2));
+
+        fakeNow = fakeNow.add(const Duration(minutes: 30));
+        await tester.pump(const Duration(minutes: 30));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const ValueKey<String>('session-completion')),
+          findsOneWidget,
+        );
+        expect(find.text('Первый вопрос учения'), findsNothing);
+        expect(reviews.ratings, hasLength(2));
+      },
+    );
+
+    testWidgets('завершённые повторы показывают метрику повторных шагов', (
+      WidgetTester tester,
+    ) async {
+      final List<Card> deckCards = <Card>[
+        makeCard(
+          id: 'solo',
+          deckId: 'deck-1',
+          front: 'Одна карточка',
+          back: 'Один ответ',
+        ),
+      ];
+      await pumpLearningSession(tester, deckCards);
+      final AppLocalizations l10n = l10nOf(tester);
+
+      await rateGood(tester, deckCards.single); // Learning: шаг 1
+      fakeNow = fakeNow.add(const Duration(minutes: 10));
+      await tester.pump(const Duration(minutes: 10));
+      await tester.pumpAndSettle();
+      await rateGood(tester, deckCards.single); // -> Review
+
+      expect(
+        find.byKey(const ValueKey<String>('session-completion')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey<String>('session-completion')),
+          matching: find.text(l10n.sessionCompletionRepeats),
+        ),
+        findsOneWidget,
+      );
+      // Разбивка оценок — только основной проход: повторный Good не удваивает
+      // счётчик карточки (SM-007), он показан отдельной метрикой.
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey<String>('completion-legend-good')),
+          matching: find.text('1'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('лимит минут завершает и ожидание', (
+      WidgetTester tester,
+    ) async {
+      final List<Card> deckCards = <Card>[
+        makeCard(
+          id: 'solo',
+          deckId: 'deck-1',
+          front: 'Карточка с лимитом',
+          back: 'Ответ',
+        ),
+      ];
+      await pumpLearningSession(
+        tester,
+        deckCards,
+        plan: SessionPlan(
+          cards: deckCards,
+          origin: SessionOrigin.constructor,
+          timeBudget: const Duration(minutes: 1),
+        ),
+      );
+
+      await rateGood(tester, deckCards.single);
+      expect(
+        find.byKey(const ValueKey<String>('review-waiting')),
+        findsOneWidget,
+      );
+
+      await tester.pump(const Duration(minutes: 1));
+      await tester.pump();
+
+      expect(find.text(l10nOf(tester).reviewTimeUpTitle), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('review-waiting')),
+        findsNothing,
+      );
+    });
+  });
+
+  // SM-013: Undo последней оценки после завершения Classic.
+  //
+  // Контракт: экран завершения (а не только шапка сессии) даёт отменить
+  // последнюю оценку, если она действительно была; отмена удаляет именно
+  // последнюю FSRS-запись, возвращает движок в active и снова показывает
+  // последнюю карточку. Время-вышло и досрочное завершение в контракт не
+  // входят: там сессия закончена не после последней оценки.
+  group('SM-013: Undo последней оценки после завершения (Classic)', () {
+    late DateTime fakeNow;
+
+    List<Card> completionCards() => <Card>[
+      makeCard(
+        id: 'c1',
+        deckId: 'deck-1',
+        front: 'Первый вопрос завершения',
+        back: 'Первый ответ завершения',
+        createdAt: DateTime.utc(2026, 11, 13, 10),
+      ),
+      makeCard(
+        id: 'c2',
+        deckId: 'deck-1',
+        front: 'Второй вопрос завершения',
+        back: 'Второй ответ завершения',
+        createdAt: DateTime.utc(2026, 11, 13, 10, 1),
+      ),
+    ];
+
+    Future<void> pumpCompletionSession(
+      WidgetTester tester,
+      List<Card> deckCards, {
+      SessionPlan? plan,
+    }) async {
+      fakeNow = DateTime.utc(2026, 12, 6, 12);
+      await tester.pumpWidget(
+        appWithHome(
+          overrides: overridesFor(deckCards),
+          home: plan == null
+              ? ReviewSessionScreen(deckId: 'deck-1', clock: () => fakeNow)
+              : ReviewSessionScreen(plan: plan, clock: () => fakeNow),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> rateEasy(WidgetTester tester, Card card) async {
+      reviews.previousCard = card;
+      await reveal(tester);
+      await tester.tap(
+        find.byKey(const ValueKey<String>('review-rating-easy')),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> completeTwo(WidgetTester tester, List<Card> deckCards) async {
+      await pumpCompletionSession(tester, deckCards);
+      await rateEasy(tester, deckCards[0]);
+      await rateEasy(tester, deckCards[1]);
+      expect(
+        find.byKey(const ValueKey<String>('session-completion')),
+        findsOneWidget,
+      );
+    }
+
+    Finder undoAction() =>
+        find.byKey(const ValueKey<String>('completion-undo'));
+
+    testWidgets(
+      'завершение: Undo доступен и возвращает последнюю карточку в сессию',
+      (WidgetTester tester) async {
+        final List<Card> deckCards = completionCards();
+        await completeTwo(tester, deckCards);
+        final AppLocalizations l10n = l10nOf(tester);
+
+        expect(undoAction(), findsOneWidget, reason: 'в итогах нет отмены');
+        expect(find.text(l10n.sessionCompletionUndo), findsOneWidget);
+
+        await tester.tap(undoAction());
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const ValueKey<String>('session-completion')),
+          findsNothing,
+        );
+        expect(find.text(l10n.sessionCompletionTitle), findsNothing);
+        expect(reviews.undone, hasLength(1));
+        expect(reviews.undone.single.logId, 'log-2');
+        expect(reviews.undone.single.previousCard.id, 'c2');
+        // Последняя карточка снова текущая и раскрыта.
+        expect(find.text('Второй вопрос завершения'), findsOneWidget);
+        expect(find.text('Второй ответ завершения'), findsOneWidget);
+        expect(
+          tester
+              .widget<FilledButton>(
+                find.byKey(const ValueKey<String>('review-rating-good')),
+              )
+              .onPressed,
+          isNotNull,
+          reason: 'после отмены оценки снова доступны',
+        );
+        expect(find.text(l10n.reviewUndoneMessage), findsOneWidget);
+        final Semantics progress = tester.widget<Semantics>(
+          find.byKey(const ValueKey<String>('review-progress')),
+        );
+        expect(progress.properties.label, l10n.reviewCardCounter(2, 2));
+        expect(reviews.ratings, hasLength(2));
+      },
+    );
+
+    testWidgets('повторная оценка после Undo снова завершает сессию', (
+      WidgetTester tester,
+    ) async {
+      final List<Card> deckCards = completionCards();
+      await completeTwo(tester, deckCards);
+      await tester.tap(undoAction());
+      await tester.pumpAndSettle();
+
+      reviews.previousCard = deckCards.last;
+      await tester.tap(
+        find.byKey(const ValueKey<String>('review-rating-easy')),
+      );
+      await tester.pumpAndSettle();
+
+      final AppLocalizations l10n = l10nOf(tester);
+      expect(
+        find.byKey(const ValueKey<String>('session-completion')),
+        findsOneWidget,
+      );
+      // Результат соответствует новой последней оценке: две карточки основного
+      // прохода, отменённая запись не дублируется.
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(const ValueKey<String>('completion-result')),
+            )
+            .data,
+        '2',
+      );
+      expect(find.text(l10n.sessionCompletionRatedUnit(2)), findsOneWidget);
+      expect(reviews.ratings, hasLength(3));
+      expect(reviews.undone, hasLength(1));
+    });
+
+    testWidgets('клавиша ← на экране завершения отменяет последнюю оценку', (
+      WidgetTester tester,
+    ) async {
+      final List<Card> deckCards = completionCards();
+      await completeTwo(tester, deckCards);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey<String>('session-completion')),
+        findsNothing,
+      );
+      expect(find.text('Второй ответ завершения'), findsOneWidget);
+      expect(reviews.undone, hasLength(1));
+      expect(reviews.undone.single.logId, 'log-2');
+    });
+
+    testWidgets('во время транзакции Undo заблокирован один раз', (
+      WidgetTester tester,
+    ) async {
+      final List<Card> deckCards = completionCards();
+      await completeTwo(tester, deckCards);
+      final Completer<void> gate = Completer<void>();
+      reviews.undoGate = gate;
+
+      // Два тапа до завершения транзакции: второй не должен отменить вторую
+      // запись или создать гонку.
+      await tester.tap(undoAction());
+      await tester.pump();
+      expect(
+        tester.widget<OutlinedButton>(undoAction()).onPressed,
+        isNull,
+        reason: 'во время записи действие недоступно',
+      );
+      await tester.tap(undoAction());
+      await tester.pump();
+
+      gate.complete();
+      await tester.pumpAndSettle();
+
+      expect(reviews.undone, hasLength(1));
+      expect(reviews.undone.single.logId, 'log-2');
+      expect(
+        find.byKey(const ValueKey<String>('session-completion')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('ошибка БД при Undo оставляет завершение и состояние', (
+      WidgetTester tester,
+    ) async {
+      final List<Card> deckCards = completionCards();
+      await completeTwo(tester, deckCards);
+      reviews.undoError = StateError('нет связи');
+
+      await tester.tap(undoAction());
+      await tester.pumpAndSettle();
+
+      final AppLocalizations l10n = l10nOf(tester);
+      expect(find.text(l10n.reviewUndoError), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('session-completion')),
+        findsOneWidget,
+      );
+      expect(reviews.undone, isEmpty);
+      expect(undoAction(), findsOneWidget, reason: 'можно повторить');
+
+      reviews.undoError = null;
+      await tester.tap(undoAction());
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('session-completion')),
+        findsNothing,
+      );
+      expect(reviews.undone, hasLength(1));
+    });
+
+    testWidgets('исчерпанный лимит минут: Undo в итогах недоступен', (
+      WidgetTester tester,
+    ) async {
+      final List<Card> deckCards = completionCards();
+      await pumpCompletionSession(
+        tester,
+        deckCards,
+        plan: SessionPlan(
+          cards: deckCards,
+          origin: SessionOrigin.constructor,
+          timeBudget: const Duration(minutes: 1),
+        ),
+      );
+      await rateEasy(tester, deckCards.first);
+      await tester.pump(const Duration(minutes: 1));
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10nOf(tester).reviewTimeUpTitle), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('session-completion')),
+        findsOneWidget,
+      );
+      expect(
+        undoAction(),
+        findsNothing,
+        reason: 'сессия закончена по времени, а не после последней оценки',
+      );
+    });
+
+    testWidgets('досрочное завершение: Undo в итогах недоступен', (
+      WidgetTester tester,
+    ) async {
+      final List<Card> deckCards = <Card>[
+        makeCard(
+          id: 'solo-early',
+          deckId: 'deck-1',
+          front: 'Одна карточка',
+          back: 'Один ответ',
+        ),
+      ];
+      await pumpCompletionSession(tester, deckCards);
+      reviews.previousCard = deckCards.single;
+      await reveal(tester);
+      await tester.tap(
+        find.byKey(const ValueKey<String>('review-rating-good')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('review-waiting')),
+        findsOneWidget,
+      );
+
+      await tester.tap(
+        find.byKey(const ValueKey<String>('review-finish-early')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey<String>('session-completion')),
+        findsOneWidget,
+      );
+      expect(
+        undoAction(),
+        findsNothing,
+        reason: 'досрочное завершение — не завершение после последней оценки',
+      );
+    });
+  });
+
+  // RM-02: Time Budget после Undo из сводки завершения (F-02, ADR-082).
+  //
+  // Контракт: бюджет — абсолютный срок от старта сессии (`startedAt + limit`).
+  // Undo возвращает состояние сессии, но не потраченное время: остаток
+  // считается от исходного срока, а наступивший срок применяет существующий
+  // Time Up. Новый полный бюджет не выдаётся.
+  group('RM-02: Time Budget после Undo из сводки завершения', () {
+    late DateTime fakeNow;
+
+    List<Card> budgetCards() => <Card>[
+      makeCard(
+        id: 'b1',
+        deckId: 'deck-1',
+        front: 'Первый вопрос бюджета',
+        back: 'Первый ответ бюджета',
+        createdAt: DateTime.utc(2026, 11, 13, 10),
+      ),
+      makeCard(
+        id: 'b2',
+        deckId: 'deck-1',
+        front: 'Второй вопрос бюджета',
+        back: 'Второй ответ бюджета',
+        createdAt: DateTime.utc(2026, 11, 13, 10, 1),
+      ),
+    ];
+
+    Future<void> pumpBudgetSession(
+      WidgetTester tester,
+      List<Card> deckCards, {
+      Duration? budget,
+    }) async {
+      fakeNow = DateTime.utc(2026, 12, 6, 12);
+      await tester.pumpWidget(
+        appWithHome(
+          overrides: overridesFor(deckCards),
+          home: ReviewSessionScreen(
+            plan: SessionPlan(
+              cards: deckCards,
+              origin: SessionOrigin.constructor,
+              timeBudget: budget,
+            ),
+            clock: () => fakeNow,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> rateCard(
+      WidgetTester tester,
+      Card card,
+      String ratingName,
+    ) async {
+      reviews.previousCard = card;
+      await reveal(tester);
+      await tester.tap(
+        find.byKey(ValueKey<String>('review-rating-$ratingName')),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> rateEasy(WidgetTester tester, Card card) =>
+        rateCard(tester, card, 'easy');
+
+    Future<void> rateGood(WidgetTester tester, Card card) =>
+        rateCard(tester, card, 'good');
+
+    /// Сдвигает часы экрана и fake-async вместе.
+    ///
+    /// `tester.pump(Duration)` двигает `Timer`, но не `DateTime`: без
+    /// одновременного сдвига часов остаток бюджета считался бы по неподвижному
+    /// времени и проверка «срок наступил / ещё не наступил» была бы
+    /// недостоверной.
+    Future<void> advance(WidgetTester tester, Duration delta) async {
+      fakeNow = fakeNow.add(delta);
+      await tester.pump(delta);
+      await tester.pump();
+    }
+
+    Finder completion() =>
+        find.byKey(const ValueKey<String>('session-completion'));
+
+    Finder undoAction() =>
+        find.byKey(const ValueKey<String>('completion-undo'));
+
+    Future<void> completeTwoCards(
+      WidgetTester tester,
+      List<Card> deckCards, {
+      Duration budget = const Duration(minutes: 2),
+    }) async {
+      await pumpBudgetSession(tester, deckCards, budget: budget);
+      await rateEasy(tester, deckCards[0]);
+      await rateEasy(tester, deckCards[1]);
+      expect(completion(), findsOneWidget);
+    }
+
+    testWidgets('бюджет истёк при открытой сводке: Undo сразу даёт Time Up', (
+      WidgetTester tester,
+    ) async {
+      final List<Card> deckCards = budgetCards();
+      await completeTwoCards(tester, deckCards);
+      final AppLocalizations l10n = l10nOf(tester);
+
+      // Срок наступает, пока открыта сводка: сводка завершения не подменяется
+      // Time Up — последнюю оценку ещё можно отменить (ADR-081).
+      await advance(tester, const Duration(minutes: 2));
+      expect(find.text(l10n.reviewTimeUpTitle), findsNothing);
+      expect(completion(), findsOneWidget);
+      expect(undoAction(), findsOneWidget);
+
+      // Возврат из фона на открытой сводке не превращает её в Time Up и не
+      // отнимает Undo: срок проверяется при отмене оценки.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(find.text(l10n.reviewTimeUpTitle), findsNothing);
+      expect(undoAction(), findsOneWidget);
+
+      await tester.tap(undoAction());
+      await tester.pumpAndSettle();
+
+      expect(reviews.undone, hasLength(1));
+      expect(reviews.ratings, hasLength(2), reason: 'время не пишет FSRS');
+      expect(
+        find.text(l10n.reviewTimeUpTitle),
+        findsOneWidget,
+        reason: 'срок бюджета наступил: активная сессия не продолжается',
+      );
+      expect(completion(), findsOneWidget);
+      expect(undoAction(), findsNothing, reason: 'Time Up не даёт Undo');
+      expect(find.byKey(const ValueKey<String>('review-reveal')), findsNothing);
+
+      // Time Up идемпотентен: повторная клавиша отмены не отменяет вторую
+      // оценку и не меняет экран.
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pumpAndSettle();
+      expect(reviews.undone, hasLength(1));
+      expect(find.text(l10n.reviewTimeUpTitle), findsOneWidget);
+
+      // Возврат из фона после Time Up не создаёт второе завершение.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      fakeNow = fakeNow.add(const Duration(minutes: 30));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(find.text(l10n.reviewTimeUpTitle), findsOneWidget);
+      expect(completion(), findsOneWidget);
+      expect(reviews.undone, hasLength(1));
+    });
+
+    testWidgets('Undo до срока: остаток исходного бюджета, а не новый бюджет', (
+      WidgetTester tester,
+    ) async {
+      final List<Card> deckCards = budgetCards();
+      await completeTwoCards(tester, deckCards);
+
+      await advance(tester, const Duration(minutes: 1));
+      await tester.tap(undoAction());
+      await tester.pumpAndSettle();
+      final AppLocalizations l10n = l10nOf(tester);
+      expect(find.text('Второй вопрос бюджета'), findsOneWidget);
+
+      // Запасы по 15 секунд с каждой стороны: `pumpAndSettle` сдвигает
+      // fake-async на длительность анимаций, точное равенство секунд здесь
+      // недостоверно. Новый полный бюджет дал бы завершение только к 3-й
+      // минуте от старта, то есть после обеих проверок.
+      await advance(tester, const Duration(seconds: 45));
+      expect(
+        find.text(l10n.reviewTimeUpTitle),
+        findsNothing,
+        reason: 'остаток исходного бюджета ещё не истёк',
+      );
+      expect(find.text('Второй вопрос бюджета'), findsOneWidget);
+      await advance(tester, const Duration(seconds: 25));
+      expect(
+        find.text(l10n.reviewTimeUpTitle),
+        findsOneWidget,
+        reason: 'срок тот же: Undo не выдаёт новый полный бюджет',
+      );
+    });
+
+    testWidgets('возврат из фона после срока применяет Time Up', (
+      WidgetTester tester,
+    ) async {
+      final List<Card> deckCards = budgetCards();
+      await pumpBudgetSession(
+        tester,
+        deckCards,
+        budget: const Duration(minutes: 1),
+      );
+      expect(
+        find.byKey(const ValueKey<String>('review-reveal')),
+        findsOneWidget,
+      );
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      // В фоне таймеры не тикают: двигаем только часы экрана.
+      fakeNow = fakeNow.add(const Duration(minutes: 5));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+
+      final AppLocalizations l10n = l10nOf(tester);
+      expect(
+        find.text(l10n.reviewTimeUpTitle),
+        findsOneWidget,
+        reason: 'возврат из фона пересчитывает бюджет по часам',
+      );
+      expect(reviews.ratings, isEmpty);
+    });
+
+    testWidgets('возврат из фона до срока: таймер вооружён на остаток', (
+      WidgetTester tester,
+    ) async {
+      final List<Card> deckCards = budgetCards();
+      await pumpBudgetSession(
+        tester,
+        deckCards,
+        budget: const Duration(minutes: 1),
+      );
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      fakeNow = fakeNow.add(const Duration(seconds: 30));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      final AppLocalizations l10n = l10nOf(tester);
+      expect(find.text(l10n.reviewTimeUpTitle), findsNothing);
+
+      // Остаток — 30 секунд от исходного срока: после resume таймер
+      // перевооружён на него, а не на полную минуту.
+      await tester.pump(const Duration(seconds: 29));
+      expect(find.text(l10n.reviewTimeUpTitle), findsNothing);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      expect(find.text(l10n.reviewTimeUpTitle), findsOneWidget);
+    });
+
+    testWidgets('Learning-сессия: бюджет истёк на сводке — Undo даёт Time Up', (
+      WidgetTester tester,
+    ) async {
+      final List<Card> deckCards = <Card>[
+        makeCard(
+          id: 'lb1',
+          deckId: 'deck-1',
+          front: 'Вопрос учения бюджета',
+          back: 'Ответ учения бюджета',
+        ),
+      ];
+      await pumpBudgetSession(
+        tester,
+        deckCards,
+        budget: const Duration(minutes: 30),
+      );
+      await rateGood(tester, deckCards.single); // Learning: шаг 1 (+10 мин)
+      expect(
+        find.byKey(const ValueKey<String>('review-waiting')),
+        findsOneWidget,
+      );
+
+      await advance(tester, const Duration(minutes: 10));
+      expect(find.text('Вопрос учения бюджета'), findsOneWidget);
+      await rateGood(tester, deckCards.single); // → Review, сессия завершена
+      expect(completion(), findsOneWidget);
+
+      await advance(tester, const Duration(minutes: 20)); // бюджет 30 минут
+      expect(undoAction(), findsOneWidget);
+
+      await tester.tap(undoAction());
+      await tester.pumpAndSettle();
+
+      final AppLocalizations l10n = l10nOf(tester);
+      expect(reviews.undone, hasLength(1));
+      expect(reviews.ratings, hasLength(2), reason: 'время не пишет FSRS');
+      expect(
+        find.text(l10n.reviewTimeUpTitle),
+        findsOneWidget,
+        reason: 'очередь Learning не продлевает бюджет',
+      );
+    });
+
+    testWidgets('без бюджета Time Up не наступает', (
+      WidgetTester tester,
+    ) async {
+      final List<Card> deckCards = budgetCards();
+      await pumpBudgetSession(tester, deckCards);
+
+      await advance(tester, const Duration(minutes: 180));
+
+      expect(find.text(l10nOf(tester).reviewTimeUpTitle), findsNothing);
+      expect(
+        find.byKey(const ValueKey<String>('review-reveal')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('нулевой бюджет истекает сразу', (WidgetTester tester) async {
+      final List<Card> deckCards = budgetCards();
+      await pumpBudgetSession(tester, deckCards, budget: Duration.zero);
+
+      expect(find.text(l10nOf(tester).reviewTimeUpTitle), findsOneWidget);
+      expect(reviews.ratings, isEmpty);
+    });
+
+    testWidgets('dispose отменяет таймер бюджета', (WidgetTester tester) async {
+      final List<Card> deckCards = budgetCards();
+      await pumpBudgetSession(
+        tester,
+        deckCards,
+        budget: const Duration(minutes: 1),
+      );
+
+      await tester.pumpWidget(const SizedBox());
+      fakeNow = fakeNow.add(const Duration(minutes: 5));
+      await tester.pump(const Duration(minutes: 5));
+
+      expect(tester.takeException(), isNull);
+      expect(reviews.ratings, isEmpty);
+    });
+  });
+
+  // RM-07 (F-04): экран закрывается, пока запись оценки ждёт БД. После dispose
+  // экран не трогает `ref` (haptics) и не показывает ошибку сохранения; сама
+  // запись остаётся в БД — её откатывает следующая сессия, как и раньше.
+  group('RM-07: экран закрыт во время записи оценки', () {
+    late List<Object?> haptics;
+
+    /// Перехватывает платформенные haptics так же, как тесты A4.4/A7.2.
+    void countHaptics(WidgetTester tester) {
+      haptics = <Object?>[];
+      final TestWidgetsFlutterBinding harness = tester.binding;
+      harness.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (MethodCall call) async {
+          if (call.method == 'HapticFeedback.vibrate') {
+            haptics.add(call.arguments);
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => harness.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+    }
+
+    /// Раскрывает ответ и начинает запись, задерживая её на [recordGate].
+    Future<Completer<void>> startGatedRating(WidgetTester tester) async {
+      final List<Card> deckCards = twoCards();
+      await pumpSession(tester, overrides: overridesFor(deckCards));
+      reviews.previousCard = deckCards.first;
+      await reveal(tester);
+      final Completer<void> gate = Completer<void>();
+      reviews.recordGate = gate;
+      await tester.tap(
+        find.byKey(const ValueKey<String>('review-rating-good')),
+      );
+      await tester.pump();
+      expect(reviews.ratings, isEmpty, reason: 'запись ещё ждёт БД');
+      return gate;
+    }
+
+    testWidgets('нет исключения и haptic, оценка остаётся в БД', (
+      WidgetTester tester,
+    ) async {
+      countHaptics(tester);
+      final Completer<void> gate = await startGatedRating(tester);
+
+      // Пока идёт запись, маршрут сессии закрывается (выход пользователя).
+      await tester.pumpWidget(const SizedBox());
+      haptics.clear();
+
+      gate.complete();
+      await tester.pump();
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(reviews.ratings, <Rating>[
+        Rating.good,
+      ], reason: 'запись уже в БД и не откатывается экраном');
+      expect(reviews.cardIds, <String>['card-1']);
+      expect(haptics, isEmpty, reason: 'haptic не играется на disposed экране');
+    });
+
+    testWidgets('ошибка записи после закрытия экрана не всплывает', (
+      WidgetTester tester,
+    ) async {
+      countHaptics(tester);
+      final Completer<void> gate = await startGatedRating(tester);
+
+      await tester.pumpWidget(const SizedBox());
+      haptics.clear();
+
+      gate.completeError(StateError('БД недоступна'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(reviews.ratings, isEmpty);
+      expect(haptics, isEmpty);
+    });
+
+    testWidgets('живой экран: haptic оценки по-прежнему играется', (
+      WidgetTester tester,
+    ) async {
+      countHaptics(tester);
+      final List<Card> deckCards = twoCards();
+      await pumpSession(tester, overrides: overridesFor(deckCards));
+      reviews.previousCard = deckCards.first;
+      await reveal(tester);
+
+      await tester.tap(
+        find.byKey(const ValueKey<String>('review-rating-good')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        haptics,
+        contains('HapticFeedbackType.lightImpact'),
+        reason: 'нормальный путь: haptic «Знаю» не потерян',
+      );
+      expect(reviews.ratings, <Rating>[Rating.good]);
     });
   });
 }

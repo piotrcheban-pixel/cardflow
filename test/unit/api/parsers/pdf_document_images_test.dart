@@ -1,10 +1,10 @@
 import 'dart:typed_data';
 
-import 'package:cardflow/api/parsers/pdf_parser.dart';
-import 'package:cardflow/domain/generation/document_image.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
-import 'package:cardflow/domain/text/parser_exception.dart';
+import 'package:tezo/api/parsers/pdf_parser.dart';
+import 'package:tezo/domain/generation/document_image.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
+import 'package:tezo/domain/text/parser_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:pdfrx/pdfrx.dart';
@@ -84,9 +84,7 @@ void main() {
     });
 
     test('PDF без изображений — пустой список', () async {
-      final ParsedDocument document = await parse(
-        buildPdf('Hello CardFlow PDF'),
-      );
+      final ParsedDocument document = await parse(buildPdf('Hello TEZO PDF'));
       expect(document.images, isEmpty);
     });
 

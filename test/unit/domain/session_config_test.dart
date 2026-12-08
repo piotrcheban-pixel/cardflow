@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/review/review.dart'
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/review/review.dart'
     show reviewModeClassic, reviewModeFeed;
-import 'package:cardflow/domain/session/session_config.dart';
+import 'package:tezo/domain/session/session_config.dart';
 
 /// Красная фаза итерации 6: конфиг конструктора (SPEC A6.7, ADR-018) —
 /// значения по умолчанию, JSON-контракт `session_presets.config_json`, валидация.

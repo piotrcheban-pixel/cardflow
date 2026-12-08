@@ -1,28 +1,30 @@
 /// Цикл раундов P4: исполнение готового плана квот.
 ///
-/// Внешних волн не больше [GenerationRoundLoop.maxRounds]. Первая волна
-/// запрашивает ровно цель плана; добор ограничен [GenerationRoundLoop.topUpPerRoundCapFor]
-/// и распределяется по положительным остаткам квот. fewFacts и
-/// перераспределение остатка обрабатываются внутри волны, не увеличивая число
-/// раундов. Готовые квоты приходят из P2: P4 не планирует заново.
+/// Волны идут, пока есть долг и волна дала принятые карточки; предохранитель —
+/// [GenerationRoundLoop.maxRoundsFor]. Первая волна запрашивает ровно цель
+/// плана, добор — не меньше остатка (`requestNextFor`). Частичный `fewFacts`
+/// после повтора помечает юнит исчерпанным, не перенося его квоту (P7 запрещает
+/// `quotaDone > quotaTarget`). Готовые квоты приходят из P2: P4 не планирует
+/// заново.
 library;
 
 import 'dart:math' as math;
 
-import 'package:cardflow/domain/generation/acceptance/critic_stage.dart';
-import 'package:cardflow/domain/generation/acceptance/pipeline.dart';
-import 'package:cardflow/domain/generation/acceptance/quota_contract.dart';
-import 'package:cardflow/domain/generation/acceptance/quota_ledger.dart';
-import 'package:cardflow/domain/generation/acceptance/round_progress.dart';
-import 'package:cardflow/domain/generation/acceptance/round_result.dart';
-import 'package:cardflow/domain/generation/card_reason_code.dart';
-import 'package:cardflow/domain/generation/coverage/coverage_element.dart';
-import 'package:cardflow/domain/generation/coverage/coverage_prompt.dart';
-import 'package:cardflow/domain/generation/coverage/coverage_state.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_job.dart';
-import 'package:cardflow/domain/generation/persistence/generation_plan_snapshot.dart';
-import 'package:cardflow/domain/generation/persistence/plan_unit_round_update.dart';
+import 'package:tezo/domain/generation/acceptance/critic_stage.dart';
+import 'package:tezo/domain/generation/acceptance/pipeline.dart';
+import 'package:tezo/domain/generation/acceptance/quota_contract.dart';
+import 'package:tezo/domain/generation/acceptance/quota_ledger.dart';
+import 'package:tezo/domain/generation/acceptance/round_progress.dart';
+import 'package:tezo/domain/generation/acceptance/round_result.dart';
+import 'package:tezo/domain/generation/card_reason_code.dart';
+import 'package:tezo/domain/generation/coverage/coverage_element.dart';
+import 'package:tezo/domain/generation/coverage/coverage_prompt.dart';
+import 'package:tezo/domain/generation/coverage/coverage_state.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_job.dart';
+import 'package:tezo/domain/generation/persistence/generation_plan_snapshot.dart';
+import 'package:tezo/domain/generation/persistence/plan_unit_round_update.dart';
+import 'package:tezo/domain/generation/shortfall_reason.dart';
 
 /// Вид запроса к генератору.
 enum RoundRequestKind {
@@ -138,6 +140,9 @@ final class UnitReply {
     required this.unitId,
     List<AcceptanceCard> cards = const <AcceptanceCard>[],
     this.fewFacts = false,
+    this.shortfallReason,
+    this.truncatedChunks = 0,
+    this.salvagedCards = 0,
   }) : cards = List<AcceptanceCard>.unmodifiable(cards);
 
   /// Юнит.
@@ -148,6 +153,18 @@ final class UnitReply {
 
   /// Модель сообщила, что материала мало.
   final bool fewFacts;
+
+  /// Машинная причина недобора от модели (`fewFacts|duplicates|outOfScope`).
+  ///
+  /// Исчерпание материала — только `fewFacts`; дубли и «вне темы» не должны
+  /// освобождать квоту юнита (GH-02).
+  final ShortfallReason? shortfallReason;
+
+  /// Сколько ответов юнита оборвано по лимиту вывода (GH-02).
+  final int truncatedChunks;
+
+  /// Сколько карточек спасено из оборванных ответов (GH-02).
+  final int salvagedCards;
 }
 
 /// Ответ генератора на запрос.
@@ -276,8 +293,17 @@ final class GenerationRoundLoop {
     );
   }
 
-  /// Предел внешних волн.
-  static const int maxRounds = 2;
+  /// Предел внешних волн для заказа [plannedCards].
+  ///
+  /// GH-02: фиксированные две волны оставляли долг навсегда (заказ 50 при
+  /// урожайности 0.3 давал 27). Предохранитель масштабируется с заказом:
+  /// каждая волна просит не меньше остатка, поэтому при нормальной модели
+  /// хватает 2–3 волн, а слабой — до 12; больше не нужно и дорого.
+  static int maxRoundsFor(int plannedCards) {
+    if (plannedCards <= 0) return 1;
+    final int scaled = (plannedCards / 15).ceil() + 2;
+    return math.max(4, math.min(12, scaled));
+  }
 
   /// Один expanded-повтор на эпизод fewFacts юнита.
   static const int maxExpandedRetriesPerUnitPerEpisode = 1;
@@ -367,10 +393,14 @@ final class GenerationRoundLoop {
     final int cap = topUpPerRoundCapFor(plannedCards);
     final double? rate = previousRoundYield;
     if (rate == null || !rate.isFinite) {
-      return math.min((remaining * 1.3).ceil(), cap);
+      return math.max(remaining, math.min((remaining * 1.3).ceil(), cap));
     }
     final double clamped = rate.clamp(0.3, 1.0).toDouble();
-    return math.min((remaining / clamped).ceil(), cap);
+    // GH-02: добор **никогда** не меньше долга. Прежняя формула
+    // `min(ceil(remaining / rate), cap)` при cap < remaining просила меньше
+    // остатка (40 при 47) — долг становился недобираемым по построению.
+    // Надбавка сверх остатка компенсирует ожидаемые отказы приёмки.
+    return math.max(remaining, math.min((remaining / clamped).ceil(), cap));
   }
 
   /// Исполняет план.
@@ -441,6 +471,8 @@ final class GenerationRoundLoop {
 
   Future<GenerationRoundResult> _execute(_RunState state) async {
     var stop = RoundStopReason.done;
+    final int maxRounds = maxRoundsFor(quotas.plannedCards);
+    var stalledWaves = 0;
 
     while (true) {
       _throwIfCancelled();
@@ -479,6 +511,8 @@ final class GenerationRoundLoop {
         break;
       }
 
+      final int acceptedBefore = state.accepted;
+
       await _runWave(
         state,
         allocation: allocation,
@@ -487,6 +521,33 @@ final class GenerationRoundLoop {
             : RoundRequestKind.topUp,
       );
       state.rounds++;
+
+      if (state.accepted >= quotas.plannedCards) {
+        stop = RoundStopReason.done;
+        break;
+      }
+      // Все юниты исчерпаны — точная причина остановки, а не «нет прогресса»:
+      // сводка не должна выдавать исчерпание материала за предохранитель волн.
+      if (_requestableUnits(state).isEmpty) {
+        stop = RoundStopReason.exhaustedMaterial;
+        break;
+      }
+
+      // GH-02: цикл продолжается, пока есть долг и волна дала принятые
+      // карточки. Одна пустая волна допускает повтор (транзиентный пустой
+      // ответ модели), вторая подряд — остановка `noProgress`: повторять тот
+      // же запрос бессмысленно, а причина недобора остаётся машинной.
+      final bool acceptedProgress = state.accepted > acceptedBefore;
+      if (acceptedProgress) {
+        stalledWaves = 0;
+        continue;
+      }
+      if (stalledWaves < 1) {
+        stalledWaves++;
+        continue;
+      }
+      stop = RoundStopReason.noProgress;
+      break;
     }
 
     _lastState = state;
@@ -896,6 +957,15 @@ final class GenerationRoundLoop {
     final RoundReply reply = await generator.generate(request);
     state.httpCalls += reply.httpCalls;
     state.requestedTotal += request.requestedCards;
+    for (final UnitReply unit in reply.units) {
+      state.truncatedChunks += unit.truncatedChunks;
+      state.salvagedCards += unit.salvagedCards;
+      final ShortfallReason? reason = unit.shortfallReason;
+      if (reason != null) {
+        state.modelShortfallReasons[reason] =
+            (state.modelShortfallReasons[reason] ?? 0) + 1;
+      }
+    }
     return reply;
   }
 
@@ -1239,9 +1309,14 @@ final class GenerationRoundLoop {
     final Set<String> exhausted = <String>{};
     for (final String unitId in allocation.keys) {
       final UnitReply? unitReply = reply.replyFor(unitId);
-      final bool zeroCards = unitReply == null || unitReply.cards.isEmpty;
+      final int requested = allocation[unitId] ?? 0;
+      final int cards = unitReply?.cards.length ?? 0;
       final bool fewFacts = unitReply?.fewFacts ?? false;
-      if (fewFacts && zeroCards) {
+      // GH-02: частичная выдача с сообщением «материала мало» — тоже сигнал
+      // исчерпания юнита. Прежнее правило сбрасывало серию при любой карточке,
+      // поэтому юнит с остатком квоты блокировал переток к юниту с материалом.
+      final bool underDelivered = cards < requested;
+      if (fewFacts && (cards == 0 || underDelivered)) {
         final int streak = (state.fewFactsStreak[unitId] ?? 0) + 1;
         state.fewFactsStreak[unitId] = streak;
         if (streak == 1 && allowRetry && !state.exhausted.contains(unitId)) {
@@ -1338,6 +1413,9 @@ final class GenerationRoundLoop {
       repairCards: state.repairCards,
       repairAccepted: state.repairAccepted,
       repairDropped: state.repairDropped,
+      truncatedChunks: state.truncatedChunks,
+      salvagedCards: state.salvagedCards,
+      modelShortfallReasons: state.modelShortfallReasons,
     );
   }
 
@@ -1375,6 +1453,7 @@ final class _RunState {
   /// `yHat` считается по запросам отрезка, иначе он превысил бы 1.
   int segmentAccepted = 0;
   int deterministicAccepted = 0;
+
   int requestedTotal = 0;
   int generatorCalls = 0;
   int httpCalls = 0;
@@ -1389,6 +1468,10 @@ final class _RunState {
   int repairAccepted = 0;
   int repairDropped = 0;
   int fixSequence = 0;
+  int truncatedChunks = 0;
+  int salvagedCards = 0;
+  final Map<ShortfallReason, int> modelShortfallReasons =
+      <ShortfallReason, int>{};
   final List<_FixEntry> fixQueue = <_FixEntry>[];
   final Map<CardReasonCode, int> rejectedByReason = <CardReasonCode, int>{};
   final Map<String, int> fewFactsStreak = <String, int>{};

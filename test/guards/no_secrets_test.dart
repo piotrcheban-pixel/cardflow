@@ -218,13 +218,13 @@ void main() {
         // /home/runner/work/<repo>/<repo> — абсолютный путь содержит «work».
         // Исключения должны проверяться по пути ОТНОСИТЕЛЬНО корня проекта,
         // иначе на CI отфильтровываются все файлы и guard становится пустым.
-        final temp = Directory.systemTemp.createTempSync('cardflow_guard_');
+        final temp = Directory.systemTemp.createTempSync('tezo_guard_');
         addTearDown(() => temp.deleteSync(recursive: true));
         final repo = Directory(
-          <String>[temp.path, 'work', 'cardflow'].join(Platform.pathSeparator),
+          <String>[temp.path, 'work', 'tezo'].join(Platform.pathSeparator),
         )..createSync(recursive: true);
         File(<String>[repo.path, 'pubspec.yaml'].join(Platform.pathSeparator))
-            .writeAsStringSync('name: cardflow');
+            .writeAsStringSync('name: tezo');
         File(<String>[repo.path, 'notes.md'].join(Platform.pathSeparator))
             .writeAsStringSync('нет секретов');
 
@@ -243,13 +243,13 @@ void main() {
       // и guard сканировал `build/`, `coverage/`, `.dart_tool/`. Отчёт Gradle
       // (`build/reports/problems/problems-report.html`) дал ложное срабатывание
       // «похоже на ключ API».
-      final temp = Directory.systemTemp.createTempSync('cardflow_guard_');
+      final temp = Directory.systemTemp.createTempSync('tezo_guard_');
       addTearDown(() => temp.deleteSync(recursive: true));
       final repo = Directory(
         <String>[temp.path, 'repo'].join(Platform.pathSeparator),
       )..createSync(recursive: true);
       File(<String>[repo.path, 'pubspec.yaml'].join(Platform.pathSeparator))
-          .writeAsStringSync('name: cardflow');
+          .writeAsStringSync('name: tezo');
       File(<String>[repo.path, 'notes.md'].join(Platform.pathSeparator))
           .writeAsStringSync('нет секретов');
       final build = Directory(

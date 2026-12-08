@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:cardflow/domain/transfer/deck_archive.dart';
+import 'package:tezo/domain/transfer/deck_archive.dart';
 
 /// Кодек публичного `.zip`-формата колоды (SPEC 0.4.4, ADR-006).
 ///

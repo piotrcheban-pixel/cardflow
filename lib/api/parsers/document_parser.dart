@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
 
 /// Нативный локальный парсер одного формата документов (SPEC A8.3).
 ///

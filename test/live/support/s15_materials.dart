@@ -4,8 +4,8 @@
 /// не меняются между замерами, иначе числа ячеек несравнимы.
 library;
 
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
 
 /// Материал замера: документ, его имя и число разделов.
 class S15Material {

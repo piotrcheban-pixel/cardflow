@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/acceptance/pipeline.dart';
-import 'package:cardflow/domain/generation/card_reason_code.dart';
+import 'package:tezo/domain/generation/acceptance/pipeline.dart';
+import 'package:tezo/domain/generation/card_reason_code.dart';
 
 final class _RecordingStage implements CardAcceptanceStage {
   _RecordingStage(this.name, this.verdict, this.calls);

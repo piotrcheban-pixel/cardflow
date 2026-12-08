@@ -15,9 +15,9 @@
 /// (`P-проводка`), как и план. Домен не зависит от Flutter.
 library;
 
-import 'package:cardflow/domain/cards/content_hash.dart';
-import 'package:cardflow/domain/generation/content_token_estimator.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
+import 'package:tezo/domain/cards/content_hash.dart';
+import 'package:tezo/domain/generation/content_token_estimator.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
 
 /// Сколько токенов максимум занимает блок продолжения в одном запросе.
 ///

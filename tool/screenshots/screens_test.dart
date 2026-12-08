@@ -16,15 +16,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/cards/media_metadata.dart';
-import 'package:cardflow/domain/generation/card_image_kind.dart';
-import 'package:cardflow/ui/cards/content/card_content_view.dart';
-import 'package:cardflow/ui/study/match_screen.dart';
-import 'package:cardflow/ui/study/multiple_choice_screen.dart';
-import 'package:cardflow/ui/study/true_false_screen.dart';
-import 'package:cardflow/ui/study/typing_screen.dart';
-import 'package:cardflow/ui/theme/app_theme.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/cards/media_metadata.dart';
+import 'package:tezo/domain/generation/card_image_kind.dart';
+import 'package:tezo/ui/cards/content/card_content_view.dart';
+import 'package:tezo/ui/study/match_screen.dart';
+import 'package:tezo/ui/study/multiple_choice_screen.dart';
+import 'package:tezo/ui/study/true_false_screen.dart';
+import 'package:tezo/ui/study/typing_screen.dart';
+import 'package:tezo/ui/theme/app_theme.dart';
 
 import '../../test/helpers/decks_fakes.dart';
 import '../../test/helpers/pump_app.dart';

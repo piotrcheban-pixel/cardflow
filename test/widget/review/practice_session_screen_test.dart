@@ -1,14 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/decks/deck_summary.dart';
-import 'package:cardflow/domain/scheduling/rating.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/review/practice_session_screen.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/decks/deck_summary.dart';
+import 'package:tezo/domain/scheduling/rating.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/review/practice_session_screen.dart';
 
+import '../../helpers/adaptive_harness.dart';
 import '../../helpers/decks_fakes.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/review_fakes.dart';
@@ -40,7 +43,12 @@ void main() {
   Future<void> pumpPractice(
     WidgetTester tester, {
     required List<Override> overrides,
+    Size? size,
+    double textScale = 1,
   }) async {
+    if (size != null) {
+      setAdaptiveView(tester, size: size, textScale: textScale);
+    }
     await tester.pumpWidget(
       appWithRouter(
         overrides: overrides,
@@ -178,7 +186,14 @@ void main() {
 
     final AppLocalizations l10n = l10nOf(tester);
     expect(find.text(l10n.practiceCompletedTitle), findsOneWidget);
-    expect(find.text(l10n.practiceCompletedMessage(2)), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('completion-result')),
+      findsOneWidget,
+    );
+    expect(find.text(l10n.sessionCompletionPracticeUnit(2)), findsOneWidget);
+    expect(find.text(l10n.sessionCompletionPracticeNote), findsOneWidget);
+    expect(find.text(l10n.sessionCompletionToDeck), findsOneWidget);
+    expect(find.text(l10n.sessionCompletionTime), findsNothing);
     expect(practice.ratings, <Rating>[Rating.good, Rating.easy]);
   });
 
@@ -249,5 +264,326 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, l10n.retry));
     await tester.pumpAndSettle();
     expect(find.text('Первый вопрос'), findsOneWidget);
+  });
+
+  // SM-013: Undo последней тренировочной оценки после завершения Practice.
+  //
+  // Тренировка не пишет FSRS и не расходует дневной лимит: отмена удаляет
+  // только последнюю строку `review_logs` с `mode = 'practice'`, более ранние
+  // попытки и расписание карточек остаются нетронутыми.
+  group('SM-013: Undo последней оценки после завершения (Practice)', () {
+    Finder undoAction() =>
+        find.byKey(const ValueKey<String>('completion-undo'));
+
+    Future<void> completePractice(WidgetTester tester) async {
+      await reveal(tester);
+      await tester.tap(
+        find.byKey(const ValueKey<String>('review-rating-good')),
+      );
+      await tester.pumpAndSettle();
+      await reveal(tester);
+      await tester.tap(
+        find.byKey(const ValueKey<String>('review-rating-easy')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('session-completion')),
+        findsOneWidget,
+      );
+    }
+
+    testWidgets(
+      'завершение: Undo удаляет последнюю запись и возвращает карточку',
+      (WidgetTester tester) async {
+        await pumpPractice(tester, overrides: overridesFor(cardsToPractice()));
+        await completePractice(tester);
+        final AppLocalizations l10n = l10nOf(tester);
+
+        expect(undoAction(), findsOneWidget);
+        expect(find.text(l10n.sessionCompletionUndo), findsOneWidget);
+
+        await tester.tap(undoAction());
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const ValueKey<String>('session-completion')),
+          findsNothing,
+        );
+        expect(find.text(l10n.practiceCompletedTitle), findsNothing);
+        expect(practice.undoneLogIds, <String>['practice-log-2']);
+        expect(practice.undoModes, <String>[
+          'practice',
+        ], reason: 'отменяется только тренировочная запись');
+        // Последняя карточка снова доступна и раскрыта.
+        expect(find.text('Второй вопрос'), findsOneWidget);
+        expect(find.text('Второй ответ'), findsOneWidget);
+        expect(
+          tester
+              .widget<FilledButton>(
+                find.byKey(const ValueKey<String>('review-rating-good')),
+              )
+              .onPressed,
+          isNotNull,
+        );
+        expect(find.text(l10n.reviewUndoneMessage), findsOneWidget);
+        expect(practice.cardIds, <String>['card-1', 'card-2']);
+      },
+    );
+
+    testWidgets('повторная оценка после Undo снова завершает тренировку', (
+      WidgetTester tester,
+    ) async {
+      await pumpPractice(tester, overrides: overridesFor(cardsToPractice()));
+      await completePractice(tester);
+      await tester.tap(undoAction());
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.byKey(const ValueKey<String>('review-rating-hard')),
+      );
+      await tester.pumpAndSettle();
+
+      final AppLocalizations l10n = l10nOf(tester);
+      expect(
+        find.byKey(const ValueKey<String>('session-completion')),
+        findsOneWidget,
+      );
+      expect(find.text(l10n.sessionCompletionPracticeUnit(2)), findsOneWidget);
+      expect(practice.ratings, <Rating>[Rating.good, Rating.easy, Rating.hard]);
+      expect(practice.undoneLogIds, <String>['practice-log-2']);
+    });
+
+    testWidgets('клавиша ← на экране завершения отменяет последнюю оценку', (
+      WidgetTester tester,
+    ) async {
+      await pumpPractice(tester, overrides: overridesFor(cardsToPractice()));
+      await completePractice(tester);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey<String>('session-completion')),
+        findsNothing,
+      );
+      expect(find.text('Второй ответ'), findsOneWidget);
+      expect(practice.undoneLogIds, <String>['practice-log-2']);
+    });
+
+    testWidgets('во время транзакции Undo заблокирован один раз', (
+      WidgetTester tester,
+    ) async {
+      await pumpPractice(tester, overrides: overridesFor(cardsToPractice()));
+      await completePractice(tester);
+      final Completer<void> gate = Completer<void>();
+      practice.undoGate = gate;
+
+      await tester.tap(undoAction());
+      await tester.pump();
+      expect(tester.widget<OutlinedButton>(undoAction()).onPressed, isNull);
+      await tester.tap(undoAction());
+      await tester.pump();
+
+      gate.complete();
+      await tester.pumpAndSettle();
+
+      expect(practice.undoneLogIds, <String>['practice-log-2']);
+      expect(
+        find.byKey(const ValueKey<String>('session-completion')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('ошибка БД при Undo оставляет завершение', (
+      WidgetTester tester,
+    ) async {
+      await pumpPractice(tester, overrides: overridesFor(cardsToPractice()));
+      await completePractice(tester);
+      practice.undoError = StateError('нет связи');
+
+      await tester.tap(undoAction());
+      await tester.pumpAndSettle();
+
+      final AppLocalizations l10n = l10nOf(tester);
+      expect(find.text(l10n.reviewUndoError), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('session-completion')),
+        findsOneWidget,
+      );
+      expect(practice.undoneLogIds, isEmpty);
+
+      practice.undoError = null;
+      await tester.tap(undoAction());
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('session-completion')),
+        findsNothing,
+      );
+      expect(practice.undoneLogIds, <String>['practice-log-2']);
+    });
+  });
+
+  // RM-07 (F-04): экран тренировки закрывается, пока запись оценки ждёт БД.
+  // После dispose экран не трогает `ref` (haptics) и не показывает ошибку
+  // сохранения; сама practice-запись остаётся в журнале.
+  group('RM-07: экран закрыт во время записи оценки', () {
+    late List<Object?> haptics;
+
+    /// Перехватывает платформенные haptics так же, как тесты Classic.
+    void countHaptics(WidgetTester tester) {
+      haptics = <Object?>[];
+      final TestWidgetsFlutterBinding harness = tester.binding;
+      harness.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (MethodCall call) async {
+          if (call.method == 'HapticFeedback.vibrate') {
+            haptics.add(call.arguments);
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => harness.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+    }
+
+    /// Раскрывает ответ и начинает запись, задерживая её на `recordGate`.
+    Future<Completer<void>> startGatedRating(WidgetTester tester) async {
+      await pumpPractice(tester, overrides: overridesFor(cardsToPractice()));
+      await reveal(tester);
+      final Completer<void> gate = Completer<void>();
+      practice.recordGate = gate;
+      await tester.tap(
+        find.byKey(const ValueKey<String>('review-rating-good')),
+      );
+      await tester.pump();
+      expect(practice.ratings, isEmpty, reason: 'запись ещё ждёт БД');
+      return gate;
+    }
+
+    testWidgets('нет исключения и haptic, practice-запись остаётся', (
+      WidgetTester tester,
+    ) async {
+      countHaptics(tester);
+      final Completer<void> gate = await startGatedRating(tester);
+
+      await tester.pumpWidget(const SizedBox());
+      haptics.clear();
+
+      gate.complete();
+      await tester.pump();
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(practice.ratings, <Rating>[
+        Rating.good,
+      ], reason: 'запись уже в журнале и не откатывается экраном');
+      expect(practice.cardIds, <String>['card-1']);
+      expect(haptics, isEmpty, reason: 'haptic не играется на disposed экране');
+    });
+
+    testWidgets('ошибка записи после закрытия экрана не всплывает', (
+      WidgetTester tester,
+    ) async {
+      countHaptics(tester);
+      final Completer<void> gate = await startGatedRating(tester);
+
+      await tester.pumpWidget(const SizedBox());
+      haptics.clear();
+
+      gate.completeError(StateError('БД недоступна'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(practice.ratings, isEmpty);
+      expect(haptics, isEmpty);
+    });
+
+    testWidgets('живой экран: haptic оценки по-прежнему играется', (
+      WidgetTester tester,
+    ) async {
+      countHaptics(tester);
+      await pumpPractice(tester, overrides: overridesFor(cardsToPractice()));
+      await reveal(tester);
+
+      await tester.tap(
+        find.byKey(const ValueKey<String>('review-rating-good')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        haptics,
+        contains('HapticFeedbackType.lightImpact'),
+        reason: 'нормальный путь: haptic «Знаю» не потерян',
+      );
+      expect(practice.ratings, <Rating>[Rating.good]);
+    });
+  });
+
+  // TG-11 (Practice-часть, RM-16): 320×720 не входил ни в один тест экрана
+  // тренировки (матрица начиналась с 360; 320 встречался только в
+  // latex-сценарии широкой формулы). Проверяется фактическая геометрия и
+  // нажатия, а не наличие виджетов.
+  group('TG-11 · Тренировка 320×720', () {
+    for (final double scale in <double>[1, 1.3, 1.5]) {
+      testWidgets('${(scale * 100).round()} %: карточка, раскрытие и оценки', (
+        WidgetTester tester,
+      ) async {
+        const Size size = Size(320, 720);
+        final List<Override> overrides = overridesFor(cardsToPractice());
+        await pumpPractice(
+          tester,
+          overrides: overrides,
+          size: size,
+          textScale: scale,
+        );
+        final AppLocalizations l10n = l10nOf(tester);
+
+        expect(tester.takeException(), isNull, reason: '320 @$scale');
+        expect(find.byType(PracticeSessionScreen), findsOneWidget);
+        expect(find.text(l10n.practiceTitle), findsOneWidget);
+
+        final Finder card = find.byKey(const ValueKey<String>('practice-card'));
+        expectFullyOnScreen(
+          tester,
+          card,
+          size,
+          reason: '320 @$scale: карточка',
+        );
+        final Finder revealButton = find.byKey(
+          const ValueKey<String>('practice-reveal'),
+        );
+        expectHitTestable(
+          tester,
+          revealButton,
+          reason: '320 @$scale: «Показать ответ»',
+        );
+        await tester.tap(revealButton);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: '320 @$scale: ответ');
+
+        expect(find.text('Первый ответ'), findsOneWidget);
+        final Finder good = find.byKey(
+          const ValueKey<String>('review-rating-good'),
+        );
+        expectFullyOnScreen(
+          tester,
+          good,
+          size,
+          reason: '320 @$scale: панель оценок',
+        );
+        expectHitTestable(tester, good, reason: '320 @$scale: «Знаю»');
+
+        await tester.tap(good);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: '320 @$scale: оценка');
+        expect(practice.ratings, <Rating>[Rating.good]);
+        expect(find.byType(PracticeSessionScreen), findsOneWidget);
+      });
+    }
   });
 }

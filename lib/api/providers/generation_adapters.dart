@@ -5,11 +5,11 @@
 /// пользователя. Файл не зависит от Flutter и Riverpod.
 library;
 
-import 'package:cardflow/api/providers/anthropic_adapter.dart';
-import 'package:cardflow/api/providers/gemini_adapter.dart';
-import 'package:cardflow/api/providers/generation_provider_adapter.dart';
-import 'package:cardflow/api/providers/openai_adapter.dart';
-import 'package:cardflow/api/providers/openai_compatible_adapter.dart';
+import 'package:tezo/api/providers/anthropic_adapter.dart';
+import 'package:tezo/api/providers/gemini_adapter.dart';
+import 'package:tezo/api/providers/generation_provider_adapter.dart';
+import 'package:tezo/api/providers/openai_adapter.dart';
+import 'package:tezo/api/providers/openai_compatible_adapter.dart';
 
 /// Адаптеры провайдеров для сервиса генерации (по одному на протокол).
 ///

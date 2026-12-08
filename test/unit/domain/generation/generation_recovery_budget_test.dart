@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/generation_recovery_budget.dart';
+import 'package:tezo/domain/generation/generation_recovery_budget.dart';
 
 /// TASK 03, L128: бюджет восстановления — обоснованная стратегия, не магия.
 void main() {

@@ -13,13 +13,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import 'package:cardflow/domain/cards/card.dart' as domain;
-import 'package:cardflow/domain/decks/deck_summary.dart';
-import 'package:cardflow/domain/statistics/statistics.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/review/review_toolbar.dart';
-import 'package:cardflow/ui/review/session_card.dart';
-import 'package:cardflow/ui/theme/app_theme.dart';
+import 'package:tezo/domain/cards/card.dart' as domain;
+import 'package:tezo/domain/decks/deck_summary.dart';
+import 'package:tezo/domain/statistics/statistics.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/review/review_toolbar.dart';
+import 'package:tezo/ui/review/session_card.dart';
+import 'package:tezo/ui/theme/app_theme.dart';
 
 import '../../test/helpers/decks_fakes.dart';
 import '../../test/helpers/pump_app.dart'
@@ -253,6 +253,7 @@ void main() {
               cardId: 'card-${day % 7}',
               rating: count % 5 == 0 ? 1 : 3,
               reviewedAt: today.subtract(Duration(days: day)),
+              scheduledDays: 10,
             ),
       ],
       tagsByCard: <String, List<String>>{
@@ -289,6 +290,7 @@ void main() {
               cardId: 'card-${day % 7}',
               rating: count % 5 == 0 ? 1 : 3,
               reviewedAt: today.subtract(Duration(days: day)),
+              scheduledDays: 10,
             ),
       ],
       tagsByCard: <String, List<String>>{

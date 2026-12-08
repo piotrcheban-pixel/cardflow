@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/review/practice_queue.dart';
-import 'package:cardflow/domain/review/practice_repository.dart';
-import 'package:cardflow/domain/scheduling/rating.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/review/practice_queue.dart';
+import 'package:tezo/domain/review/practice_repository.dart';
+import 'package:tezo/domain/scheduling/rating.dart';
 
 /// Состояние тренировки (ADR-025, итерация 7.11).
 class PracticeSessionState {
@@ -104,8 +104,15 @@ class PracticeSessionEngine extends ChangeNotifier {
   }
 
   /// Записывает оценку и переходит к следующей карточке.
+  ///
+  /// Возвращает `false`, если карточки нет, тренировка завершена, идёт запись
+  /// или ответ ещё не раскрыт. Гейт раскрытия — в движке, а не только в экране
+  /// (F-08).
   Future<bool> rate(Rating rating) async {
     if (!_initialized || _state.busy || _state.isCompleted) return false;
+    // Последняя линия защиты (F-08). Undo возвращает карточку раскрытой,
+    // поэтому повторная оценка после Undo проходит.
+    if (!_state.revealed) return false;
     final Card card = _state.current!;
     final DateTime reviewedAt = clock().toUtc();
     _emit(index: _state.index, revealed: _state.revealed, busy: true);

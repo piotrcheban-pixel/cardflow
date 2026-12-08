@@ -1,0 +1,7 @@
+Источник: полный прогон test/widget/study/study_modes_test.dart в составе
+fvm flutter test --no-pub --exclude-tags golden,live (2026-12-04, 3803 passed + 1 skipped).
+
+Warning: A call to tap() with finder "Found 1 widget with key [<'study-repeat-mistakes'>]"
+derived an Offset (Offset(400.0, 607.0)) that would not hit test on the specified widget.
+...
+Indeed, Offset(400.0, 607.0) is outside the bounds of the root of the render tree, Size(800.0, 600.0).

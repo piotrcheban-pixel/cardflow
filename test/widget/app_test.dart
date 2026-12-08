@@ -2,16 +2,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/decks/deck_summary.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/app.dart';
-import 'package:cardflow/ui/decks/deck_screen.dart';
-import 'package:cardflow/ui/m3e/m3e.dart';
-import 'package:cardflow/ui/review/review_session_screen.dart';
-import 'package:cardflow/ui/router/app_router.dart';
-import 'package:cardflow/ui/settings/generation_settings_screen.dart';
-import 'package:cardflow/ui/settings/settings_screen.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/decks/deck_summary.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/app.dart';
+import 'package:tezo/ui/decks/deck_screen.dart';
+import 'package:tezo/ui/m3e/m3e.dart';
+import 'package:tezo/ui/review/review_session_screen.dart';
+import 'package:tezo/ui/router/app_router.dart';
+import 'package:tezo/ui/settings/generation_settings_screen.dart';
+import 'package:tezo/ui/settings/settings_screen.dart';
 
 import '../helpers/decks_fakes.dart';
 import '../helpers/pump_app.dart';
@@ -22,11 +22,11 @@ void main() {
       overrides: decksOverrides(
         deckRepository: FakeDeckRepository(summaries: summaries),
       ),
-      child: const CardFlowApp(),
+      child: const TezoApp(),
     );
   }
 
-  group('CardFlowApp (корень: GoRouter + M3ETheme, ADR-007)', () {
+  group('TezoApp (корень: GoRouter + M3ETheme, ADR-007)', () {
     testWidgets('показывает экран «Колоды» под M3ETheme и ru-локалью', (
       tester,
     ) async {
@@ -85,7 +85,7 @@ void main() {
               ],
             ),
           ),
-          child: CardFlowApp(
+          child: TezoApp(
             router: createAppRouter(
               initialLocation: AppRoutes.deckPath('deck-1'),
             ),
@@ -124,7 +124,7 @@ void main() {
                 ],
               ),
             ),
-            child: const CardFlowApp(),
+            child: const TezoApp(),
           ),
         );
         await tester.pumpAndSettle();
@@ -153,7 +153,7 @@ void main() {
               ],
             ),
           ),
-          child: const CardFlowApp(),
+          child: const TezoApp(),
         ),
       );
       await tester.pumpAndSettle();
@@ -237,7 +237,7 @@ void main() {
               summaries: const <DeckSummary>[],
             ),
           ),
-          child: const CardFlowApp(
+          child: const TezoApp(
             recoveredDatabaseFileName:
                 '/data/cardflow/cardflow.sqlite.corrupted_20261128_204005',
           ),
@@ -258,7 +258,7 @@ void main() {
               summaries: const <DeckSummary>[],
             ),
           ),
-          child: const CardFlowApp(),
+          child: const TezoApp(),
         ),
       );
       await tester.pump();

@@ -20,8 +20,8 @@
 /// ```
 library;
 
-import 'package:cardflow/domain/generation/plan/selected_units.dart';
-import 'package:cardflow/domain/generation/plan/unit.dart';
+import 'package:tezo/domain/generation/plan/selected_units.dart';
+import 'package:tezo/domain/generation/plan/unit.dart';
 
 /// Собирает сообщение пользователя.
 ///

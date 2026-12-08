@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/generation_report.dart';
-import 'package:cardflow/domain/generation/generation_result.dart';
-import 'package:cardflow/domain/generation/generation_run.dart';
-import 'package:cardflow/domain/generation/outcome_counts.dart';
-import 'package:cardflow/domain/generation/replenish_stage.dart';
+import 'package:tezo/domain/generation/generation_report.dart';
+import 'package:tezo/domain/generation/generation_result.dart';
+import 'package:tezo/domain/generation/generation_run.dart';
+import 'package:tezo/domain/generation/outcome_counts.dart';
+import 'package:tezo/domain/generation/replenish_stage.dart';
 
 /// Срез 17, часть 0: определения метрики **заморожены** (ADR-054).
 ///

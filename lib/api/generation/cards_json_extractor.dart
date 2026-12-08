@@ -9,9 +9,9 @@ library;
 
 import 'dart:convert';
 
-import 'package:cardflow/api/generation/latex_escape_repair.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_failure_reason.dart';
+import 'package:tezo/api/generation/latex_escape_repair.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_failure_reason.dart';
 
 /// Извлекатель JSON-объекта из текста ответа модели.
 class CardsJsonExtractor {

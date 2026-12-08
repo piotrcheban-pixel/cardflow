@@ -3,10 +3,10 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/data/generation/file_picker_document_gateway.dart';
-import 'package:cardflow/domain/generation/document_gateway.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parser_exception.dart';
+import 'package:tezo/data/generation/file_picker_document_gateway.dart';
+import 'package:tezo/domain/generation/document_gateway.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parser_exception.dart';
 
 /// Файловый шлюз генерации: фильтр форматов и лимит 25 МБ до чтения.
 void main() {

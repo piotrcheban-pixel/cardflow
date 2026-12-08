@@ -1,0 +1,19 @@
+branch: main
+head: c00a46bfd1d04c0acf02c38fde4c18b153545098
+tracked_modified: 77
+untracked: 367
+
+Baseline before CF-40: branch main, HEAD c00a46bfd1d04c0acf02c38fde4c18b153545098,
+working tree already contained REDESIGN-04…30 and CF-39 (76 tracked M, 364 untracked entries);
+list captured in the session and unchanged by CF-40.
+
+CF-40 files:
+  M lib/ui/generation/generation_preview_screen.dart — already M at baseline; CF-40 hunks inside
+  M test/helpers/generation_fakes.dart — NEW modification (optional hint in test fixture)
+  ?? test/widget/generation/cf40_image_target_test.dart
+  ?? test/integration/cf40_image_target_persistence_test.dart
+  ?? tool/cf40/shots_test.dart
+  ?? Redesign/audit/final/CF40_IMAGE_TARGET_FIX.md
+  ?? Redesign/audit/final/cf40/**
+  M journal/STATE.md — already M at baseline; CF-40 section prepended
+  (untracked Redesign/) journal/STATE.md, ISSUES_REGISTER.md, integration/REGRESSIONS.md — CF-40 sections

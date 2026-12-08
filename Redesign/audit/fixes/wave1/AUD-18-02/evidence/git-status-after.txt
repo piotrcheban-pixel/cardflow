@@ -1,0 +1,388 @@
+ M AGENTS.md
+ M docs/dependencies.md
+ M journal/STATE.md
+ M lib/l10n/app_localizations.dart
+ M lib/l10n/app_localizations_ru.dart
+ M lib/l10n/app_ru.arb
+ M lib/ui/cards/content/card_content_view.dart
+ M lib/ui/cards/content/latex_spans.dart
+ M lib/ui/cards/content/latex_text.dart
+ M lib/ui/components/app_filter_chip.dart
+ M lib/ui/components/app_layout.dart
+ M lib/ui/components/app_surfaces.dart
+ M lib/ui/decks/deck_card_tile.dart
+ M lib/ui/decks/deck_screen.dart
+ M lib/ui/decks/decks_screen.dart
+ M lib/ui/format/app_dates.dart
+ M lib/ui/generation/generation_preview_screen.dart
+ M lib/ui/generation/generation_screen.dart
+ M lib/ui/review/feed_card_view.dart
+ M lib/ui/review/feed_session_screen.dart
+ M lib/ui/review/practice_session_screen.dart
+ M lib/ui/review/review_chrome.dart
+ M lib/ui/review/review_session_screen.dart
+ M lib/ui/router/app_router.dart
+ M lib/ui/settings/settings_screen.dart
+ M lib/ui/shell/app_shell.dart
+ M lib/ui/shell/app_sidebar.dart
+ M lib/ui/shell/app_top_header.dart
+ M lib/ui/state/decks_ui_providers.dart
+ M lib/ui/statistics/statistics_charts.dart
+ M lib/ui/statistics/statistics_screen.dart
+ M lib/ui/study/match_screen.dart
+ M lib/ui/study/multiple_choice_screen.dart
+ M lib/ui/study/study_session_chrome.dart
+ M lib/ui/study/true_false_screen.dart
+ M lib/ui/study/typing_screen.dart
+ M lib/ui/theme/app_theme.dart
+ M lib/ui/theme/app_tokens.dart
+ M lib/ui/theme/app_typography.dart
+ M pubspec.yaml
+ M review_final/tools/render_direct_states_test.dart
+ M review_final/tools_audit_v2/render_direct_states_test.dart
+ M review_visual/tools/shots_test.dart
+ M test/unit/ui/statistics_charts_test.dart
+ M test/widget/cards/card_text_test.dart
+ M test/widget/components/app_filter_chip_test.dart
+ M test/widget/decks/create_deck_dialog_test.dart
+ M test/widget/decks/decks_audit_test.dart
+ M test/widget/decks/decks_mobile_empty_state_test.dart
+ M test/widget/decks/decks_screen_test.dart
+ M test/widget/decks/import_export_test.dart
+ M test/widget/navigation/exit_paths_test.dart
+ M test/widget/review/card_animation_performance_test.dart
+ M test/widget/review/card_image_parity_test.dart
+ M test/widget/review/feed_card_view_test.dart
+ M test/widget/review/feed_entry_test.dart
+ M test/widget/review/feed_flip_test.dart
+ M test/widget/review/feed_session_screen_test.dart
+ M test/widget/review/practice_session_screen_test.dart
+ M test/widget/review/review_card_layout_test.dart
+ M test/widget/review/review_gates_test.dart
+ M test/widget/review/review_session_screen_test.dart
+ M test/widget/settings/provider_audit_test.dart
+ M test/widget/shell_test.dart
+ M test/widget/study/match_and_true_false_test.dart
+ M test/widget/study/study_mode_latex_test.dart
+ M test/widget/study/study_modes_test.dart
+?? .dsh-commit-msg-p-final-code.txt
+?? .dsh-commit-msg-p-final-docs.txt
+?? .dsh-commit-msg-p72-ci.txt
+?? .dsh-commit-msg-p72-docs.txt
+?? .dsh-commit-msg-p72.txt
+?? .dsh-commit-msg-release-docs.txt
+?? .dsh-commit-msg-release.txt
+?? .dsh-contrast.py
+?? .dsh-diag/
+?? .dsh-import-graph-sim.ps1
+?? .dsh-import-graph.ps1
+?? .dsh-owner-db.py
+?? .dsh-owner-lab.pdf
+?? .dsh-owner-lab.txt
+?? .dsh-p6-ci-job-142796445228.bin
+?? .dsh-p6-ci-job-142796445314.bin
+?? .dsh_version.txt
+?? PROGRESS_slow_20261122.md
+?? Redesign/
+?? TASK.txt
+?? assets/fonts/Manrope-Variable.ttf
+?? assets/fonts/OFL-Manrope.txt
+?? audit/DESIGN_RECOMMENDATIONS.md
+?? audit/FULL_UX_UI_AUDIT.md
+?? audit/FUNCTIONAL_AUDIT.md
+?? audit/PRIORITIZED_FIX_PLAN.md
+?? audit/RESPONSIVE_AUDIT.md
+?? audit/backups/
+?? audit/raw/
+?? audit/screenshots/
+?? audit/tools/
+?? docs/decisions/ADR-077-decks-redesign.md
+?? docs/decisions/ADR-078-feed-redesign.md
+?? lib/ui/cards/content/math_formula_view.dart
+?? lib/ui/decks/deck_showcase_card.dart
+?? lib/ui/decks/decks_actions_sheet.dart
+?? lib/ui/generation/generation_section_label.dart
+?? lib/ui/review/classic/
+?? lib/ui/review/completion/
+?? lib/ui/review/feed/
+?? lib/ui/review/study_frame/
+?? lib/ui/router/route_not_found_screen.dart
+?? lib/ui/study/match_grid.dart
+?? lib/ui/study/typing_answer_comparison.dart
+?? review_final/screenshots/audit_v2/
+?? review_final/screenshots_before/
+?? review_visual/ACTIONS.md
+?? review_visual/ANIMATIONS.md
+?? review_visual/CHECKLIST.md
+?? review_visual/GATES.md
+?? review_visual/GATES_V2.md
+?? review_visual/GATES_V3.md
+?? review_visual/GATES_V4.md
+?? review_visual/GATES_V5.md
+?? review_visual/GATES_V6.md
+?? review_visual/MEASUREMENTS.md
+?? review_visual/README.md
+?? review_visual/REPORT.md
+?? review_visual/REPORT_V10.md
+?? review_visual/REPORT_V11.md
+?? review_visual/REPORT_V12.md
+?? review_visual/REPORT_V5.md
+?? review_visual/REPORT_V6.md
+?? review_visual/REPORT_V7.md
+?? review_visual/REPORT_V8.md
+?? review_visual/REPORT_V9.md
+?? review_visual/TYPOGRAPHY.md
+?? review_visual/archive_v6/
+?? review_visual/raw/
+?? review_visual/raw_v10/
+?? review_visual/raw_v11/
+?? review_visual/raw_v12/
+?? review_visual/raw_v7/
+?? review_visual/raw_v8/
+?? review_visual/raw_v9/
+?? review_visual/screenshots/_after_exit.png
+?? review_visual/screenshots/_probe_after_esc1.png
+?? review_visual/screenshots/_probe_after_match.png
+?? review_visual/screenshots/_probe_after_test.png
+?? review_visual/screenshots/_probe_before_sheet.png
+?? review_visual/screenshots/_probe_deck.png
+?? review_visual/screenshots/_probe_esc_fast.png
+?? review_visual/screenshots/_probe_exit_mode.png
+?? review_visual/screenshots/_probe_feed_card.png
+?? review_visual/screenshots/_probe_feed_paused.png
+?? review_visual/screenshots/_probe_light_restored.png
+?? review_visual/screenshots/_probe_match_after.png
+?? review_visual/screenshots/_probe_practice_after.png
+?? review_visual/screenshots/_probe_practice_exit.png
+?? review_visual/screenshots/_probe_settings.png
+?? review_visual/screenshots/_probe_settings_top2.png
+?? review_visual/screenshots/_probe_sheet.png
+?? review_visual/screenshots/_probe_sheet2.png
+?? review_visual/screenshots/_probe_sheet4.png
+?? review_visual/screenshots/_probe_statistics_top.png
+?? review_visual/screenshots/_probe_test_after_esc.png
+?? review_visual/screenshots/_probe_test_state.png
+?? review_visual/screenshots/_probe_tf_after.png
+?? review_visual/screenshots/_probe_typing_after.png
+?? review_visual/screenshots/_zoom_avatar.png
+?? review_visual/screenshots/_zoom_cloze.png
+?? review_visual/screenshots/_zoom_cloze2.png
+?? review_visual/screenshots/_zoom_deckcard.png
+?? review_visual/screenshots/_zoom_formlabel.png
+?? review_visual/screenshots/_zoom_kpi.png
+?? review_visual/screenshots/_zoom_months.png
+?? review_visual/screenshots/after/
+?? review_visual/screenshots/cardform_edit__1366x768.png
+?? review_visual/screenshots/cardform_edit__1920x1080.png
+?? review_visual/screenshots/cardform_edit__2560x1410.png
+?? review_visual/screenshots/cardform_edit__800x600.png
+?? review_visual/screenshots/constructor__1366x768.png
+?? review_visual/screenshots/constructor__1920x1080.png
+?? review_visual/screenshots/constructor__2560x1410.png
+?? review_visual/screenshots/constructor__800x600.png
+?? review_visual/screenshots/dark_decks__1920x1080.png
+?? review_visual/screenshots/dark_settings__1920x1080.png
+?? review_visual/screenshots/deck__1024x768.png
+?? review_visual/screenshots/deck__1280x1024.png
+?? review_visual/screenshots/deck__1366x768.png
+?? review_visual/screenshots/deck__1440x900.png
+?? review_visual/screenshots/deck__1680x1050.png
+?? review_visual/screenshots/deck__1920x1080.png
+?? review_visual/screenshots/deck__2560x1080.png
+?? review_visual/screenshots/deck__2560x1410.png
+?? review_visual/screenshots/deck__800x600.png
+?? review_visual/screenshots/deck_modes_sheet__1024x768.png
+?? review_visual/screenshots/deck_modes_sheet__1366x768.png
+?? review_visual/screenshots/deck_modes_sheet__1920x1080.png
+?? review_visual/screenshots/deck_modes_sheet__2560x1410.png
+?? review_visual/screenshots/deck_modes_sheet__800x600.png
+?? review_visual/screenshots/decks__1024x768.png
+?? review_visual/screenshots/decks__1280x1024.png
+?? review_visual/screenshots/decks__1366x768.png
+?? review_visual/screenshots/decks__1440x900.png
+?? review_visual/screenshots/decks__1680x1050.png
+?? review_visual/screenshots/decks__1920x1080.png
+?? review_visual/screenshots/decks__2560x1080.png
+?? review_visual/screenshots/decks__2560x1410.png
+?? review_visual/screenshots/decks__3840x2160.png
+?? review_visual/screenshots/decks__390x844.png
+?? review_visual/screenshots/decks__800x600.png
+?? review_visual/screenshots/decks__844x390.png
+?? review_visual/screenshots/feed_front__1366x768.png
+?? review_visual/screenshots/feed_front__1920x1080.png
+?? review_visual/screenshots/feed_front__2560x1410.png
+?? review_visual/screenshots/feed_front__800x600.png
+?? review_visual/screenshots/generation__1024x768.png
+?? review_visual/screenshots/generation__1366x768.png
+?? review_visual/screenshots/generation__1920x1080.png
+?? review_visual/screenshots/generation__2560x1410.png
+?? review_visual/screenshots/generation__800x600.png
+?? review_visual/screenshots/generation_scrolled__1920x1080.png
+?? review_visual/screenshots/image_lightbox__1920x1080.png
+?? review_visual/screenshots/practice_front__1920x1080.png
+?? review_visual/screenshots/practice_revealed__1920x1080.png
+?? review_visual/screenshots/session_exit_dialog__1920x1080.png
+?? review_visual/screenshots/session_front__1920x1080.png
+?? review_visual/screenshots/session_revealed__1024x768.png
+?? review_visual/screenshots/session_revealed__1280x1024.png
+?? review_visual/screenshots/session_revealed__1366x768.png
+?? review_visual/screenshots/session_revealed__1440x900.png
+?? review_visual/screenshots/session_revealed__1680x1050.png
+?? review_visual/screenshots/session_revealed__1920x1080.png
+?? review_visual/screenshots/session_revealed__2560x1080.png
+?? review_visual/screenshots/session_revealed__2560x1410.png
+?? review_visual/screenshots/session_revealed__800x600.png
+?? review_visual/screenshots/settings__1024x768.png
+?? review_visual/screenshots/settings__1280x1024.png
+?? review_visual/screenshots/settings__1366x768.png
+?? review_visual/screenshots/settings__1920x1080.png
+?? review_visual/screenshots/settings__2560x1080.png
+?? review_visual/screenshots/settings__2560x1410.png
+?? review_visual/screenshots/settings__800x600.png
+?? review_visual/screenshots/settings_tab_appearance__1920x1080.png
+?? review_visual/screenshots/statistics__1024x768.png
+?? review_visual/screenshots/statistics__1280x1024.png
+?? review_visual/screenshots/statistics__1366x768.png
+?? review_visual/screenshots/statistics__1440x900.png
+?? review_visual/screenshots/statistics__1680x1050.png
+?? review_visual/screenshots/statistics__1920x1080.png
+?? review_visual/screenshots/statistics__2560x1080.png
+?? review_visual/screenshots/statistics__2560x1410.png
+?? review_visual/screenshots/statistics__800x600.png
+?? review_visual/screenshots/statistics_scrolled2__1920x1080.png
+?? review_visual/screenshots/statistics_scrolled__1920x1080.png
+?? review_visual/screenshots/study_match__1920x1080.png
+?? review_visual/screenshots/study_test__1920x1080.png
+?? review_visual/screenshots/study_truefalse__1920x1080.png
+?? review_visual/screenshots/study_typing__1920x1080.png
+?? review_visual/screenshots/v10/
+?? review_visual/screenshots/v11/
+?? review_visual/screenshots/v12/
+?? review_visual/screenshots/v5/
+?? review_visual/screenshots/v6/
+?? review_visual/screenshots/v7/
+?? review_visual/screenshots/v7_after/release_check_classic_question.png
+?? review_visual/screenshots/v7_after/release_check_start.png
+?? review_visual/screenshots/v8/
+?? review_visual/screenshots/v9/
+?? review_visual/tools/__pycache__/v12_buttons.cpython-314.pyc
+?? review_visual/tools/__pycache__/v12_text_dup.cpython-314.pyc
+?? review_visual/tools/__pycache__/v8_measure.cpython-314.pyc
+?? review_visual/tools/__pycache__/v9_measure.cpython-314.pyc
+?? review_visual/tools/_patch_v12_harness.py
+?? review_visual/tools/_schema.py
+?? review_visual/tools/audit_v10_feed_test.dart
+?? review_visual/tools/audit_v10_modes_test.dart
+?? review_visual/tools/audit_v10_short_test.dart
+?? review_visual/tools/audit_v10_test.dart
+?? review_visual/tools/audit_v11_classic_rerun.dart
+?? review_visual/tools/audit_v11_feed_test.dart
+?? review_visual/tools/audit_v11_len_test.dart
+?? review_visual/tools/audit_v11_modes_rerun.dart
+?? review_visual/tools/audit_v11_short_rerun.dart
+?? review_visual/tools/audit_v12_feed_test.dart
+?? review_visual/tools/audit_v12_len_test.dart
+?? review_visual/tools/audit_v9_modes_test.dart
+?? review_visual/tools/audit_v9_short_test.dart
+?? review_visual/tools/audit_v9_test.dart
+?? review_visual/tools/live11_nav.ps1
+?? review_visual/tools/live11_sweep.ps1
+?? review_visual/tools/v10_annotate.py
+?? review_visual/tools/v10_table.py
+?? review_visual/tools/v11_annotate.py
+?? review_visual/tools/v11_db.py
+?? review_visual/tools/v11_len_share.py
+?? review_visual/tools/v11_measure.py
+?? review_visual/tools/v11_real_cards.py
+?? review_visual/tools/v11_table.py
+?? review_visual/tools/v12_annotate.py
+?? review_visual/tools/v12_buttons.py
+?? review_visual/tools/v12_db.py
+?? review_visual/tools/v12_dump.py
+?? review_visual/tools/v12_find_card.py
+?? review_visual/tools/v12_fixed_template.py
+?? review_visual/tools/v12_launch.ps1
+?? review_visual/tools/v12_live_a.ps1
+?? review_visual/tools/v12_live_b.ps1
+?? review_visual/tools/v12_live_c.ps1
+?? review_visual/tools/v12_measure_rect.py
+?? review_visual/tools/v12_nav1.ps1
+?? review_visual/tools/v12_real_cards.py
+?? review_visual/tools/v12_schema.py
+?? review_visual/tools/v12_sweep.ps1
+?? review_visual/tools/v12_text_dup.py
+?? review_visual/tools/v9_db_lengths.py
+?? review_visual/tools/v9_measure.py
+?? review_visual/tools/v9_measure_widgets.py
+?? review_visual/tools/v9_table.py
+?? test/guards/decks_contrast_test.dart
+?? test/helpers/test_fonts.dart
+?? test/unit/review/
+?? test/unit/ui/match_grid_test.dart
+?? test/widget/cards/latex_overflow_test.dart
+?? test/widget/decks/archive_date_test.dart
+?? test/widget/decks/deck_modes_sheet_text_test.dart
+?? test/widget/decks/deck_progress_test.dart
+?? test/widget/decks/decks_actions_sheet_test.dart
+?? test/widget/decks/decks_adaptive_test.dart
+?? test/widget/decks/decks_filters_test.dart
+?? test/widget/decks/decks_polish_test.dart
+?? test/widget/decks/decks_redesign_test.dart
+?? test/widget/generation/generation_bottom_panel_test.dart
+?? test/widget/generation/generation_preview_header_test.dart
+?? test/widget/generation/generation_preview_tile_test.dart
+?? test/widget/generation/generation_preview_zero_blocks_test.dart
+?? test/widget/generation/generation_section_label_test.dart
+?? test/widget/navigation/rail_labels_test.dart
+?? test/widget/navigation/route_not_found_test.dart
+?? test/widget/review/classic_content_anchor_test.dart
+?? test/widget/review/classic_latex_overflow_test.dart
+?? test/widget/review/classic_short_question_test.dart
+?? test/widget/review/classic_study_app_bar_test.dart
+?? test/widget/review/classic_study_redesign_test.dart
+?? test/widget/review/feed_adaptive_test.dart
+?? test/widget/review/feed_image_slot_test.dart
+?? test/widget/review/feed_progress_rail_test.dart
+?? test/widget/review/feed_read_full_test.dart
+?? test/widget/review/practice_redesign_test.dart
+?? test/widget/review/session_completion_view_test.dart
+?? test/widget/settings/settings_nav_test.dart
+?? test/widget/statistics_kpi_layout_test.dart
+?? test/widget/study/match_mode_redesign_test.dart
+?? test/widget/study/study_action_dock_test.dart
+?? test/widget/study/study_feedback_panel_test.dart
+?? test/widget/study/study_frame_test.dart
+?? test/widget/study/study_results_cta_test.dart
+?? test/widget/study/study_results_score_test.dart
+?? test/widget/study/test_mode_redesign_test.dart
+?? test/widget/study/true_false_mode_redesign_test.dart
+?? test/widget/study/typing_answer_comparison_test.dart
+?? test/widget/study/typing_mode_redesign_test.dart
+?? tool/__pycache__/
+?? tool/audit14/
+?? tool/audit15/
+?? tool/audit16/
+?? tool/audit17/
+?? tool/audit18/
+?? tool/cf07_spike/
+?? tool/cf22_contact_sheet.py
+?? tool/cf22_geometry_table.py
+?? tool/completion_stitch_generate.py
+?? tool/completion_stitch_upload.py
+?? tool/feed_stitch_fill.py
+?? tool/feed_stitch_generate.py
+?? tool/feed_stitch_upload.py
+?? tool/redesign20/
+?? tool/redesign20_spike/
+?? tool/screenshots/cf22_stage_test.dart
+?? tool/screenshots/classic_audit_test.dart
+?? tool/screenshots/classic_geometry_probe_test.dart
+?? tool/screenshots/completion_audit_test.dart
+?? tool/screenshots/completion_implementation_test.dart
+?? tool/screenshots/decks_filters_final_test.dart
+?? tool/screenshots/decks_polish_test.dart
+?? tool/screenshots/decks_redesign_test.dart
+?? tool/screenshots/feed_audit_test.dart
+?? tool/screenshots/feed_redesign_test.dart
+?? tool/stitch_mcp.py
+?? tool/update_stitch_concepts.py

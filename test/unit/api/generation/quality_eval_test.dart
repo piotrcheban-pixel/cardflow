@@ -2,10 +2,10 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/card_content_validator.dart';
-import 'package:cardflow/api/generation/card_response_schema.dart';
-import 'package:cardflow/api/generation/cards_json_extractor.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
+import 'package:tezo/api/generation/card_content_validator.dart';
+import 'package:tezo/api/generation/card_response_schema.dart';
+import 'package:tezo/api/generation/cards_json_extractor.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
 
 /// Eval-набор из трёх сценариев (fix-gen, Д5): тема без файлов, DOCX с
 /// формулами и рисунками, PPTX. Проверяет, что валидатор ловит нарушения

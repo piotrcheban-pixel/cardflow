@@ -5,7 +5,7 @@
 /// отображается в существующий адаптер `GenerationProvider`.
 library;
 
-import 'package:cardflow/domain/generation/generation_provider.dart';
+import 'package:tezo/domain/generation/generation_provider.dart';
 
 /// Протокол API, с которым работает один из адаптеров `lib/api/providers/`.
 enum ProviderProtocol {

@@ -1,0 +1,5 @@
+phase: after
+cards: 3
+card 0 front="Вопрос A" back="Ответ A" question=[IMAGE_A (74 B)] answer=[]
+card 1 front="Вопрос B" back="Ответ B" question=[] answer=[]
+card 2 front="Вопрос C" back="Ответ C" question=[IMAGE_C (74 B)] answer=[]

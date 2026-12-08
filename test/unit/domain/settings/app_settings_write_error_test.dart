@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 
-import 'package:cardflow/domain/settings/app_settings_write_error.dart';
+import 'package:tezo/domain/settings/app_settings_write_error.dart';
 
 /// Owner-note 1.0.1 (ADR-047): причину отказа записи настроек нужно отличать
 /// от прочих ошибок, чтобы UI показал «нет прав на папку данных», а не

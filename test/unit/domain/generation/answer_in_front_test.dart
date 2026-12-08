@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/answer_in_front.dart';
-import 'package:cardflow/domain/generation/text/normalize.dart';
+import 'package:tezo/domain/generation/answer_in_front.dart';
+import 'package:tezo/domain/generation/text/normalize.dart';
 
 /// P5, п. 1: детектор «ответ уже в вопросе».
 ///

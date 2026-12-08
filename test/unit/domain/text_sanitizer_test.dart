@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/text/text_sanitizer.dart';
+import 'package:tezo/domain/text/text_sanitizer.dart';
 
 /// Итерация 7.8: единый санитайзер локально извлечённого текста
 /// (фикс Word-бага: NUL и другие управляющие символы ломали запрос к API).

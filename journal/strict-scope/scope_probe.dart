@@ -9,17 +9,17 @@ library;
 
 import 'dart:io';
 
-import 'package:cardflow/api/generation/generation_plan_builder.dart';
-import 'package:cardflow/api/generation/generation_plan_entry.dart';
-import 'package:cardflow/api/parsers/docx_parser.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_plan.dart';
-import 'package:cardflow/domain/generation/generation_run.dart';
-import 'package:cardflow/domain/generation/model_capabilities.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/provider_preset.dart';
-import 'package:cardflow/domain/generation/wishes_scope.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
+import 'package:tezo/api/generation/generation_plan_builder.dart';
+import 'package:tezo/api/generation/generation_plan_entry.dart';
+import 'package:tezo/api/parsers/docx_parser.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_plan.dart';
+import 'package:tezo/domain/generation/generation_run.dart';
+import 'package:tezo/domain/generation/model_capabilities.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/provider_preset.dart';
+import 'package:tezo/domain/generation/wishes_scope.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
 
 Future<void> main(List<String> args) async {
   final String path = args.isNotEmpty

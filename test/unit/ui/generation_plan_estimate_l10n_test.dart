@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/l10n/app_localizations.dart';
+import 'package:tezo/l10n/app_localizations.dart';
 
 /// P2: строка до запуска — оценка с `≈`, план без `≈`.
 void main() {

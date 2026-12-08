@@ -6,12 +6,12 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 
-import 'package:cardflow/api/generation/generation_diagnostics.dart';
-import 'package:cardflow/api/http/log_redaction.dart';
-import 'package:cardflow/api/http/retry_policy.dart';
-import 'package:cardflow/api/providers/generation_provider_adapter.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_failure_reason.dart';
+import 'package:tezo/api/generation/generation_diagnostics.dart';
+import 'package:tezo/api/http/log_redaction.dart';
+import 'package:tezo/api/http/retry_policy.dart';
+import 'package:tezo/api/providers/generation_provider_adapter.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_failure_reason.dart';
 
 /// Контракт отправки запроса провайдера (для тестов и 3c).
 abstract interface class GenerationTransport {

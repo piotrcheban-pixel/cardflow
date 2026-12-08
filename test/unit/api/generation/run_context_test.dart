@@ -1,19 +1,19 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/cards_batch_engine.dart';
-import 'package:cardflow/api/http/retry_policy.dart';
-import 'package:cardflow/api/prompts/cards_prompt.dart';
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/generation/allocation.dart';
-import 'package:cardflow/domain/generation/cards_batch.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generation_result.dart';
-import 'package:cardflow/domain/generation/knowledge_map.dart';
-import 'package:cardflow/domain/generation/model_profile.dart';
-import 'package:cardflow/domain/generation/ports.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/provider_protocol.dart';
-import 'package:cardflow/domain/generation/run_card_context.dart';
+import 'package:tezo/api/generation/cards_batch_engine.dart';
+import 'package:tezo/api/http/retry_policy.dart';
+import 'package:tezo/api/prompts/cards_prompt.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/generation/allocation.dart';
+import 'package:tezo/domain/generation/cards_batch.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generation_result.dart';
+import 'package:tezo/domain/generation/knowledge_map.dart';
+import 'package:tezo/domain/generation/model_profile.dart';
+import 'package:tezo/domain/generation/ports.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/provider_protocol.dart';
+import 'package:tezo/domain/generation/run_card_context.dart';
 
 /// DoD среза 17B, часть 1 (TASK): в запрос этапа Generation попадает контекст
 /// «уже создано» — краткие утверждения принятых карточек **прогона** и занятые

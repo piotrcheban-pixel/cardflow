@@ -13,7 +13,7 @@ import 'guard_utils.dart';
 /// `c` — не слово интерфейса, а обязательный маркер синтаксиса `{{c1::…}}` из A7.9.
 /// Основание — ADR-015 §8/ADR-017; правило «интерфейс только на русском» не ослаблено.
 const List<String> allowedLatinTokens = <String>[
-  'CardFlow',
+  'TEZO',
   'OpenAI',
   'Gemini',
   'Anthropic',
@@ -205,7 +205,7 @@ void main() {
         latinOutsideAllowList('Формат PDF и DOCX, модель OpenAI'),
         isEmpty,
       );
-      expect(latinOutsideAllowList('Открыть CardFlow'), isEmpty);
+      expect(latinOutsideAllowList('Открыть TEZO'), isEmpty);
     });
 
     test('ловит английский текст', () {

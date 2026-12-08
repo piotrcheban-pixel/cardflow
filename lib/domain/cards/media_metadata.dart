@@ -8,7 +8,7 @@
 /// Домен без Flutter: разметку/показ атрибуции делает UI.
 library;
 
-import 'package:cardflow/domain/generation/card_image_kind.dart';
+import 'package:tezo/domain/generation/card_image_kind.dart';
 
 /// Метаданные одного медиафайла.
 class MediaMetadata {

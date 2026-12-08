@@ -1,0 +1,182 @@
+00:00 +0: loading C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_content_test.dart
+00:00 +0: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_content_test.dart: классика: cloze скрывает ответ и раскрывает группу по тапу
+00:01 +1: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_image_refresh_test.dart: кнопка «Найти картинку заново» обновляет картинку
+00:01 +2: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_image_refresh_test.dart: кнопка «Найти картинку заново» обновляет картинку
+00:01 +3: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_image_refresh_test.dart: кнопка «Найти картинку заново» обновляет картинку
+00:01 +4: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_image_refresh_test.dart: кнопка «Найти картинку заново» обновляет картинку
+00:01 +5: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_image_refresh_test.dart: кнопка «Найти картинку заново» обновляет картинку
+00:01 +6: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_image_refresh_test.dart: кнопка «Найти картинку заново» обновляет картинку
+00:02 +7: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_image_refresh_test.dart: кнопка «Найти картинку заново» обновляет картинку
+00:02 +8: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_image_refresh_test.dart: кнопка «Найти картинку заново» обновляет картинку
+00:02 +9: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_image_refresh_test.dart: кнопка «Найти картинку заново» обновляет картинку
+00:02 +10: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_mobile_test.dart: 360: без узкой колонки, overflow и срезанных подписей
+00:03 +11: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_mobile_test.dart: 360: без узкой колонки, overflow и срезанных подписей
+00:03 +12: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_mobile_test.dart: 360: без узкой колонки, overflow и срезанных подписей
+00:03 +13: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: создание basic-карточки: черновик уходит в репозиторий
+00:03 +14: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: создание basic-карточки: черновик уходит в репозиторий
+00:03 +15: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: создание basic-карточки: черновик уходит в репозиторий
+00:03 +16: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: создание basic-карточки: черновик уходит в репозиторий
+00:03 +17: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: создание basic-карточки: черновик уходит в репозиторий
+00:03 +18: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: создание basic-карточки: черновик уходит в репозиторий
+00:03 +19: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: создание basic-карточки: черновик уходит в репозиторий
+00:03 +20: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: создание basic-карточки: черновик уходит в репозиторий
+00:03 +21: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: создание basic-карточки: черновик уходит в репозиторий
+00:03 +22: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: создание basic-карточки: черновик уходит в репозиторий
+00:03 +23: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: создание basic-карточки: черновик уходит в репозиторий
+00:03 +24: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: создание basic-карточки: черновик уходит в репозиторий
+00:04 +25: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: создание basic-карточки: черновик уходит в репозиторий
+00:04 +26: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: создание basic-карточки: черновик уходит в репозиторий
+00:04 +27: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: создание basic-карточки: черновик уходит в репозиторий
+00:04 +28: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: создание basic-карточки: черновик уходит в репозиторий
+00:04 +29: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: создание basic-карточки: черновик уходит в репозиторий
+00:04 +30: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_markup_form_test.dart: форма предлагает cloze и сохраняет разметку с пустым back
+00:05 +31: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_markup_form_test.dart: форма предлагает cloze и сохраняет разметку с пустым back
+00:05 +32: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_markup_form_test.dart: форма предлагает cloze и сохраняет разметку с пустым back
+00:05 +33: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_markup_form_test.dart: форма предлагает cloze и сохраняет разметку с пустым back
+00:06 +34: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_markup_form_test.dart: форма предлагает cloze и сохраняет разметку с пустым back
+00:06 +35: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_markup_form_test.dart: форма предлагает cloze и сохраняет разметку с пустым back
+00:06 +36: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_sides_red_7_19_test.dart: обратная сторона не показывает изображение вопроса
+00:06 +37: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_sides_red_7_19_test.dart: обратная сторона не показывает изображение вопроса
+00:06 +38: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_sides_red_7_19_test.dart: обратная сторона не показывает изображение вопроса
+00:06 +39: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_sides_red_7_19_test.dart: обратная сторона не показывает изображение вопроса
+00:06 +40: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_sides_test.dart: C27: удаление изображения стороны ответа
+00:06 +41: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_sides_test.dart: C27: удаление изображения стороны ответа
+00:06 +42: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_sides_test.dart: C27: удаление изображения стороны ответа
+00:06 +43: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_sides_test.dart: C27: удаление изображения стороны ответа
+00:06 +44: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: двусторонняя карточка: тип уходит в черновик
+00:06 +45: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: двусторонняя карточка: тип уходит в черновик
+00:06 +46: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: двусторонняя карточка: тип уходит в черновик
+00:06 +47: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: двусторонняя карточка: тип уходит в черновик
+00:06 +48: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: двусторонняя карточка: тип уходит в черновик
+00:06 +49: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_markup_form_test.dart: basic: картинка без масок сохраняется как иллюстрация
+00:06 +50: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_text_test.dart: CardText формула — Math, сырого $…$ нет
+00:07 +51: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: редактирование: поля заполнены, сохранение обновляет карточку
+00:07 +52: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: редактирование: поля заполнены, сохранение обновляет карточку
+00:07 +53: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: редактирование: поля заполнены, сохранение обновляет карточку
+00:07 +54: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: редактирование: поля заполнены, сохранение обновляет карточку
+00:07 +55: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: редактирование: поля заполнены, сохранение обновляет карточку
+00:07 +56: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: редактирование: поля заполнены, сохранение обновляет карточку
+00:07 +57: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: редактирование: поля заполнены, сохранение обновляет карточку
+00:07 +58: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: редактирование: поля заполнены, сохранение обновляет карточку
+00:07 +59: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: редактирование: поля заполнены, сохранение обновляет карточку
+00:07 +60: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: редактирование: поля заполнены, сохранение обновляет карточку
+00:07 +61: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: редактирование: поля заполнены, сохранение обновляет карточку
+00:07 +62: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: редактирование: поля заполнены, сохранение обновляет карточку
+00:07 +63: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: редактирование: поля заполнены, сохранение обновляет карточку
+00:07 +64: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_markup_form_test.dart: выбор изображения, включение масок, рисование и сохранение
+00:07 +65: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: удаление из формы: подтверждение и удаление
+00:07 +66: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_markup_form_test.dart: недоступный файл изображения не стирает существующую occlusion-разметку
+00:08 +67: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: не найдена при редактировании — ошибка загрузки из ARB
+00:08 +68: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_markup_form_test.dart: cloze без пропуска показывает отдельную ошибку и не сохраняется
+00:08 +69: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: аудит 1.0: сохранность правок и подсказки N2: «назад» с правками открывает диалог, «Не сохранять» — выходит
+00:08 +70: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_markup_form_test.dart: редактирование occlusion: выключение масок сохраняет картинку
+00:08 +71: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: аудит 1.0: сохранность правок и подсказки N2/V: диалог выхода не дублирует сохранение
+00:08 +72: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_markup_form_test.dart: удаление изображения снимает media у карточки
+00:09 +73: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: аудит 1.0: сохранность правок и подсказки N2: без правок «назад» выходит сразу
+00:09 +74: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/latex_render_fix_test.dart: «Найди $E=mc^2$» → виджет Math, сырой строки нет
+00:09 +75: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: аудит 1.0: сохранность правок и подсказки N2: Esc в форме без правок выходит без диалога
+00:09 +76: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: аудит 1.0: сохранность правок и подсказки N2: Esc в форме без правок выходит без диалога
+00:09 +77: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: аудит 1.0: сохранность правок и подсказки N2: Esc в форме без правок выходит без диалога
+00:09 +78: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: аудит 1.0: сохранность правок и подсказки N2: Esc в форме без правок выходит без диалога
+00:09 +79: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: аудит 1.0: сохранность правок и подсказки N2: Esc в форме без правок выходит без диалога
+00:09 +80: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: аудит 1.0: сохранность правок и подсказки N2: Esc в форме без правок выходит без диалога
+00:09 +81: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/latex_render_fix_test.dart: cloze: формула внутри пропуска раскрывается Math-виджетом
+00:09 +82: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: аудит 1.0: сохранность правок и подсказки F2: подсказка cloze и формат {{ответ}} работает
+00:09 +83: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: аудит 1.0: сохранность правок и подсказки F2: подсказка cloze и формат {{ответ}} работает
+00:10 +84: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: аудит 1.0: сохранность правок и подсказки F3: ошибки валидации видны и форма прокручивается к полю
+00:10 +85: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: аудит 1.0: сохранность правок и подсказки D12: подпись первого поля не срезана верхней границей
+00:10 +86: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/card_form_screen_test.dart: F4: живой предпросмотр показывает LaTeX и cloze до сохранения
+00:11 +87: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/occlusion_editor_test.dart: рисование прямоугольной и эллиптической маски
+00:11 +88: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/widget/cards/occlusion_editor_test.dart: рисование прямоугольной и эллиптической маски
+00:12 +89: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/architecture_test.dart: architecture: реальный репозиторий lib/ не содержит запрещённых импортов
+00:12 +90: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/architecture_test.dart: architecture: реальный репозиторий lib/ не содержит запрещённых импортов
+00:12 +91: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/architecture_test.dart: architecture: реальный репозиторий lib/ не содержит запрещённых импортов
+00:12 +92: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/architecture_test.dart: architecture: реальный репозиторий lib/ не содержит запрещённых импортов
+00:12 +93: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/architecture_test.dart: architecture: реальный репозиторий lib/ не содержит запрещённых импортов
+00:12 +94: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/architecture_test.dart: architecture: реальный репозиторий lib/ не содержит запрещённых импортов
+00:12 +95: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/architecture_test.dart: architecture: реальный репозиторий lib/ не содержит запрещённых импортов
+00:12 +96: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/architecture_test.dart: architecture: реальный репозиторий lib/ не содержит запрещённых импортов
+00:12 +97: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/architecture_test.dart: architecture: реальный репозиторий lib/ не содержит запрещённых импортов
+00:12 +98: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/architecture_test.dart: architecture: реальный репозиторий lib/ не содержит запрещённых импортов
+00:14 +99: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/architecture_test.dart: architecture: самопроверка детектора ловит framework Material в lib/
+00:14 +100: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/architecture_test.dart: architecture: самопроверка детектора ловит M3E-импорт вне lib/ui/m3e/
+00:14 +101: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/architecture_test.dart: architecture: самопроверка детектора ловит Flutter-импорт в domain
+00:14 +102: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/architecture_test.dart: architecture: самопроверка детектора ловит Dio и drift в domain (этапы — только порты)
+00:14 +103: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/architecture_test.dart: architecture: самопроверка детектора не ловит material_ui в ui
+00:14 +104: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/architecture_test.dart: architecture: самопроверка детектора извлекает импорты и игнорирует экспорт
+00:14 +105: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onSurface/surface
+00:14 +106: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onSurface/surfaceContainerLowest
+00:14 +107: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onSurfaceVariant/surface
+00:14 +108: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onSurfaceVariant/surfaceContainerLowest
+00:14 +109: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onPrimary/primary
+00:14 +110: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onSecondary/secondary
+00:14 +111: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onTertiary/tertiary
+00:14 +112: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onError/error
+00:14 +113: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onErrorContainer/errorContainer
+00:14 +114: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onTertiaryContainer/tertiaryContainer
+00:14 +115: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onPrimaryContainer/primaryContainer
+00:14 +116: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onSecondaryContainer/secondaryContainer
+00:14 +117: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light onSurface/surfaceContainerHigh
+00:14 +118: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light кнопки оценок: текст на фоне
+00:14 +119: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light нетекстовые границы: ≥ 3:1
+00:14 +120: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light баннер ошибки: ссылка ≥ 4,5:1
+00:14 +121: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст light фокус кнопок: рамка ≥ 3:1 к поверхности
+00:14 +122: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark onSurface/surface
+00:14 +123: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark onSurface/surfaceContainerLowest
+00:14 +124: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark onSurfaceVariant/surface
+00:14 +125: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark onSurfaceVariant/surfaceContainerLowest
+00:14 +126: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark onPrimary/primary
+00:14 +127: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark onSecondary/secondary
+00:14 +128: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark onTertiary/tertiary
+00:14 +129: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark onError/error
+00:14 +130: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark onErrorContainer/errorContainer
+00:14 +131: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark onTertiaryContainer/tertiaryContainer
+00:14 +132: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark onPrimaryContainer/primaryContainer
+00:14 +133: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark onSecondaryContainer/secondaryContainer
+00:14 +134: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark onSurface/surfaceContainerHigh
+00:14 +135: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark кнопки оценок: текст на фоне
+00:14 +136: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark нетекстовые границы: ≥ 3:1
+00:14 +137: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark баннер ошибки: ссылка ≥ 4,5:1
+00:14 +138: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/contrast_test.dart: контраст dark фокус кнопок: рамка ≥ 3:1 к поверхности
+00:15 +139: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/decks_contrast_test.dart: палитра главной: светлая значения утверждённого макета
+00:15 +140: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/decks_contrast_test.dart: палитра главной: светлая контраст текста ≥ 4,5 : 1
+00:15 +141: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/decks_contrast_test.dart: палитра главной: светлая прогресс ≥ 3 : 1 к треку
+00:15 +142: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/decks_contrast_test.dart: палитра главной: тёмная (производная) контраст текста ≥ 4,5 : 1
+00:15 +143: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/decks_contrast_test.dart: палитра главной: тёмная (производная) прогресс ≥ 3 : 1 к треку
+00:15 +144: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/decks_contrast_test.dart: типографика: Manrope для заголовков/цифр, Inter для текста
+00:16 +145: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/decks_contrast_test.dart: типографика: шрифт дислексии перекрывает Manrope
+00:16 +146: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_legacy_generation_path_test.dart: файлы старых путей удалены
+00:16 +147: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_legacy_generation_path_test.dart: в lib/ нет символов старых путей и переключателя
+00:16 +148: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:17 +149: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:17 +150: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:17 +151: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:17 +152: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:17 +153: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:17 +154: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:17 +155: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:17 +156: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:17 +157: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:17 +158: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:17 +159: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:17 +160: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:17 +161: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:17 +162: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:17 +163: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:17 +164: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:17 +165: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:17 +166: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:17 +167: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:17 +168: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:17 +169: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:17 +170: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в файлах репозитория нет строк, похожих на ключи API
+00:20 +171: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: реальный репозиторий в docs/agent-prompt.md и SPEC.md упоминаются только шаблоны, не ключи
+00:20 +172: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: самопроверка детектора находит ключ OpenAI
+00:20 +173: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: самопроверка детектора находит ключ Anthropic
+00:20 +174: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: самопроверка детектора находит ключ Google
+00:20 +175: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: самопроверка детектора не считает ключом упоминание шаблона
+00:20 +176: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: самопроверка детектора сканирует pubspec.lock как текстовый файл
+00:20 +177: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: самопроверка детектора decodeForScan декодирует UTF-8 и не-UTF-8 (latin1) без слепых зон
+00:20 +178: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: самопроверка детектора корень проекта внутри каталога «work» не скрывает файлы (регрессия CI)
+00:20 +179: C:/Users/piotr/OneDrive/Desktop/CardFlow/test/guards/no_secrets_test.dart: no_secrets: самопроверка детектора исключённые каталоги (build) действительно не сканируются
+00:20 +180: All tests passed!

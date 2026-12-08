@@ -1,14 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/content_model.dart';
-import 'package:cardflow/api/generation/content_model_builder.dart';
-import 'package:cardflow/api/generation/validation/card_validator.dart';
-import 'package:cardflow/api/generation/validation/card_validator_gate.dart';
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/generation/card_gate.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
+import 'package:tezo/api/generation/content_model.dart';
+import 'package:tezo/api/generation/content_model_builder.dart';
+import 'package:tezo/api/generation/validation/card_validator.dart';
+import 'package:tezo/api/generation/validation/card_validator_gate.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/generation/card_gate.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
 
 /// Срез 11, часть 1: порт `CardGate` на существующем `CardValidator` —
 /// три вердикта без новой логики проверок; заблокированное не исчезает.

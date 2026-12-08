@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 
-import 'package:cardflow/api/images/image_dimensions.dart';
+import 'package:tezo/api/images/image_dimensions.dart';
 
 /// Размеры изображений по заголовку (фильтр картинок 7.14).
 void main() {

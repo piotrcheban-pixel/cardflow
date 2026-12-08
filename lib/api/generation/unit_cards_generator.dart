@@ -19,15 +19,17 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:cardflow/api/generation/cards_part_generator.dart';
-import 'package:cardflow/api/generation/payload_card_caller.dart';
-import 'package:cardflow/domain/generation/acceptance/pipeline.dart';
-import 'package:cardflow/domain/generation/acceptance/round_loop.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/generation/generation_result.dart';
-import 'package:cardflow/domain/generation/plan/selected_units.dart';
-import 'package:cardflow/domain/generation/plan/unit.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
+import 'package:tezo/api/generation/cards_part_generator.dart';
+import 'package:tezo/api/generation/payload_card_caller.dart';
+import 'package:tezo/domain/generation/acceptance/pipeline.dart';
+import 'package:tezo/domain/generation/acceptance/round_loop.dart';
+import 'package:tezo/domain/generation/document_image.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/generation_result.dart';
+import 'package:tezo/domain/generation/plan/selected_units.dart';
+import 'package:tezo/domain/generation/plan/unit.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/shortfall_reason.dart';
 
 export 'cards_part_generator.dart'
     show
@@ -57,6 +59,7 @@ class UnitCardsGenerator implements GenerationRoundGenerator {
     required Map<String, Unit> units,
     this.wishes,
     this.attachments = const <GenerationAttachment>[],
+    this.documentImagesByUnit = const <String, List<DocumentImage>>{},
     this.outputTokensPerCard = kRoundDefaultOutputTokensPerCard,
     this.concurrency = kUnitGenerationConcurrency,
   }) : _units = Map<String, Unit>.unmodifiable(units),
@@ -73,6 +76,10 @@ class UnitCardsGenerator implements GenerationRoundGenerator {
 
   /// Вложения запуска (сканы/изображения); фильтруются по имени файла юнита.
   final List<GenerationAttachment> attachments;
+
+  /// Изображения документов по юнитам (GH-04): каталог `<images>` и
+  /// Vision-части запроса своего юнита.
+  final Map<String, List<DocumentImage>> documentImagesByUnit;
 
   /// Оценка вывода на карточку при расчёте `max_tokens`.
   final int outputTokensPerCard;
@@ -187,11 +194,15 @@ class UnitCardsGenerator implements GenerationRoundGenerator {
       account: parts.account,
       wishes: parts.wishes,
       attachments: unitAttachments,
-      documentImages: parts.documentImages,
+      documentImages:
+          documentImagesByUnit[unitRequest.unitId] ?? const <DocumentImage>[],
       outputTokensPerCard: parts.outputTokensPerCard,
     );
     final List<Map<String, Object?>> payloads = <Map<String, Object?>>[];
     var fewFacts = false;
+    ShortfallReason? modelShortfall;
+    var truncatedChunks = 0;
+    var salvagedCards = 0;
     var remaining = unitRequest.requested;
     var calls = 0;
     while (remaining > 0) {
@@ -207,11 +218,19 @@ class UnitCardsGenerator implements GenerationRoundGenerator {
         limit: part,
       );
       calls += result.calls;
+      truncatedChunks += result.truncated ? 1 : 0;
+      salvagedCards += result.salvagedCards;
       _usage = CardsPartGenerator.addUsage(_usage, result.usage);
+      final int produced = result.payloads.length;
       payloads.addAll(result.payloads);
-      fewFacts = fewFacts || result.shortfall != null;
-      if (result.payloads.length < part) break;
-      remaining -= part;
+      modelShortfall ??= result.shortfall;
+      // GH-02: исчерпание материала — только `fewFacts`; `duplicates` и
+      // `outOfScope` не освобождают квоту юнита.
+      fewFacts = fewFacts || result.shortfall == ShortfallReason.fewFacts;
+      // GH-02: частичный ответ **без** сообщения о нехватке материала не
+      // обрывает добор остатка квоты: 13 из 15 больше не теряют 2 карточки.
+      remaining -= produced < part ? produced : part;
+      if (produced == 0 || result.shortfall != null) break;
     }
     _returnedCards += payloads.length;
     _returnedByUnit[unitRequest.unitId] =
@@ -224,8 +243,11 @@ class UnitCardsGenerator implements GenerationRoundGenerator {
             AcceptanceCard(payload, sourceUnitId: unitRequest.unitId),
         ],
         // Модель сообщила причину недобора (`shortfall_reason`): цикл сам
-        // решает, когда юнит исчерпан (zero cards → серия fewFacts).
+        // решает, когда юнит исчерпан (нулевая/частичная выдача → серия).
         fewFacts: fewFacts,
+        shortfallReason: modelShortfall,
+        truncatedChunks: truncatedChunks,
+        salvagedCards: salvagedCards,
       ),
       calls: calls,
     );

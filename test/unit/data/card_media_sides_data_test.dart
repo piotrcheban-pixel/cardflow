@@ -5,22 +5,22 @@ import 'dart:typed_data';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/data/cards/drift_card_repository.dart';
-import 'package:cardflow/data/cards/media_garbage_collector.dart';
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/generation/drift_generation_card_store.dart';
-import 'package:cardflow/data/generation/drift_generation_job_repository.dart';
-import 'package:cardflow/data/transfer/drift_deck_transfer_service.dart';
-import 'package:cardflow/data/transfer/media_store.dart';
-import 'package:cardflow/data/transfer/zip_deck_archive_codec.dart';
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/cards/card_draft.dart';
-import 'package:cardflow/domain/cards/card_repository.dart';
-import 'package:cardflow/domain/cards/card_media.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generated_card_image.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/generation/generation_job.dart';
+import 'package:tezo/data/cards/drift_card_repository.dart';
+import 'package:tezo/data/cards/media_garbage_collector.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/generation/drift_generation_card_store.dart';
+import 'package:tezo/data/generation/drift_generation_job_repository.dart';
+import 'package:tezo/data/transfer/drift_deck_transfer_service.dart';
+import 'package:tezo/data/transfer/media_store.dart';
+import 'package:tezo/data/transfer/zip_deck_archive_codec.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/cards/card_draft.dart';
+import 'package:tezo/domain/cards/card_repository.dart';
+import 'package:tezo/domain/cards/card_media.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generated_card_image.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/generation_job.dart';
 
 import '../data/db/test_support.dart';
 

@@ -4,9 +4,9 @@
 /// порог живут в домене, стадия только проецирует результат в [CardVerdict].
 library;
 
-import 'package:cardflow/domain/generation/acceptance/pipeline.dart';
-import 'package:cardflow/domain/generation/answer_in_front.dart';
-import 'package:cardflow/domain/generation/card_reason_code.dart';
+import 'package:tezo/domain/generation/acceptance/pipeline.dart';
+import 'package:tezo/domain/generation/answer_in_front.dart';
+import 'package:tezo/domain/generation/card_reason_code.dart';
 
 /// Отклоняет карточку, если ключевые термы `back` видны во `front`.
 final class AnswerInFrontStage implements CardAcceptanceStage {

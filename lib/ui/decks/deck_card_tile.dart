@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import 'package:cardflow/domain/decks/deck_summary.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/components/app_surfaces.dart';
-import 'package:cardflow/ui/format/app_dates.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
-import 'package:cardflow/ui/theme/app_typography.dart';
+import 'package:tezo/domain/decks/deck_summary.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/components/app_surfaces.dart';
+import 'package:tezo/ui/format/app_dates.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
+import 'package:tezo/ui/theme/app_typography.dart';
 
 /// Сколько колонок в сетке карточек колод при ширине [width].
 ///
@@ -221,8 +221,9 @@ class AppDeckCardTile extends StatelessWidget {
                         archived
                             ? l10n.deckArchivedOn(date)
                             : l10n.deckUpdated(date),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        // CF-13 (REDESIGN-16): дата архивации не сокращается —
+                        // при нехватке ширины переносится на вторую строку.
+                        softWrap: true,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: scheme.onSurfaceVariant,
                         ),
@@ -237,13 +238,12 @@ class AppDeckCardTile extends StatelessWidget {
                   archived: archived,
                   hasWork: hasWork,
                 );
-                // Аудит 2.0 (A1 v2): на плитке шириной 188 px дата и кнопка
-                // не помещаются в одну строку — кнопка уходит на свою строку.
-                // Порог масштабируется вместе с кеглем: при 150 % длинная
-                // подпись «Восстановить» (архив) не влезала в строку на
-                // 390 px и давала переполнение 9 px.
+                // CF-13 (REDESIGN-16): дата и кнопка не делят строку, пока
+                // дате не хватает места. Порог 360 px с учётом системного
+                // кегля: на телефоне «Архивирована 30.11.2026» и широкая
+                // кнопка «Восстановить» в одну строку не помещаются.
                 final double stackBelow = MediaQuery.textScalerOf(context)
-                    .scale(260);
+                    .scale(360);
                 if (inner.maxWidth < stackBelow) {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -334,13 +334,26 @@ class AppDeckCardTile extends StatelessWidget {
 /// её статусные чипы.
 class AppDeckMonogram extends StatelessWidget {
   /// Создаёт монограмму колоды.
-  const AppDeckMonogram({required this.name, this.size = 44, super.key});
+  const AppDeckMonogram({
+    required this.name,
+    this.size = 44,
+    this.mint = false,
+    super.key,
+  });
 
   /// Имя колоды (первая буква).
   final String name;
 
-  /// Сторона квадрата: 44 в плитке сетки, 36–44 в компактной строке.
+  /// Сторона квадрата: 44 в плитке сетки, 36–44 в компактной строке, 48 на
+  /// витрине главной страницы.
   final double size;
+
+  /// Мятный тон утверждённого макета главной (REDESIGN-04).
+  ///
+  /// По умолчанию `false` — архив и прежние экраны сохраняют нейтральную
+  /// монограмму; главная передаёт `true` (фон `deckMintSurface`, буква
+  /// `deckMintText`, Manrope 700).
+  final bool mint;
 
   @override
   Widget build(BuildContext context) {
@@ -349,21 +362,32 @@ class AppDeckMonogram extends StatelessWidget {
     final String letter = name.trim().isEmpty
         ? '?'
         : name.trim().substring(0, 1).toUpperCase();
+    final Color background = mint
+        ? AppColors.deckMintSurface(scheme)
+        : scheme.surfaceContainerHigh;
+    final Color foreground = mint
+        ? AppColors.deckMintText(scheme)
+        : scheme.onSurface;
+    final TextStyle? letterStyle = mint
+        ? AppTypography.deckMetric(
+            context,
+            color: foreground,
+          ).copyWith(fontSize: 20 * AppAdaptive.factorForContext(context))
+        : theme.textTheme.titleMedium?.copyWith(
+            color: foreground,
+            fontWeight: FontWeight.w600,
+          );
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(AppRadii.input),
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        letter,
-        style: theme.textTheme.titleMedium?.copyWith(
-          color: scheme.onSurface,
-          fontWeight: FontWeight.w600,
+        color: background,
+        borderRadius: BorderRadius.circular(
+          mint ? AppRadii.monogram : AppRadii.input,
         ),
       ),
+      alignment: Alignment.center,
+      child: Text(letter, style: letterStyle),
     );
   }
 }

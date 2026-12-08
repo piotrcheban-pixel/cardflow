@@ -4,9 +4,9 @@
 // (план не может содержать один и тот же юнит дважды).
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/persistence/selected_units_json.dart';
-import 'package:cardflow/domain/generation/plan/selected_units.dart';
-import 'package:cardflow/domain/generation/plan/unit.dart';
+import 'package:tezo/domain/generation/persistence/selected_units_json.dart';
+import 'package:tezo/domain/generation/plan/selected_units.dart';
+import 'package:tezo/domain/generation/plan/unit.dart';
 
 Unit unit({
   required String id,

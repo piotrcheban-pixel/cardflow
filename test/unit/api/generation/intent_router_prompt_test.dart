@@ -3,8 +3,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/prompts/intent_router_prompt.dart';
-import 'package:cardflow/domain/generation/plan/unit.dart';
+import 'package:tezo/api/prompts/intent_router_prompt.dart';
+import 'package:tezo/domain/generation/plan/unit.dart';
 
 void main() {
   test('intent-router-v1 совпадает с docs/prompts/intent-router-v1.txt', () {

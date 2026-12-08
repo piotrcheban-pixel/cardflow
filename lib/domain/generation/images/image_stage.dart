@@ -15,13 +15,13 @@ import 'dart:math' as math;
 
 import 'package:crypto/crypto.dart';
 
-import 'package:cardflow/domain/generation/card_image_finder.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generated_card_image.dart';
-import 'package:cardflow/domain/generation/images/image_stage_models.dart';
-import 'package:cardflow/domain/generation/images/image_stage_ports.dart';
-import 'package:cardflow/domain/generation/images/image_strategy.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/card_image_finder.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generated_card_image.dart';
+import 'package:tezo/domain/generation/images/image_stage_models.dart';
+import 'package:tezo/domain/generation/images/image_stage_ports.dart';
+import 'package:tezo/domain/generation/images/image_strategy.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
 
 /// Оркестратор стадии изображений.
 class ImageStage {

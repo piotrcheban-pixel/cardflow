@@ -6,10 +6,10 @@
 /// Домен не зависит от Flutter, сети и БД.
 library;
 
-import 'package:cardflow/domain/generation/generation_pricing.dart';
-import 'package:cardflow/domain/generation/model_capabilities.dart';
-import 'package:cardflow/domain/generation/provider_preset.dart';
-import 'package:cardflow/domain/generation/provider_protocol.dart';
+import 'package:tezo/domain/generation/generation_pricing.dart';
+import 'package:tezo/domain/generation/model_capabilities.dart';
+import 'package:tezo/domain/generation/provider_preset.dart';
+import 'package:tezo/domain/generation/provider_protocol.dart';
 
 /// Контекст пользовательского аккаунта по умолчанию — историческое поле JSON
 /// (`context_tokens`), **не** подтверждённое окно модели (L-18).

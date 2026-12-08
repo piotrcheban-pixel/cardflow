@@ -6,9 +6,9 @@
 // и потому живёт в UI-слое; сам расчёт — чистая арифметика `RemainingReviewLimits`.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:cardflow/domain/review/daily_limits.dart';
-import 'package:cardflow/domain/settings/app_settings.dart';
-import 'package:cardflow/ui/state/app_providers.dart';
+import 'package:tezo/domain/review/daily_limits.dart';
+import 'package:tezo/domain/settings/app_settings.dart';
+import 'package:tezo/ui/state/app_providers.dart';
 
 /// Читает расход дня и возвращает остаток дневных лимитов на [now].
 ///

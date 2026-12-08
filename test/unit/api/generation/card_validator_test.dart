@@ -1,9 +1,9 @@
-import 'package:cardflow/api/generation/content_model.dart';
-import 'package:cardflow/api/generation/validation/card_validator.dart';
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/text/document_format.dart';
+import 'package:tezo/api/generation/content_model.dart';
+import 'package:tezo/api/generation/validation/card_validator.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/text/document_format.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Контракт этапа Validation (TASK «Срез 6», ADR-050): структурные проверки

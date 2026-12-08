@@ -3,10 +3,10 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/cards/card_draft.dart';
-import 'package:cardflow/domain/cards/card_media.dart';
-import 'package:cardflow/domain/cards/card_media_json.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/cards/card_draft.dart';
+import 'package:tezo/domain/cards/card_media.dart';
+import 'package:tezo/domain/cards/card_media_json.dart';
 
 /// Итерация 7.19, группа C (домен): независимые коллекции изображений
 /// вопроса и ответа, JSON `media_json` v2 и совместимость со старым форматом.

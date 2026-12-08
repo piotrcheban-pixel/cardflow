@@ -5,10 +5,10 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/db/database_opener.dart';
-import 'package:cardflow/domain/settings/app_settings.dart';
-import 'package:cardflow/ui/state/app_providers.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/db/database_opener.dart';
+import 'package:tezo/domain/settings/app_settings.dart';
+import 'package:tezo/ui/state/app_providers.dart';
 
 /// Owner-note 1.0.1, шаг 2 (ADR-047): «настройки не сохраняются».
 ///

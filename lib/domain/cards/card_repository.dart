@@ -1,5 +1,5 @@
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/cards/card_draft.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/cards/card_draft.dart';
 
 /// Репозиторий карточек (SPEC A5, A6.3).
 ///

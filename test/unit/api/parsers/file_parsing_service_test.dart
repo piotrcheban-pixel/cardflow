@@ -1,12 +1,12 @@
 import 'dart:typed_data';
 
-import 'package:cardflow/api/parsers/document_parser.dart';
-import 'package:cardflow/api/parsers/file_parsing_service.dart';
-import 'package:cardflow/api/parsers/pdf_scan_pages.dart';
-import 'package:cardflow/api/parsers/txt_parser.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
-import 'package:cardflow/domain/text/parser_exception.dart';
+import 'package:tezo/api/parsers/document_parser.dart';
+import 'package:tezo/api/parsers/file_parsing_service.dart';
+import 'package:tezo/api/parsers/pdf_scan_pages.dart';
+import 'package:tezo/api/parsers/txt_parser.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
+import 'package:tezo/domain/text/parser_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fixtures/document_fixtures.dart';
@@ -148,7 +148,7 @@ void main() {
         isolateRunner: _recordingRunner,
         pdfCacheDirectory: () async {
           calls++;
-          return '/tmp/cardflow-pdf-test';
+          return '/tmp/tezo-pdf-test';
         },
       );
       final List<ParsingOutcome> outcomes = await service.parseAll(

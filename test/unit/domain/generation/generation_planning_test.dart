@@ -1,12 +1,12 @@
 import 'dart:typed_data';
 
-import 'package:cardflow/domain/generation/card_allocator.dart';
-import 'package:cardflow/domain/generation/generation_plan.dart';
-import 'package:cardflow/domain/generation/generation_planning_config.dart';
-import 'package:cardflow/domain/generation/generation_request_budget.dart';
-import 'package:cardflow/domain/generation/input_planner.dart';
-import 'package:cardflow/domain/generation/model_limits.dart';
-import 'package:cardflow/domain/generation/output_batch_planner.dart';
+import 'package:tezo/domain/generation/card_allocator.dart';
+import 'package:tezo/domain/generation/generation_plan.dart';
+import 'package:tezo/domain/generation/generation_planning_config.dart';
+import 'package:tezo/domain/generation/generation_request_budget.dart';
+import 'package:tezo/domain/generation/input_planner.dart';
+import 'package:tezo/domain/generation/model_limits.dart';
+import 'package:tezo/domain/generation/output_batch_planner.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// §5.1 задания 7.18: бюджет и стратегия входа (T1–T9).

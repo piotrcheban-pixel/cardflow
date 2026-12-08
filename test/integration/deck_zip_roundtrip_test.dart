@@ -5,16 +5,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/transfer/media_store.dart';
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/cards/card_draft.dart';
-import 'package:cardflow/domain/cards/card_media.dart';
-import 'package:cardflow/domain/cards/content_hash.dart';
-import 'package:cardflow/domain/cards/occlusion.dart';
-import 'package:cardflow/domain/transfer/deck_archive.dart';
-import 'package:cardflow/domain/transfer/deck_transfer_service.dart';
-import 'package:cardflow/ui/state/app_providers.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/transfer/media_store.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/cards/card_draft.dart';
+import 'package:tezo/domain/cards/card_media.dart';
+import 'package:tezo/domain/cards/content_hash.dart';
+import 'package:tezo/domain/cards/occlusion.dart';
+import 'package:tezo/domain/transfer/deck_archive.dart';
+import 'package:tezo/domain/transfer/deck_transfer_service.dart';
+import 'package:tezo/ui/state/app_providers.dart';
 
 /// Интеграционный тест полного тракта `.zip`: реальные БД drift, кодек,
 /// MediaStore и transfer-сервис из продуктового графа провайдеров.

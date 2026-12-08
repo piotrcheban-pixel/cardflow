@@ -6,8 +6,8 @@
 /// меняется. Домен не зависит от Flutter.
 library;
 
-import 'package:cardflow/domain/generation/coverage/coverage_element.dart';
-import 'package:cardflow/domain/generation/text/normalize.dart';
+import 'package:tezo/domain/generation/coverage/coverage_element.dart';
+import 'package:tezo/domain/generation/text/normalize.dart';
 
 /// Порог полного покрытия.
 const double kCoveredRatio = 0.6;

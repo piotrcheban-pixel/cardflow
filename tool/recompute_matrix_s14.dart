@@ -19,7 +19,7 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:cardflow/domain/generation/matrix_comparison.dart';
+import 'package:tezo/domain/generation/matrix_comparison.dart';
 
 /// Одна ячейка матрицы из `matrix.jsonl`.
 class RecomputeCell {

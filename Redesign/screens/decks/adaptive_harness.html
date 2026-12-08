@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.gstatic.com" rel="preconnect" crossorigin=""/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Manrope:wght@700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = { theme: { extend: {
+  fontFamily: { manrope: ['Manrope','sans-serif'], inter: ['Inter','sans-serif'] }
+}}};
+</script>
+<style>
+  html, body { width: 100%; margin: 0; padding: 0; }
+  body { background: #F8F7F2; -webkit-font-smoothing: antialiased; }
+  svg { display: block; }
+  .safe-bottom { padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)); }
+</style>
+</head>
+<body class="font-inter text-[#252A35]">
+
+<header class="sticky top-0 z-50 bg-[#F8F7F2]">
+  <div class="h-14 px-[20px] flex items-center justify-between">
+    <button class="w-11 h-11 -ml-2 flex items-center justify-center rounded-xl text-[#252A35]">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#252A35" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <button class="w-11 h-11 -mr-2 flex items-center justify-center rounded-xl text-[#252A35]">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#252A35" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="px-[20px] flex flex-col w-full">
+
+  <div class="pt-[6px] flex items-start justify-between gap-3">
+    <div class="min-w-0">
+      <h1 class="font-manrope font-bold text-[24px] leading-[30px] tracking-[-0.015em] truncate">Мои колоды</h1>
+      <p class="text-[12px] leading-[16px] mt-0.5" style="color:#646B78">5 колод в работе</p>
+    </div>
+    <button class="h-11 px-3.5 rounded-xl bg-[#315DEB] text-white text-[14px] leading-[18px] font-semibold flex items-center gap-1.5 shrink-0">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      <span>Новая колода</span>
+    </button>
+  </div>
+
+  <div class="mt-[14px] flex items-center gap-[14px]">
+    <div class="flex flex-col">
+      <span class="font-manrope font-bold text-[18px] leading-[22px]">284</span>
+      <span class="mt-0.5" style="color:#646B78;font-size:11px;line-height:14px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase">Всего карточек</span>
+    </div>
+    <div class="w-px h-[30px] shrink-0" style="background:#DDDAD2"></div>
+    <div class="flex flex-col">
+      <span class="font-manrope font-bold text-[18px] leading-[22px]">61</span>
+      <span class="mt-0.5" style="color:#646B78;font-size:11px;line-height:14px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase">К повторению</span>
+    </div>
+    <div class="w-px h-[30px] shrink-0" style="background:#DDDAD2"></div>
+    <div class="flex flex-col">
+      <span class="font-manrope font-bold text-[18px] leading-[22px]">168</span>
+      <span class="mt-0.5" style="color:#646B78;font-size:11px;line-height:14px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase">Изучено</span>
+    </div>
+  </div>
+
+  <div class="mt-4 flex items-center gap-2">
+    <div class="flex-1 h-11 rounded-xl bg-white flex items-center pl-3 min-w-0">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#646B78" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+      <input class="w-full h-full bg-transparent pl-2.5 pr-1 text-[14px] outline-none min-w-0" placeholder="Поиск колод" style="color:#252A35"/>
+      <button class="w-11 h-11 flex items-center justify-center shrink-0 rounded-xl">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#252A35" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h12M20 17h0"/><circle cx="16" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg>
+      </button>
+    </div>
+    <button class="w-11 h-11 flex items-center justify-center shrink-0 rounded-xl">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#252A35"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+    </button>
+  </div>
+
+  <div class="mt-[10px] flex flex-wrap gap-2">
+    <button class="h-[34px] px-3 rounded-xl bg-[#315DEB] text-white text-[13px] leading-[18px] font-semibold flex items-center gap-1.5">
+      <span>Все</span><span class="min-w-[18px] h-[18px] px-1 rounded-full bg-white text-[#315DEB] text-[11px] font-bold flex items-center justify-center">5</span>
+    </button>
+    <button class="h-[34px] px-3 rounded-xl bg-[#F1F4FE] text-[#252A35] text-[13px] leading-[18px] font-semibold flex items-center gap-1.5">
+      <span>Новые</span><span class="min-w-[18px] h-[18px] px-1 rounded-full bg-white text-[11px] font-bold flex items-center justify-center">4</span>
+    </button>
+    <button class="h-[34px] px-3 rounded-xl bg-[#F1F4FE] text-[#252A35] text-[13px] leading-[18px] font-semibold flex items-center gap-1.5">
+      <span>В процессе</span><span class="min-w-[18px] h-[18px] px-1 rounded-full bg-white text-[11px] font-bold flex items-center justify-center">4</span>
+    </button>
+    <button class="h-[34px] px-3 rounded-xl bg-[#F1F4FE] text-[#252A35] text-[13px] leading-[18px] font-semibold flex items-center gap-1.5">
+      <span>Срок наступил</span><span class="min-w-[18px] h-[18px] px-1 rounded-full bg-white text-[11px] font-bold flex items-center justify-center">4</span>
+    </button>
+  </div>
+
+  <div class="mt-4 flex items-center justify-between">
+    <span style="color:#646B78;font-size:11px;line-height:14px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase">Колоды</span>
+    <button class="flex items-center gap-0.5" style="color:#315DEB;font-size:13px;line-height:18px;font-weight:500">
+      <span>По срочности</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#315DEB" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+  </div>
+
+  <div class="mt-[10px] w-full bg-white rounded-[20px] p-[18px]">
+    <div class="flex items-start justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-12 h-12 rounded-[14px] flex items-center justify-center shrink-0" style="background:#E7F7F0">
+          <span class="font-manrope font-bold text-[20px] leading-[24px]" style="color:#0C7057">И</span>
+        </div>
+        <div class="min-w-0">
+          <h2 class="font-manrope font-bold text-[19px] leading-[24px]" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">История России</h2>
+          <p class="text-[12px] leading-[16px] mt-0.5 truncate" style="color:#646B78">Обновлена 2 дня назад</p>
+        </div>
+      </div>
+      <button class="w-11 h-11 -mr-2 -mt-2 flex items-center justify-center shrink-0 rounded-xl">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="#858B98"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+      </button>
+    </div>
+    <div class="mt-4 flex items-center">
+      <div class="flex-1 flex flex-col items-center text-center min-w-0">
+        <span class="font-manrope font-bold text-[18px] leading-[22px]" style="color:#315DEB">25</span>
+        <span class="mt-0.5" style="color:#646B78;font-size:11px;line-height:14px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase">К повторению</span>
+      </div>
+      <div class="w-px h-7 shrink-0" style="background:#F0EFEA"></div>
+      <div class="flex-1 flex flex-col items-center text-center min-w-0">
+        <span class="font-manrope font-bold text-[18px] leading-[22px]">80</span>
+        <span class="mt-0.5" style="color:#646B78;font-size:11px;line-height:14px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase">В процессе</span>
+      </div>
+      <div class="w-px h-7 shrink-0" style="background:#F0EFEA"></div>
+      <div class="flex-1 flex flex-col items-center text-center min-w-0">
+        <span class="font-manrope font-bold text-[18px] leading-[22px]">40</span>
+        <span class="mt-0.5" style="color:#646B78;font-size:11px;line-height:14px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase">Новых</span>
+      </div>
+    </div>
+    <div class="mt-4">
+      <div class="flex items-center justify-between">
+        <span style="color:#646B78;font-size:13px;line-height:18px">Изучено 80 из 120</span>
+        <span class="font-manrope font-bold" style="color:#252A35;font-size:15px;line-height:20px">67%</span>
+      </div>
+      <div class="mt-1.5 w-full h-1.5 rounded-full overflow-hidden" style="background:#ECEBE6">
+        <div class="h-full rounded-full" style="background:#0F8A6B;width:67%"></div>
+      </div>
+    </div>
+    <button class="mt-4 w-full h-12 rounded-xl bg-[#315DEB] text-white text-[15px] leading-[20px] font-semibold flex items-center justify-center gap-2">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>
+      <span>Учить</span>
+    </button>
+  </div>
+
+  <div class="mt-3 w-full bg-white rounded-[20px] p-[18px]">
+    <div class="flex items-start justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-12 h-12 rounded-[14px] flex items-center justify-center shrink-0" style="background:#E7F7F0">
+          <span class="font-manrope font-bold text-[20px] leading-[24px]" style="color:#0C7057">П</span>
+        </div>
+        <div class="min-w-0">
+          <h2 class="font-manrope font-bold text-[19px] leading-[24px]" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">Промышленная электроника и полупроводниковые преобразователи</h2>
+          <p class="text-[12px] leading-[16px] mt-0.5 truncate" style="color:#646B78">Обновлена 12 ноября</p>
+        </div>
+      </div>
+      <button class="w-11 h-11 -mr-2 -mt-2 flex items-center justify-center shrink-0 rounded-xl">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="#858B98"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+      </button>
+    </div>
+    <div class="mt-4 flex items-center">
+      <div class="flex-1 flex flex-col items-center text-center min-w-0">
+        <span class="font-manrope font-bold text-[18px] leading-[22px]" style="color:#315DEB">18</span>
+        <span class="mt-0.5" style="color:#646B78;font-size:11px;line-height:14px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase">К повторению</span>
+      </div>
+      <div class="w-px h-7 shrink-0" style="background:#F0EFEA"></div>
+      <div class="flex-1 flex flex-col items-center text-center min-w-0">
+        <span class="font-manrope font-bold text-[18px] leading-[22px]">96</span>
+        <span class="mt-0.5" style="color:#646B78;font-size:11px;line-height:14px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase">В процессе</span>
+      </div>
+      <div class="w-px h-7 shrink-0" style="background:#F0EFEA"></div>
+      <div class="flex-1 flex flex-col items-center text-center min-w-0">
+        <span class="font-manrope font-bold text-[18px] leading-[22px]">54</span>
+        <span class="mt-0.5" style="color:#646B78;font-size:11px;line-height:14px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase">Новых</span>
+      </div>
+    </div>
+    <div class="mt-4">
+      <div class="flex items-center justify-between">
+        <span style="color:#646B78;font-size:13px;line-height:18px">Изучено 96 из 150</span>
+        <span class="font-manrope font-bold" style="color:#252A35;font-size:15px;line-height:20px">64%</span>
+      </div>
+      <div class="mt-1.5 w-full h-1.5 rounded-full overflow-hidden" style="background:#ECEBE6">
+        <div class="h-full rounded-full" style="background:#0F8A6B;width:64%"></div>
+      </div>
+    </div>
+    <button class="mt-4 w-full h-12 rounded-xl bg-[#315DEB] text-white text-[15px] leading-[20px] font-semibold flex items-center justify-center gap-2">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>
+      <span>Учить</span>
+    </button>
+  </div>
+
+</main>
+<div class="safe-bottom"></div>
+<div style="position:fixed;left:0;bottom:0;z-index:9999;background:#000;color:#0f0;font:12px monospace;padding:2px 4px" id="probe"></div>
+<script>
+  document.getElementById('probe').textContent =
+    'w=' + window.innerWidth + ' sw=' + document.documentElement.scrollWidth;
+</script>
+</body>
+</html>

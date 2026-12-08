@@ -1,13 +1,12 @@
 import 'dart:async';
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/review/daily_limits.dart';
-import 'package:cardflow/domain/review/daily_usage_repository.dart';
-import 'package:cardflow/domain/review/practice_repository.dart';
-import 'package:cardflow/domain/review/review.dart';
-import 'package:cardflow/domain/review/review_repository.dart';
-import 'package:cardflow/domain/scheduling/rating.dart';
-import 'package:cardflow/domain/scheduling/scheduling_card.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/review/daily_limits.dart';
+import 'package:tezo/domain/review/daily_usage_repository.dart';
+import 'package:tezo/domain/review/practice_repository.dart';
+import 'package:tezo/domain/review/review.dart';
+import 'package:tezo/domain/review/review_repository.dart';
+import 'package:tezo/domain/scheduling/scheduler.dart';
 
 /// In-memory дневной расход лимитов для тестов без drift (ADR-019 §8).
 class FakeDailyUsageRepository implements DailyUsageRepository {
@@ -48,6 +47,9 @@ class FakeReviewRepository implements ReviewRepository {
 
   /// Ошибка, бросаемая `undoReview`.
   Object? undoError;
+
+  /// Если задано — `undoReview` ждёт завершения (проверка busy-состояния).
+  Completer<void>? undoGate;
 
   /// Оценки в порядке вызовов.
   final List<Rating> ratings = <Rating>[];
@@ -100,7 +102,40 @@ class FakeReviewRepository implements ReviewRepository {
   @override
   Future<void> undoReview(ReviewUndo undo) async {
     if (undoError != null) throw undoError!;
+    final Completer<void>? gate = undoGate;
+    if (gate != null) await gate.future;
     undone.add(undo);
+  }
+}
+
+/// Планировщик с журналом обращений: доказывает, что Scheduler не вызывается
+/// в запрещённой фазе (SM-002), а не только что `due` случайно совпал.
+class CountingScheduler implements Scheduler {
+  /// Создаёт счётчик поверх настоящего FSRS (или другого планировщика).
+  CountingScheduler({Scheduler? delegate})
+    : _delegate = delegate ?? FsrsScheduler();
+
+  final Scheduler _delegate;
+
+  /// Id карточек, для которых запрошено применение оценки.
+  final List<String> reviewedCardIds = <String>[];
+
+  /// Сколько раз запрашивался прогноз интервалов.
+  int previewCalls = 0;
+
+  /// Сколько раз вызывался [review].
+  int get reviewCalls => reviewedCardIds.length;
+
+  @override
+  Map<Rating, Duration> previewIntervals(SchedulingCard card, {DateTime? now}) {
+    previewCalls++;
+    return _delegate.previewIntervals(card, now: now);
+  }
+
+  @override
+  ReviewOutcome review(SchedulingCard card, Rating rating, {DateTime? now}) {
+    reviewedCardIds.add(card.cardId);
+    return _delegate.review(card, rating, now: now);
   }
 }
 
@@ -114,6 +149,9 @@ class FakePracticeRepository implements PracticeRepository {
 
   /// Ошибка, бросаемая `undoPractice`.
   Object? undoError;
+
+  /// Если задано — `undoPractice` ждёт завершения (проверка busy-состояния).
+  Completer<void>? undoGate;
 
   /// Оценки в порядке вызовов.
   final List<Rating> ratings = <Rating>[];
@@ -160,6 +198,8 @@ class FakePracticeRepository implements PracticeRepository {
   @override
   Future<void> undoPractice(String logId, {String mode = 'practice'}) async {
     if (undoError != null) throw undoError!;
+    final Completer<void>? gate = undoGate;
+    if (gate != null) await gate.future;
     undoneLogIds.add(logId);
     undoModes.add(mode);
   }

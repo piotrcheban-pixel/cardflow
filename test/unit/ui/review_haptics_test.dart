@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/scheduling/rating.dart';
-import 'package:cardflow/ui/review/review_session_engine.dart';
+import 'package:tezo/domain/scheduling/rating.dart';
+import 'package:tezo/ui/review/review_session_engine.dart';
 
 /// Красная фаза итерации 2: haptics оценок по таблице SPEC A7.2.
 void main() {

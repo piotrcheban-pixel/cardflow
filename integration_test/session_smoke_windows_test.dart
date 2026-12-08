@@ -23,22 +23,22 @@ import 'package:material_ui/material_ui.dart' hide Card;
 import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as p;
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/db/database_opener.dart';
-import 'package:cardflow/data/db/epoch.dart';
-import 'package:cardflow/data/transfer/media_store.dart';
-import 'package:cardflow/domain/cards/card_media.dart';
-import 'package:cardflow/domain/cards/card_media_json.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generation_run.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/app.dart';
-import 'package:cardflow/ui/components/app_dialogs.dart';
-import 'package:cardflow/ui/cards/content/card_image_view.dart';
-import 'package:cardflow/ui/generation/generation_preview_screen.dart';
-import 'package:cardflow/ui/review/review_session_screen.dart';
-import 'package:cardflow/ui/state/app_providers.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/db/database_opener.dart';
+import 'package:tezo/data/db/epoch.dart';
+import 'package:tezo/data/transfer/media_store.dart';
+import 'package:tezo/domain/cards/card_media.dart';
+import 'package:tezo/domain/cards/card_media_json.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generation_run.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/app.dart';
+import 'package:tezo/ui/components/app_dialogs.dart';
+import 'package:tezo/ui/cards/content/card_image_view.dart';
+import 'package:tezo/ui/generation/generation_preview_screen.dart';
+import 'package:tezo/ui/review/review_session_screen.dart';
+import 'package:tezo/ui/state/app_providers.dart';
 
 import '../test/helpers/decks_fakes.dart';
 import '../test/helpers/fake_http_adapter.dart';
@@ -229,7 +229,7 @@ void main() {
 
       // 1. Форма карточки на боевом графе: Basic + картинка, масок нет.
       await tester.pumpWidget(
-        ProviderScope(overrides: overrides, child: const CardFlowApp()),
+        ProviderScope(overrides: overrides, child: const TezoApp()),
       );
       await tester.pumpAndSettle();
       final AppLocalizations l10n = l10nOf(tester);

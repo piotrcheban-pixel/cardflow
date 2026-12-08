@@ -9,8 +9,8 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:cardflow/domain/generation/generation_planning_config.dart';
-import 'package:cardflow/domain/generation/model_limits.dart';
+import 'package:tezo/domain/generation/generation_planning_config.dart';
+import 'package:tezo/domain/generation/model_limits.dart';
 
 /// Точность подсчёта входа.
 enum InputAccuracy {

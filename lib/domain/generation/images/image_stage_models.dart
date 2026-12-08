@@ -8,9 +8,9 @@
 /// Домен не зависит от Flutter и HTTP: порты — в `image_stage_ports.dart`.
 library;
 
-import 'package:cardflow/domain/generation/card_image_kind.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/images/image_strategy.dart';
+import 'package:tezo/domain/generation/card_image_kind.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/images/image_strategy.dart';
 
 /// Карточка, отправляемая классификатору.
 ///

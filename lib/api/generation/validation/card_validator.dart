@@ -16,20 +16,20 @@
 /// новый путь не покрыт тестами и не включён флагом).
 library;
 
-import 'package:cardflow/api/generation/content_model.dart';
-import 'package:cardflow/api/generation/content_normalizer.dart';
-import 'package:cardflow/api/generation/latex_checker.dart';
-import 'package:cardflow/api/generation/latex_escape_repair.dart';
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/generation/card_reason_code.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_failure_reason.dart';
+import 'package:tezo/api/generation/content_model.dart';
+import 'package:tezo/api/generation/content_normalizer.dart';
+import 'package:tezo/api/generation/latex_checker.dart';
+import 'package:tezo/api/generation/latex_escape_repair.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/generation/card_reason_code.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_failure_reason.dart';
 
 /// Код причины — доменный тип (`lib/domain/generation/card_reason_code.dart`):
 /// реэкспорт сохраняет прежние импорты `card_validator.dart` для тестов и
 /// адаптеров (TASK «Срез 12», п. 1).
-export 'package:cardflow/domain/generation/card_reason_code.dart';
+export 'package:tezo/domain/generation/card_reason_code.dart';
 
 /// Вердикт этапа Validation.
 enum CardVerdict {

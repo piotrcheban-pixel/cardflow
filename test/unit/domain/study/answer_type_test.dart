@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/study/answer_type.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/study/answer_type.dart';
 
 /// Тип ответа и пригодность для ввода (7.15).
 void main() {

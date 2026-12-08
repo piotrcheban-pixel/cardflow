@@ -2,16 +2,32 @@
 ///
 /// Колода превращается в сетку из 6 пар: вопрос и ответ каждой карточки
 /// перемешиваются. Игрок выбирает две плитки; совпавшая пара исчезает,
-/// несовпавшая встряхивается. В FSRS ничего не пишется — режим игровой.
+/// несовпавшая встряхивается. Приостановленные карточки в игру не входят
+/// (SM-012). В FSRS ничего не пишется — режим игровой.
 /// Домен без Flutter, таймер/анимации — в UI.
 library;
 
 import 'dart:math' as math;
 
-import 'package:cardflow/domain/cards/card.dart';
+import 'package:tezo/domain/cards/card.dart';
 
 /// Число пар в игре (12 плиток).
 const int kMatchPairs = 6;
+
+/// Участвует ли карточка в «Подборе пар» (SM-012).
+///
+/// Единственный источник истины и для игрового поля, и для счётчика
+/// доступности в листе режимов: приостановленная пользователем карточка
+/// (`suspended`) не становится игровой парой — как в Classic/Feed/Practice/
+/// Study; cloze не имеет отдельного ответа; обе стороны должны быть непустыми.
+/// Остальные состояния (`due`, `state`, `buriedUntil`) на игру не влияют:
+/// Match — не повторение, а игра по содержимому колоды (ADR-033).
+bool isMatchEligible(Card card) {
+  return !card.suspended &&
+      card.cardType != CardType.cloze &&
+      card.front.trim().isNotEmpty &&
+      card.back.trim().isNotEmpty;
+}
 
 /// Одна плитка сетки.
 class MatchTile {
@@ -57,21 +73,16 @@ class MatchGame {
 
   /// Строит игру из первых подходящих [pairs] карточек колоды.
   ///
-  /// Подходят карточки с непустыми front и back, кроме cloze (у него нет
-  /// отдельного ответа). Если подходящих карточек меньше [pairs] — плиток
-  /// меньше, и экран покажет пустое состояние.
+  /// Подходят карточки по [isMatchEligible]: не приостановленные, не cloze,
+  /// с непустыми front и back (SM-012). Если подходящих карточек меньше
+  /// [pairs] — плиток меньше, и экран покажет пустое состояние.
   factory MatchGame.build({
     required List<Card> cards,
     int seed = 0,
     int pairs = kMatchPairs,
   }) {
     final List<Card> suitable = cards
-        .where(
-          (Card card) =>
-              card.cardType != CardType.cloze &&
-              card.front.trim().isNotEmpty &&
-              card.back.trim().isNotEmpty,
-        )
+        .where(isMatchEligible)
         .take(pairs)
         .toList(growable: false);
     final List<({String cardId, String text, bool isFront})> raw =

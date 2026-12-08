@@ -1,4 +1,4 @@
-import 'package:cardflow/domain/scheduling/rating.dart';
+import 'package:tezo/domain/scheduling/rating.dart';
 
 /// Минимальное расстояние короткого свайпа-оценки в ленте (SPEC A7.3).
 const double feedSwipeMinDistance = 80;

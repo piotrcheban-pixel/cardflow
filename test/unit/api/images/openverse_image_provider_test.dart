@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/images/image_provider.dart';
-import 'package:cardflow/api/images/openverse_image_provider.dart';
-import 'package:cardflow/domain/generation/card_image_kind.dart';
+import 'package:tezo/api/images/image_provider.dart';
+import 'package:tezo/api/images/openverse_image_provider.dart';
+import 'package:tezo/domain/generation/card_image_kind.dart';
 
 import '../../../helpers/fake_http_adapter.dart';
 
@@ -56,7 +56,7 @@ void main() {
     expect(search.uri.queryParameters['page_size'], '5');
     expect(search.uri.queryParameters['license'], 'cc0,pdm,by,by-sa');
     expect(search.uri.queryParameters['mature'], 'false');
-    expect(search.headers['User-Agent'], 'CardFlow/1.0');
+    expect(search.headers['User-Agent'], 'TEZO/1.0');
   });
 
   test('без thumbnail берётся оригинал', () async {

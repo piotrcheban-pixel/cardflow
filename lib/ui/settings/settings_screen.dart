@@ -10,6 +10,8 @@
 /// минимальный запрос через `ApiKeyVerifier` (ADR-019 §5).
 library;
 
+import 'dart:async';
+
 import 'package:flutter/rendering.dart'
     show RenderAbstractViewport, ScrollDirection;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,22 +19,22 @@ import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/settings/app_settings.dart';
-import 'package:cardflow/domain/settings/app_settings_write_error.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/components/app_dialogs.dart';
-import 'package:cardflow/ui/components/app_layout.dart';
-import 'package:cardflow/ui/components/app_surfaces.dart';
-import 'package:cardflow/ui/decks/deck_actions.dart';
-import 'package:cardflow/ui/router/app_router.dart';
-import 'package:cardflow/ui/settings/about_links.dart';
-import 'package:cardflow/ui/settings/provider_banner.dart';
-import 'package:cardflow/ui/settings/provider_labels.dart';
-import 'package:cardflow/ui/state/app_providers.dart';
-import 'package:cardflow/ui/state/platform_info.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
-import 'package:cardflow/ui/theme/app_typography.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/settings/app_settings.dart';
+import 'package:tezo/domain/settings/app_settings_write_error.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/components/app_dialogs.dart';
+import 'package:tezo/ui/components/app_layout.dart';
+import 'package:tezo/ui/components/app_surfaces.dart';
+import 'package:tezo/ui/decks/deck_actions.dart';
+import 'package:tezo/ui/router/app_router.dart';
+import 'package:tezo/ui/settings/about_links.dart';
+import 'package:tezo/ui/settings/provider_banner.dart';
+import 'package:tezo/ui/settings/provider_labels.dart';
+import 'package:tezo/ui/state/app_providers.dart';
+import 'package:tezo/ui/state/platform_info.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
+import 'package:tezo/ui/theme/app_typography.dart';
 
 /// Экран настроек приложения.
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -901,9 +903,12 @@ class _SettingsNavHeaderDelegate extends SliverPersistentHeaderDelegate {
 /// Ряд вкладок поднавигации.
 ///
 /// Выбранная вкладка залита `primary` (тема чипов) — активный раздел виден
-/// всегда. На узком экране ряд прокручивается по горизонтали: подписи не
-/// обрезаются и не ломаются по слогам (V30).
-class _SettingsSubNav extends StatelessWidget {
+/// всегда. CF-05 (REDESIGN-16): на узком экране ряд прокручивается по
+/// горизонтали, но прокрутка теперь очевидна — у края, за которым есть ещё
+/// разделы, появляется затухание и кнопка-стрелка с подсказкой; активная
+/// вкладка автоматически подводится в видимую зону. Подписи не сокращаются,
+/// системный кегль не уменьшается.
+class _SettingsSubNav extends StatefulWidget {
   const _SettingsSubNav({
     required this.items,
     required this.onSelect,
@@ -917,64 +922,377 @@ class _SettingsSubNav extends StatelessWidget {
   final GlobalKey? activeKey;
 
   @override
+  State<_SettingsSubNav> createState() => _SettingsSubNavState();
+}
+
+class _SettingsSubNavState extends State<_SettingsSubNav> {
+  /// Ширина зоны подсказки у края: 44 px — минимальная цель касания.
+  static const double _edgeWidth = 44;
+
+  final ScrollController _scroll = ScrollController();
+  final Map<String, GlobalKey> _chipKeys = <String, GlobalKey>{};
+  bool _canScrollBack = false;
+  bool _canScrollForward = false;
+  bool _revealScheduled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_refreshAffordances);
+    // Начальное состояние: подсказка прокрутки и активная вкладка в зоне
+    // видимости (например, после восстановления стека на последнем разделе).
+    _scheduleReveal(animate: false);
+  }
+
+  @override
+  void didUpdateWidget(covariant _SettingsSubNav oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.activeKey != widget.activeKey) {
+      _scheduleReveal(animate: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _scroll
+      ..removeListener(_refreshAffordances)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _refreshAffordances() {
+    if (!mounted || !_scroll.hasClients) return;
+    final ScrollPosition position = _scroll.position;
+    final bool back = position.pixels > 0.5;
+    final bool forward = position.pixels < position.maxScrollExtent - 0.5;
+    if (back == _canScrollBack && forward == _canScrollForward) return;
+    setState(() {
+      _canScrollBack = back;
+      _canScrollForward = forward;
+    });
+  }
+
+  GlobalKey _chipKeyFor(String label) =>
+      _chipKeys.putIfAbsent(label, () => GlobalKey());
+
+  void _scheduleReveal({required bool animate}) {
+    if (_revealScheduled) return;
+    _revealScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _revealScheduled = false;
+      if (!mounted) return;
+      _refreshAffordances();
+      _revealActive(animate: animate);
+    });
+  }
+
+  /// Подводит активную вкладку в видимую зону ряда (CF-05).
+  ///
+  /// Используется ближайший `RenderAbstractViewport` — горизонтальный ряд, а
+  /// не вертикальная страница: подсветка не должна дёргать контент.
+  void _revealActive({required bool animate}) {
+    final GlobalKey? activeKey = widget.activeKey;
+    if (activeKey == null) return;
+    _SettingsNavItem? active;
+    for (final _SettingsNavItem item in widget.items) {
+      if (item.key == activeKey) {
+        active = item;
+        break;
+      }
+    }
+    if (active == null) return;
+    final BuildContext? chipContext = _chipKeyFor(active.label).currentContext;
+    final RenderObject? renderObject = chipContext?.findRenderObject();
+    if (renderObject is! RenderBox || !renderObject.attached) return;
+    final RenderAbstractViewport? viewport = RenderAbstractViewport.maybeOf(
+      renderObject,
+    );
+    if (viewport == null || !_scroll.hasClients) return;
+    final ScrollPosition position = _scroll.position;
+    // Минимальное подведение: если вкладка уже целиком в видимой зоне (её
+    // левый край правее нуля, правый — левее ширины окна), ряд не двигаем.
+    // Иначе автоподведение дралось бы с `Scrollable.ensureVisible` из тестов
+    // и с горизонтальным жестом пользователя.
+    final double leading = viewport.getOffsetToReveal(renderObject, 0).offset;
+    final double trailing = viewport.getOffsetToReveal(renderObject, 1).offset;
+    final double? target;
+    if (position.pixels < trailing) {
+      target = trailing.clamp(
+        position.minScrollExtent,
+        position.maxScrollExtent,
+      );
+    } else if (position.pixels > leading) {
+      target = leading.clamp(
+        position.minScrollExtent,
+        position.maxScrollExtent,
+      );
+    } else {
+      return;
+    }
+    if ((position.pixels - target).abs() <= 1) return;
+    if (!animate || (MediaQuery.maybeDisableAnimationsOf(context) ?? false)) {
+      position.jumpTo(target);
+      return;
+    }
+    unawaited(
+      _scroll.animateTo(
+        target,
+        duration: AppDurations.medium,
+        curve: Curves.easeOutCubic,
+      ),
+    );
+  }
+
+  void _scrollBy(double delta) {
+    if (!_scroll.hasClients) return;
+    final ScrollPosition position = _scroll.position;
+    final double target = (position.pixels + delta)
+        .clamp(position.minScrollExtent, position.maxScrollExtent)
+        .toDouble();
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      position.jumpTo(target);
+      return;
+    }
+    unawaited(
+      _scroll.animateTo(
+        target,
+        duration: AppDurations.medium,
+        curve: Curves.easeOutCubic,
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    bool selected(_SettingsNavItem item) => activeKey == item.key;
-    // Аудит 2.0 (P2-10): вместо переноса в 3 ряда — одна строка с
-    // горизонтальной прокруткой. Разделы не обрезаются, панель остаётся
-    // 26 %-ной высоты экрана и не съедает контент.
-    // TASK 04: у правой кромки — мягкое затухание: обрезанная на полуслове
-    // плитка больше не выглядит дефектом, а показывает, что ряд прокручивается.
+    // CF-05 (REDESIGN-16): на телефоне и при 130–150 % ряд чипов не может
+    // показать все разделы без обрезки подписей — вместо прокрутки-загадки
+    // компактное меню: виден активный раздел и одна кнопка со всеми пятью.
+    // На широком экране остаётся привычный ряд с подсказками прокрутки.
+    final bool compact =
+        MediaQuery.sizeOf(context).width < AppSizes.mobileBreakpoint ||
+        MediaQuery.textScalerOf(context).scale(1) >= 1.3;
+    if (compact) return _buildCompact(context, l10n, scheme);
+    return _buildChips(context, l10n, scheme);
+  }
+
+  /// Компактная навигация: кнопка «активный раздел + все разделы».
+  Widget _buildCompact(
+    BuildContext context,
+    AppLocalizations l10n,
+    ColorScheme scheme,
+  ) {
+    _SettingsNavItem? active;
+    for (final _SettingsNavItem item in widget.items) {
+      if (item.key == widget.activeKey) {
+        active = item;
+        break;
+      }
+    }
+    final _SettingsNavItem current = active ?? widget.items.first;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: MenuAnchor(
+        // Единый вид с остальными меню продукта: светлая поверхность,
+        // тонкая граница-контур и скругление ввода (PopupMenuTheme).
+        style: MenuStyle(
+          backgroundColor: WidgetStatePropertyAll<Color>(
+            scheme.surfaceContainerLowest,
+          ),
+          surfaceTintColor: const WidgetStatePropertyAll<Color>(
+            Colors.transparent,
+          ),
+          elevation: const WidgetStatePropertyAll<double>(0),
+          shape: WidgetStatePropertyAll<OutlinedBorder>(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadii.input),
+              side: BorderSide(
+                color: scheme.outlineVariant,
+                width: AppSizes.borderWidth,
+              ),
+            ),
+          ),
+          padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
+            EdgeInsets.symmetric(vertical: AppSpacing.xs),
+          ),
+        ),
+        builder:
+            (BuildContext context, MenuController controller, Widget? child) {
+              final Widget button = OutlinedButton(
+                key: const ValueKey<String>('settings-nav-menu'),
+                onPressed: () {
+                  if (controller.isOpen) {
+                    controller.close();
+                  } else {
+                    controller.open();
+                  }
+                },
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 44),
+                  padding: const EdgeInsetsDirectional.only(
+                    start: AppSpacing.sm,
+                    end: AppSpacing.xs,
+                  ),
+                  alignment: AlignmentDirectional.centerStart,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Icon(
+                      current.icon,
+                      size: AppSizes.iconSmall,
+                      color: scheme.primary,
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Flexible(child: Text(current.label)),
+                    const SizedBox(width: AppSpacing.xxs),
+                    const Icon(
+                      Icons.keyboard_arrow_down,
+                      size: AppSizes.iconSmall,
+                    ),
+                  ],
+                ),
+              );
+              return Tooltip(message: l10n.settingsNavMenu, child: button);
+            },
+        menuChildren: <Widget>[
+          for (final _SettingsNavItem item in widget.items)
+            MenuItemButton(
+              key: ValueKey<String>('settings-nav-menu-${item.label}'),
+              leadingIcon: Icon(item.icon, size: AppSizes.iconSmall),
+              onPressed: () => widget.onSelect(item.key),
+              child: Text(item.label),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Широкий экран: ряд чипов с явными подсказками горизонтальной прокрутки.
+  Widget _buildChips(
+    BuildContext context,
+    AppLocalizations l10n,
+    ColorScheme scheme,
+  ) {
+    bool selected(_SettingsNavItem item) => widget.activeKey == item.key;
+    // После изменения числа разделов/ширины (поворот, системный кегль)
+    // подсказки пересчитываются на следующем кадре; активная вкладка — в зоне.
+    _scheduleReveal(animate: false);
     return Stack(
       children: <Widget>[
         SingleChildScrollView(
           key: const ValueKey<String>('settings-nav-scroll'),
+          controller: _scroll,
           scrollDirection: Axis.horizontal,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              for (final _SettingsNavItem item in items)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
-                  child: ChoiceChip(
-                    key: ValueKey<String>('settings-nav-${item.label}'),
-                    avatar: Icon(
-                      item.icon,
-                      size: AppSizes.iconSmall,
-                      color: selected(item) ? scheme.onPrimary : scheme.primary,
+              for (final _SettingsNavItem item in widget.items)
+                KeyedSubtree(
+                  key: _chipKeyFor(item.label),
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      end: AppSpacing.xs,
                     ),
-                    label: Text(item.label),
-                    selected: selected(item),
-                    // Аватар-иконка уже показывает раздел; галочка не нужна.
-                    showCheckmark: false,
-                    materialTapTargetSize: MaterialTapTargetSize.padded,
-                    onSelected: (_) => onSelect(item.key),
+                    child: ChoiceChip(
+                      key: ValueKey<String>('settings-nav-${item.label}'),
+                      avatar: Icon(
+                        item.icon,
+                        size: AppSizes.iconSmall,
+                        color: selected(item)
+                            ? scheme.onPrimary
+                            : scheme.primary,
+                      ),
+                      label: Text(item.label),
+                      selected: selected(item),
+                      // Аватар-иконка уже показывает раздел; галочка не нужна.
+                      showCheckmark: false,
+                      materialTapTargetSize: MaterialTapTargetSize.padded,
+                      onSelected: (_) => widget.onSelect(item.key),
+                    ),
                   ),
                 ),
             ],
           ),
         ),
-        Positioned(
-          top: 0,
-          right: 0,
-          bottom: 0,
-          width: AppSpacing.lg,
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: AlignmentDirectional.centerStart,
-                  end: AlignmentDirectional.centerEnd,
-                  colors: <Color>[
-                    scheme.surface.withValues(alpha: 0),
-                    scheme.surface,
-                  ],
-                ),
-              ),
+        if (_canScrollBack)
+          _EdgeAffordance(
+            key: const ValueKey<String>('settings-nav-prev'),
+            tooltip: l10n.settingsNavPrevious,
+            icon: Icons.chevron_left,
+            toLeft: true,
+            onPressed: () => _scrollBy(-_edgeWidth * 4),
+          ),
+        if (_canScrollForward)
+          _EdgeAffordance(
+            key: const ValueKey<String>('settings-nav-next'),
+            tooltip: l10n.settingsNavNext,
+            icon: Icons.chevron_right,
+            toLeft: false,
+            onPressed: () => _scrollBy(_edgeWidth * 4),
+          ),
+      ],
+    );
+  }
+}
+
+/// Подсказка у края ряда вкладок: затухание + кнопка «дальше/назад».
+///
+/// Полупрозрачный градиент объясняет, что ряд продолжается, а кнопка даёт
+/// очевидный способ прокрутки без догадок о жесте (CF-05).
+class _EdgeAffordance extends StatelessWidget {
+  const _EdgeAffordance({
+    required this.tooltip,
+    required this.icon,
+    required this.toLeft,
+    required this.onPressed,
+    super.key,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final bool toLeft;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    return Positioned(
+      top: 0,
+      bottom: 0,
+      left: toLeft ? 0 : null,
+      right: toLeft ? null : 0,
+      width: _SettingsSubNavState._edgeWidth,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: toLeft
+                ? AlignmentDirectional.centerEnd
+                : AlignmentDirectional.centerStart,
+            end: toLeft
+                ? AlignmentDirectional.centerStart
+                : AlignmentDirectional.centerEnd,
+            colors: <Color>[
+              scheme.surface.withValues(alpha: 0),
+              scheme.surface,
+            ],
+          ),
+        ),
+        child: Center(
+          child: IconButton(
+            tooltip: tooltip,
+            onPressed: onPressed,
+            icon: Icon(icon, size: AppSizes.icon),
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints.tightFor(width: 44, height: 44),
+            style: IconButton.styleFrom(
+              backgroundColor: scheme.surface,
+              foregroundColor: scheme.primary,
             ),
           ),
         ),
-      ],
+      ),
     );
   }
 }

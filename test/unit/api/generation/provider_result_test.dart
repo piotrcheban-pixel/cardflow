@@ -2,15 +2,15 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/provider_result.dart';
-import 'package:cardflow/api/providers/anthropic_adapter.dart';
-import 'package:cardflow/api/providers/gemini_adapter.dart';
-import 'package:cardflow/api/providers/generation_provider_adapter.dart';
-import 'package:cardflow/api/providers/openai_adapter.dart';
-import 'package:cardflow/api/providers/openai_compatible_adapter.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_provider.dart';
+import 'package:tezo/api/generation/provider_result.dart';
+import 'package:tezo/api/providers/anthropic_adapter.dart';
+import 'package:tezo/api/providers/gemini_adapter.dart';
+import 'package:tezo/api/providers/generation_provider_adapter.dart';
+import 'package:tezo/api/providers/openai_adapter.dart';
+import 'package:tezo/api/providers/openai_compatible_adapter.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_provider.dart';
 
 /// Срез 5, п. 1: адаптеры не переписываются, но их исходы нормализуются в
 /// единый [ProviderResult]: контент, причина остановки, расход, отказ и код

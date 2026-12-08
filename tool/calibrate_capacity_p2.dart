@@ -1,11 +1,11 @@
 // ignore_for_file: avoid_print
 import 'dart:io';
 
-import 'package:cardflow/domain/generation/plan/quota_planner.dart';
-import 'package:cardflow/domain/generation/plan/unit.dart';
-import 'package:cardflow/domain/generation/plan/unit_builder.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
+import 'package:tezo/domain/generation/plan/quota_planner.dart';
+import 'package:tezo/domain/generation/plan/unit.dart';
+import 'package:tezo/domain/generation/plan/unit_builder.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
 
 void main() {
   final String text = File('test/fixtures/documents/lab_works_extract.txt')

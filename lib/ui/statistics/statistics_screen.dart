@@ -23,16 +23,16 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/domain/settings/app_settings.dart';
-import 'package:cardflow/domain/statistics/statistics.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/components/app_layout.dart';
-import 'package:cardflow/ui/components/app_surfaces.dart';
-import 'package:cardflow/ui/router/app_router.dart';
-import 'package:cardflow/ui/state/app_providers.dart';
-import 'package:cardflow/ui/statistics/statistics_charts.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
-import 'package:cardflow/ui/theme/app_typography.dart';
+import 'package:tezo/domain/settings/app_settings.dart';
+import 'package:tezo/domain/statistics/statistics.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/components/app_layout.dart';
+import 'package:tezo/ui/components/app_surfaces.dart';
+import 'package:tezo/ui/router/app_router.dart';
+import 'package:tezo/ui/state/app_providers.dart';
+import 'package:tezo/ui/statistics/statistics_charts.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
+import 'package:tezo/ui/theme/app_typography.dart';
 
 /// Экран статистики обучения.
 class StatisticsScreen extends ConsumerWidget {
@@ -136,77 +136,94 @@ class _StatisticsContent extends StatelessWidget {
         120 * AppAdaptive.factorForContext(context).clamp(1.0, 1.45);
 
     // KPI (V13, KPI): одна форма у всех плиток — число + единица (% только у
-    // удержания), пояснение не повторяет ни подпись, ни число. Колонок 2 на
-    // узком экране и 4 на широком: плитки не вырождаются в одну колонку.
+    // удержания), пояснение не повторяет ни подпись, ни число.
+    // CF-11 (REDESIGN-16): на телефоне при 130–150 % две узкие плитки рвут
+    // подписи посреди слова («ТЕКУЩА/Я СЕРИЯ») — переходим на одну колонку.
+    // Плитки собираются рядами с общей высотой, чтобы ряд не был «лесенкой».
     final Widget kpi = LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
+        final double textScale = MediaQuery.textScalerOf(context).scale(1);
+        final bool singleColumn =
+            constraints.maxWidth < 560 && textScale >= 1.3;
         final int columns = constraints.maxWidth >= AppSizes.sidebarBreakpoint
             ? 4
-            : 2;
+            : (singleColumn ? 1 : 2);
         final double gap = AppSpacing.md;
-        final double width =
-            (constraints.maxWidth - gap * (columns - 1)) / columns;
-        return Wrap(
-          spacing: gap,
-          runSpacing: gap,
-          children: <Widget>[
-            SizedBox(
-              width: width,
-              child: AppStatTile(
-                key: const ValueKey<String>('statistics-kpi-streak'),
-                label: l10n.statisticsKpiStreak,
-                value: number.format(streak),
-                // Аудит v4: у KPI есть единица измерения, а не «голое» число.
-                unit: l10n.statisticsDaysUnit(streak),
-                icon: Icons.local_fire_department_outlined,
-                iconColor: scheme.tertiary,
+        final List<Widget> tiles = <Widget>[
+          AppStatTile(
+            key: const ValueKey<String>('statistics-kpi-streak'),
+            label: l10n.statisticsKpiStreak,
+            value: number.format(streak),
+            // Аудит v4: у KPI есть единица измерения, а не «голое» число.
+            unit: l10n.statisticsDaysUnit(streak),
+            icon: Icons.local_fire_department_outlined,
+            iconColor: scheme.tertiary,
+          ),
+          AppStatTile(
+            key: const ValueKey<String>('statistics-kpi-retention'),
+            label: l10n.statisticsKpiRetention,
+            // D6: без минимальной выборки процент не показываем — «100 %»
+            // по одному повторению выглядел уверенным KPI.
+            value: retentionMeasurable
+                ? number.format(retentionPercent)
+                : l10n.statisticsRetentionNoData,
+            unit: retentionMeasurable ? '%' : null,
+            icon: Icons.verified_outlined,
+            iconColor: scheme.secondary,
+            // V13 (KPI): пояснение «на основе N повторений» дублировало
+            // текст панели удержания — оно остаётся только там. У плитки
+            // порога выборки подсказка своя (D6).
+            helper: retentionMeasurable
+                ? null
+                : Text(l10n.statisticsRetentionThreshold),
+          ),
+          AppStatTile(
+            key: const ValueKey<String>('statistics-kpi-reviews'),
+            label: l10n.statisticsKpiReviews,
+            value: number.format(statistics.totalReviewsYear),
+            icon: Icons.repeat,
+            iconColor: scheme.primary,
+          ),
+          // V13: пояснение «8 из 365» дублировало значение плитки; сводка
+          // «активных дней из 365» остаётся в подзаголовке карты повторений.
+          AppStatTile(
+            key: const ValueKey<String>('statistics-kpi-active-days'),
+            label: l10n.statisticsKpiActiveDays,
+            value: number.format(activeDays),
+            unit: l10n.statisticsDaysUnit(activeDays),
+            icon: Icons.calendar_month_outlined,
+            iconColor: scheme.primary,
+          ),
+        ];
+        final List<Widget> rows = <Widget>[];
+        for (int start = 0; start < tiles.length; start += columns) {
+          final int end = start + columns > tiles.length
+              ? tiles.length
+              : start + columns;
+          final List<Widget> row = <Widget>[];
+          for (int index = start; index < end; index++) {
+            if (row.isNotEmpty) row.add(SizedBox(width: gap));
+            row.add(Expanded(child: tiles[index]));
+          }
+          // Пустые ячейки последнего ряда держат ту же ширину плиток.
+          for (int index = end; index < start + columns; index++) {
+            row.add(SizedBox(width: gap));
+            row.add(const Expanded(child: SizedBox.shrink()));
+          }
+          rows.add(
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: row,
               ),
             ),
-            SizedBox(
-              width: width,
-              child: AppStatTile(
-                key: const ValueKey<String>('statistics-kpi-retention'),
-                label: l10n.statisticsKpiRetention,
-                // D6: без минимальной выборки процент не показываем — «100 %»
-                // по одному повторению выглядел уверенным KPI.
-                value: retentionMeasurable
-                    ? number.format(retentionPercent)
-                    : l10n.statisticsRetentionNoData,
-                unit: retentionMeasurable ? '%' : null,
-                icon: Icons.verified_outlined,
-                iconColor: scheme.secondary,
-                // V13 (KPI): пояснение «на основе N повторений» дублировало
-                // текст панели удержания — оно остаётся только там. У плитки
-                // порога выборки подсказка своя (D6).
-                helper: retentionMeasurable
-                    ? null
-                    : Text(l10n.statisticsRetentionThreshold),
-              ),
-            ),
-            SizedBox(
-              width: width,
-              child: AppStatTile(
-                key: const ValueKey<String>('statistics-kpi-reviews'),
-                label: l10n.statisticsKpiReviews,
-                value: number.format(statistics.totalReviewsYear),
-                icon: Icons.repeat,
-                iconColor: scheme.primary,
-              ),
-            ),
-            // V13: пояснение «8 из 365» дублировало значение плитки; сводка
-            // «активных дней из 365» остаётся в подзаголовке карты повторений.
-            SizedBox(
-              width: width,
-              child: AppStatTile(
-                key: const ValueKey<String>('statistics-kpi-active-days'),
-                label: l10n.statisticsKpiActiveDays,
-                value: number.format(activeDays),
-                unit: l10n.statisticsDaysUnit(activeDays),
-                icon: Icons.calendar_month_outlined,
-                iconColor: scheme.primary,
-              ),
-            ),
-          ],
+          );
+          if (end < tiles.length) rows.add(SizedBox(height: gap));
+        }
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: rows,
         );
       },
     );

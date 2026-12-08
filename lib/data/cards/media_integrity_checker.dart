@@ -11,11 +11,11 @@ library;
 
 import 'package:crypto/crypto.dart';
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/transfer/media_store.dart';
-import 'package:cardflow/domain/cards/card_media_json.dart';
-import 'package:cardflow/domain/cards/media_metadata.dart';
-import 'package:cardflow/domain/generation/image_bytes.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/transfer/media_store.dart';
+import 'package:tezo/domain/cards/card_media_json.dart';
+import 'package:tezo/domain/cards/media_metadata.dart';
+import 'package:tezo/domain/generation/image_bytes.dart';
 
 /// Состояние одной связи «карточка → медиа».
 enum MediaIntegrityStatus {

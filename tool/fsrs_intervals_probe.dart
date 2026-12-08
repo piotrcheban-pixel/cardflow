@@ -9,7 +9,7 @@
 // Запуск: fvm dart run tool/fsrs_intervals_probe.dart
 import 'dart:io';
 
-import 'package:cardflow/domain/scheduling/scheduler.dart';
+import 'package:tezo/domain/scheduling/scheduler.dart';
 
 String describe(Duration d) {
   final int seconds = d.inSeconds;

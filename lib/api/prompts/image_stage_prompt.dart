@@ -7,7 +7,7 @@
 /// `docs/prompts/image-stage-v1.txt` (тест сверяет байты).
 library;
 
-import 'package:cardflow/domain/generation/images/image_stage_models.dart';
+import 'package:tezo/domain/generation/images/image_stage_models.dart';
 
 /// Версия промпта стадии изображений.
 const String imageStagePromptVersion = 'image-stage-v1';

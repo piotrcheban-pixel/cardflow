@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/scheduling/rating.dart';
-import 'package:cardflow/ui/review/feed_swipe.dart';
+import 'package:tezo/domain/scheduling/rating.dart';
+import 'package:tezo/ui/review/feed_swipe.dart';
 
 /// Красная фаза итерации 4: пороги свайпов-оценок ленты (SPEC A7.3, ADR-016).
 void main() {

@@ -6,7 +6,7 @@
 /// действует для всех источников, а провайдер легко подменить в тестах.
 library;
 
-import 'package:cardflow/domain/generation/card_image_kind.dart';
+import 'package:tezo/domain/generation/card_image_kind.dart';
 
 /// Запрос к провайдеру.
 class ImageProviderQuery {

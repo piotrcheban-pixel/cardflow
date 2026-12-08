@@ -8,11 +8,11 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:cardflow/domain/generation/plan/unit.dart';
-import 'package:cardflow/domain/generation/token_estimator.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/document_structure.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
+import 'package:tezo/domain/generation/plan/unit.dart';
+import 'package:tezo/domain/generation/token_estimator.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/document_structure.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
 
 /// Собирает юниты из документов.
 class UnitBuilder {

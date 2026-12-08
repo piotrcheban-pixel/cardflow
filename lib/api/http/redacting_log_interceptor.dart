@@ -3,7 +3,7 @@ library;
 
 import 'package:dio/dio.dart';
 
-import 'package:cardflow/api/http/log_redaction.dart';
+import 'package:tezo/api/http/log_redaction.dart';
 
 /// Логирует метод, отредактированный URI, статус/тип ошибки и длительность.
 ///
@@ -23,7 +23,7 @@ class RedactingLogInterceptor extends Interceptor {
   final DateTime Function() now;
 
   /// Ключ `extra`, в котором сохраняется время старта запроса.
-  static const String startTimeExtraKey = 'cardflow.log.requestStartTime';
+  static const String startTimeExtraKey = 'tezo.log.requestStartTime';
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {

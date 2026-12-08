@@ -1,7 +1,8 @@
 import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/domain/cards/latex_markup.dart';
+import 'package:tezo/domain/cards/latex_markup.dart';
+import 'package:tezo/ui/cards/content/math_formula_view.dart';
 
 /// Строит inline-спаны для текста с `$…$`, `$$…$$`, `\(…\)`, `\[…\]`.
 ///
@@ -42,12 +43,16 @@ List<InlineSpan> latexTextSpans(
     spans.add(
       WidgetSpan(
         alignment: PlaceholderAlignment.middle,
-        child: Math.tex(
-          segment.value,
-          mathStyle: MathStyle.text,
-          textStyle: mathStyle,
-          onErrorFallback: (Object error) =>
-              Text(segment.value, style: style ?? mathStyle),
+        // AUD-18-02: формула вписывается в доступную ширину или получает
+        // локальную прокрутку вместо обрезки правым краем.
+        child: MathFormulaView(
+          child: Math.tex(
+            segment.value,
+            mathStyle: MathStyle.text,
+            textStyle: mathStyle,
+            onErrorFallback: (Object error) =>
+                Text(segment.value, style: style ?? mathStyle),
+          ),
         ),
       ),
     );

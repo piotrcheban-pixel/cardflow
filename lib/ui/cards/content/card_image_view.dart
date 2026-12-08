@@ -3,12 +3,12 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/api/images/image_dimensions.dart';
-import 'package:cardflow/domain/cards/media_metadata.dart';
-import 'package:cardflow/domain/generation/card_image_kind.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/motion.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
+import 'package:tezo/api/images/image_dimensions.dart';
+import 'package:tezo/domain/cards/media_metadata.dart';
+import 'package:tezo/domain/generation/card_image_kind.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/motion.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
 
 /// Угол скругления картинки карточки: токен формы M3 «large» (16).
 ///

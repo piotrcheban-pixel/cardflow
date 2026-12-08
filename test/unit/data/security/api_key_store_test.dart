@@ -2,7 +2,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-import 'package:cardflow/data/security/secure_api_key_store.dart';
+import 'package:tezo/data/security/secure_api_key_store.dart';
 
 class _MockFlutterSecureStorage extends Mock implements FlutterSecureStorage {}
 

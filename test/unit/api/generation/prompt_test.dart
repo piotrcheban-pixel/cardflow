@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/generation_prompt.dart';
-import 'package:cardflow/api/generation/latex_checker.dart';
-import 'package:cardflow/api/prompts/system_prompt.dart';
+import 'package:tezo/api/generation/generation_prompt.dart';
+import 'package:tezo/api/generation/latex_checker.dart';
+import 'package:tezo/api/prompts/system_prompt.dart';
 
 /// Скрытый системный промпт `gen-ru-v5` и пользовательское сообщение
 /// (SPEC A8.1, A8.5), проверка LaTeX (SPEC A8.4). fix-gen.

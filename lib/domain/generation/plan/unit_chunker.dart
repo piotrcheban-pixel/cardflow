@@ -7,7 +7,7 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:cardflow/domain/generation/plan/unit.dart';
+import 'package:tezo/domain/generation/plan/unit.dart';
 
 /// Часть юнита после нарезки.
 class UnitPart {

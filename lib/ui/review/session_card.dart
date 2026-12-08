@@ -5,16 +5,16 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/domain/cards/card.dart' as domain;
-import 'package:cardflow/domain/cards/media_metadata.dart';
-import 'package:cardflow/domain/scheduling/rating.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/cards/content/card_content_view.dart';
-import 'package:cardflow/ui/cards/content/card_image_view.dart';
-import 'package:cardflow/ui/motion.dart';
-import 'package:cardflow/ui/review/feed_swipe.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
-import 'package:cardflow/ui/theme/app_typography.dart';
+import 'package:tezo/domain/cards/card.dart' as domain;
+import 'package:tezo/domain/cards/media_metadata.dart';
+import 'package:tezo/domain/scheduling/rating.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/cards/content/card_content_view.dart';
+import 'package:tezo/ui/cards/content/card_image_view.dart';
+import 'package:tezo/ui/motion.dart';
+import 'package:tezo/ui/review/feed_swipe.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
+import 'package:tezo/ui/theme/app_typography.dart';
 
 /// Единая карточка сессии для всех режимов (V1).
 ///

@@ -1,4 +1,4 @@
-import 'package:cardflow/api/generation/content_normalizer.dart';
+import 'package:tezo/api/generation/content_normalizer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Контракт нормализации текста для сравнения (этап Ingestion, ADR-050).

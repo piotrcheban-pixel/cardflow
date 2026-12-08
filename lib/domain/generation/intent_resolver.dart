@@ -14,7 +14,7 @@
 /// приложение не должно падать без интернета.
 library;
 
-import 'package:cardflow/domain/generation/plan/unit.dart';
+import 'package:tezo/domain/generation/plan/unit.dart';
 
 /// Исход выбора материала по пожеланию.
 enum IntentResolutionStatus {

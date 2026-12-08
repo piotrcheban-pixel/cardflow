@@ -1,0 +1,7 @@
+2026-12-04 REDESIGN-17 Wave 3 — stage 0 baseline
+HEAD: 
+c00a46bfd1d04c0acf02c38fde4c18b153545098
+flutter test --exclude-tags golden,live: 3874 passed + 1 skipped, exit 0 (06:58)
+flutter analyze (before stage 0 edits): No issues found
+git status --porcelain count: 
+350

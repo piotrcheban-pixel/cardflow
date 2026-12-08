@@ -7,7 +7,7 @@
 /// Домен не зависит от Flutter; названия брендов не переводятся (SPEC 3.1).
 library;
 
-import 'package:cardflow/domain/generation/provider_protocol.dart';
+import 'package:tezo/domain/generation/provider_protocol.dart';
 
 /// Популярная модель провайдера: id для запроса, подпись и окно контекста.
 class ProviderPresetModel {

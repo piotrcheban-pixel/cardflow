@@ -7,7 +7,7 @@ library;
 
 import 'package:collection/collection.dart';
 
-import 'package:cardflow/domain/cards/card.dart';
+import 'package:tezo/domain/cards/card.dart';
 
 /// Режим собранной сессии (совпадает с `review_logs.mode`).
 enum SessionMode {

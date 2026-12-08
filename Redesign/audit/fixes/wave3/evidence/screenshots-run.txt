@@ -1,0 +1,2 @@
+25/25 test groups; All tests passed; no SHOOT EXCEPTION lines (see evidence/shots-run-final.log)
+00:21 +25: All tests passed!

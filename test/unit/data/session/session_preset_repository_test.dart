@@ -2,11 +2,11 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/session/drift_session_preset_repository.dart';
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/session/session_config.dart';
-import 'package:cardflow/domain/session/session_preset.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/session/drift_session_preset_repository.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/session/session_config.dart';
+import 'package:tezo/domain/session/session_preset.dart';
 
 /// Красная фаза итерации 6: пресеты конструктора в `session_presets`
 /// (SPEC A5, A6.7, ADR-018) — сохранение, порядок, JSON-конфиг, удаление,

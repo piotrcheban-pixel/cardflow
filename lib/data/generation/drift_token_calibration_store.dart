@@ -7,8 +7,8 @@ library;
 
 import 'dart:convert';
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/domain/generation/token_calibration.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/domain/generation/token_calibration.dart';
 
 /// Версия JSON-контракта калибровки.
 const int kTokenCalibrationVersion = 1;

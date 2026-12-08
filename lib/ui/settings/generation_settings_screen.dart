@@ -13,19 +13,19 @@ library;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/api/generation/api_key_verifier.dart';
-import 'package:cardflow/domain/generation/api_key_store.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/components/app_dialogs.dart';
-import 'package:cardflow/ui/components/app_surfaces.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
-import 'package:cardflow/ui/decks/deck_actions.dart' show showAppMessage;
-import 'package:cardflow/api/models/model_capability_service.dart';
-import 'package:cardflow/ui/settings/model_capability_section.dart';
-import 'package:cardflow/ui/settings/provider_account_dialogs.dart';
-import 'package:cardflow/ui/settings/provider_labels.dart';
-import 'package:cardflow/ui/state/app_providers.dart';
+import 'package:tezo/api/generation/api_key_verifier.dart';
+import 'package:tezo/domain/generation/api_key_store.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/components/app_dialogs.dart';
+import 'package:tezo/ui/components/app_surfaces.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
+import 'package:tezo/ui/decks/deck_actions.dart' show showAppMessage;
+import 'package:tezo/api/models/model_capability_service.dart';
+import 'package:tezo/ui/settings/model_capability_section.dart';
+import 'package:tezo/ui/settings/provider_account_dialogs.dart';
+import 'package:tezo/ui/settings/provider_labels.dart';
+import 'package:tezo/ui/state/app_providers.dart';
 
 /// Экран настройки провайдеров генерации.
 class GenerationSettingsScreen extends ConsumerStatefulWidget {

@@ -6,9 +6,9 @@
 /// и ≤ 2 для длинных. Для UI возвращается посимвольный diff (лишнее/недостающее).
 library;
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/study/answer_normalization.dart';
-import 'package:cardflow/domain/study/answer_type.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/study/answer_normalization.dart';
+import 'package:tezo/domain/study/answer_type.dart';
 
 /// Итог сравнения ответа.
 enum AnswerMatchResult {

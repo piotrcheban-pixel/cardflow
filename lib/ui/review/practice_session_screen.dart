@@ -5,27 +5,36 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/scheduling/rating.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/components/app_buttons.dart';
-import 'package:cardflow/ui/review/practice_session_engine.dart';
-import 'package:cardflow/ui/review/review_card_view.dart';
-import 'package:cardflow/ui/review/review_chrome.dart';
-import 'package:cardflow/ui/review/review_session_engine.dart'
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/scheduling/rating.dart';
+import 'package:tezo/domain/session/session_origin.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/motion.dart';
+import 'package:tezo/ui/review/classic/classic_study_app_bar.dart';
+import 'package:tezo/ui/review/classic/classic_study_card.dart'
+    show kClassicStudyFlipDuration;
+import 'package:tezo/ui/review/classic/classic_study_scene.dart';
+import 'package:tezo/ui/review/classic/classic_study_theme.dart';
+import 'package:tezo/ui/review/completion/review_completion_empty_view.dart';
+import 'package:tezo/ui/review/completion/session_completion_data.dart';
+import 'package:tezo/ui/review/completion/session_completion_view.dart';
+import 'package:tezo/ui/review/practice_session_engine.dart';
+import 'package:tezo/ui/review/review_chrome.dart';
+import 'package:tezo/ui/review/review_session_engine.dart'
     show ReviewHaptic, reviewHapticFor;
-import 'package:cardflow/ui/review/review_toolbar.dart';
-import 'package:cardflow/ui/review/session_keyboard.dart';
-import 'package:cardflow/ui/review/session_notice.dart';
-import 'package:cardflow/ui/review/session_media.dart';
-import 'package:cardflow/ui/state/app_providers.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
+import 'package:tezo/ui/review/session_keyboard.dart';
+import 'package:tezo/ui/review/session_media.dart';
+import 'package:tezo/ui/review/session_notice.dart';
+import 'package:tezo/ui/state/app_providers.dart';
 
 /// Экран режима «Тренировка» (ADR-025, итерация 7.11).
 ///
 /// Проходит любые карточки колоды независимо от FSRS: ни `due`, ни дневные
 /// лимиты не учитываются, а оценки пишутся только в журнал с
 /// `mode = 'practice'` — расписание повторения не меняется.
+///
+/// REDESIGN-17 (CF-16): представление переведено на Classic-сцену/док/шапку;
+/// движок, порты и семантика тренировки не менялись.
 class PracticeSessionScreen extends ConsumerStatefulWidget {
   /// Создаёт экран тренировки для колоды [deckId].
   const PracticeSessionScreen({required this.deckId, super.key});
@@ -42,11 +51,26 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
     with SessionNoticeMixin<PracticeSessionScreen> {
   PracticeSessionEngine? _engine;
 
-  /// Прокрутка содержимого карточки клавиатурой (аудит v2, D1).
-  final ScrollController _cardScroll = ScrollController();
+  /// Прокрутка содержимого текущей карточки (клавиатура/скролл).
+  ///
+  /// У каждой карточки свой контроллер: `AnimatedSwitcher` держит в дереве две
+  /// карточки во время перехода, общий контроллер дал бы две позиции.
+  final Map<String, ScrollController> _cardScrolls =
+      <String, ScrollController>{};
+
+  ScrollController _scrollFor(String cardId) =>
+      _cardScrolls.putIfAbsent(cardId, ScrollController.new);
+
+  /// Оценки в доке показываются после завершения переворота (как в Classic).
+  Timer? _flipTimer;
+  bool _ratingDockVisible = false;
+  String? _lastCardId;
   bool _loading = true;
   bool _loadFailed = false;
   bool _completionHapticPlayed = false;
+
+  /// Защита от повторного запуска Undo, пока транзакция БД не завершилась.
+  bool _undoRunning = false;
   SessionMedia _media = SessionMedia.empty;
 
   /// Haptics включены в настройках (A6.6, ADR-019 §2).
@@ -60,9 +84,12 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
 
   @override
   void dispose() {
+    _flipTimer?.cancel();
     _engine?.removeListener(_onEngineChanged);
     _engine?.dispose();
-    _cardScroll.dispose();
+    for (final ScrollController controller in _cardScrolls.values) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
@@ -70,6 +97,8 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
     setState(() {
       _loading = true;
       _loadFailed = false;
+      _ratingDockVisible = false;
+      _lastCardId = null;
     });
     try {
       final List<Card> cards = await ref
@@ -98,10 +127,17 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
   }
 
   void _onEngineChanged() {
+    final String? currentId = _engine?.state.current?.id;
+    if (currentId != _lastCardId) {
+      _lastCardId = currentId;
+      _ratingDockVisible = false;
+      _flipTimer?.cancel();
+    }
     if (mounted) setState(() {});
   }
 
   void _retry() {
+    _flipTimer?.cancel();
     _engine?.removeListener(_onEngineChanged);
     _engine?.dispose();
     _engine = null;
@@ -113,9 +149,16 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
     if (engine == null) return;
     // Оценка до раскрытия ответа запрещена (F1): движок — последняя защита.
     if (!engine.state.revealed) return;
+    _flipTimer?.cancel();
     try {
       final bool rated = await engine.rate(rating);
       if (!rated) return;
+      // F-04 (RM-07): запись могла завершиться уже после выхода с экрана.
+      // Раньше продолжение безусловно вызывало `_playHaptic` (`ref.read`
+      // настроек) на размонтированном State — Riverpod бросал StateError,
+      // который проглатывал catch ниже. После dispose продолжения нет: haptic
+      // и сообщения — только для живого экрана.
+      if (!mounted) return;
       _playHaptic(rating);
       if (engine.state.isCompleted &&
           !_completionHapticPlayed &&
@@ -132,17 +175,24 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
 
   Future<void> _undo() async {
     final PracticeSessionEngine? engine = _engine;
-    if (engine == null) return;
+    if (engine == null || _undoRunning) return;
+    _undoRunning = true;
     try {
       final bool undone = await engine.undo();
       if (undone && mounted) {
         _completionHapticPlayed = false;
+        _lastCardId = engine.state.current?.id;
+        _ratingDockVisible = engine.state.revealed;
+        // Сводка завершения больше не актуальна: экран соберёт её заново из
+        // очереди и счётчиков при новом завершении (SM-013).
         showSessionNotice(AppLocalizations.of(context).reviewUndoneMessage);
       }
     } catch (_) {
       if (mounted) {
         showSessionNotice(AppLocalizations.of(context).reviewUndoError);
       }
+    } finally {
+      _undoRunning = false;
     }
   }
 
@@ -153,7 +203,24 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
       return;
     }
     if (_hapticsEnabled) unawaited(HapticFeedback.selectionClick());
+    final String cardId = engine.state.current!.id;
     engine.reveal();
+    _flipTimer?.cancel();
+    _ratingDockVisible = false;
+    final Duration delay = AppMotion.reduce(context)
+        ? Duration.zero
+        : kClassicStudyFlipDuration;
+    _flipTimer = Timer(delay, () {
+      if (!mounted) return;
+      final PracticeSessionState? current = _engine?.state;
+      if (current == null ||
+          !current.revealed ||
+          current.current?.id != cardId ||
+          current.isCompleted) {
+        return;
+      }
+      setState(() => _ratingDockVisible = true);
+    });
   }
 
   void _playHaptic(Rating rating) {
@@ -174,11 +241,13 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
     return handleReviewSessionKey(
       event: event,
       revealed: state.revealed,
-      canUndo: state.undoCount > 0 && !state.busy && !state.isCompleted,
+      // SM-013: на экране завершения тренировки Undo тоже доступен — это то же
+      // действие, что и в шапке сессии.
+      canUndo: state.undoCount > 0 && !state.busy,
       onReveal: _reveal,
       onRate: (Rating rating) => unawaited(_rate(rating)),
       onUndo: () => unawaited(_undo()),
-      scroll: _cardScroll,
+      scroll: state.current == null ? null : _scrollFor(state.current!.id),
     );
   }
 
@@ -217,6 +286,11 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
     final String? excerpt = (rawExcerpt == null || rawExcerpt.trim().isEmpty)
         ? null
         : rawExcerpt;
+    final bool terminal =
+        !_loading &&
+        !_loadFailed &&
+        state != null &&
+        (state.total == 0 || state.isCompleted);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (bool didPop, Object? result) {
@@ -224,23 +298,38 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
         unawaited(_confirmExit());
       },
       child: Scaffold(
-        appBar: ReviewSessionAppBar(
-          title: l10n.practiceTitle,
-          undoEnabled: state != null && state.undoCount > 0 && !state.busy,
-          onUndo: _undo,
-          whyExcerpt: excerpt,
-          onClose: _confirmExit,
-          // Аудит v4 (V12): на тренировке FSRS не меняется — бейдж «FSRS» убран.
-          showFsrsBadge: false,
-          // TASK 04 (M-10): постоянная подпись на две строки над карточкой
-          // убрана; смысл режима доступен по кнопке «i» в шапке.
-          infoMessage: l10n.practiceSubtitle,
-          infoTooltip: l10n.practiceInfoTooltip,
-        ),
+        backgroundColor: ClassicStudyTheme.canvas(context),
+        appBar: terminal
+            ? null
+            : ClassicStudyAppBar(
+                title: l10n.practiceTitle,
+                current: state == null
+                    ? 1
+                    : (state.ratedCount + 1).clamp(
+                        1,
+                        state.total == 0 ? 1 : state.total,
+                      ),
+                total: state?.total ?? 0,
+                showProgress:
+                    !_loading &&
+                    !_loadFailed &&
+                    state != null &&
+                    state.total > 0,
+                undoEnabled:
+                    state != null && state.undoCount > 0 && !state.busy,
+                onUndo: _undo,
+                whyExcerpt: excerpt,
+                onClose: _confirmExit,
+                // TASK 04 (M-10): смысл режима доступен по кнопке «i».
+                infoMessage: l10n.practiceSubtitle,
+                infoTooltip: l10n.practiceInfoTooltip,
+              ),
         body: Focus(
           autofocus: true,
           onKeyEvent: _handleKey,
-          child: _buildBody(context, l10n, state),
+          child: terminal
+              ? SafeArea(child: _buildBody(context, l10n, state))
+              : _buildBody(context, l10n, state),
         ),
       ),
     );
@@ -256,154 +345,44 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
       return ReviewLoadErrorView(onRetry: _retry);
     }
     if (state.total == 0) {
-      return ReviewEmptyView(
+      return ReviewCompletionEmptyView(
         title: l10n.practiceEmptyTitle,
         message: l10n.practiceEmptyMessage,
         onBack: _leave,
+        notice: sessionNotice == null ? null : buildSessionNotice(),
       );
     }
     if (state.isCompleted) {
-      return _PracticeCompletedView(
-        ratedCount: state.ratedCount,
-        onDone: _leave,
+      return SessionCompletionView(
+        data: PracticeCompletion(
+          ratedCount: state.ratedCount,
+          totalCount: state.total,
+          origin: SessionOrigin.deck,
+        ),
+        onPrimary: _leave,
+        // SM-013: завершение после последней оценки даёт отменить её — движок
+        // возвращает карточку и удаляет именно последнюю запись тренировки.
+        onUndo: state.undoCount > 0 ? _undo : null,
+        undoEnabled: !state.busy,
+        notice: sessionNotice == null ? null : buildSessionNotice(),
       );
     }
-    final double windowWidth = MediaQuery.sizeOf(context).width;
-    final double cardWidth = AppSizes.studyCardWidth(windowWidth);
-    final bool narrowProgress = windowWidth < AppSizes.mobileBreakpoint;
-    final bool compactPanel =
-        MediaQuery.sizeOf(context).height < AppSizes.compactPanelHeight;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        // Совсем низкое окно: прогресс отнимает высоту у карточки (G10).
-        if (MediaQuery.sizeOf(context).height >= 330)
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-              child: SizedBox(
-                width: cardWidth,
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    AppSpacing.md,
-                    narrowProgress ? AppSpacing.xxs : AppSpacing.sm,
-                    AppSpacing.md,
-                    0,
-                  ),
-                  child: SessionProgressStrip(
-                    label: narrowProgress
-                        ? l10n.reviewCardCounterShort(
-                            (state.ratedCount + 1).clamp(1, state.total),
-                            state.total,
-                          )
-                        : l10n.practiceRatedLabel(
-                            state.ratedCount,
-                            state.total,
-                          ),
-                    value: state.total == 0
-                        ? 0
-                        : state.ratedCount / state.total,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        Expanded(
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.md,
-                AppSpacing.xs,
-                AppSpacing.md,
-                AppSpacing.xs,
-              ),
-              child: SizedBox(
-                width: cardWidth,
-                child: KeyedSubtree(
-                  key: const ValueKey<String>('practice-card'),
-                  child: ReviewCardView(
-                    key: ValueKey<String>(state.current!.id),
-                    scrollController: _cardScroll,
-                    front: state.current!.front,
-                    back: state.current!.back,
-                    card: state.current!,
-                    mediaBytes: _media.bytes,
-                    mediaMetadata: _media.metadata,
-                    onRetryMedia: () => _retryMedia(state.current!),
-                    revealed: state.revealed,
-                    onTap: _reveal,
-                    // G1: оценок до раскрытия в дереве нет — только действие.
-                    questionFooter: FilledButton(
-                      key: const ValueKey<String>('practice-reveal'),
-                      onPressed: _reveal,
-                      style: AppButtons.cardAction(context),
-                      child: Text(l10n.reviewRevealAction),
-                    ),
-                    // Тренировка не меняет расписание: прогноза интервалов нет,
-                    // но кнопки оценок — те же крупные кнопки системы (G2).
-                    answerFooter: ReviewToolbar(
-                      key: const ValueKey<String>('practice-toolbar'),
-                      enabled: !state.busy,
-                      compact: compactPanel,
-                      onRating: (Rating rating) => unawaited(_rate(rating)),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        if (sessionNotice != null)
-          SessionNotice(
-            message: sessionNotice!,
-            onDismiss: dismissSessionNotice,
-            dismissTooltip: l10n.sessionNoticeDismiss,
-          ),
-      ],
-    );
-  }
-}
-
-/// Итог тренировки: сколько карточек пройдено.
-class _PracticeCompletedView extends StatelessWidget {
-  const _PracticeCompletedView({
-    required this.ratedCount,
-    required this.onDone,
-  });
-
-  final int ratedCount;
-  final VoidCallback onDone;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final ThemeData theme = Theme.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Icon(
-              Icons.sports_esports_outlined,
-              size: 56,
-              color: theme.colorScheme.primary,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              l10n.practiceCompletedTitle,
-              style: theme.textTheme.titleMedium,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              l10n.practiceCompletedMessage(ratedCount),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-            FilledButton(onPressed: onDone, child: Text(l10n.reviewDone)),
-          ],
-        ),
-      ),
+    final Card card = state.current!;
+    return ClassicStudyScene(
+      card: card,
+      revealed: state.revealed,
+      showRatings: state.revealed && _ratingDockVisible,
+      enabled: !state.busy,
+      onTap: _reveal,
+      onReveal: _reveal,
+      onRating: (Rating rating) => unawaited(_rate(rating)),
+      scrollController: _scrollFor(card.id),
+      mediaBytes: _media.bytes,
+      mediaMetadata: _media.metadata,
+      onRetryMedia: () => _retryMedia(card),
+      cardWrapperKey: const ValueKey<String>('practice-card'),
+      revealKey: const ValueKey<String>('practice-reveal'),
+      notice: sessionNotice == null ? null : buildSessionNotice(),
     );
   }
 }

@@ -1,13 +1,26 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/statistics/statistics.dart';
+import 'package:tezo/domain/statistics/statistics.dart';
 
 void main() {
   final DateTime now = DateTime(2026, 11, 14, 12);
   final DateTime today = DateTime(2026, 11, 14);
 
-  ReviewSample review(String cardId, int rating, DateTime at) =>
-      ReviewSample(cardId: cardId, rating: rating, reviewedAt: at);
+  ReviewSample review(
+    String cardId,
+    int rating,
+    DateTime at, {
+    double? scheduledDays = 1,
+  }) => ReviewSample(
+    cardId: cardId,
+    rating: rating,
+    reviewedAt: at,
+    scheduledDays: scheduledDays,
+  );
+
+  /// Тренировочная попытка без FSRS-планирования (`scheduled_days IS NULL`).
+  ReviewSample training(String cardId, int rating, DateTime at) =>
+      review(cardId, rating, at, scheduledDays: null);
 
   group('StatisticsCalculator — пустые данные', () {
     test('нулевые блоки, retention нет, окна корректных размеров', () {
@@ -208,6 +221,115 @@ void main() {
       );
 
       expect(snapshot.weakTopics, isEmpty);
+    });
+  });
+
+  group('StatisticsCalculator — SM-006: FSRS-события и общая активность', () {
+    test('тренировка не искажает удержание, но остаётся активностью', () {
+      final StatisticsSnapshot snapshot = StatisticsCalculator.build(
+        reviews: <ReviewSample>[
+          review('card-1', 3, today), // одно настоящее событие Scheduler
+          training('card-1', 1, today), // Retry: Again без FSRS
+          training('card-1', 1, today.subtract(const Duration(days: 1))),
+          training('card-1', 1, today.subtract(const Duration(days: 2))),
+          training('card-1', 1, today.subtract(const Duration(days: 3))),
+          training('card-1', 1, today.subtract(const Duration(days: 4))),
+        ],
+        tagsByCard: <String, List<String>>{
+          'card-1': <String>['тема'],
+        },
+        dueDates: const <DateTime>[],
+        now: now,
+      );
+
+      // Удержание — только FSRS-событие: 1 из 1, а не 1 из 6.
+      expect(snapshot.reviews30, 1);
+      expect(snapshot.remembered30, 1);
+      expect(snapshot.retention30, 1.0);
+      // Пять тренировочных Again не создают FSRS-слабую тему.
+      expect(snapshot.weakTopics, isEmpty);
+      // Общая активность (ADR-025) по-прежнему видит все записи.
+      expect(snapshot.totalReviewsYear, 6);
+      expect(snapshot.heatmap.last.count, 2);
+      expect(snapshot.week.last.count, 2);
+    });
+
+    test('нулевой запланированный интервал — настоящее FSRS-событие', () {
+      final StatisticsSnapshot snapshot = StatisticsCalculator.build(
+        reviews: <ReviewSample>[
+          review('card-1', 1, today, scheduledDays: 0),
+          training('card-1', 3, today),
+        ],
+        tagsByCard: const <String, List<String>>{},
+        dueDates: const <DateTime>[],
+        now: now,
+      );
+
+      expect(snapshot.reviews30, 1);
+      expect(snapshot.remembered30, 0);
+      expect(snapshot.retention30, 0.0);
+      expect(snapshot.totalReviewsYear, 2);
+    });
+
+    test('числитель и знаменатель удержания — один набор FSRS-событий', () {
+      final StatisticsSnapshot snapshot = StatisticsCalculator.build(
+        reviews: <ReviewSample>[
+          review('card-good', 3, today),
+          review('card-again', 1, today),
+          for (int index = 0; index < 4; index++)
+            training('card-good', 1, today),
+        ],
+        tagsByCard: const <String, List<String>>{},
+        dueDates: const <DateTime>[],
+        now: now,
+      );
+
+      expect(snapshot.reviews30, 2);
+      expect(snapshot.remembered30, 1);
+      expect(snapshot.retention30, 0.5);
+    });
+
+    test('тренировка не разбавляет существующую FSRS-слабую тему', () {
+      final StatisticsSnapshot snapshot = StatisticsCalculator.build(
+        reviews: <ReviewSample>[
+          for (int index = 0; index < 5; index++)
+            review('card-1', 1, today.subtract(Duration(days: index))),
+          for (int index = 0; index < 5; index++) training('card-1', 3, today),
+        ],
+        tagsByCard: <String, List<String>>{
+          'card-1': <String>['тема'],
+        },
+        dueDates: const <DateTime>[],
+        now: now,
+      );
+
+      final WeakTopic topic = snapshot.weakTopics.single;
+      expect(topic.reviews, 5, reason: 'тренировки не входят в reviews темы');
+      expect(topic.errors, 5);
+      expect(topic.errorRate, 1.0);
+    });
+
+    test('только тренировки: активность есть, FSRS-метрик нет', () {
+      final StatisticsSnapshot snapshot = StatisticsCalculator.build(
+        reviews: <ReviewSample>[
+          for (int index = 0; index < 3; index++)
+            training('card-1', 1, today.subtract(Duration(days: index))),
+        ],
+        tagsByCard: <String, List<String>>{
+          'card-1': <String>['тема'],
+        },
+        dueDates: const <DateTime>[],
+        now: now,
+      );
+
+      expect(snapshot.totalReviewsYear, 3);
+      expect(snapshot.heatmap.last.count, 1);
+      expect(snapshot.week.last.count, 1);
+      expect(snapshot.reviews30, 0);
+      expect(snapshot.remembered30, 0);
+      expect(snapshot.retention30, isNull);
+      expect(snapshot.weakTopics, isEmpty);
+      expect(snapshot.isEmpty, isFalse, reason: 'учебная активность была');
     });
   });
 

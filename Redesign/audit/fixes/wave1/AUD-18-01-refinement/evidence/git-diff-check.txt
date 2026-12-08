@@ -1,0 +1,14 @@
+warning: in the working copy of 'journal/STATE.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'lib/l10n/app_localizations.dart', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'lib/l10n/app_localizations_ru.dart', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'lib/l10n/app_ru.arb', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'lib/ui/decks/decks_screen.dart', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'lib/ui/generation/generation_preview_screen.dart', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'pubspec.yaml', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'test/widget/decks/decks_mobile_empty_state_test.dart', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'test/widget/review/card_animation_performance_test.dart', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'test/widget/review/feed_flip_test.dart', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'test/widget/review/feed_session_screen_test.dart', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'test/widget/settings/provider_audit_test.dart', CRLF will be replaced by LF the next time Git touches it
+journal/STATE.md:6099: trailing whitespace.
++  

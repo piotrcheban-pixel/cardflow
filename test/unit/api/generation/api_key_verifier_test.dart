@@ -1,15 +1,15 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/api_key_verifier.dart';
-import 'package:cardflow/api/http/generation_http_client.dart';
-import 'package:cardflow/api/providers/anthropic_adapter.dart';
-import 'package:cardflow/api/providers/gemini_adapter.dart';
-import 'package:cardflow/api/providers/generation_provider_adapter.dart';
-import 'package:cardflow/api/providers/openai_adapter.dart';
-import 'package:cardflow/api/providers/openai_compatible_adapter.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
+import 'package:tezo/api/generation/api_key_verifier.dart';
+import 'package:tezo/api/http/generation_http_client.dart';
+import 'package:tezo/api/providers/anthropic_adapter.dart';
+import 'package:tezo/api/providers/gemini_adapter.dart';
+import 'package:tezo/api/providers/generation_provider_adapter.dart';
+import 'package:tezo/api/providers/openai_adapter.dart';
+import 'package:tezo/api/providers/openai_compatible_adapter.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
 
 import '../../../helpers/generation_fakes.dart';
 

@@ -1,4 +1,4 @@
-/// Пользовательские настройки приложения CardFlow (SPEC A6.6, ADR-019).
+/// Пользовательские настройки приложения TEZO (SPEC A6.6, ADR-019).
 ///
 /// Домен без Flutter и БД: [toJson]/[fromJson] — контракт значения
 /// `app_settings.value_json` с ключом `app.settings`; числовые поля

@@ -2,9 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/domain/settings/app_settings.dart';
-import 'package:cardflow/ui/app.dart';
-import 'package:cardflow/ui/decks/decks_screen.dart';
+import 'package:tezo/domain/settings/app_settings.dart';
+import 'package:tezo/ui/app.dart';
+import 'package:tezo/ui/decks/decks_screen.dart';
 
 import '../helpers/decks_fakes.dart';
 import '../helpers/pump_app.dart';
@@ -28,7 +28,7 @@ void main() {
           deckRepository: FakeDeckRepository(),
           appSettingsStore: store,
         ),
-        child: const CardFlowApp(),
+        child: const TezoApp(),
       ),
     );
     await tester.pumpAndSettle();
@@ -45,7 +45,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: decksOverrides(deckRepository: FakeDeckRepository()),
-        child: const CardFlowApp(),
+        child: const TezoApp(),
       ),
     );
     await tester.pumpAndSettle();

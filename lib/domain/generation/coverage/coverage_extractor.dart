@@ -7,9 +7,9 @@
 /// материал. Домен не зависит от Flutter.
 library;
 
-import 'package:cardflow/domain/generation/card_allocator.dart';
-import 'package:cardflow/domain/generation/coverage/coverage_element.dart';
-import 'package:cardflow/domain/generation/plan/unit.dart';
+import 'package:tezo/domain/generation/card_allocator.dart';
+import 'package:tezo/domain/generation/coverage/coverage_element.dart';
+import 'package:tezo/domain/generation/plan/unit.dart';
 
 /// Максимум элементов на один раздел (приоритет: formula, definition, numeric).
 const int kMaxCoverageElementsPerUnit = 40;

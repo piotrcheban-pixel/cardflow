@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/ui/state/settings_diagnostics.dart';
+import 'package:tezo/ui/state/settings_diagnostics.dart';
 
 /// Owner-note 1.0.1 (ADR-047): экран настроек показывал только строку ARB, и
 /// причину отказа записи нельзя было увидеть. Диагностика пишет её в debug-лог.

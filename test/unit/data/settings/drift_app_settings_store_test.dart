@@ -5,11 +5,11 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/db/database_opener.dart';
-import 'package:cardflow/data/settings/drift_app_settings_store.dart';
-import 'package:cardflow/domain/settings/app_settings.dart';
-import 'package:cardflow/domain/settings/app_settings_write_error.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/db/database_opener.dart';
+import 'package:tezo/data/settings/drift_app_settings_store.dart';
+import 'package:tezo/domain/settings/app_settings.dart';
+import 'package:tezo/domain/settings/app_settings_write_error.dart';
 
 void main() {
   late AppDatabase db;

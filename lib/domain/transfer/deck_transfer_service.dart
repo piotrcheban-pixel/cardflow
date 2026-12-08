@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:cardflow/domain/transfer/deck_archive.dart';
+import 'package:tezo/domain/transfer/deck_archive.dart';
 
 /// Сервис импорта/экспорта колод `.zip` (SPEC A6.9, ADR-006).
 ///

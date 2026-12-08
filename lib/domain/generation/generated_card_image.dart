@@ -10,8 +10,8 @@ library;
 
 import 'dart:typed_data';
 
-import 'package:cardflow/domain/generation/card_image_kind.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/card_image_kind.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
 
 /// Иллюстрация карточки из поиска (не сгенерированная моделью).
 class GeneratedCardImage {

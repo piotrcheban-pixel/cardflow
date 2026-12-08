@@ -1,9 +1,9 @@
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/generation/card_image_kind.dart';
-import 'package:cardflow/domain/generation/card_reason_code.dart';
-import 'package:cardflow/domain/generation/generated_card_image.dart';
-import 'package:cardflow/domain/generation/generated_card_image_side.dart';
-import 'package:cardflow/domain/generation/images/image_strategy.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/generation/card_image_kind.dart';
+import 'package:tezo/domain/generation/card_reason_code.dart';
+import 'package:tezo/domain/generation/generated_card_image.dart';
+import 'package:tezo/domain/generation/generated_card_image_side.dart';
+import 'package:tezo/domain/generation/images/image_strategy.dart';
 
 /// Пометки качества сгенерированной карточки (SPEC A8.4).
 ///
@@ -161,11 +161,16 @@ class GeneratedCard {
   /// ссылка, а не результат проверки.
   final String? quoteRef;
 
-  /// Блок источника для «Почему?» (TASK «Срез 9», п. 3).
+  /// Проверенный фрагмент источника для «Почему?» (CF-39).
   ///
-  /// Текст `Block` из `ContentModel` — дословно, без склейки строк. `null` —
-  /// блок не найден: «Почему?» не показывается (выдуманный текст не
-  /// подставляется). В БД/экспорт не пишется: это представление предпросмотра.
+  /// Production-путь заполняет его из `sourceExcerpt`: цитата уже нормализована
+  /// и проверена на дословное вхождение в текст **своего** юнита
+  /// (`CardContentValidator`, SPEC A8.4), её происхождение подтверждено стадией
+  /// `SourceProvenanceStage`. `null` — достоверного фрагмента нет: «Почему?»
+  /// не показывается, выдуманный или соседний текст не подставляется.
+  ///
+  /// В БД/экспорт не пишется: это представление предпросмотра. После перезапуска
+  /// восстанавливается из сохранённой цитаты и текста юнита плана P7.
   final String? sourceAnchorText;
 
   /// Заголовок раздела блока [sourceAnchorText] (если у раздела он есть).

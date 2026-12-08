@@ -1,0 +1,27 @@
+lib/ui/cards/card_form_screen.dart:526 duration: const Duration(milliseconds: 250),
+lib/ui/cards/card_form_screen.dart:527 curve: Curves.easeOutCubic,
+lib/ui/cards/content/card_image_view.dart:140 duration: const Duration(milliseconds: 300),
+lib/ui/decks/decks_screen.dart:787 duration: const Duration(milliseconds: 120),
+lib/ui/review/feed_card_view.dart:108 widget.spring ?? AppMotion.expressiveSpring(),
+lib/ui/review/feed_card_view.dart:154 widget.spring ?? AppMotion.expressiveSpring(),
+lib/ui/review/feed_card_view.dart:167 duration: const Duration(milliseconds: 180),
+lib/ui/review/feed_card_view.dart:168 curve: Curves.easeOutCubic,
+lib/ui/review/feed_progress_bar.dart:39 duration: const Duration(milliseconds: 900),
+lib/ui/review/feed_session_screen.dart:255 duration: const Duration(milliseconds: 300),
+lib/ui/review/feed_session_screen.dart:256 curve: Curves.easeOutCubic,
+lib/ui/review/feed_session_screen.dart:562 ? AppMotion.standardSpring()
+lib/ui/review/review_card_view.dart:14 const Duration kReviewCardFlipDuration = Duration(milliseconds: 300);
+lib/ui/review/session_keyboard.dart:81 duration: const Duration(milliseconds: 160),
+lib/ui/review/session_keyboard.dart:82 curve: Curves.easeOut,
+lib/ui/settings/settings_screen.dart:80 curve: Curves.easeOut,
+lib/ui/study/match_screen.dart:92 _ticker = Timer.periodic(const Duration(milliseconds: 100), (_) {
+lib/ui/study/match_screen.dart:108 Timer(const Duration(milliseconds: 450), () {
+lib/ui/study/match_screen.dart:310 duration: const Duration(milliseconds: 250),
+lib/ui/study/match_screen.dart:358 duration: const Duration(milliseconds: 450),
+lib/ui/study/multiple_choice_screen.dart:168 MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+lib/ui/study/multiple_choice_screen.dart:170 _autoAdvance = Timer(const Duration(milliseconds: 1200), _next);
+lib/ui/study/multiple_choice_screen.dart:464 SpringSimulation(AppMotion.standardSpring(), 0.92, 1, 0),
+lib/ui/theme/app_theme.dart:351 waitDuration: const Duration(milliseconds: 400),
+lib/ui/theme/app_tokens.dart:454 static const Duration quick = Duration(milliseconds: 120);
+lib/ui/theme/app_tokens.dart:457 static const Duration base = Duration(milliseconds: 180);
+lib/ui/theme/app_tokens.dart:460 static const Duration slow = Duration(milliseconds: 260);

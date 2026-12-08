@@ -4,12 +4,12 @@ import 'dart:typed_data';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/data/cards/drift_card_media_repository.dart';
-import 'package:cardflow/data/cards/media_garbage_collector.dart';
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/transfer/media_store.dart';
-import 'package:cardflow/domain/cards/media_metadata.dart';
-import 'package:cardflow/domain/generation/card_image_kind.dart';
+import 'package:tezo/data/cards/drift_card_media_repository.dart';
+import 'package:tezo/data/cards/media_garbage_collector.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/transfer/media_store.dart';
+import 'package:tezo/domain/cards/media_metadata.dart';
+import 'package:tezo/domain/generation/card_image_kind.dart';
 
 import '../db/test_support.dart';
 
@@ -73,7 +73,7 @@ void main() {
   test(
     'MediaStore.listMedia возвращает относительные пути без временных файлов',
     () async {
-      File('${temp.path}/media/.cardflow-tmp-1').writeAsBytesSync(<int>[9]);
+      File('${temp.path}/media/.tezo-tmp-1').writeAsBytesSync(<int>[9]);
       File('${temp.path}/outside.txt').writeAsBytesSync(<int>[8]);
 
       expect(await store.listMedia(), <String>['media/media-1.png']);

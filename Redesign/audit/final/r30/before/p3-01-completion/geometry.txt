@@ -1,0 +1,160 @@
+R30 LEGEND 320×720@130 %
+  completion-legend-again: cell=138.0 painted=63.9 "Не знаю"
+  completion-legend-hard: cell=138.0 painted=101.4 "Затрудняюсь"
+  completion-legend-good: cell=138.0 painted=40.7 "Знаю"
+  completion-legend-easy: cell=138.0 painted=45.3 "Легко"
+R30 LEGEND 320×720@150 %
+  completion-legend-again: cell=138.0 painted=73.7 "Не знаю"
+  completion-legend-hard: cell=138.0 painted=117.0 "Затрудняюсь"
+  completion-legend-good: cell=138.0 painted=47.0 "Знаю"
+  completion-legend-easy: cell=138.0 painted=52.2 "Легко"
+R30 LEGEND 360×800@150 %
+  completion-legend-again: cell=158.0 painted=73.7 "Не знаю"
+  completion-legend-hard: cell=158.0 painted=117.0 "Затрудняюсь"
+  completion-legend-good: cell=158.0 painted=47.0 "Знаю"
+  completion-legend-easy: cell=158.0 painted=52.2 "Легко"
+R30 LEGEND 390×844@100 %
+  completion-legend-again: cell=111.3 painted=49.1 "Не знаю"
+  completion-legend-hard: cell=111.3 painted=78.0 "Затрудняюсь"
+  completion-legend-good: cell=111.3 painted=31.3 "Знаю"
+  completion-legend-easy: cell=111.3 painted=34.8 "Легко"
+R30 LEGEND 390×844@150 %
+  completion-legend-again: cell=173.0 painted=73.7 "Не знаю"
+  completion-legend-hard: cell=173.0 painted=117.0 "Затрудняюсь"
+  completion-legend-good: cell=173.0 painted=47.0 "Знаю"
+  completion-legend-easy: cell=173.0 painted=52.2 "Легко"
+R30 LEGEND 1280×800@100 %
+  completion-legend-again: cell=304.0 painted=49.1 "Не знаю"
+  completion-legend-hard: cell=304.0 painted=78.0 "Затрудняюсь"
+  completion-legend-good: cell=304.0 painted=31.3 "Знаю"
+  completion-legend-easy: cell=304.0 painted=34.8 "Легко"
+R30 LEGEND 320×720@150 %
+  completion-legend-again: cell=288.0 painted=103.0 "Не знаю"
+  completion-legend-hard: cell=288.0 painted=148.6 "Затрудняюсь"
+  completion-legend-good: cell=288.0 painted=57.1 "Знаю"
+  completion-legend-easy: cell=288.0 painted=65.3 "Легко"
+R30 LEGEND 320×720@130 %
+  completion-legend-again: cell=138.0 painted=89.3 "Не знаю"
+  completion-legend-hard: cell=138.0 painted=128.8 "Затрудняюсь"
+  completion-legend-good: cell=138.0 painted=49.5 "Знаю"
+  completion-legend-easy: cell=138.0 painted=56.6 "Легко"
+R30 LEGEND 320×720@130 %
+  completion-legend-again: cell=138.0 painted=63.9 "Не знаю"
+  completion-legend-hard: cell=138.0 painted=101.4 "Затрудняюсь"
+  completion-legend-good: cell=138.0 painted=40.7 "Знаю"
+  completion-legend-easy: cell=138.0 painted=45.3 "Легко"
+R30 LEGEND 320×720@150 %
+  completion-legend-again: cell=138.0 painted=73.7 "Не знаю"
+  completion-legend-hard: cell=138.0 painted=117.0 "Затрудняюсь"
+  completion-legend-good: cell=138.0 painted=47.0 "Знаю"
+  completion-legend-easy: cell=138.0 painted=52.2 "Легко"
+R30 LEGEND 360×800@150 %
+  completion-legend-again: cell=158.0 painted=73.7 "Не знаю"
+  completion-legend-hard: cell=158.0 painted=117.0 "Затрудняюсь"
+  completion-legend-good: cell=158.0 painted=47.0 "Знаю"
+  completion-legend-easy: cell=158.0 painted=52.2 "Легко"
+R30 LEGEND 390×844@100 %
+  completion-legend-again: cell=111.3 painted=49.1 "Не знаю"
+  completion-legend-hard: cell=111.3 painted=78.0 "Затрудняюсь"
+  completion-legend-good: cell=111.3 painted=31.3 "Знаю"
+  completion-legend-easy: cell=111.3 painted=34.8 "Легко"
+R30 LEGEND 390×844@150 %
+  completion-legend-again: cell=173.0 painted=73.7 "Не знаю"
+  completion-legend-hard: cell=173.0 painted=117.0 "Затрудняюсь"
+  completion-legend-good: cell=173.0 painted=47.0 "Знаю"
+  completion-legend-easy: cell=173.0 painted=52.2 "Легко"
+R30 LEGEND 1280×800@100 %
+  completion-legend-again: cell=304.0 painted=49.1 "Не знаю"
+  completion-legend-hard: cell=304.0 painted=78.0 "Затрудняюсь"
+  completion-legend-good: cell=304.0 painted=31.3 "Знаю"
+  completion-legend-easy: cell=304.0 painted=34.8 "Легко"
+R30 LEGEND 320×720@150 %
+  completion-legend-again: cell=288.0 painted=103.0 "Не знаю"
+  completion-legend-hard: cell=288.0 painted=148.6 "Затрудняюсь"
+  completion-legend-good: cell=288.0 painted=57.1 "Знаю"
+  completion-legend-easy: cell=288.0 painted=65.3 "Легко"
+R30 LEGEND 320×720@130 %
+  completion-legend-again: cell=138.0 painted=89.3 "Не знаю"
+  completion-legend-hard: cell=138.0 painted=128.8 "Затрудняюсь"
+  completion-legend-good: cell=138.0 painted=49.5 "Знаю"
+  completion-legend-easy: cell=138.0 painted=56.6 "Легко"
+R30 LEGEND 320×720@130 %
+  completion-legend-again: cell=138.0 painted=63.9 "Не знаю"
+  completion-legend-hard: cell=138.0 painted=101.4 "Затрудняюсь"
+  completion-legend-good: cell=138.0 painted=40.7 "Знаю"
+  completion-legend-easy: cell=138.0 painted=45.3 "Легко"
+R30 LEGEND 320×720@150 %
+  completion-legend-again: cell=138.0 painted=73.7 "Не знаю"
+  completion-legend-hard: cell=138.0 painted=117.0 "Затрудняюсь"
+  completion-legend-good: cell=138.0 painted=47.0 "Знаю"
+  completion-legend-easy: cell=138.0 painted=52.2 "Легко"
+R30 LEGEND 360×800@150 %
+  completion-legend-again: cell=158.0 painted=73.7 "Не знаю"
+  completion-legend-hard: cell=158.0 painted=117.0 "Затрудняюсь"
+  completion-legend-good: cell=158.0 painted=47.0 "Знаю"
+  completion-legend-easy: cell=158.0 painted=52.2 "Легко"
+R30 LEGEND 390×844@100 %
+  completion-legend-again: cell=111.3 painted=49.1 "Не знаю"
+  completion-legend-hard: cell=111.3 painted=78.0 "Затрудняюсь"
+  completion-legend-good: cell=111.3 painted=31.3 "Знаю"
+  completion-legend-easy: cell=111.3 painted=34.8 "Легко"
+R30 LEGEND 390×844@150 %
+  completion-legend-again: cell=173.0 painted=73.7 "Не знаю"
+  completion-legend-hard: cell=173.0 painted=117.0 "Затрудняюсь"
+  completion-legend-good: cell=173.0 painted=47.0 "Знаю"
+  completion-legend-easy: cell=173.0 painted=52.2 "Легко"
+R30 LEGEND 1280×800@100 %
+  completion-legend-again: cell=304.0 painted=49.1 "Не знаю"
+  completion-legend-hard: cell=304.0 painted=78.0 "Затрудняюсь"
+  completion-legend-good: cell=304.0 painted=31.3 "Знаю"
+  completion-legend-easy: cell=304.0 painted=34.8 "Легко"
+R30 LEGEND 320×720@150 %
+  completion-legend-again: cell=288.0 painted=103.0 "Не знаю"
+  completion-legend-hard: cell=288.0 painted=148.6 "Затрудняюсь"
+  completion-legend-good: cell=288.0 painted=57.1 "Знаю"
+  completion-legend-easy: cell=288.0 painted=65.3 "Легко"
+R30 LEGEND 320×720@130 %
+  completion-legend-again: cell=138.0 painted=89.3 "Не знаю"
+  completion-legend-hard: cell=138.0 painted=128.8 "Затрудняюсь"
+  completion-legend-good: cell=138.0 painted=49.5 "Знаю"
+  completion-legend-easy: cell=138.0 painted=56.6 "Легко"
+R30 LEGEND 320×720@130 %
+  completion-legend-again: cell=138.0 painted=63.9 "Не знаю"
+  completion-legend-hard: cell=138.0 painted=101.4 "Затрудняюсь"
+  completion-legend-good: cell=138.0 painted=40.7 "Знаю"
+  completion-legend-easy: cell=138.0 painted=45.3 "Легко"
+R30 LEGEND 320×720@150 %
+  completion-legend-again: cell=138.0 painted=73.7 "Не знаю"
+  completion-legend-hard: cell=138.0 painted=117.0 "Затрудняюсь"
+  completion-legend-good: cell=138.0 painted=47.0 "Знаю"
+  completion-legend-easy: cell=138.0 painted=52.2 "Легко"
+R30 LEGEND 360×800@150 %
+  completion-legend-again: cell=158.0 painted=73.7 "Не знаю"
+  completion-legend-hard: cell=158.0 painted=117.0 "Затрудняюсь"
+  completion-legend-good: cell=158.0 painted=47.0 "Знаю"
+  completion-legend-easy: cell=158.0 painted=52.2 "Легко"
+R30 LEGEND 390×844@100 %
+  completion-legend-again: cell=81.5 painted=49.1 "Не знаю"
+  completion-legend-hard: cell=81.5 painted=78.0 "Затрудняюсь"
+  completion-legend-good: cell=81.5 painted=31.3 "Знаю"
+  completion-legend-easy: cell=81.5 painted=34.8 "Легко"
+R30 LEGEND 390×844@150 %
+  completion-legend-again: cell=173.0 painted=73.7 "Не знаю"
+  completion-legend-hard: cell=173.0 painted=117.0 "Затрудняюсь"
+  completion-legend-good: cell=173.0 painted=47.0 "Знаю"
+  completion-legend-easy: cell=173.0 painted=52.2 "Легко"
+R30 LEGEND 1280×800@100 %
+  completion-legend-again: cell=304.0 painted=49.1 "Не знаю"
+  completion-legend-hard: cell=304.0 painted=78.0 "Затрудняюсь"
+  completion-legend-good: cell=304.0 painted=31.3 "Знаю"
+  completion-legend-easy: cell=304.0 painted=34.8 "Легко"
+R30 LEGEND 320×720@150 %
+  completion-legend-again: cell=138.0 painted=103.0 "Не знаю"
+  completion-legend-hard: cell=138.0 painted=148.6 "Затрудняюсь"
+  completion-legend-good: cell=138.0 painted=57.1 "Знаю"
+  completion-legend-easy: cell=138.0 painted=65.3 "Легко"
+R30 LEGEND 320×720@130 %
+  completion-legend-again: cell=138.0 painted=89.3 "Не знаю"
+  completion-legend-hard: cell=138.0 painted=128.8 "Затрудняюсь"
+  completion-legend-good: cell=138.0 painted=49.5 "Знаю"
+  completion-legend-easy: cell=138.0 painted=56.6 "Легко"

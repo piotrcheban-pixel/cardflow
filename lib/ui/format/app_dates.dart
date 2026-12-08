@@ -32,6 +32,19 @@ String formatRelativeDate(DateTime value, {DateTime? now}) {
   return formatShortDate(local);
 }
 
+/// Относительная дата внутри фразы: «Обновлена сегодня».
+///
+/// [formatRelativeDate] возвращает подпись с заглавной буквы («Сегодня»,
+/// «Вчера») — она годится как самостоятельная метка, но в середине предложения
+/// («Обновлена Сегодня») выглядит ошибкой. Здесь известные слова переводятся в
+/// нижний регистр, короткая дата не меняется.
+String formatRelativeDateInline(DateTime value, {DateTime? now}) {
+  final String relative = formatRelativeDate(value, now: now);
+  return relative == _today || relative == _yesterday
+      ? relative.toLowerCase()
+      : relative;
+}
+
 /// Дата и время `дд.мм.гггг чч:мм` (подтверждения, проверки подключения).
 String formatDateTime(DateTime value) {
   final DateTime local = value.toLocal();

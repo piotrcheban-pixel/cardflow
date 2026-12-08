@@ -7,10 +7,10 @@ library;
 
 import 'dart:convert';
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/domain/generation/model_capability_cache.dart';
-import 'package:cardflow/domain/generation/model_limits.dart';
-import 'package:cardflow/domain/generation/provider_protocol.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/domain/generation/model_capability_cache.dart';
+import 'package:tezo/domain/generation/model_limits.dart';
+import 'package:tezo/domain/generation/provider_protocol.dart';
 
 /// Версия JSON-контракта кэша.
 const int kModelCapabilityCacheVersion = 1;

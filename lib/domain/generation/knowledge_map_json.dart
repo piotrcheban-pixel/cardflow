@@ -20,7 +20,7 @@ library;
 
 import 'dart:convert';
 
-import 'package:cardflow/domain/generation/knowledge_map.dart';
+import 'package:tezo/domain/generation/knowledge_map.dart';
 
 /// Версия формата JSON карты знаний.
 const int knowledgeMapJsonVersion = 1;

@@ -1,0 +1,10 @@
+ M lib/l10n/app_localizations.dart
+ M lib/l10n/app_localizations_ru.dart
+ M lib/l10n/app_ru.arb
+ M lib/ui/components/app_surfaces.dart
+ M lib/ui/generation/generation_preview_screen.dart
+?? lib/ui/review/classic/
+?? test/widget/generation/generation_preview_tile_test.dart
+?? test/widget/review/classic_study_app_bar_test.dart
+?? test/widget/study/study_results_score_test.dart
+?? tool/audit15/

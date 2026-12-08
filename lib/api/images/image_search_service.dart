@@ -18,14 +18,14 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
-import 'package:cardflow/api/generation/generation_diagnostics.dart';
-import 'package:cardflow/api/images/image_dimensions.dart';
-import 'package:cardflow/api/images/image_provider.dart';
-import 'package:cardflow/domain/generation/card_image_finder.dart';
-import 'package:cardflow/domain/generation/card_image_kind.dart';
-import 'package:cardflow/domain/generation/generated_card_image.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/generation/image_relevance.dart';
+import 'package:tezo/api/generation/generation_diagnostics.dart';
+import 'package:tezo/api/images/image_dimensions.dart';
+import 'package:tezo/api/images/image_provider.dart';
+import 'package:tezo/domain/generation/card_image_finder.dart';
+import 'package:tezo/domain/generation/card_image_kind.dart';
+import 'package:tezo/domain/generation/generated_card_image.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/image_relevance.dart';
 
 /// Цепочка провайдеров с таймаутами, фильтрами и кэшем.
 class ImageSearchService implements CardImageFinder {

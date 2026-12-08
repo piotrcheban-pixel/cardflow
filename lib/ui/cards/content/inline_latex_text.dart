@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/domain/cards/latex_markup.dart';
-import 'package:cardflow/ui/cards/content/latex_spans.dart';
+import 'package:tezo/domain/cards/latex_markup.dart';
+import 'package:tezo/ui/cards/content/latex_spans.dart';
 
 /// Однострочный LaTeX-рендер без пошагового раскрытия (для cloze и подсказок).
 ///

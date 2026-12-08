@@ -10,7 +10,7 @@ library;
 
 import 'dart:async';
 
-import 'package:cardflow/api/http/log_redaction.dart';
+import 'package:tezo/api/http/log_redaction.dart';
 
 /// Уровень записи журнала.
 enum GenerationAuditLevel { info, warning, error }

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/image_query.dart';
+import 'package:tezo/domain/generation/image_query.dart';
 
 /// Запрет картинок в пожеланиях (ADR-028).
 ///

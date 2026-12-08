@@ -3,15 +3,15 @@
 // агрегатам покрытия (допущение), а не по фактическим числам.
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/generation/allocation.dart';
-import 'package:cardflow/domain/generation/card_reason_code.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generation_report.dart';
-import 'package:cardflow/domain/generation/generation_run.dart';
-import 'package:cardflow/domain/generation/knowledge_map.dart';
-import 'package:cardflow/domain/generation/model_profile.dart';
-import 'package:cardflow/domain/generation/replenish_stage.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/generation/allocation.dart';
+import 'package:tezo/domain/generation/card_reason_code.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generation_report.dart';
+import 'package:tezo/domain/generation/generation_run.dart';
+import 'package:tezo/domain/generation/knowledge_map.dart';
+import 'package:tezo/domain/generation/model_profile.dart';
+import 'package:tezo/domain/generation/replenish_stage.dart';
 
 /// Единица карты с известным разделом и значимостью (для ожиданий).
 class _UnitSpec {

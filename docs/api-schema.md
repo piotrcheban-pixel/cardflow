@@ -1,4 +1,4 @@
-# API-схема генерации CardFlow
+# API-схема генерации TEZO
 
 **Версия:** 8.0 (2026-11-21; промпт `gen-ru-v9`: корень `{cards, source_exhausted}`,
 поле карточки `section_id`; **независимые изображения сторон** —
@@ -231,7 +231,7 @@ thumbnail ≤ 5 МБ, JPEG/PNG по сигнатуре, троттлинг 1 з�
 
 ## 3. Причины остановки и ошибки провайдеров
 
-| Ситуация | OpenAI | Gemini | Anthropic | Код CardFlow |
+| Ситуация | OpenAI | Gemini | Anthropic | Код TEZO |
 |---|---|---|---|---|
 | Обрезано по лимиту | `finish_reason == "length"` | `finishReason == "MAX_TOKENS"` | `stop_reason == "max_tokens"` | `truncated` (3c дробит фрагмент пополам) |
 | Отказ модели | `message.refusal != null` | `SAFETY`, `RECITATION`, `BLOCKLIST`, `PROHIBITED_CONTENT`, `SPII`, `blockReason` | `stop_reason == "refusal"` | `refused` |
@@ -339,4 +339,4 @@ markdown-ограждения/текста, и ответ fallback-пути, н�
   в локальное `MediaStore` при импорте. Openverse — открытый сервис без ключа; лицензии
   CC0/PDM/CC BY/CC BY-SA, атрибуция в БД не переносится (L58).
 - Материалы пользователя уходят только в выбранного провайдера (для OpenAI-совместимого — на адрес из
-  настроек) в составе сообщения; собственного сервера CardFlow нет.
+  настроек) в составе сообщения; собственного сервера TEZO нет.

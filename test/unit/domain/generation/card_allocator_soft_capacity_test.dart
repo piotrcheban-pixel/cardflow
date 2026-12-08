@@ -1,4 +1,4 @@
-import 'package:cardflow/domain/generation/card_allocator.dart';
+import 'package:tezo/domain/generation/card_allocator.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Итерация 7.20: мягкая ёмкость материала — предпочтение распределения,

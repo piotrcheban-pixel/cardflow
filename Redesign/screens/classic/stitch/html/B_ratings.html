@@ -1,0 +1,145 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+@font-face { font-family: 'ManropeLocal'; src: url('file:///C:/Users/piotr/OneDrive/Desktop/CardFlow/assets/fonts/Manrope-Variable.ttf') format('truetype'); font-weight: 200 800; }
+@font-face { font-family: 'InterLocal'; src: url('file:///C:/Users/piotr/OneDrive/Desktop/CardFlow/assets/fonts/Inter-Variable.ttf') format('truetype'); font-weight: 100 900; }
+:root {
+  --canvas: #F8F7F2;
+  --paper: #FFFDF9;
+  --white: #FFFFFF;
+  --ink: #252A35;
+  --muted: #646B78;
+  --tertiary: #8B919C;
+  --primary: #315DEB;
+  --primary-pressed: #2447C4;
+  --primary-soft: #F1F4FE;
+  --primary-line: #DCE4FB;
+  --mint: #0F8A6B;
+  --mint-soft: #E7F7F0;
+  --mint-line: #CFEADD;
+  --track: #ECEBE6;
+  --divider: #F0EFEA;
+  --danger: #B3261E;
+  --danger-soft: #FCEDEA;
+  --danger-line: #F2D4CE;
+  --sand: #F4F1EB;
+  --sand-line: #E8E2D8;
+  --shadow: 0 6px 20px rgba(37, 42, 53, .06);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 390px; height: 844px; overflow: hidden; }
+body {
+  font-family: 'InterLocal', Inter, sans-serif;
+  color: var(--ink);
+  background: var(--canvas);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+.screen { width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.manrope { font-family: 'ManropeLocal', Manrope, sans-serif; }
+.icon { width: 20px; height: 20px; display: block; }
+.close { width: 44px; height: 44px; border: 0; background: transparent; display: grid; place-items: center; color: var(--muted); padding: 0; }
+.close svg { width: 18px; height: 18px; }
+.topbar { height: 56px; display: flex; align-items: center; padding: 0 12px; flex: none; }
+.topbar .deck { flex: 1; text-align: center; font-family: 'ManropeLocal', Manrope, sans-serif; font-weight: 700; font-size: 16px; line-height: 22px; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar .counter { width: 58px; text-align: right; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.topbar .spacer { width: 44px; }
+.progress-top { height: 3px; background: var(--track); flex: none; }
+.progress-top > span { display: block; height: 3px; width: 11.111%; background: var(--mint); }
+.progress-segments { display: flex; gap: 4px; padding: 0 20px; margin: 0 0 14px; flex: none; }
+.progress-segments i { display: block; height: 4px; flex: 1; border-radius: 99px; background: var(--track); }
+.progress-segments i.on { background: var(--mint); }
+.label { font-size: 11px; line-height: 14px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.label .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--mint); margin-right: 8px; vertical-align: 1px; }
+.divider { height: 1px; background: var(--divider); flex: none; }
+.answer-label { color: var(--mint); }
+.primary { height: 52px; width: 100%; border: 0; border-radius: 14px; background: var(--primary); color: #fff; font-family: 'InterLocal', Inter, sans-serif; font-size: 15px; line-height: 20px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; letter-spacing: -.05px; }
+.primary .chev { width: 16px; height: 16px; }
+.primary.tonal { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-line); }
+.meta { height: 20px; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--tertiary); font-size: 12px; line-height: 16px; font-weight: 500; }
+.fade-bottom { position: relative; }
+.fade-bottom:after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 54px; background: linear-gradient(to bottom, rgba(255,255,255,0), var(--white)); pointer-events: none; }
+.scrollbar { position: absolute; right: 6px; top: 8px; width: 3px; height: 72px; border-radius: 99px; background: #D8DCE2; opacity: .9; }
+.scroll-hint { position: absolute; left: 22px; bottom: 10px; font-size: 11px; line-height: 14px; color: var(--tertiary); background: rgba(255,255,255,.92); border-radius: 99px; padding: 5px 10px; border: 1px solid var(--divider); }
+
+.b-screen { background: var(--canvas); }
+.b-title { font-size: 17px; }
+.b-main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.b-card { margin: auto 20px; background: #fff; border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; flex: none; }
+.b-card.question { height: 500px; }
+.b-card.answer { height: 500px; }
+.b-card.image { height: 640px; }
+.b-card.long { height: 500px; }
+.b-body { flex: 1; min-height: 0; padding: 22px 22px 0; display: flex; flex-direction: column; position: relative; }
+.b-kicker { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; }
+.b-mode { font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #A0A5AF; }
+.b-q-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; padding: 6px 0 20px; }
+.b-question { font-family: 'ManropeLocal', Manrope, sans-serif; font-weight: 700; font-size: 31px; line-height: 42px; letter-spacing: -.75px; margin: 16px 0 0; }
+.b-spacer { display: none; }
+.b-dock { flex: none; margin: 0 20px 15px; }
+.b-dock .primary { height: 52px; }
+.b-dock-row { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 8px; color: var(--tertiary); font-size: 11px; line-height: 14px; }
+.b-meta { height: 18px; margin-top: 8px; display: flex; align-items: center; justify-content: center; font-size: 12px; line-height: 16px; color: var(--tertiary); }
+.b-meta b { color: var(--muted); font-weight: 600; }
+.b-echo { font-family: 'ManropeLocal', Manrope, sans-serif; font-weight: 600; font-size: 17px; line-height: 24px; color: var(--muted); margin: 0 0 12px; }
+.b-answer { font-size: 22px; line-height: 33px; letter-spacing: -.2px; margin: 10px 0 0; }
+.b-answer strong { font-weight: 600; }
+.b-ratings { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.b-rate { height: 58px; border-radius: 13px; border: 1px solid var(--sand-line); background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; position: relative; }
+.b-rate .name { font-size: 14px; line-height: 18px; font-weight: 600; }
+.b-rate .int { font-size: 11px; line-height: 13px; font-weight: 500; opacity: .78; letter-spacing: .01em; }
+.b-rate.again { background: var(--danger-soft); border-color: var(--danger-line); color: var(--danger); }
+.b-rate.hard { background: var(--sand); color: #4A5260; }
+.b-rate.good { background: var(--primary); border-color: var(--primary); color: #fff; }
+.b-rate.easy { background: var(--mint-soft); border-color: var(--mint-line); color: var(--mint); }
+.b-rate.focus { outline: 2px solid var(--primary); outline-offset: 2px; }
+.b-image-wrap { height: 400px; margin: 16px 0 0; border-radius: 15px; background: var(--canvas); border: 1px solid #EFECE4; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; flex: none; }
+.b-image-wrap img { max-width: 100%; max-height: 100%; display: block; }
+.b-image-expand { position: absolute; right: 10px; top: 10px; width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,.92); border: 1px solid #E4E1D9; display: grid; place-items: center; color: var(--muted); }
+.b-image-q { font-size: 27px; line-height: 36px; margin: 16px 0 0; }
+.b-long-scroll { flex: 1; min-height: 0; overflow: hidden; position: relative; padding-right: 8px; }
+.b-long-q { font-family: 'ManropeLocal', Manrope, sans-serif; font-weight: 600; font-size: 20px; line-height: 30px; letter-spacing: -.3px; margin: 12px 0 0; }
+.b-long-a { font-size: 17px; line-height: 28px; margin: 12px 0 0; }
+.b-long-a p { margin: 0 0 10px; }
+.b-long-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 56px; background: linear-gradient(to bottom, rgba(255,255,255,0), #fff); }
+.b-scrollbar { position: absolute; right: 4px; top: 10px; width: 3px; height: 82px; border-radius: 99px; background: #D9DDE3; }
+.b-caption { display: flex; align-items: center; gap: 6px; color: var(--tertiary); font-size: 11px; line-height: 14px; margin-top: 8px; }
+.b-long .b-body { padding-bottom: 0; }
+.b-image .b-body { padding-bottom: 0; }
+</style></head>
+<body><div class="screen b-screen">
+  
+    <div class="topbar ">
+      <button class="close" aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="deck">Биология клетки</div>
+      <div class="counter">1 / 9</div>
+    </div>
+    
+  <div class="progress-segments"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  
+        <div class="b-main">
+          <div class="b-card answer">
+            <div class="b-body">
+              <div class="b-kicker"><div class="label">Ответ</div><div class="b-mode">Классика</div></div>
+              <div class="b-q-wrap" style="justify-content:center;padding-top:4px">
+                <p class="b-echo">Почему митохондрии называют энергетическими станциями клетки?</p>
+                <div class="divider"></div>
+                <p class="b-answer">Они синтезируют АТФ в реакциях клеточного дыхания и снабжают клетку энергией для роста, транспорта и синтеза веществ.</p>
+                <div style="text-align:center;color:var(--tertiary);font-size:11px;line-height:14px;padding-top:18px">Оценка сразу перелистнёт карточку</div>
+              </div>
+            </div>
+          </div>
+          <div class="b-spacer"></div>
+          <div class="b-dock">
+            <div class="b-dock-row"><span>Оцените ответ</span><span>1 из 9</span></div>
+            
+          <div class="b-ratings">
+            <div class="b-rate again"><span class="name">Не знаю</span><span class="int">&lt; 1 мин</span></div>
+            <div class="b-rate hard"><span class="name">Затрудняюсь</span><span class="int">6 мин</span></div>
+            <div class="b-rate good"><span class="name">Знаю</span><span class="int">10 мин</span></div>
+            <div class="b-rate easy"><span class="name">Легко</span><span class="int">4 дн</span></div>
+          </div>
+          </div>
+        </div>
+</div></body></html>

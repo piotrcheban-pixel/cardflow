@@ -1,0 +1,8 @@
+Источник: fvm flutter test tool/audit14/shots_generation_test.dart --no-pub --update-goldens --tags golden (2026-12-04)
+Тест: generation preview 360 text150 (первый прогон, до подавления исключения)
+
+A RenderFlex overflowed by 16 pixels on the right.
+The relevant error-causing widget was:
+  Row  Row:file:///C:/Users/piotr/OneDrive/Desktop/CardFlow/lib/ui/generation/generation_preview_screen.dart:1059:13
+constraints: BoxConstraints(w=304.0, 0.0<=h<=Infinity)
+size: Size(304.0, 56.0)

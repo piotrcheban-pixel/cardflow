@@ -1,0 +1,24 @@
+[
+ {
+  "file": "live_v11_00_decks_1920x1080.png",
+  "viewport": "1920x1080",
+  "pane": "1560x996",
+  "content_bbox": "1500x930",
+  "used_pane_width_pct": 96.2,
+  "used_pane_height_pct": 93.4,
+  "left_margin_px": 36,
+  "right_margin_px": 25,
+  "bottom_margin_px": 13
+ },
+ {
+  "file": "live_v11_01_deck_1920x1080.png",
+  "viewport": "1920x1080",
+  "pane": "1560x996",
+  "content_bbox": "1416x956",
+  "used_pane_width_pct": 90.8,
+  "used_pane_height_pct": 96.0,
+  "left_margin_px": 0,
+  "right_margin_px": 145,
+  "bottom_margin_px": 31
+ }
+]

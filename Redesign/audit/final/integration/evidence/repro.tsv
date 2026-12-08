@@ -1,0 +1,5 @@
+id	area	viewport	scale	status	details
+R1	B_classic	390x844	1.00	exception	snackbar=true rect=(0.0,774.0,390.0,844.0) reveal=(20.0,780.0,370.0,832.0) overlap=true revealedWhileSnackbar=false revealedAfterSnackbar=true
+R2	B_classic	320x720@150%	1.50	overflow	overflow=true errors=A RenderLine overflowed by 9.9 pixels on the right.
+R3	B_classic	390x844	1.00	ok	notice=true noticeRect=(20.0,596.0,370.0,656.0) ratingRect=(20.0,756.0,191.0,814.0) overlap=false
+R4	B_classic	320x720@150%	1.50	exception	completion=true viewport=720.0 cta=(16.0,691.0,304.0,739.0) fullyVisible=false partiallyVisible=true

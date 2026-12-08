@@ -2,14 +2,16 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/study/answer_type.dart';
-import 'package:cardflow/domain/study/distractor_generator.dart';
-import 'package:cardflow/domain/study/true_false_question.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/components/app_dialogs.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
-import 'package:cardflow/ui/theme/app_typography.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/study/answer_type.dart';
+import 'package:tezo/domain/study/distractor_generator.dart';
+import 'package:tezo/domain/study/match_game.dart';
+import 'package:tezo/domain/study/study_queue.dart';
+import 'package:tezo/domain/study/true_false_question.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/components/app_dialogs.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
+import 'package:tezo/ui/theme/app_typography.dart';
 
 /// Режим сессии, который выбирают в листе режимов (SPEC A6.3).
 enum DeckSessionMode {
@@ -52,29 +54,36 @@ class DeckModeAvailability {
   });
 
   /// Считает доступность по карточкам колоды.
-  factory DeckModeAvailability.fromCards(List<Card> cards) {
+  ///
+  /// Счётчики Study-режимов считаются по тому же набору, который реально
+  /// использует режим: `suspended` и отложенные карточки исключены
+  /// [studyEligibleCards] — единственной точкой Study eligibility (RM-01).
+  /// Дистракторы и True/False-альтернативы строятся из этого же набора, поэтому
+  /// лист не обещает режим, который откроется пустым.
+  ///
+  /// [now] инжектируется в тестах; граница `buriedUntil` — та же, что в
+  /// очереди режима. «Подбор пар» сохраняет собственный предикат
+  /// [isMatchEligible]: у игры другая семантика eligibility.
+  factory DeckModeAvailability.fromCards(List<Card> cards, {DateTime? now}) {
+    final List<Card> study = studyEligibleCards(
+      cards,
+      now: now ?? DateTime.now(),
+    );
     final DistractorGenerator distractorGenerator = DistractorGenerator();
     return DeckModeAvailability(
-      testCount: cards
+      testCount: study
           .where(
             (Card card) =>
                 AnswerTypes.isChoice(card) &&
-                distractorGenerator.buildQuestion(card, cards) != null,
+                distractorGenerator.buildQuestion(card, study) != null,
           )
           .length,
-      typingCount: cards
+      typingCount: study
           .where((Card card) => AnswerTypes.isTypable(card))
           .length,
-      matchableCount: cards
-          .where(
-            (Card card) =>
-                card.cardType != CardType.cloze &&
-                card.front.trim().isNotEmpty &&
-                card.back.trim().isNotEmpty,
-          )
-          .length,
-      trueFalseCount: cards
-          .where((Card card) => hasTrueFalseAlternative(card, cards))
+      matchableCount: cards.where(isMatchEligible).length,
+      trueFalseCount: study
+          .where((Card card) => hasTrueFalseAlternative(card, study))
           .length,
     );
   }

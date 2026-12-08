@@ -1,0 +1,64 @@
+00:00 +0: loading C:/Users/piotr/OneDrive/Desktop/CardFlow/review_final/tools_audit_v2/probe_text_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: decks 2k150
+SMALL decks|2k150 10.8px "" @830,601 size=12x12
+00:01 +1: settings 2k150
+CHIP settings|2k150 ChoiceChip 212x48@386,231
+CHIP settings|2k150 ChoiceChip 176x48@606,231
+CHIP settings|2k150 ChoiceChip 177x48@790,231
+CHIP settings|2k150 ChoiceChip 176x48@975,231
+CHIP settings|2k150 ChoiceChip 189x48@1159,231
+CHIP settings|2k150 InputChip 114x48@406,621
+CHIP settings|2k150 InputChip 124x48@528,621
+00:01 +2: decks 4k100
+SMALL decks|4k100 12.0px "" @1855,666 size=12x12
+00:01 +3: settings 4k100
+CHIP settings|4k100 ChoiceChip 259x54@1460,260
+CHIP settings|4k100 ChoiceChip 212x54@1727,260
+CHIP settings|4k100 ChoiceChip 213x54@1947,260
+CHIP settings|4k100 ChoiceChip 212x54@2168,260
+CHIP settings|4k100 ChoiceChip 229x54@2388,260
+CHIP settings|4k100 InputChip 131x54@820,698
+CHIP settings|4k100 InputChip 145x54@959,698
+00:01 +4: decks fhd150
+SMALL decks|fhd150 13.1px "НАВИГАЦИЯ" @16,125 size=208x17
+SMALL decks|fhd150 13.1px "Рабочее пространство / Колоды" @260,19 size=210x18
+SMALL decks|fhd150 13.1px "Всего карточек" @287,167 size=109x17
+SMALL decks|fhd150 13.1px "К повторению сегодня" @436,167 size=161x17
+SMALL decks|fhd150 13.1px "Изучено" @636,167 size=60x17
+SMALL decks|fhd150 13.1px "Колод" @727,167 size=44x17
+SMALL decks|fhd150 13.1px "Поиск колод" @313,224 size=656x18
+SMALL decks|fhd150 13.1px "По срочности" @1025,224 size=90x18
+SMALL decks|fhd150 13.1px "Все (1)" @282,267 size=42x38
+SMALL decks|fhd150 13.1px "Новые (1)" @346,267 size=61x38
+SMALL decks|fhd150 13.1px "В процессе (1)" @430,267 size=93x38
+SMALL decks|fhd150 13.1px "Срок наступил (1)" @544,267 size=115x38
+SMALL decks|fhd150 13.1px "КОЛОДА" @676,355 size=63x17
+SMALL decks|fhd150 10.8px "" @628,440 size=12x12
+SMALL decks|fhd150 13.1px "К повторению: 60" @644,437 size=121x17
+SMALL decks|fhd150 13.1px "71 карточка" @781,437 size=74x18
+SMALL decks|fhd150 13.1px "Изучено" @620,473 size=249x17
+SMALL decks|fhd150 13.1px "Обновлена 12 нояб. 2026 г." @640,538 size=162x36
+00:01 +5: settings fhd150
+SMALL settings|fhd150 13.1px "НАВИГАЦИЯ" @16,125 size=208x17
+SMALL settings|fhd150 13.1px "Рабочее пространство / Настройки" @260,19 size=230x18
+SMALL settings|fhd150 13.1px "КОНФИГУРАЦИЯ" @256,80 size=118x17
+SMALL settings|fhd150 13.1px "Рекомендуется 85–92% для баланса времени…" @284,401 size=379x18
+SMALL settings|fhd150 13.1px "Интервалы первого изучения карточки" @284,525 size=952x18
+SMALL settings|fhd150 13.1px "Сколько новых карточек показывать за ден…" @284,687 size=288x18
+SMALL settings|fhd150 13.1px "Сколько повторений показывать за день" @284,743 size=262x18
+SMALL settings|fhd150 13.1px "0 — без ограничения" @284,773 size=952x18
+SMALL settings|fhd150 13.1px "Светлая, тёмная или системная тема" @284,957 size=952x18
+SMALL settings|fhd150 13.1px "Цвета системы, если платформа их поддерж…" @284,1077 size=876x18
+SMALL settings|fhd150 13.1px "Характер анимаций интерфейса" @284,1145 size=952x18
+SMALL settings|fhd150 13.1px "Вибрация при оценке карточек" @284,1438 size=876x18
+SMALL settings|fhd150 13.1px "Размер интерфейса относительно системног…" @284,1566 size=298x18
+CHIP settings|fhd150 ChoiceChip 181x48@264,196
+CHIP settings|fhd150 ChoiceChip 152x48@453,196
+CHIP settings|fhd150 ChoiceChip 153x48@613,196
+CHIP settings|fhd150 ChoiceChip 152x48@773,196
+CHIP settings|fhd150 ChoiceChip 162x48@934,196
+CHIP settings|fhd150 InputChip 102x48@284,551
+CHIP settings|fhd150 InputChip 110x48@394,551
+00:02 +6: (tearDownAll)
+00:02 +6: All tests passed!

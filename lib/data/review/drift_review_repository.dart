@@ -8,15 +8,15 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
-import 'package:cardflow/data/cards/card_row_mapper.dart';
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/db/epoch.dart';
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/cards/card_scheduling.dart';
-import 'package:cardflow/domain/review/review.dart';
-import 'package:cardflow/domain/review/review_repository.dart';
-import 'package:cardflow/domain/scheduling/rating.dart';
-import 'package:cardflow/domain/scheduling/scheduling_card.dart';
+import 'package:tezo/data/cards/card_row_mapper.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/db/epoch.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/cards/card_scheduling.dart';
+import 'package:tezo/domain/review/review.dart';
+import 'package:tezo/domain/review/review_repository.dart';
+import 'package:tezo/domain/scheduling/rating.dart';
+import 'package:tezo/domain/scheduling/scheduling_card.dart';
 
 /// Запись повторений поверх drift-БД.
 class DriftReviewRepository implements ReviewRepository {

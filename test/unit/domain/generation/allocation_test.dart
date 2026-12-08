@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
-import 'package:cardflow/domain/generation/allocation.dart';
-import 'package:cardflow/domain/generation/knowledge_map.dart';
-import 'package:cardflow/domain/generation/model_profile.dart';
-import 'package:cardflow/domain/generation/token_estimator.dart';
+import 'package:tezo/domain/generation/allocation.dart';
+import 'package:tezo/domain/generation/knowledge_map.dart';
+import 'package:tezo/domain/generation/model_profile.dart';
+import 'package:tezo/domain/generation/token_estimator.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Контракт этапа Allocation (TASK «Срез 4», ADR-050, `ARCH.md` §2):

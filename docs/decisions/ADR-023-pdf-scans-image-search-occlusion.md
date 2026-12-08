@@ -64,7 +64,7 @@
    (`lib/api/images/`) реализует доменный порт `CardImageFinder`: GET
    `https://api.openverse.org/v1/images/?q=…&page_size=5&license=cc0,pdm,by,by-sa&mature=false`,
    затем скачивание `thumbnail` (fallback — `url`), проверка сигнатуры JPEG/PNG, размер
-   ≤ 5 МБ, User-Agent `CardFlow/1.0`, троттлинг 1 запрос/с. Ключ не нужен, настройки
+   ≤ 5 МБ, User-Agent `TEZO/1.0`, троттлинг 1 запрос/с. Ключ не нужен, настройки
    не меняются; любая ошибка сети/API → `null` (карточка остаётся без картинки).
 3. **Пайплайн и медиа.** `GenerationPipeline` после дедупликации разрешает `image_query`
    через `imageFinder`, кэшируя результат в рамках запуска; байты кладутся в

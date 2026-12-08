@@ -5,8 +5,8 @@ library;
 
 import 'dart:io';
 
-import 'package:cardflow/api/parsers/pdf_scan_renderer.dart';
-import 'package:cardflow/api/parsers/scan_page_preprocess.dart';
+import 'package:tezo/api/parsers/pdf_scan_renderer.dart';
+import 'package:tezo/api/parsers/scan_page_preprocess.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdfrx/pdfrx.dart';
 

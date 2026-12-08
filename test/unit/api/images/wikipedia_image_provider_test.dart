@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/images/image_provider.dart';
-import 'package:cardflow/api/images/wikipedia_image_provider.dart';
-import 'package:cardflow/domain/generation/card_image_kind.dart';
+import 'package:tezo/api/images/image_provider.dart';
+import 'package:tezo/api/images/wikipedia_image_provider.dart';
+import 'package:tezo/domain/generation/card_image_kind.dart';
 
 import '../../../helpers/fake_http_adapter.dart';
 

@@ -13,27 +13,27 @@ library;
 
 import 'package:json_schema/json_schema.dart';
 
-import 'package:cardflow/api/generation/card_json_schema.dart';
-import 'package:cardflow/api/generation/card_response_schema.dart';
-import 'package:cardflow/api/generation/cards_json_extractor.dart';
-import 'package:cardflow/api/generation/provider_result.dart';
-import 'package:cardflow/api/generation/provider_schema.dart';
-import 'package:cardflow/api/http/generation_http_client.dart';
-import 'package:cardflow/api/prompts/cards_prompt.dart';
-import 'package:cardflow/api/providers/generation_adapters.dart';
-import 'package:cardflow/api/providers/generation_provider_adapter.dart';
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/generation/allocation.dart';
-import 'package:cardflow/domain/generation/api_key_store.dart';
-import 'package:cardflow/domain/generation/cards_batch.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
-import 'package:cardflow/domain/generation/generation_provider.dart';
-import 'package:cardflow/domain/generation/generation_result.dart';
-import 'package:cardflow/domain/generation/ports.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/provider_protocol.dart';
-import 'package:cardflow/domain/generation/schema_compat_profile.dart';
+import 'package:tezo/api/generation/card_json_schema.dart';
+import 'package:tezo/api/generation/card_response_schema.dart';
+import 'package:tezo/api/generation/cards_json_extractor.dart';
+import 'package:tezo/api/generation/provider_result.dart';
+import 'package:tezo/api/generation/provider_schema.dart';
+import 'package:tezo/api/http/generation_http_client.dart';
+import 'package:tezo/api/prompts/cards_prompt.dart';
+import 'package:tezo/api/providers/generation_adapters.dart';
+import 'package:tezo/api/providers/generation_provider_adapter.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/generation/allocation.dart';
+import 'package:tezo/domain/generation/api_key_store.dart';
+import 'package:tezo/domain/generation/cards_batch.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_provider.dart';
+import 'package:tezo/domain/generation/generation_result.dart';
+import 'package:tezo/domain/generation/ports.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/provider_protocol.dart';
+import 'package:tezo/domain/generation/schema_compat_profile.dart';
 
 /// Порт вызова модели поверх адаптеров провайдеров.
 class AdapterCardsBatchPort implements LlmPort {

@@ -1,0 +1,27 @@
+{
+  "project": "projects/1125964167983052639",
+  "projectUrl": "https://stitch.withgoogle.com/projects/1125964167983052639",
+  "designSystem": "assets/15306790612504950679",
+  "designSystemUrl": "https://stitch.withgoogle.com/projects/1125964167983052639",
+  "sourceProject": "projects/5894572234049879537",
+  "screens": [
+    {"concept": "A", "state": "0", "device": "mobile", "id": "1c3f05afd17f45f7a9be88265b020413", "screenshotFile": "projects/1125964167983052639/files/49848a293560491ea0b72399167c8771", "title": "Мои колоды — Compact Library (Пустая главная)"},
+    {"concept": "A", "state": "1", "device": "mobile", "id": "1fdf600a95204ee6b71c069cab23ab13", "screenshotFile": "projects/1125964167983052639/files/71d04d9f3c4f4d67b8e2e34144f97d6d", "title": "Мои колоды — Compact Library (Одна колода)"},
+    {"concept": "A", "state": "5", "device": "mobile", "id": "8c766224ac7b49d19f903e62b7657c2a", "screenshotFile": "projects/1125964167983052639/files/549d075476364994bbbd5aaa8cc3719d", "title": "Мои колоды — Compact Library"},
+    {"concept": "A", "state": "0", "device": "desktop", "id": "39d69354e298425aaff86b39e6da4b97", "screenshotFile": "projects/1125964167983052639/files/f6354122837d4d33a1c8952643c0a995", "title": "Мои колоды — Desktop Compact Library (Пустая главная)"},
+    {"concept": "A", "state": "1", "device": "desktop", "id": "010138adb0bb49a09a94e41bf3d037c7", "screenshotFile": "projects/1125964167983052639/files/9a9923f7ff04417193e8ac57184073ae", "title": "Мои колоды — Desktop Compact Library (Одна колода)"},
+    {"concept": "A", "state": "5", "device": "desktop", "id": "7f71b648e48d46ac850495506af68242", "screenshotFile": "projects/1125964167983052639/files/41c93e6e4d864fc0bb7ad3ef7c39a6b7", "title": "Мои колоды — Desktop Compact Library"},
+    {"concept": "B", "state": "0", "device": "mobile", "id": "166bf7f0803b4c16bcb65c85d886fdea", "screenshotFile": "projects/1125964167983052639/files/f78dd0a7d8be4c95bef765d55908252d", "title": "Мои колоды — Study First (Пустая главная)"},
+    {"concept": "B", "state": "1", "device": "mobile", "id": "e071add6025e48b2a5f6b24dfc3ac799", "screenshotFile": "projects/1125964167983052639/files/a86a4b6a60b746829eee00924a8ca0a7", "title": "Мои колоды — Study First (Одна колода)"},
+    {"concept": "B", "state": "5", "device": "mobile", "id": "dd43bd93866f4b65a6eebd05caa01c32", "screenshotFile": "projects/1125964167983052639/files/efdd41fa320040238d92bd9cc2cf85a6", "title": "Мои колоды — Study First"},
+    {"concept": "B", "state": "0", "device": "desktop", "id": "73f9995379b34680a39e66d5556699cc", "screenshotFile": "projects/1125964167983052639/files/eeb34f6f1d78497ab2d0ebc06dbcba1d", "title": "Мои колоды — Desktop Study First (Пустая главная)"},
+    {"concept": "B", "state": "1", "device": "desktop", "id": "e5703628ded94cc98305f1d44083cab8", "screenshotFile": "projects/1125964167983052639/files/fa92ca5185e347a2916c8c66cef1b171", "title": "Мои колоды — Desktop Study First (Одна колода)"},
+    {"concept": "B", "state": "5", "device": "desktop", "id": "53c2749cc45b4ae0b4b2aacc89e764e8", "screenshotFile": "projects/1125964167983052639/files/99f543712e78457dbc67a607acf47f73", "title": "Мои колоды — Desktop Study First"},
+    {"concept": "C", "state": "0", "device": "mobile", "id": "ef96c2dae7f3453a8edce3d7ac2277d7", "screenshotFile": "projects/1125964167983052639/files/e12f1e1be1aa459cba6cfe8c0a68af3e", "title": "Мои колоды — Balanced Library (Пустая главная)"},
+    {"concept": "C", "state": "1", "device": "mobile", "id": "53ea96037887408da5df9e09fd79df95", "screenshotFile": "projects/1125964167983052639/files/1b10644d5a614f78a3a1cb8ebeb3374e", "title": "Мои колоды — Balanced Library (Одна колода)"},
+    {"concept": "C", "state": "5", "device": "mobile", "id": "772816112ee44e60a8918bf9ebad6a33", "screenshotFile": "projects/1125964167983052639/files/c9bfcc7b76804a3c80440f1e21662d64", "title": "Мои колоды — Balanced Library"},
+    {"concept": "C", "state": "0", "device": "desktop", "id": "2ebecd51ff174b3ab4400ea1ceaf9b77", "screenshotFile": "projects/1125964167983052639/files/98cc66055508418493474c2f68da29ad", "title": "Мои колоды — Desktop Balanced Library (Пустая главная)"},
+    {"concept": "C", "state": "1", "device": "desktop", "id": "76e1ae614ea1484e8c990653b4a96185", "screenshotFile": "projects/1125964167983052639/files/cd9fa89a8dce4ad2bfb808c08a4f58fb", "title": "Мои колоды — Desktop Balanced Library (Одна колода)"},
+    {"concept": "C", "state": "5", "device": "desktop", "id": "8c284aa6c17542f3b51cc388e4c167c5", "screenshotFile": "projects/1125964167983052639/files/cc021179b9c34f72945d2c0d2f6ecd60", "title": "Мои колоды — Desktop Balanced Library"}
+  ]
+}

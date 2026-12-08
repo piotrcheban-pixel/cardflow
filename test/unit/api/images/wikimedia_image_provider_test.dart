@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/images/image_provider.dart';
-import 'package:cardflow/api/images/wikimedia_image_provider.dart';
-import 'package:cardflow/domain/generation/card_image_kind.dart';
+import 'package:tezo/api/images/image_provider.dart';
+import 'package:tezo/api/images/wikimedia_image_provider.dart';
+import 'package:tezo/domain/generation/card_image_kind.dart';
 
 import '../../../helpers/fake_http_adapter.dart';
 
@@ -81,7 +81,7 @@ void main() {
     expect(search.uri.queryParameters['gsrsearch'], 'Московский Кремль');
     expect(search.uri.queryParameters['gsrnamespace'], '6');
     expect(search.uri.queryParameters['iiprop'], contains('size'));
-    expect(search.headers['User-Agent'], contains('CardFlow'));
+    expect(search.headers['User-Agent'], contains('TEZO'));
   });
 
   test('отсутствующий thumburl заменяется оригиналом', () async {

@@ -22,7 +22,7 @@ ADR-035 заменил визуальный слой SPEC A4 на дизайн-�
 Кнопка «Создать колоду» на экране «Мои колоды» → диалог имени → любая кнопка
 диалога → **белый экран, приложение повисает**.
 
-Корневая причина найдена на production-проводке (`CardFlowApp` +
+Корневая причина найдена на production-проводке (`TEZOApp` +
 `createAppRouter`), а не догадкой:
 
 ```text
@@ -100,7 +100,7 @@ You have popped the last page off of the stack, there are no pages left to show
 Список `actions`, собранный во внешнем `BuildContext` экрана, запрещён: на
 экранах-ветках `StatefulShellRoute` он попадает в навигатор ветки. Ограждение —
 `test/widget/decks/create_deck_dialog_test.dart` (открыть/закрыть/создать на
-`CardFlowApp` + `createAppRouter`) — он падал на коде Nocturne с
+`TEZOApp` + `createAppRouter`) — он падал на коде Nocturne с
 `has popped the last page` и зелёный на текущем.
 
 ## Последствия

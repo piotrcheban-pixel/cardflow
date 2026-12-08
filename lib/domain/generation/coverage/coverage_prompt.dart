@@ -9,9 +9,9 @@
 /// Flutter.
 library;
 
-import 'package:cardflow/domain/generation/coverage/coverage_element.dart';
-import 'package:cardflow/domain/generation/coverage/coverage_state.dart';
-import 'package:cardflow/domain/generation/token_estimator.dart';
+import 'package:tezo/domain/generation/coverage/coverage_element.dart';
+import 'package:tezo/domain/generation/coverage/coverage_state.dart';
+import 'package:tezo/domain/generation/token_estimator.dart';
 
 /// Общий лимит `<coverage>` + `<already_created>` в токен-эквивалентах.
 const int kCoveragePromptTokenLimit = 1200;

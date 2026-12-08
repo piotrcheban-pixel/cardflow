@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:cardflow/domain/generation/dedup_report.dart';
-import 'package:cardflow/domain/generation/validation/semantic_matcher.dart';
+import 'package:tezo/domain/generation/dedup_report.dart';
+import 'package:tezo/domain/generation/validation/semantic_matcher.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Контракт каскада дедупликации (TASK «Срез 6», ADR-050 §3.4).

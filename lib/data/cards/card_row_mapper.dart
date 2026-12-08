@@ -7,10 +7,10 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/db/epoch.dart';
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/cards/card_media_json.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/db/epoch.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/cards/card_media_json.dart';
 
 /// Строка `cards` → доменная карточка.
 Card cardFromRow(CardRow row) {

@@ -6,24 +6,31 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/cards/latex_markup.dart';
-import 'package:cardflow/domain/scheduling/rating.dart';
-import 'package:cardflow/domain/study/answer_type.dart';
-import 'package:cardflow/domain/study/distractor_generator.dart';
-import 'package:cardflow/domain/study/study_mode.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
-import 'package:cardflow/ui/theme/app_typography.dart';
-import 'package:cardflow/ui/cards/content/card_content_view.dart';
-import 'package:cardflow/ui/cards/content/card_text.dart';
-import 'package:cardflow/ui/decks/deck_actions.dart';
-import 'package:cardflow/ui/motion.dart';
-import 'package:cardflow/ui/review/review_chrome.dart';
-import 'package:cardflow/ui/review/session_media.dart';
-import 'package:cardflow/ui/state/app_providers.dart';
-import 'package:cardflow/ui/study/study_session_chrome.dart';
-import 'package:cardflow/ui/study/study_session_controller.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/cards/latex_markup.dart';
+import 'package:tezo/domain/scheduling/rating.dart';
+import 'package:tezo/domain/study/answer_type.dart';
+import 'package:tezo/domain/study/distractor_generator.dart';
+import 'package:tezo/domain/study/study_mode.dart';
+import 'package:tezo/domain/study/study_queue.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/cards/content/card_content_view.dart';
+import 'package:tezo/ui/cards/content/card_text.dart';
+import 'package:tezo/ui/motion.dart';
+import 'package:tezo/ui/review/classic/classic_study_app_bar.dart';
+import 'package:tezo/ui/review/classic/classic_study_theme.dart';
+import 'package:tezo/ui/review/review_chrome.dart';
+import 'package:tezo/ui/review/session_media.dart';
+import 'package:tezo/ui/review/session_notice.dart';
+import 'package:tezo/ui/review/study_frame/study_action_dock.dart';
+import 'package:tezo/ui/review/study_frame/study_feedback_panel.dart';
+import 'package:tezo/ui/review/study_frame/study_frame_metrics.dart';
+import 'package:tezo/ui/review/study_frame/study_scene.dart';
+import 'package:tezo/ui/state/app_providers.dart';
+import 'package:tezo/ui/study/study_session_chrome.dart';
+import 'package:tezo/ui/study/study_session_controller.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
+import 'package:tezo/ui/theme/app_typography.dart';
 
 /// Снимок отвеченной карточки: вопрос остаётся на экране до «Далее».
 class _AnsweredQuestion {
@@ -42,10 +49,11 @@ class _AnsweredQuestion {
 
 /// Режим «Тест» (SPEC A7.2-аналог, 7.15): вопрос и четыре варианта ответа.
 ///
-/// Верный вариант подсвечивается зелёным, неверный — красным, правильный
-/// показывается зелёным. Верный ответ автоматически ведёт дальше через 1,2 с
-/// (кроме reduce motion), иначе — кнопка «Далее». FSRS пишется только для
-/// due-карточек, остальные — тренировка (mode = `test`).
+/// REDESIGN-17 (CF-17): экран переведён на общий каркас Study — шапка Classic
+/// с позицией/сегментами, `StudyScene` с верхней привязкой, одна панель
+/// обратной связи и нижний док действий. Механика режима не меняется: выбор
+/// варианта, проверка, FSRS/тренировка по due, клавиши 1–4/Enter, undo и
+/// итоги — прежние.
 class MultipleChoiceScreen extends ConsumerStatefulWidget {
   /// Создаёт экран для колоды [deckId].
   const MultipleChoiceScreen({required this.deckId, super.key});
@@ -58,7 +66,8 @@ class MultipleChoiceScreen extends ConsumerStatefulWidget {
       _MultipleChoiceScreenState();
 }
 
-class _MultipleChoiceScreenState extends ConsumerState<MultipleChoiceScreen> {
+class _MultipleChoiceScreenState extends ConsumerState<MultipleChoiceScreen>
+    with SessionNoticeMixin<MultipleChoiceScreen> {
   StudySessionController? _controller;
   Map<String, DistractorSet> _options = const <String, DistractorSet>{};
   SessionMedia _media = SessionMedia.empty;
@@ -96,12 +105,18 @@ class _MultipleChoiceScreenState extends ConsumerState<MultipleChoiceScreen> {
       final List<Card> cards = await ref
           .read(cardRepositoryProvider)
           .cardsByDeck(widget.deckId);
+      // RM-01: вопросы и дистракторы строятся только по Study-eligible набору,
+      // тому же, что использует счётчик доступности листа режимов.
+      final List<Card> eligible = studyEligibleCards(
+        cards,
+        now: DateTime.now(),
+      );
       const DistractorGenerator generator = DistractorGenerator();
       final Map<String, DistractorSet> options = <String, DistractorSet>{};
       final List<Card> queue = <Card>[];
-      for (final Card card in cards) {
+      for (final Card card in eligible) {
         if (!AnswerTypes.isChoice(card)) continue;
-        final DistractorSet? set = generator.buildQuestion(card, cards);
+        final DistractorSet? set = generator.buildQuestion(card, eligible);
         if (set == null) continue;
         options[card.id] = set;
         queue.add(card);
@@ -179,7 +194,7 @@ class _MultipleChoiceScreenState extends ConsumerState<MultipleChoiceScreen> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _answered = null);
-      showAppMessage(context, AppLocalizations.of(context).reviewSaveError);
+      showSessionNotice(AppLocalizations.of(context).reviewSaveError);
     }
   }
 
@@ -203,14 +218,11 @@ class _MultipleChoiceScreenState extends ConsumerState<MultipleChoiceScreen> {
       if (undone && mounted) {
         _completionHapticPlayed = false;
         setState(() => _answered = null);
-        showAppMessage(
-          context,
-          AppLocalizations.of(context).reviewUndoneMessage,
-        );
+        showSessionNotice(AppLocalizations.of(context).reviewUndoneMessage);
       }
     } catch (_) {
       if (mounted) {
-        showAppMessage(context, AppLocalizations.of(context).reviewUndoError);
+        showSessionNotice(AppLocalizations.of(context).reviewUndoError);
       }
     }
   }
@@ -267,8 +279,31 @@ class _MultipleChoiceScreenState extends ConsumerState<MultipleChoiceScreen> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final StudySessionState? state = _controller?.state;
-    final Card? current = _answered?.card ?? state?.current?.card;
-    final String? excerpt = current?.sourceExcerpt;
+    final _AnsweredQuestion? answered = _answered;
+    final Card? current = answered?.card ?? state?.current?.card;
+    final String? rawExcerpt = current?.sourceExcerpt;
+    final String? excerpt = (rawExcerpt == null || rawExcerpt.trim().isEmpty)
+        ? null
+        : rawExcerpt;
+    final int total = state?.total ?? 0;
+    final bool terminal =
+        !_loading &&
+        !_loadFailed &&
+        state != null &&
+        (state.total == 0 || (state.isCompleted && answered == null));
+    // Пока на экране отвеченный вопрос, счётчик показывает его номер
+    // (аудит 2.0, P2-02), а не следующий.
+    final int answeredCount = state?.answeredCount ?? 0;
+    final int currentIndex = total == 0
+        ? 1
+        : (answered == null ? answeredCount + 1 : answeredCount).clamp(
+            1,
+            total,
+          );
+    // RM-05: фаза записи, которую отменит следующее нажатие Undo.
+    final StudySessionPhase? undoPhase = state != null && state.undoCount > 0
+        ? state.undoPhase
+        : null;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (bool didPop, Object? result) {
@@ -276,17 +311,37 @@ class _MultipleChoiceScreenState extends ConsumerState<MultipleChoiceScreen> {
         unawaited(_confirmExit());
       },
       child: Scaffold(
-        appBar: ReviewSessionAppBar(
-          title: l10n.reviewModeTest,
-          undoEnabled: state != null && state.undoCount > 0 && !state.busy,
-          onUndo: _undo,
-          whyExcerpt: excerpt,
-          onClose: _confirmExit,
-        ),
+        backgroundColor: ClassicStudyTheme.canvas(context),
+        appBar: terminal
+            ? null
+            : ClassicStudyAppBar(
+                title: l10n.reviewModeTest,
+                current: currentIndex,
+                total: total,
+                showProgress: !_loading && !_loadFailed && total > 0,
+                undoEnabled:
+                    state != null && state.undoCount > 0 && !state.busy,
+                onUndo: _undo,
+                undoTooltip: undoPhase == StudySessionPhase.retry
+                    ? l10n.studyUndoTargetRetry
+                    : l10n.studyUndoTargetInitial,
+                whyExcerpt: excerpt,
+                onClose: _confirmExit,
+              ),
         body: Focus(
           autofocus: true,
           onKeyEvent: _handleKey,
-          child: _buildBody(context, l10n, state),
+          child: Column(
+            children: <Widget>[
+              if (!terminal && undoPhase != null)
+                StudyUndoTargetHint(phase: undoPhase),
+              Expanded(
+                child: terminal
+                    ? SafeArea(child: _buildBody(context, l10n, state))
+                    : _buildBody(context, l10n, state),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -310,10 +365,14 @@ class _MultipleChoiceScreenState extends ConsumerState<MultipleChoiceScreen> {
     }
     final _AnsweredQuestion? answered = _answered;
     if (state.isCompleted && answered == null) {
+      // RM-05: лицевой результат — основной проход; повторение показывается
+      // отдельным блоком и не подменяет результат теста.
+      final StudySessionResult initial = _controller!.initialResult;
       return StudyResultsView(
-        accuracy: state.accuracy,
-        correct: state.correctCount,
-        total: state.answeredCount,
+        accuracy: initial.accuracy,
+        correct: initial.correctCount,
+        total: initial.answeredCount,
+        retryResult: _controller!.retryPhaseResult,
         mistakes: _controller!.wrongCards,
         onRepeatMistakes: _controller!.wrongCards.isEmpty
             ? null
@@ -326,177 +385,127 @@ class _MultipleChoiceScreenState extends ConsumerState<MultipleChoiceScreen> {
       );
     }
     final Card card = answered?.card ?? state.current!.card;
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
     final DistractorSet set =
         answered?.options ?? _options[card.id] ?? _options.values.first;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        const Padding(padding: EdgeInsets.only(top: AppSpacing.xs)),
-        // Аудит 2.0 (P2-02): пока на экране отвеченный вопрос с фидбеком,
-        // счётчик показывает его номер, а не следующий.
-        StudyProgressBar(
-          answered: state.answeredCount,
-          total: state.total,
-          currentIndex: answered == null ? null : state.answeredCount,
-        ),
-        Expanded(
-          // Аудит v4 (V6): вопрос и варианты — одна центрированная колонка с
-          // воздухом 32 px, а не вопрос вверху и варианты у нижней кромки с
-          // 300 px пустоты между ними. Длинный вопрос прокручивается.
-          child: LayoutBuilder(
-            builder: (BuildContext context, BoxConstraints constraints) {
-              return SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.xl,
-                  AppSpacing.md,
-                  AppSpacing.xl,
-                  AppSpacing.md,
+    return StudyScene(
+      dock: answered == null
+          ? null
+          : StudyActionDock(
+              key: const ValueKey<String>('study-action-dock'),
+              primary: _nextButton(context, l10n),
+            ),
+      notice: _buildNotice(l10n),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          StudyQuestionCard(
+            studyFrame: true,
+            child: CardContentView(
+              key: ValueKey<String>('mc-question-${card.id}'),
+              card: card,
+              side: card.front,
+              revealed: false,
+              showAllFormulas: true,
+              faceKey: const ValueKey<String>('mc-question-face'),
+              questionStyle: AppTypography.studyTaskQuestion(
+                context,
+                color: ClassicStudyTheme.ink(context),
+              ),
+              mediaBytes: _media.bytes,
+              mediaMetadata: _media.metadata,
+              onRetryMedia: () => _retryMedia(card),
+            ),
+          ),
+          const SizedBox(height: StudyFrameMetrics.questionGap),
+          Text(
+            l10n.studyChooseOne,
+            key: const ValueKey<String>('test-choose-one'),
+            style: AppTypography.studyDockPrompt(
+              context,
+              color: ClassicStudyTheme.muted(context),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          for (var index = 0; index < set.options.length; index++)
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                vertical: StudyFrameMetrics.optionGap,
+              ),
+              child: _SpringOptionButton(
+                key: ValueKey<String>('study-option-$index'),
+                index: index,
+                label: set.options[index],
+                semanticLabel: l10n.testOptionLabel(
+                  index + 1,
+                  plainTextOfLatex(set.options[index]),
                 ),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: (constraints.maxHeight - 32).clamp(
-                      0,
-                      double.infinity,
-                    ),
-                  ),
-                  child: Center(
-                    child: Column(
+                selected: answered?.selectedIndex == index,
+                state: _optionState(answered, set, index),
+                onPressed: answered == null && !state.busy
+                    ? () => _select(index)
+                    : null,
+              ),
+            ),
+          if (answered != null) ...<Widget>[
+            const SizedBox(height: StudyFrameMetrics.feedbackGap),
+            StudyFeedbackPanel(
+              key: const ValueKey<String>('test-feedback'),
+              titleKey: const ValueKey<String>('test-feedback-result'),
+              tone: answered.correct
+                  ? StudyFeedbackTone.correct
+                  : StudyFeedbackTone.wrong,
+              title: answered.correct
+                  ? l10n.studyFeedbackCorrect
+                  : l10n.studyFeedbackIncorrect,
+              child: answered.correct
+                  ? const SizedBox.shrink()
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
-                        Center(
-                          child: ConstrainedBox(
-                            // Аудит v5 (V5-5): вопрос — в той же колонке, что и
-                            // варианты; аудит v7 (G8): колонка растёт с экраном
-                            // (жёсткие 720 давали 42 % ширины на 2K), но остаётся
-                            // читаемой — 45–75 знаков (G7).
-                            constraints: BoxConstraints(
-                              maxWidth:
-                                  AppSizes.studyTextColumnBase *
-                                  AppAdaptive.factorForContext(context),
-                            ),
-                            // Аудит v7 (G11): вопрос «Теста» — та же карточка,
-                            // что в «Классике», а не строка на фоне.
-                            child: StudyQuestionCard(
-                              child: CardContentView(
-                                key: ValueKey<String>('mc-question-${card.id}'),
-                                card: card,
-                                side: card.front,
-                                revealed: false,
-                                showAllFormulas: true,
-                                faceKey: const ValueKey<String>(
-                                  'mc-question-face',
-                                ),
-                                questionStyle: Theme.of(context)
-                                    .textTheme
-                                    .headlineMedium
-                                    ?.copyWith(
-                                      fontSize:
-                                          AppTypography.reviewQuestionSize *
-                                          AppAdaptive.factorForContext(
-                                            context,
-                                          ) *
-                                          0.85,
-                                      height: 1.35,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                mediaBytes: _media.bytes,
-                                mediaMetadata: _media.metadata,
-                                onRetryMedia: () => _retryMedia(card),
-                              ),
-                            ),
-                          ),
+                        Text(
+                          l10n.studyCorrectAnswerLabel,
+                          style: Theme.of(context).textTheme.labelSmall,
                         ),
-                        const SizedBox(height: AppSpacing.xxl),
-                        Center(
-                          child: ConstrainedBox(
-                            // Строка варианта не растягивается на 2K: 45–75 знаков.
-                            constraints: BoxConstraints(
-                              maxWidth:
-                                  AppSizes.studyTextColumnBase *
-                                  AppAdaptive.factorForContext(context),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: <Widget>[
-                                // Аудит 2.0 (P2-24): подпись «выберите один
-                                // ответ» — пользователь понимает, что это выбор,
-                                // а не список.
-                                Padding(
-                                  padding: const EdgeInsets.only(
-                                    bottom: AppSpacing.xs,
-                                  ),
-                                  child: Text(
-                                    l10n.studyChooseOne,
-                                    key: const ValueKey<String>(
-                                      'test-choose-one',
-                                    ),
-                                    style: theme.textTheme.labelMedium
-                                        ?.copyWith(
-                                          color: scheme.onSurfaceVariant,
-                                        ),
-                                  ),
-                                ),
-                                for (
-                                  var index = 0;
-                                  index < set.options.length;
-                                  index++
-                                )
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: AppSpacing.xxs,
-                                    ),
-                                    child: _SpringOptionButton(
-                                      key: ValueKey<String>(
-                                        'study-option-$index',
-                                      ),
-                                      index: index,
-                                      label: set.options[index],
-                                      semanticLabel: l10n.testOptionLabel(
-                                        index + 1,
-                                        plainTextOfLatex(set.options[index]),
-                                      ),
-                                      selected:
-                                          answered?.selectedIndex == index,
-                                      state: _optionState(answered, set, index),
-                                      onPressed: answered == null && !state.busy
-                                          ? () => _select(index)
-                                          : null,
-                                    ),
-                                  ),
-                                if (answered != null) ...<Widget>[
-                                  const SizedBox(height: AppSpacing.sm),
-                                  // Аудит 2.0 (P1-06): результат — текстом и
-                                  // иконкой, а не только цветом.
-                                  _TestFeedbackBanner(
-                                    correct: answered.correct,
-                                    correctAnswer:
-                                        set.options[set.correctIndex],
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
+                        const SizedBox(height: 2),
+                        CardText(
+                          source: set.options[set.correctIndex],
+                          style: AppTypography.studyTaskBody(context),
                         ),
                       ],
                     ),
-                  ),
-                ),
-              );
-            },
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// Сообщение сессии над доком (REDESIGN-21, AUD-18-01).
+  Widget? _buildNotice(AppLocalizations _) {
+    if (sessionNotice == null) return null;
+    return buildSessionNotice();
+  }
+
+  Widget _nextButton(BuildContext context, AppLocalizations l10n) {
+    return FilledButton(
+      key: const ValueKey<String>('test-next'),
+      style: FilledButton.styleFrom(
+        backgroundColor: ClassicStudyTheme.primary(context),
+        foregroundColor: ClassicStudyTheme.onPrimary(context),
+        minimumSize: const Size.fromHeight(StudyFrameMetrics.buttonHeight),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        elevation: 0,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(
+            Radius.circular(ClassicStudyTheme.controlRadius),
           ),
         ),
-        if (answered != null)
-          StudyFooterAction(
-            child: FilledButton(
-              key: const ValueKey<String>('test-next'),
-              onPressed: _next,
-              child: Text(l10n.testNext),
-            ),
-          ),
-      ],
+        textStyle: AppTypography.studyRatingLabel(context),
+      ),
+      onPressed: _next,
+      child: Text(l10n.testNext),
     );
   }
 
@@ -578,10 +587,10 @@ class _SpringOptionButtonState extends State<_SpringOptionButton>
       _OptionVisual.neutral => (null, null),
     };
     final bool neutral = widget.state == _OptionVisual.neutral;
-    final Color fill = background ?? scheme.surfaceContainerLow;
-    final Color text = foreground ?? scheme.onSurface;
+    final Color fill = background ?? ClassicStudyTheme.surface(context);
+    final Color text = foreground ?? ClassicStudyTheme.ink(context);
     final String letter = String.fromCharCode(0x41 + widget.index);
-    final String? feedbackLabel = switch (widget.state) {
+    final String? stateLabel = switch (widget.state) {
       _OptionVisual.correct => l10n.studyFeedbackCorrect,
       _OptionVisual.wrong => l10n.studyFeedbackIncorrect,
       _OptionVisual.neutral => null,
@@ -592,13 +601,17 @@ class _SpringOptionButtonState extends State<_SpringOptionButton>
       _OptionVisual.neutral => null,
     };
     final double minHeight =
-        AppSizes.buttonHeightLarge *
+        StudyFrameMetrics.optionMinHeight *
         AppAdaptive.factorForContext(context).clamp(1.0, 1.3);
     final BorderRadius radius = BorderRadius.circular(AppRadii.input);
     return Semantics(
       button: true,
       selected: widget.selected,
-      label: widget.semanticLabel,
+      // Цвет и иконка — не единственный носитель смысла: состояние остаётся
+      // в семантике даже без текстовой подписи в строке (ST-02).
+      label: stateLabel == null
+          ? widget.semanticLabel
+          : '${widget.semanticLabel}, $stateLabel',
       child: ExcludeSemantics(
         child: ScaleTransition(
           scale: _scale,
@@ -620,7 +633,7 @@ class _SpringOptionButtonState extends State<_SpringOptionButton>
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.md,
-                    vertical: AppSpacing.xs,
+                    vertical: AppSpacing.xs + 2,
                   ),
                   child: Row(
                     children: <Widget>[
@@ -637,10 +650,9 @@ class _SpringOptionButtonState extends State<_SpringOptionButton>
                       Expanded(
                         child: CardText(
                           source: widget.label,
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.start,
-                          style: theme.textTheme.bodyLarge?.copyWith(
+                          style: AppTypography.studyTaskBody(
+                            context,
                             color: text,
                           ),
                         ),
@@ -648,13 +660,6 @@ class _SpringOptionButtonState extends State<_SpringOptionButton>
                       if (feedbackIcon != null) ...<Widget>[
                         const SizedBox(width: AppSpacing.xs),
                         Icon(feedbackIcon, size: AppSizes.icon, color: text),
-                        const SizedBox(width: AppSpacing.xxs),
-                        Text(
-                          feedbackLabel!,
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            color: text,
-                          ),
-                        ),
                       ],
                     ],
                   ),
@@ -704,74 +709,6 @@ class _OptionMarker extends StatelessWidget {
           color: selected ? background : (neutral ? scheme.onSurface : color),
           fontWeight: FontWeight.w700,
         ),
-      ),
-    );
-  }
-}
-
-/// Текстовый итог ответа: «Верно» / «Неверно» + правильный ответ.
-class _TestFeedbackBanner extends StatelessWidget {
-  const _TestFeedbackBanner({
-    required this.correct,
-    required this.correctAnswer,
-  });
-
-  final bool correct;
-  final String correctAnswer;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
-    final Color foreground = correct
-        ? AppColors.feedbackCorrectForeground(scheme)
-        : AppColors.feedbackWrongForeground(scheme);
-    final Color background = correct
-        ? AppColors.feedbackCorrectBackground(scheme)
-        : AppColors.feedbackWrongBackground(scheme);
-    return Container(
-      key: const ValueKey<String>('test-feedback'),
-      padding: const EdgeInsets.all(AppSpacing.sm),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(AppRadii.input),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Icon(
-                correct ? Icons.check_circle : Icons.cancel,
-                size: AppSizes.icon,
-                color: foreground,
-              ),
-              const SizedBox(width: AppSpacing.xxs),
-              Text(
-                correct
-                    ? l10n.studyFeedbackCorrect
-                    : l10n.studyFeedbackIncorrect,
-                key: const ValueKey<String>('test-feedback-result'),
-                style: theme.textTheme.titleSmall?.copyWith(color: foreground),
-              ),
-            ],
-          ),
-          if (!correct) ...<Widget>[
-            const SizedBox(height: AppSpacing.xxs),
-            Text(
-              l10n.studyCorrectAnswerLabel,
-              style: theme.textTheme.labelSmall?.copyWith(color: foreground),
-            ),
-            const SizedBox(height: 2),
-            CardText(
-              source: correctAnswer,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium?.copyWith(color: foreground),
-            ),
-          ],
-        ],
       ),
     );
   }

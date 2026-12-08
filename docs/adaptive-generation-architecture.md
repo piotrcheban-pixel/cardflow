@@ -3,7 +3,7 @@
 **Статус:** AUDIT + production-интеграция в TASK 02B-FINAL (2026-11-19; факты —
 раздел Q). Разделы A–P — снимок TASK 01 (`HEAD = af3172a`); production-код,
 лимиты, модели и схема БД на момент аудита **не менялись**.
-**Задача:** TASK 01 — CardFlow: generation pipeline audit & adaptive processing architecture.
+**Задача:** TASK 01 — TEZO: generation pipeline audit & adaptive processing architecture.
 **Дата:** 2026-11-18. **База:** `main`, `HEAD = af3172a`
 (`docs(journal): table of L76 CI runs and runner capacity cancellations`),
 `git status --short` → `?? redesign/` (неотслеживаемый пакет владельца).
@@ -1731,7 +1731,7 @@ production-путь.
   лимит HTTP-попыток, план сценариев Test A–E, фикстуры, качество карточек,
   запись калибровки (`LiveRunRecord`) и harness на production-адаптерах.
 - `test/live/adaptive_generation_live_test.dart` — Test A–E; все тесты
-  пропускаются без `CARDFLOW_LIVE_TESTS=1` + бюджета + ключа.
+  пропускаются без `TEZO_LIVE_TESTS=1` + бюджета + ключа.
 - `test/live/support/local_provider_server.dart` +
   `test/integration/generation_recovery_http_test.dart` — Test F офлайн: 413,
   429/`Retry-After`, таймаут, context overflow, битый JSON, `truncated`, 5xx,

@@ -13,10 +13,10 @@
 /// объясняет кодом [kWishesScopeNotFoundCode].
 library;
 
-import 'package:cardflow/api/generation/content_model.dart';
-import 'package:cardflow/domain/generation/generation_report.dart';
-import 'package:cardflow/domain/generation/knowledge_map.dart';
-import 'package:cardflow/domain/generation/wishes_scope.dart';
+import 'package:tezo/api/generation/content_model.dart';
+import 'package:tezo/domain/generation/generation_report.dart';
+import 'package:tezo/domain/generation/knowledge_map.dart';
+import 'package:tezo/domain/generation/wishes_scope.dart';
 
 /// Сужает карту знаний до единиц, разделы которых соответствуют [scope].
 ///

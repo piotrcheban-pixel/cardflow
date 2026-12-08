@@ -4,9 +4,9 @@
 // `kMaxCardsPerUnit` различимых слотов (основная карточка и три угла). Заказ
 // больше ёмкости не обрезает `requested` и не выдумывает повторы: `planned`
 // равен ёмкости, план помечен `materialLimited` с числом `capacity`.
-import 'package:cardflow/domain/generation/allocation.dart';
-import 'package:cardflow/domain/generation/knowledge_map.dart';
-import 'package:cardflow/domain/generation/model_profile.dart';
+import 'package:tezo/domain/generation/allocation.dart';
+import 'package:tezo/domain/generation/knowledge_map.dart';
+import 'package:tezo/domain/generation/model_profile.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

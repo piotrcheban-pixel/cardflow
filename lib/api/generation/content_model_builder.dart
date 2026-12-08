@@ -16,12 +16,12 @@
 ///    поэтому ни один блок не пересекает границу раздела.
 library;
 
-import 'package:cardflow/api/generation/content_model.dart';
-import 'package:cardflow/api/generation/content_normalizer.dart';
-import 'package:cardflow/api/parsers/file_parsing_service.dart';
-import 'package:cardflow/domain/generation/content_unit.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
+import 'package:tezo/api/generation/content_model.dart';
+import 'package:tezo/api/generation/content_normalizer.dart';
+import 'package:tezo/api/parsers/file_parsing_service.dart';
+import 'package:tezo/domain/generation/content_unit.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
 
 /// Максимальная длина строки, которую считаем колонтитулом.
 ///

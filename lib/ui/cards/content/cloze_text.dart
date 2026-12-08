@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/domain/cards/cloze_markup.dart';
-import 'package:cardflow/ui/cards/content/inline_latex_text.dart';
+import 'package:tezo/domain/cards/cloze_markup.dart';
+import 'package:tezo/ui/cards/content/inline_latex_text.dart';
 
 /// Интерактивное раскрытие cloze-групп по одному номеру.
 ///

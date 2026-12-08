@@ -5,7 +5,7 @@ library;
 
 import 'dart:io';
 
-import 'package:cardflow/api/prompts/system_prompt.dart';
+import 'package:tezo/api/prompts/system_prompt.dart';
 
 void main(List<String> args) {
   final String version = args.isNotEmpty ? args.first : systemPromptVersion;

@@ -6,8 +6,8 @@
 /// случае возвращаются варианты для выбора, а не первый попавшийся.
 library;
 
-import 'package:cardflow/domain/generation/plan/unit.dart';
-import 'package:cardflow/domain/generation/wishes_scope.dart';
+import 'package:tezo/domain/generation/plan/unit.dart';
+import 'package:tezo/domain/generation/wishes_scope.dart';
 
 /// Исход ограничения.
 enum WishesUnitStatus {

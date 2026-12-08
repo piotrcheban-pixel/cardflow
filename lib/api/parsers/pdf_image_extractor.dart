@@ -24,7 +24,7 @@ import 'package:image/image.dart' as img;
 import 'package:pdfium_dart/pdfium_dart.dart' as pdfium;
 import 'package:pdfrx/pdfrx.dart';
 
-import 'package:cardflow/api/parsers/pdfium_bootstrap.dart';
+import 'package:tezo/api/parsers/pdfium_bootstrap.dart';
 
 /// Минимальная сторона встроенного изображения, которую вообще извлекаем.
 ///

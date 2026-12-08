@@ -4,7 +4,7 @@
 // ключ — раздел материала; при равном пространстве id база строится по единице.
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/generation/matrix_comparison.dart';
+import 'package:tezo/domain/generation/matrix_comparison.dart';
 
 void main() {
   group('MatchedUnitBase: база из пер-юнитных данных', () {

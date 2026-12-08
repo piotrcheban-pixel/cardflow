@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/ui/theme/app_tokens.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
 
 /// Единые вариации кнопок дизайн-системы (аудит v4, V38).
 ///

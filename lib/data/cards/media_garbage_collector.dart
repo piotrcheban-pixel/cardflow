@@ -1,6 +1,6 @@
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/transfer/media_store.dart';
-import 'package:cardflow/domain/cards/card_media_json.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/transfer/media_store.dart';
+import 'package:tezo/domain/cards/card_media_json.dart';
 
 /// Удаляет только доказанно несвязанные медиа (ADR-017).
 ///

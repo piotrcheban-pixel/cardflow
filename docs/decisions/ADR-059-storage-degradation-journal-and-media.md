@@ -90,7 +90,7 @@ Owner-note: при попытке сгенерировать карточки п
   только на записи — проверено на Windows.
 - Проба не объявляет read-only при `SQLITE_BUSY`/`SQLITE_LOCKED` и прочих сбоях:
   ложная причина хуже отсутствия подсказки, реальный сбой всплывёт на своём шаге.
-- `OpenedDatabase.storageReadOnly` → `CardFlowApp(storageReadOnly:)` → после
+- `OpenedDatabase.storageReadOnly` → `TEZOApp(storageReadOnly:)` → после
   первого кадра снекбар `storageReadOnlyNotice` (12 с) с причиной и действием:
   «скопируйте приложение в другую папку (например, «Загрузки») и запустите оттуда».
   Старт **не блокируется**: библиотека читается, данные не переносятся (ADR-005).

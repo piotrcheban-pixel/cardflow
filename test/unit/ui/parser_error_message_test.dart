@@ -1,7 +1,7 @@
-import 'package:cardflow/domain/text/parser_exception.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/l10n/app_localizations_ru.dart';
-import 'package:cardflow/ui/generation/parser_error_message.dart';
+import 'package:tezo/domain/text/parser_exception.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/l10n/app_localizations_ru.dart';
+import 'package:tezo/ui/generation/parser_error_message.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Красная фаза итерации 3a: коды ошибок парсинга → строки ARB (SPEC A8.3).

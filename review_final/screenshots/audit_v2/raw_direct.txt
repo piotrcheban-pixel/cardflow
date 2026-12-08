@@ -1,0 +1,16 @@
+00:00 +0: loading C:/Users/piotr/OneDrive/Desktop/CardFlow/review_final/tools_audit_v2/render_direct_states_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: completed light
+SHOT direct_completed_light_2k150 1707x940
+00:00 +1: completed dark
+SHOT direct_completed_dark_2k150 1707x940
+00:00 +2: time up light
+SHOT direct_timeup_light_2k150 1707x940
+00:00 +3: empty light
+SHOT direct_empty_light_2k150 1707x940
+00:00 +4: empty limit light
+SHOT direct_empty_limit_light_2k150 1707x940
+00:00 +5: error light
+SHOT direct_error_light_2k150 1707x940
+00:01 +6: (tearDownAll)
+00:01 +6: All tests passed!

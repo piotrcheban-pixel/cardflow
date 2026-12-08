@@ -1,5 +1,5 @@
-import 'package:cardflow/domain/generation/dedup_report.dart';
-import 'package:cardflow/domain/generation/generation_ledger.dart';
+import 'package:tezo/domain/generation/dedup_report.dart';
+import 'package:tezo/domain/generation/generation_ledger.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Отчёт дедупа и его учёт в журнале прогона (TASK «Срез 6»: «отчёт по

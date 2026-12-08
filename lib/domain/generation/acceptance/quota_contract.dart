@@ -9,7 +9,7 @@
 /// `PlanInfeasible(noMaterial)` на стороне планировщика.
 library;
 
-import 'package:cardflow/domain/generation/coverage/coverage_state.dart';
+import 'package:tezo/domain/generation/coverage/coverage_state.dart';
 
 /// Квота одного юнита плана.
 final class UnitQuota {

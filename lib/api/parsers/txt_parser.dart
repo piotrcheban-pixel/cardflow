@@ -2,10 +2,10 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:cardflow/api/parsers/document_parser.dart';
-import 'package:cardflow/api/parsers/parsed_document_builder.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
+import 'package:tezo/api/parsers/document_parser.dart';
+import 'package:tezo/api/parsers/parsed_document_builder.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
 import 'package:enough_convert/enough_convert.dart';
 
 /// Парсер TXT/MD: чтение байтов с явным определением кодировки (SPEC A8.3).

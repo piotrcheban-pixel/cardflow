@@ -5,4 +5,4 @@
 /// чтобы существующие импорты `api/generation/system_prompt.dart` работали.
 library;
 
-export 'package:cardflow/api/prompts/system_prompt.dart';
+export 'package:tezo/api/prompts/system_prompt.dart';

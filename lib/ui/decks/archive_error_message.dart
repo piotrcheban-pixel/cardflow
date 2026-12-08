@@ -1,5 +1,5 @@
-import 'package:cardflow/domain/transfer/deck_archive.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
+import 'package:tezo/domain/transfer/deck_archive.dart';
+import 'package:tezo/l10n/app_localizations.dart';
 
 /// Человекочитаемое сообщение для кода ошибки архива (SPEC A6.9).
 ///

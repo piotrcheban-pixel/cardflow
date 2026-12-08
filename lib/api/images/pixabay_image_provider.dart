@@ -7,8 +7,8 @@ library;
 
 import 'package:dio/dio.dart';
 
-import 'package:cardflow/api/images/image_json.dart';
-import 'package:cardflow/api/images/image_provider.dart';
+import 'package:tezo/api/images/image_json.dart';
+import 'package:tezo/api/images/image_provider.dart';
 
 /// Провайдер Pixabay.
 class PixabayImageProvider implements ImageProvider {

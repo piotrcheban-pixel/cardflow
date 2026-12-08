@@ -1,9 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/session/session_plan.dart';
-import 'package:cardflow/ui/router/app_router.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/session/session_origin.dart';
+import 'package:tezo/domain/session/session_plan.dart';
+import 'package:tezo/ui/router/app_router.dart';
 
 void main() {
   group('AppRoutes', () {
@@ -51,6 +52,7 @@ void main() {
             updatedAt: DateTime.utc(2026, 11, 14),
           ),
         ],
+        origin: SessionOrigin.constructor,
       );
 
       expect(sessionPlanFromExtra(plan), plan);

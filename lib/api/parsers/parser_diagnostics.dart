@@ -12,7 +12,7 @@ library;
 
 import 'dart:developer' as developer;
 
-import 'package:cardflow/domain/text/document_format.dart';
+import 'package:tezo/domain/text/document_format.dart';
 
 /// Включена ли диагностика по умолчанию (выключена в release).
 const bool kParserDiagnosticsEnabled = !bool.fromEnvironment('dart.vm.product');
@@ -110,6 +110,6 @@ class ParserDiagnostics {
       target(message);
       return;
     }
-    developer.log(message, name: 'cardflow.parsers');
+    developer.log(message, name: 'tezo.parsers');
   }
 }

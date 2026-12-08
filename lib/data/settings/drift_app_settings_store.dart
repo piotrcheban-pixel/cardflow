@@ -3,10 +3,10 @@ library;
 
 import 'dart:convert';
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/domain/settings/app_settings.dart';
-import 'package:cardflow/domain/settings/app_settings_store.dart';
-import 'package:cardflow/domain/settings/app_settings_write_error.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/domain/settings/app_settings.dart';
+import 'package:tezo/domain/settings/app_settings_store.dart';
+import 'package:tezo/domain/settings/app_settings_write_error.dart';
 
 /// Хранит настройки одной строкой `app_settings` с ключом [settingKey].
 class DriftAppSettingsStore implements AppSettingsStore {

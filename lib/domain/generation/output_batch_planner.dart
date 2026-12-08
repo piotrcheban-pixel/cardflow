@@ -8,9 +8,9 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:cardflow/domain/generation/card_allocator.dart';
-import 'package:cardflow/domain/generation/generation_planning_config.dart';
-import 'package:cardflow/domain/generation/input_planner.dart';
+import 'package:tezo/domain/generation/card_allocator.dart';
+import 'package:tezo/domain/generation/generation_planning_config.dart';
+import 'package:tezo/domain/generation/input_planner.dart';
 
 /// Одна партия (один API-запрос).
 final class PlannedBatch {

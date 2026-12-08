@@ -8,11 +8,11 @@ library;
 
 import 'package:uuid/uuid.dart';
 
-import 'package:cardflow/data/transfer/media_store.dart';
-import 'package:cardflow/domain/cards/media_metadata.dart';
-import 'package:cardflow/domain/generation/generated_card_image.dart';
-import 'package:cardflow/domain/generation/image_bytes.dart';
-import 'package:cardflow/domain/generation/images/image_stage_ports.dart';
+import 'package:tezo/data/transfer/media_store.dart';
+import 'package:tezo/domain/cards/media_metadata.dart';
+import 'package:tezo/domain/generation/generated_card_image.dart';
+import 'package:tezo/domain/generation/image_bytes.dart';
+import 'package:tezo/domain/generation/images/image_stage_ports.dart';
 
 /// Реализация [ImageStageStore] поверх [MediaStore] приложения.
 class DriftImageStageStore implements ImageStageStore {

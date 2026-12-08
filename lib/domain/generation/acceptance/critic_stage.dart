@@ -26,11 +26,11 @@
 ///   повторный `fix` — `drop`.
 library;
 
-import 'package:cardflow/domain/generation/acceptance/pipeline.dart';
-import 'package:cardflow/domain/generation/answer_in_front.dart';
-import 'package:cardflow/domain/generation/card_reason_code.dart';
-import 'package:cardflow/domain/generation/card_trivia.dart';
-import 'package:cardflow/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/acceptance/pipeline.dart';
+import 'package:tezo/domain/generation/answer_in_front.dart';
+import 'package:tezo/domain/generation/card_reason_code.dart';
+import 'package:tezo/domain/generation/card_trivia.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
 
 /// Вердикт критика по одной карточке (wire-формат ответа модели).
 enum CriticVerdict {

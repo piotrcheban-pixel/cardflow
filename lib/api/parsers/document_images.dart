@@ -12,8 +12,8 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 
-import 'package:cardflow/domain/generation/document_image.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/document_image.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
 
 /// Минимальный размер файла изображения (меньше — иконка/линия/логотип).
 const int kMinDocumentImageBytes = 4096;

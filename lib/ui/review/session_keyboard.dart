@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import 'package:cardflow/domain/scheduling/rating.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
+import 'package:tezo/domain/scheduling/rating.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
 
 /// Клавиатура классической сессии и тренировки (SPEC A7.2, A4.4).
 ///

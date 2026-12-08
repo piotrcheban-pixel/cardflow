@@ -6,7 +6,7 @@
 /// использовали ровно одни правила.
 library;
 
-import 'package:cardflow/domain/text/text_sanitizer.dart';
+import 'package:tezo/domain/text/text_sanitizer.dart';
 
 /// Приводит текст документа к канонической форме.
 ///

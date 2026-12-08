@@ -5,13 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/decks/deck_summary.dart';
-import 'package:cardflow/domain/session/session_config.dart';
-import 'package:cardflow/domain/session/session_plan.dart';
-import 'package:cardflow/domain/session/session_preset.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/session/session_constructor_screen.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/decks/deck_summary.dart';
+import 'package:tezo/domain/session/session_config.dart';
+import 'package:tezo/domain/session/session_plan.dart';
+import 'package:tezo/domain/session/session_preset.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/session/session_constructor_screen.dart';
 
 import '../../helpers/decks_fakes.dart';
 import '../../helpers/pump_app.dart';
@@ -222,6 +222,85 @@ void main() {
     );
   });
 
+  testWidgets('Classic: future-due не входит в «Доступно» и в план (SM-001)', (
+    WidgetTester tester,
+  ) async {
+    final DateTime nowUtc = DateTime.now().toUtc();
+    final List<Card> mixed = <Card>[
+      makeCard(
+        id: 'due',
+        deckId: 'deck-1',
+        front: 'Просроченная',
+        state: CardState.review,
+        due: nowUtc.subtract(const Duration(hours: 1)),
+        createdAt: cardsTime,
+      ),
+      makeCard(
+        id: 'future',
+        deckId: 'deck-1',
+        front: 'Будущая',
+        state: CardState.review,
+        due: nowUtc.add(const Duration(days: 2)),
+        createdAt: cardsTime.add(const Duration(minutes: 1)),
+      ),
+    ];
+    await pumpConstructor(
+      tester,
+      overrideList: decksOverrides(
+        deckRepository: FakeDeckRepository(
+          summaries: <DeckSummary>[
+            makeSummary(id: 'deck-1', name: 'Испанский', totalCards: 2),
+          ],
+        ),
+        cardRepository: FakeCardRepository(cards: mixed),
+        sessionPresetRepository: FakeSessionPresetRepository(),
+        leechRepository: FakeLeechRepository(),
+      ),
+      location: '/constructor?deck=deck-1',
+    );
+    final AppLocalizations l10n = l10nOf(tester);
+
+    expect(find.text(l10n.constructorAvailableCount(1)), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey<String>('constructor-start')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('PLAN:due'), findsOneWidget);
+  });
+
+  testWidgets('Classic: только future-due — старт недоступен (SM-001)', (
+    WidgetTester tester,
+  ) async {
+    final List<Card> futureOnly = <Card>[
+      makeCard(
+        id: 'future',
+        deckId: 'deck-1',
+        front: 'Будущая',
+        state: CardState.review,
+        due: DateTime.now().toUtc().add(const Duration(days: 2)),
+        createdAt: cardsTime,
+      ),
+    ];
+    await pumpConstructor(
+      tester,
+      overrideList: decksOverrides(
+        deckRepository: FakeDeckRepository(
+          summaries: <DeckSummary>[
+            makeSummary(id: 'deck-1', name: 'Испанский', totalCards: 1),
+          ],
+        ),
+        cardRepository: FakeCardRepository(cards: futureOnly),
+        sessionPresetRepository: FakeSessionPresetRepository(),
+        leechRepository: FakeLeechRepository(),
+      ),
+      location: '/constructor?deck=deck-1',
+    );
+    final AppLocalizations l10n = l10nOf(tester);
+
+    expect(find.text(l10n.constructorAvailableCount(0)), findsOneWidget);
+    expect(startEnabled(tester), isFalse);
+  });
+
   testWidgets('фильтр по тегу ограничивает выборку', (
     WidgetTester tester,
   ) async {
@@ -296,7 +375,7 @@ void main() {
     expect(find.text('PLAN:c2'), findsOneWidget);
   });
 
-  testWidgets('фильтр «Пиявки» берёт счётчики провалов', (
+  testWidgets('фильтр «Карточки с частыми ошибками» берёт счётчики провалов', (
     WidgetTester tester,
   ) async {
     leeches = FakeLeechRepository(counts: <String, int>{'c1': 9});
@@ -330,6 +409,89 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('PLAN:c1'), findsOneWidget);
+  });
+
+  testWidgets('«Карточки с частыми ошибками»: название, счётчик и план', (
+    WidgetTester tester,
+  ) async {
+    leeches = FakeLeechRepository(counts: <String, int>{'c1': 9});
+    cards = FakeCardRepository(
+      cards: <Card>[...deckOneCards(), ...deckTwoCards()],
+    );
+    decks = FakeDeckRepository(
+      summaries: <DeckSummary>[
+        makeSummary(id: 'deck-1', name: 'Испанский', totalCards: 2),
+      ],
+    );
+    presets = FakeSessionPresetRepository();
+    await pumpConstructor(
+      tester,
+      overrideList: decksOverrides(
+        deckRepository: decks,
+        cardRepository: cards,
+        sessionPresetRepository: presets,
+        leechRepository: leeches,
+      ),
+      location: '/constructor?deck=deck-1',
+    );
+
+    final Finder leechesChip = find.byKey(
+      const ValueKey<String>('constructor-state-leeches'),
+    );
+    await scrollTo(tester, leechesChip);
+    final AppLocalizations l10n = l10nOf(tester);
+    expect(find.text('Карточки с частыми ошибками'), findsOneWidget);
+    expect(
+      find.text(l10n.constructorStatesSubtitle),
+      findsOneWidget,
+      reason: 'краткое пояснение критерия видно без открытия подсказки',
+    );
+    expect(find.text('Пиявки'), findsNothing);
+    expect(
+      find.byKey(const ValueKey<String>('app-info-constructor-states')),
+      findsOneWidget,
+      reason: 'пояснение критерия доступно из блока состояний',
+    );
+
+    await tester.tap(leechesChip);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.constructorAvailableCount(1)), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey<String>('constructor-start')));
+    await tester.pumpAndSettle();
+    expect(find.text('PLAN:c1'), findsOneWidget);
+  });
+
+  testWidgets('пояснение «Карточки с частыми ошибками» открывается по ?', (
+    WidgetTester tester,
+  ) async {
+    await pumpConstructor(tester, overrideList: overrides());
+    final Finder leechesChip = find.byKey(
+      const ValueKey<String>('constructor-state-leeches'),
+    );
+    await scrollTo(tester, leechesChip);
+    final Finder info = find.byKey(
+      const ValueKey<String>('app-info-constructor-states'),
+    );
+    expect(info, findsOneWidget);
+    await scrollTo(tester, info);
+    await tester.tap(info);
+    await tester.pumpAndSettle();
+
+    final AppLocalizations l10n = l10nOf(tester);
+    expect(find.text(l10n.constructorStateLeeches), findsWidgets);
+    final String message = l10n.constructorStatesInfoMessage;
+    expect(find.text(message), findsOneWidget);
+    expect(message, contains('8 и более оценок «Не знаю»'));
+    expect(message, contains('во всех режимах'));
+    expect(message, contains('за всё время'));
+    expect(message, contains('Учитываются выбранные колоды'));
+    expect(message, contains('Отменённые ответы не учитываются'));
+    expect(
+      message,
+      isNot(contains('FSRS')),
+      reason: 'пояснение не должно обещать FSRS-only подсчёт',
+    );
   });
 
   testWidgets('интерливинг чередует колоды', (WidgetTester tester) async {
@@ -533,6 +695,87 @@ void main() {
     expect(
       find.byKey(const ValueKey<String>('constructor-start')),
       findsNothing,
+    );
+  });
+
+  testWidgets('Feed: shuffle скрыт и объяснён, лимит — размер пула', (
+    WidgetTester tester,
+  ) async {
+    await pumpConstructor(
+      tester,
+      overrideList: overrides(),
+      location: '/constructor?deck=deck-1',
+    );
+    final AppLocalizations l10n = l10nOf(tester);
+
+    await scrollTo(tester, find.text(l10n.reviewModeFeed));
+    await tester.tap(find.text(l10n.reviewModeFeed));
+    await tester.pumpAndSettle();
+
+    await scrollTo(
+      tester,
+      find.byKey(const ValueKey<String>('constructor-limit-value')),
+    );
+    expect(find.text(l10n.constructorLimitSectionFeed), findsOneWidget);
+    expect(
+      find.text(l10n.constructorLimitPoolValue(20)),
+      findsOneWidget,
+      reason: 'N cards для ленты — размер пула',
+    );
+
+    await scrollTo(
+      tester,
+      find.byKey(const ValueKey<String>('constructor-feed-order')),
+    );
+    expect(
+      find.byKey(const ValueKey<String>('constructor-shuffle')),
+      findsNothing,
+      reason: 'shuffle=false не обещает фиксированный порядок ленты',
+    );
+    expect(
+      find.byKey(const ValueKey<String>('constructor-feed-order')),
+      findsOneWidget,
+    );
+    expect(find.text(l10n.constructorFeedOrderHint), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('constructor-interleave')),
+      findsOneWidget,
+      reason: 'interleave остаётся настройкой ленты',
+    );
+    expect(
+      find.byKey(const ValueKey<String>('constructor-warmup')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('переключение обратно на Classic возвращает shuffle', (
+    WidgetTester tester,
+  ) async {
+    await pumpConstructor(
+      tester,
+      overrideList: overrides(),
+      location: '/constructor?deck=deck-1',
+    );
+    final AppLocalizations l10n = l10nOf(tester);
+
+    await scrollTo(tester, find.text(l10n.reviewModeFeed));
+    await tester.tap(find.text(l10n.reviewModeFeed));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey<String>('constructor-shuffle')),
+      findsNothing,
+    );
+
+    await scrollTo(tester, find.text(l10n.reviewModeClassic));
+    await tester.tap(find.text(l10n.reviewModeClassic));
+    await tester.pumpAndSettle();
+    await scrollTo(
+      tester,
+      find.byKey(const ValueKey<String>('constructor-shuffle')),
+    );
+    expect(
+      find.byKey(const ValueKey<String>('constructor-shuffle')),
+      findsOneWidget,
     );
   });
 

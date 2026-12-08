@@ -1,5 +1,5 @@
-import 'package:cardflow/domain/decks/deck_summary.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
+import 'package:tezo/domain/decks/deck_summary.dart';
+import 'package:tezo/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -35,9 +35,15 @@ void main() {
     );
     final AppLocalizations l10n = l10nOf(tester);
 
-    await tester.tap(find.byTooltip(l10n.decksSearchTooltip));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'to');
+    // REDESIGN-04: поле поиска видно всегда.
+    expect(
+      find.byKey(const ValueKey<String>('decks-search-field')),
+      findsOneWidget,
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('decks-search-field')),
+      'to',
+    );
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.decksNoResultsForQuery('to')), findsOneWidget);

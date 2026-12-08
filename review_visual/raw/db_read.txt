@@ -1,0 +1,7 @@
+decks: 14
+cards: 392
+review_logs: 370
+media: 163
+session_presets: 0
+app_settings: 5
+generation_jobs: 28

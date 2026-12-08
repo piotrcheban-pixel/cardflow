@@ -1,21 +1,21 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:cardflow/api/parsers/document_images.dart';
-import 'package:cardflow/api/parsers/document_parser.dart';
-import 'package:cardflow/api/parsers/parsed_document_builder.dart';
-import 'package:cardflow/api/parsers/pdf_image_extractor.dart';
-import 'package:cardflow/api/parsers/pdf_page_classifier.dart';
-import 'package:cardflow/api/parsers/pdf_page_regions.dart';
-import 'package:cardflow/api/parsers/pdf_scan_renderer.dart';
-import 'package:cardflow/api/parsers/pdf_text_quality.dart';
-import 'package:cardflow/api/parsers/pdfium_bootstrap.dart';
-import 'package:cardflow/domain/generation/document_image.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
-import 'package:cardflow/domain/text/parser_exception.dart';
-import 'package:cardflow/domain/text/text_sanitizer.dart';
+import 'package:tezo/api/parsers/document_images.dart';
+import 'package:tezo/api/parsers/document_parser.dart';
+import 'package:tezo/api/parsers/parsed_document_builder.dart';
+import 'package:tezo/api/parsers/pdf_image_extractor.dart';
+import 'package:tezo/api/parsers/pdf_page_classifier.dart';
+import 'package:tezo/api/parsers/pdf_page_regions.dart';
+import 'package:tezo/api/parsers/pdf_scan_renderer.dart';
+import 'package:tezo/api/parsers/pdf_text_quality.dart';
+import 'package:tezo/api/parsers/pdfium_bootstrap.dart';
+import 'package:tezo/domain/generation/document_image.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
+import 'package:tezo/domain/text/parser_exception.dart';
+import 'package:tezo/domain/text/text_sanitizer.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 /// Парсер PDF: текстовый слой через `pdfrx` (PDFium, MIT) (SPEC A8.3).

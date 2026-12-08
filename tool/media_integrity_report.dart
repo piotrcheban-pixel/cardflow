@@ -13,9 +13,9 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 
-import 'package:cardflow/data/cards/media_integrity_checker.dart';
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/transfer/media_store.dart';
+import 'package:tezo/data/cards/media_integrity_checker.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/transfer/media_store.dart';
 
 Future<void> main(List<String> args) async {
   if (args.isEmpty) {

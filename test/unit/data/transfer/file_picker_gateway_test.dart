@@ -1,9 +1,9 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:cardflow/data/transfer/file_picker_gateway.dart';
-import 'package:cardflow/domain/transfer/deck_archive.dart';
-import 'package:cardflow/domain/transfer/file_gateway.dart';
+import 'package:tezo/data/transfer/file_picker_gateway.dart';
+import 'package:tezo/domain/transfer/deck_archive.dart';
+import 'package:tezo/domain/transfer/file_gateway.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart' show MissingPluginException;
 import 'package:flutter_test/flutter_test.dart';
@@ -157,7 +157,7 @@ void main() {
     });
 
     test('пустое имя заменяет запасным (ADR-006 п. 8)', () {
-      expect(ensureZipExtension('   '), 'cardflow.zip');
+      expect(ensureZipExtension('   '), 'tezo.zip');
     });
   });
 
@@ -265,12 +265,12 @@ void main() {
       expect(fake.savedDialogTitle, 'Сохранить ZIP-архив колоды');
     });
 
-    test('пустое suggested-имя → cardflow.zip', () async {
-      fake.savedUri = Uri.file(p.join(tempDir.path, 'cardflow.zip'));
+    test('пустое suggested-имя → tezo.zip', () async {
+      fake.savedUri = Uri.file(p.join(tempDir.path, 'tezo.zip'));
 
       await gateway.saveZipFile(suggestedFileName: '   ', bytes: bytes);
 
-      expect(fake.savedFileName, 'cardflow.zip');
+      expect(fake.savedFileName, 'tezo.zip');
     });
   });
 

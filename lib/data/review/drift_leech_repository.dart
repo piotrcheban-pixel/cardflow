@@ -6,8 +6,8 @@
 // в карту (отсутствие = 0).
 import 'package:drift/drift.dart';
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/domain/session/leech_repository.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/domain/session/leech_repository.dart';
 
 /// Счётчики провалов по `review_logs`.
 class DriftLeechRepository implements LeechRepository {

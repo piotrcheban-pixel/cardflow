@@ -1,9 +1,9 @@
 import 'dart:typed_data';
 
-import 'package:cardflow/api/parsers/pdf_parser.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
-import 'package:cardflow/domain/text/parser_exception.dart';
+import 'package:tezo/api/parsers/pdf_parser.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
+import 'package:tezo/domain/text/parser_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdfrx/pdfrx.dart';
 
@@ -30,11 +30,9 @@ void main() {
   test(
     'текстовый слой извлекается, страница → раздел, pageCount в метаданных',
     () async {
-      final ParsedDocument document = await parse(
-        buildPdf('Hello CardFlow PDF'),
-      );
+      final ParsedDocument document = await parse(buildPdf('Hello TEZO PDF'));
 
-      expect(document.text, 'Hello CardFlow PDF');
+      expect(document.text, 'Hello TEZO PDF');
       expect(document.metadata.pageCount, 1);
       expect(document.sections, hasLength(1));
       expect(
@@ -42,7 +40,7 @@ void main() {
           document.sections.single.start,
           document.sections.single.end,
         ),
-        'Hello CardFlow PDF',
+        'Hello TEZO PDF',
       );
     },
   );
@@ -167,10 +165,10 @@ void main() {
 
   test('PDF с C1-управляющими: они удаляются, текст остаётся', () async {
     final ParsedDocument document = await parse(
-      buildPdf('Hello\u0080\u0085\u009F CardFlow'),
+      buildPdf('Hello\u0080\u0085\u009F TEZO'),
     );
 
-    expect(document.text, 'Hello CardFlow');
+    expect(document.text, 'Hello TEZO');
     for (final int code in document.text.codeUnits) {
       expect(
         code < 0x80 || code > 0x9F,

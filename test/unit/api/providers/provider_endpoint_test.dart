@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/providers/anthropic_adapter.dart';
-import 'package:cardflow/api/providers/gemini_adapter.dart';
-import 'package:cardflow/api/providers/generation_provider_adapter.dart';
-import 'package:cardflow/api/providers/openai_adapter.dart';
-import 'package:cardflow/api/providers/openai_compatible_adapter.dart';
-import 'package:cardflow/api/providers/provider_endpoint.dart';
-import 'package:cardflow/domain/generation/provider_protocol.dart';
+import 'package:tezo/api/providers/anthropic_adapter.dart';
+import 'package:tezo/api/providers/gemini_adapter.dart';
+import 'package:tezo/api/providers/generation_provider_adapter.dart';
+import 'package:tezo/api/providers/openai_adapter.dart';
+import 'package:tezo/api/providers/openai_compatible_adapter.dart';
+import 'package:tezo/api/providers/provider_endpoint.dart';
+import 'package:tezo/domain/generation/provider_protocol.dart';
 
 /// Итерация 7.5 (ADR-020): адрес запроса из протокола и базового адреса
 /// аккаунта; все адаптеры уважают `baseUrl` аккаунта.

@@ -3,7 +3,10 @@ import '../cards/card.dart';
 /// Режим повторения, записываемый в `review_logs.mode` (SPEC A5).
 ///
 /// Классический режим (SPEC A7.2) — [reviewModeClassic]; «Лента» (SPEC A7.3) —
-/// [reviewModeFeed]. «Конструктор» добавит своё значение в итерации 6.
+/// [reviewModeFeed]. «Конструктор» — инструмент, а не отдельный режим
+/// (SPEC A7.1): своего значения `mode` у него нет — он выбирает существующий
+/// режим сессии (`classic` или `feed`). Происхождение плана различает
+/// `SessionOrigin.constructor`, а не `review_logs.mode`.
 const String reviewModeClassic = 'classic';
 
 /// Режим «Лента» (SPEC A7.3); пишется в `review_logs.mode` (ADR-016).

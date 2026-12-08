@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:cardflow/api/parsers/pdfium_bootstrap.dart';
+import 'package:tezo/api/parsers/pdfium_bootstrap.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// TASK 04, часть 2: каталог кэша PDFium не вычисляется из `HOME`.
@@ -20,7 +20,7 @@ void main() {
   test('без явного каталога используется временный каталог ОС', () {
     final String fallback = pdfiumCacheDirectoryFor(null);
     expect(fallback, startsWith(Directory.systemTemp.path));
-    expect(fallback, contains('cardflow-pdf'));
+    expect(fallback, contains('tezo-pdf'));
     expect(pdfiumCacheDirectoryFor(''), fallback);
     expect(pdfiumCacheDirectoryFor('   '), fallback);
   });

@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/domain/cards/content_hash.dart';
-import 'package:cardflow/domain/text/normalization.dart';
+import 'package:tezo/domain/cards/content_hash.dart';
+import 'package:tezo/domain/text/normalization.dart';
 
 void main() {
   group('normalizeCardText', () {

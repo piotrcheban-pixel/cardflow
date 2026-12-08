@@ -6,17 +6,17 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/content_model.dart';
-import 'package:cardflow/api/generation/content_model_builder.dart';
-import 'package:cardflow/api/generation/knowledge_map_caller.dart';
-import 'package:cardflow/api/generation/understanding_service.dart';
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/generation/drift_knowledge_map_cache.dart';
-import 'package:cardflow/domain/generation/knowledge_map.dart';
-import 'package:cardflow/domain/generation/knowledge_map_json.dart';
-import 'package:cardflow/domain/generation/generation_result.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
+import 'package:tezo/api/generation/content_model.dart';
+import 'package:tezo/api/generation/content_model_builder.dart';
+import 'package:tezo/api/generation/knowledge_map_caller.dart';
+import 'package:tezo/api/generation/understanding_service.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/generation/drift_knowledge_map_cache.dart';
+import 'package:tezo/domain/generation/knowledge_map.dart';
+import 'package:tezo/domain/generation/knowledge_map_json.dart';
+import 'package:tezo/domain/generation/generation_result.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
 
 void main() {
   late AppDatabase db;

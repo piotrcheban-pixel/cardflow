@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show ValueKey;
 
-import 'package:cardflow/ui/settings/generation_settings_screen.dart';
+import 'package:tezo/ui/settings/generation_settings_screen.dart';
 
 import '../../helpers/decks_fakes.dart';
 import '../../helpers/pump_app.dart';

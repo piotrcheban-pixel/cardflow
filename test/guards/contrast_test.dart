@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/ui/theme/app_contrast.dart';
-import 'package:cardflow/ui/theme/app_theme.dart';
-import 'package:cardflow/ui/theme/app_tokens.dart';
+import 'package:tezo/ui/theme/app_contrast.dart';
+import 'package:tezo/ui/theme/app_theme.dart';
+import 'package:tezo/ui/theme/app_tokens.dart';
 
 /// Контраст палитры (SPEC A4.1, аудит A6): инвариант AA держит guard-тест.
 ///

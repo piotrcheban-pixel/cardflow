@@ -10,8 +10,8 @@
 /// `docs/generation/BACKLOG.md` S9).
 library;
 
-import 'package:cardflow/api/prompts/cards_prompt.dart';
-import 'package:cardflow/domain/generation/generation_job.dart';
+import 'package:tezo/api/prompts/cards_prompt.dart';
+import 'package:tezo/domain/generation/generation_job.dart';
 
 /// Пишет версию промпта этапа Generation в существующее задание.
 class BatchJobRecorder {

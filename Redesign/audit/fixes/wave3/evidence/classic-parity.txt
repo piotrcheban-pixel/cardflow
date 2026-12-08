@@ -1,0 +1,11 @@
+Classic pixel-parity — повторная проверка на этапе Match (2026-12-04, MSK)
+Команда: fvm flutter test tool/audit17/classic_parity_test.dart --no-pub --update-goldens --tags golden
+Рендеры: evidence/classic-after/classic_390x844_{question,answer}.png (DPR 2, 780×1688)
+Эталон "до": Redesign/audit/final/screenshots/classic/classic_390x844_{question,answer}.png
+
+question: size=(780, 1688); full_changed=1202 (0.0913%); bbox=(605, 46, 744, 69); below_appbar_changed=0; max_delta_below_appbar=0
+answer: size=(780, 1688); full_changed=1202 (0.0913%); bbox=(605, 46, 744, 69); below_appbar_changed=0; max_delta_below_appbar=0
+
+Вывод: сцена (ниже шапки) пиксельно идентична (0 изменённых пикселей) — Match
+не затронул Classic, StudyFrame и общие токены. Отличие full — только зона
+шапки (bbox 605,46–744,69) из-за CF-02 Wave 1; к сцене не относится.

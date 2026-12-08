@@ -5,9 +5,12 @@
 // 'flutter create' template.
 
 // The application's name. By default this is also the title of the Flutter window.
-PRODUCT_NAME = cardflow
+PRODUCT_NAME = TEZO
 
 // The application's bundle identifier
+// Сохранён прежним (ru.example.cardflow): это идентификатор установки и
+// каталога данных macOS; его смена сделала бы существующие данные
+// недоступными. Пользовательское имя — TEZO. См. ADR-083.
 PRODUCT_BUNDLE_IDENTIFIER = ru.example.cardflow
 
 // The copyright displayed in application information

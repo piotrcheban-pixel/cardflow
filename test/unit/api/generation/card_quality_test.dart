@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/card_content_validator.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
+import 'package:tezo/api/generation/card_content_validator.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
 
 /// Мягкие проверки качества карточек (fix-gen, Д5): пометки, не удаление.
 void main() {

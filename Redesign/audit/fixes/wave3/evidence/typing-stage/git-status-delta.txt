@@ -1,0 +1,10 @@
+
+InputObject                                             SideIndicator
+-----------                                             -------------
+ M lib/ui/study/typing_screen.dart                      =>
+ M test/widget/cards/card_text_test.dart                =>
+ M test/widget/study/study_modes_test.dart              =>
+?? lib/ui/study/typing_answer_comparison.dart           =>
+?? test/widget/study/typing_answer_comparison_test.dart =>
+?? test/widget/study/typing_mode_redesign_test.dart     =>
+

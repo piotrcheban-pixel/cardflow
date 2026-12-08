@@ -10,13 +10,15 @@
 /// по [kRoundMaxCardsPerRequest], ответы склеиваются.
 library;
 
-import 'package:cardflow/api/generation/cards_part_generator.dart';
-import 'package:cardflow/api/generation/payload_card_caller.dart';
-import 'package:cardflow/domain/generation/acceptance/pipeline.dart';
-import 'package:cardflow/domain/generation/acceptance/round_loop.dart';
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/generation/generation_result.dart';
-import 'package:cardflow/domain/generation/provider_account.dart';
+import 'package:tezo/api/generation/cards_part_generator.dart';
+import 'package:tezo/api/generation/payload_card_caller.dart';
+import 'package:tezo/domain/generation/acceptance/pipeline.dart';
+import 'package:tezo/domain/generation/acceptance/round_loop.dart';
+import 'package:tezo/domain/generation/document_image.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/generation_result.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/shortfall_reason.dart';
 
 /// Генератор карточек по теме/скану (порт [GenerationRoundGenerator]).
 class PromptOnlyCardsGenerator implements GenerationRoundGenerator {
@@ -26,6 +28,7 @@ class PromptOnlyCardsGenerator implements GenerationRoundGenerator {
     required this.account,
     this.wishes,
     this.attachments = const <GenerationAttachment>[],
+    this.documentImages = const <DocumentImage>[],
     this.outputTokensPerCard = kRoundDefaultOutputTokensPerCard,
   });
 
@@ -40,6 +43,9 @@ class PromptOnlyCardsGenerator implements GenerationRoundGenerator {
 
   /// Вложения: изображения или страницы PDF-скана.
   final List<GenerationAttachment> attachments;
+
+  /// Изображения документов (сканы/визуальные области) для каталога и Vision.
+  final List<DocumentImage> documentImages;
 
   /// Оценка вывода на карточку.
   final int outputTokensPerCard;
@@ -74,6 +80,7 @@ class PromptOnlyCardsGenerator implements GenerationRoundGenerator {
       account: account,
       wishes: wishes,
       attachments: attachments,
+      documentImages: documentImages,
       outputTokensPerCard: outputTokensPerCard,
     );
     for (final UnitCardRequest unitRequest in request.units) {
@@ -86,6 +93,9 @@ class PromptOnlyCardsGenerator implements GenerationRoundGenerator {
       }
       final List<Map<String, Object?>> payloads = <Map<String, Object?>>[];
       var fewFacts = false;
+      ShortfallReason? modelShortfall;
+      var truncatedChunks = 0;
+      var salvagedCards = 0;
       var remaining = unitRequest.requested;
       while (remaining > 0) {
         final int partSize = remaining < kRoundMaxCardsPerRequest
@@ -98,11 +108,18 @@ class PromptOnlyCardsGenerator implements GenerationRoundGenerator {
           limit: partSize,
         );
         httpCalls += result.calls;
+        truncatedChunks += result.truncated ? 1 : 0;
+        salvagedCards += result.salvagedCards;
         _usage = CardsPartGenerator.addUsage(_usage, result.usage);
+        final int produced = result.payloads.length;
         payloads.addAll(result.payloads);
-        fewFacts = fewFacts || result.shortfall != null;
-        if (result.payloads.length < partSize) break;
-        remaining -= partSize;
+        modelShortfall ??= result.shortfall;
+        // GH-02: исчерпание материала — только `fewFacts`.
+        fewFacts = fewFacts || result.shortfall == ShortfallReason.fewFacts;
+        // GH-02: частичный ответ без сообщения о нехватке материала не
+        // обрывает добор остатка квоты.
+        remaining -= produced < partSize ? produced : partSize;
+        if (produced == 0 || result.shortfall != null) break;
       }
       _returnedCards += payloads.length;
       _returnedByUnit[unitRequest.unitId] =
@@ -115,6 +132,9 @@ class PromptOnlyCardsGenerator implements GenerationRoundGenerator {
               AcceptanceCard(payload, sourceUnitId: unitRequest.unitId),
           ],
           fewFacts: fewFacts,
+          shortfallReason: modelShortfall,
+          truncatedChunks: truncatedChunks,
+          salvagedCards: salvagedCards,
         ),
       );
     }

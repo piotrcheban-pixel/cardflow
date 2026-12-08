@@ -1,14 +1,27 @@
 /// Чтение статистики из drift-БД (SPEC A6.5, ADR-019 §4).
+///
+/// **Контракт FSRS-события (SM-006).** В журнале сосуществуют записи двух
+/// видов: настоящие события Scheduler (`DriftReviewRepository.recordReview`
+/// всегда пишет `scheduled_days`, включая каждый шаг Learning/Relearning и
+/// исторические события старой «Ленты» до ADR-044) и тренировочные попытки без
+/// планирования (`DriftPracticeRepository.recordPractice`: Practice, Retry,
+/// future-due в Test/Typing/TrueFalse — `scheduled_days IS NULL`). Режим
+/// (`mode`) классификатором не является: `test`/`typing`/`true_false` пишут
+/// и те, и другие записи. Поэтому репозиторий читает журнал целиком (общая
+/// учебная активность — карта, неделя, счётчик года), а признак
+/// `scheduled_days` передаётся сэмплу: FSRS-метрики (удержание, слабые темы)
+/// отбирает `StatisticsCalculator` по `ReviewSample.isFsrsEvent`.
+/// Подробности контракта — `ReviewSample` в `domain/statistics/statistics.dart`.
 library;
 
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/db/epoch.dart';
-import 'package:cardflow/domain/statistics/statistics.dart';
-import 'package:cardflow/domain/statistics/statistics_repository.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/db/epoch.dart';
+import 'package:tezo/domain/statistics/statistics.dart';
+import 'package:tezo/domain/statistics/statistics_repository.dart';
 
 /// Репозиторий статистики поверх существующих таблиц (схема не меняется).
 class DriftStatisticsRepository implements StatisticsRepository {
@@ -54,6 +67,7 @@ class DriftStatisticsRepository implements StatisticsRepository {
           cardId: row.cardId,
           rating: row.rating,
           reviewedAt: fromEpochMs(row.reviewedAt),
+          scheduledDays: row.scheduledDays,
         ),
     ];
 

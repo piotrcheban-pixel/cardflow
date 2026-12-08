@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 
-import 'package:cardflow/api/parsers/scan_page_preprocess.dart';
+import 'package:tezo/api/parsers/scan_page_preprocess.dart';
 
 /// Итерация «Скептический прогон»: подготовка страниц «кривого скана»
 /// (перекос, поля, контраст, боком отсканированная страница) и отбор пригодных

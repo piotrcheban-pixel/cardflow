@@ -4,13 +4,13 @@
 /// - обычный `flutter test` **не** отправляет платных запросов: live-набор
 ///   тегирован `live`, а конфигурация по умолчанию выключена (`enabled=false`,
 ///   `maxRequests=0`);
-/// - запуск требует **явного действия**: `CARDFLOW_LIVE_TESTS=1` и бюджет
+/// - запуск требует **явного действия**: `TEZO_LIVE_TESTS=1` и бюджет
 ///   запросов больше нуля;
 /// - отсутствие ключа — безопасный skip, а не падение набора;
-/// - число запросов ограничено (`CARDFLOW_LIVE_MAX_REQUESTS`), стоимость —
-///   тоже (`CARDFLOW_LIVE_MAX_COST_USD`); при неизвестном тарифе запуск
-///   блокируется, если явно не разрешён `CARDFLOW_LIVE_ALLOW_UNKNOWN_COST=1`;
-/// - каждый HTTP-вызов имеет таймаут (`CARDFLOW_LIVE_TIMEOUT_SEC`).
+/// - число запросов ограничено (`TEZO_LIVE_MAX_REQUESTS`), стоимость —
+///   тоже (`TEZO_LIVE_MAX_COST_USD`); при неизвестном тарифе запуск
+///   блокируется, если явно не разрешён `TEZO_LIVE_ALLOW_UNKNOWN_COST=1`;
+/// - каждый HTTP-вызов имеет таймаут (`TEZO_LIVE_TIMEOUT_SEC`).
 ///
 /// Значения ключей здесь только читаются и никогда не печатаются: наружу
 /// отдаётся `present/absent`, в отчёты — только имена переменных.
@@ -18,57 +18,57 @@ library;
 
 import 'dart:io';
 
-import 'package:cardflow/domain/generation/provider_account.dart';
-import 'package:cardflow/domain/generation/provider_preset.dart';
-import 'package:cardflow/domain/generation/provider_protocol.dart';
+import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/provider_preset.dart';
+import 'package:tezo/domain/generation/provider_protocol.dart';
 
 /// Переменная явного разрешения live-тестов (значение `1`/`true`).
-const String kLiveTestsVariable = 'CARDFLOW_LIVE_TESTS';
+const String kLiveTestsVariable = 'TEZO_LIVE_TESTS';
 
 /// Провайдер live-тестов: id пресета каталога (`deepseek`, `openai`, …).
-const String kLiveProviderVariable = 'CARDFLOW_LIVE_PROVIDER';
+const String kLiveProviderVariable = 'TEZO_LIVE_PROVIDER';
 
 /// Модель live-тестов; пусто — модель провайдера по умолчанию из каталога.
-const String kLiveModelVariable = 'CARDFLOW_LIVE_MODEL';
+const String kLiveModelVariable = 'TEZO_LIVE_MODEL';
 
 /// Базовый адрес (переопределение; по умолчанию — адрес пресета).
-const String kLiveBaseUrlVariable = 'CARDFLOW_LIVE_BASE_URL';
+const String kLiveBaseUrlVariable = 'TEZO_LIVE_BASE_URL';
 
 /// Жёсткий лимит **логических** запросов к провайдеру за прогон.
-const String kLiveMaxRequestsVariable = 'CARDFLOW_LIVE_MAX_REQUESTS';
+const String kLiveMaxRequestsVariable = 'TEZO_LIVE_MAX_REQUESTS';
 
 /// Лимит предварительной стоимости в USD (0 — платный прогон запрещён).
-const String kLiveMaxCostVariable = 'CARDFLOW_LIVE_MAX_COST_USD';
+const String kLiveMaxCostVariable = 'TEZO_LIVE_MAX_COST_USD';
 
 /// Разрешение прогона при неизвестном тарифе (по умолчанию нельзя).
-const String kLiveAllowUnknownCostVariable = 'CARDFLOW_LIVE_ALLOW_UNKNOWN_COST';
+const String kLiveAllowUnknownCostVariable = 'TEZO_LIVE_ALLOW_UNKNOWN_COST';
 
 /// Явный список id сценариев через запятую (пусто — действуют флаги).
 ///
 /// Нужен TASK 05, чтобы запустить A–C, не задевая Test D (он делит флаг
 /// `_ENABLE_MATERIALS` с Test C) и не расширяя объём без разрешения.
-const String kLiveScenariosVariable = 'CARDFLOW_LIVE_SCENARIOS';
+const String kLiveScenariosVariable = 'TEZO_LIVE_SCENARIOS';
 
 /// Таймаут одного HTTP-запроса, секунды.
-const String kLiveTimeoutVariable = 'CARDFLOW_LIVE_TIMEOUT_SEC';
+const String kLiveTimeoutVariable = 'TEZO_LIVE_TIMEOUT_SEC';
 
 /// Сценарий «несколько карточек prompt-only» (Test B).
-const String kLiveEnablePromptOnlyVariable = 'CARDFLOW_LIVE_ENABLE_PROMPT_ONLY';
+const String kLiveEnablePromptOnlyVariable = 'TEZO_LIVE_ENABLE_PROMPT_ONLY';
 
 /// Сценарий «текстовый документ» (Tests C/D).
-const String kLiveEnableMaterialsVariable = 'CARDFLOW_LIVE_ENABLE_MATERIALS';
+const String kLiveEnableMaterialsVariable = 'TEZO_LIVE_ENABLE_MATERIALS';
 
 /// Сценарий «изображения/Vision» (Test E).
-const String kLiveEnableImagesVariable = 'CARDFLOW_LIVE_ENABLE_IMAGES';
+const String kLiveEnableImagesVariable = 'TEZO_LIVE_ENABLE_IMAGES';
 
 /// Сценарий «восстановление после ошибки» (Test F).
-const String kLiveEnableRecoveryVariable = 'CARDFLOW_LIVE_ENABLE_RECOVERY';
+const String kLiveEnableRecoveryVariable = 'TEZO_LIVE_ENABLE_RECOVERY';
 
 /// Явное включение Vision для пользовательской модели (каталог может врать).
-const String kLiveVisionVariable = 'CARDFLOW_LIVE_VISION';
+const String kLiveVisionVariable = 'TEZO_LIVE_VISION';
 
 /// Файл отчёта прогона (JSON Lines); по умолчанию — под `build/`.
-const String kLiveReportVariable = 'CARDFLOW_LIVE_REPORT';
+const String kLiveReportVariable = 'TEZO_LIVE_REPORT';
 
 /// Переменные окружения с ключами по id пресета.
 ///
@@ -228,7 +228,7 @@ class LiveTestConfig {
   /// Окружение, из которого собрана конфигурация (без значений ключей в логах).
   final Map<String, String> environment;
 
-  /// Явное разрешение live-тестов (`CARDFLOW_LIVE_TESTS`).
+  /// Явное разрешение live-тестов (`TEZO_LIVE_TESTS`).
   final bool enabled;
 
   /// id пресета каталога.
@@ -276,7 +276,7 @@ class LiveTestConfig {
   /// Разрешён ли сценарий [id] по явному списку.
   ///
   /// Пустой список — обратная совместимость: решение принимают флаги
-  /// `CARDFLOW_LIVE_ENABLE_*`.
+  /// `TEZO_LIVE_ENABLE_*`.
   bool isScenarioSelected(String id) =>
       scenarioIds.isEmpty || scenarioIds.contains(id);
 
@@ -464,7 +464,7 @@ LiveTestConfig liveConfigForTests({
 
 /// Причина пропуска, если live-прогон не разрешён явно (`null` — разрешён).
 ///
-/// Общий gate для всех файлов `test/live`: без `CARDFLOW_LIVE_TESTS=1` ни
+/// Общий gate для всех файлов `test/live`: без `TEZO_LIVE_TESTS=1` ни
 /// платные, ни сетевые live-проверки не запускаются даже при включённом теге.
 String? liveOptInSkipReason([Map<String, String>? environment]) {
   final Map<String, String> env = environment ?? _platformEnvironmentOrEmpty();

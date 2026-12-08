@@ -1,0 +1,6 @@
+HEAD: c00a46bfd1d04c0acf02c38fde4c18b153545098
+baseline full: 3928 passed + 1 skipped
+green full: 3972 passed + 1 skipped
+red: typing_mode_redesign 6 passed / 33 failed; typing_answer_comparison compile RED
+green new: 44 (39 + 5)
+study: 136; card_text: 12; review: 209

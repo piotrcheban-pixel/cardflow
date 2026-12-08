@@ -1,0 +1,124 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+@font-face { font-family: 'ManropeLocal'; src: url('file:///C:/Users/piotr/OneDrive/Desktop/CardFlow/assets/fonts/Manrope-Variable.ttf') format('truetype'); font-weight: 200 800; }
+@font-face { font-family: 'InterLocal'; src: url('file:///C:/Users/piotr/OneDrive/Desktop/CardFlow/assets/fonts/Inter-Variable.ttf') format('truetype'); font-weight: 100 900; }
+:root {
+  --canvas: #F8F7F2;
+  --paper: #FFFDF9;
+  --white: #FFFFFF;
+  --ink: #252A35;
+  --muted: #646B78;
+  --tertiary: #8B919C;
+  --primary: #315DEB;
+  --primary-pressed: #2447C4;
+  --primary-soft: #F1F4FE;
+  --primary-line: #DCE4FB;
+  --mint: #0F8A6B;
+  --mint-soft: #E7F7F0;
+  --mint-line: #CFEADD;
+  --track: #ECEBE6;
+  --divider: #F0EFEA;
+  --danger: #B3261E;
+  --danger-soft: #FCEDEA;
+  --danger-line: #F2D4CE;
+  --sand: #F4F1EB;
+  --sand-line: #E8E2D8;
+  --shadow: 0 6px 20px rgba(37, 42, 53, .06);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 390px; height: 844px; overflow: hidden; }
+body {
+  font-family: 'InterLocal', Inter, sans-serif;
+  color: var(--ink);
+  background: var(--canvas);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+.screen { width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.manrope { font-family: 'ManropeLocal', Manrope, sans-serif; }
+.icon { width: 20px; height: 20px; display: block; }
+.close { width: 44px; height: 44px; border: 0; background: transparent; display: grid; place-items: center; color: var(--muted); padding: 0; }
+.close svg { width: 18px; height: 18px; }
+.topbar { height: 56px; display: flex; align-items: center; padding: 0 12px; flex: none; }
+.topbar .deck { flex: 1; text-align: center; font-family: 'ManropeLocal', Manrope, sans-serif; font-weight: 700; font-size: 16px; line-height: 22px; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar .counter { width: 58px; text-align: right; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.topbar .spacer { width: 44px; }
+.progress-top { height: 3px; background: var(--track); flex: none; }
+.progress-top > span { display: block; height: 3px; width: 11.111%; background: var(--mint); }
+.progress-segments { display: flex; gap: 4px; padding: 0 20px; margin: 0 0 14px; flex: none; }
+.progress-segments i { display: block; height: 4px; flex: 1; border-radius: 99px; background: var(--track); }
+.progress-segments i.on { background: var(--mint); }
+.label { font-size: 11px; line-height: 14px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.label .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--mint); margin-right: 8px; vertical-align: 1px; }
+.divider { height: 1px; background: var(--divider); flex: none; }
+.answer-label { color: var(--mint); }
+.primary { height: 52px; width: 100%; border: 0; border-radius: 14px; background: var(--primary); color: #fff; font-family: 'InterLocal', Inter, sans-serif; font-size: 15px; line-height: 20px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; letter-spacing: -.05px; }
+.primary .chev { width: 16px; height: 16px; }
+.primary.tonal { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-line); }
+.meta { height: 20px; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--tertiary); font-size: 12px; line-height: 16px; font-weight: 500; }
+.fade-bottom { position: relative; }
+.fade-bottom:after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 54px; background: linear-gradient(to bottom, rgba(255,255,255,0), var(--white)); pointer-events: none; }
+.scrollbar { position: absolute; right: 6px; top: 8px; width: 3px; height: 72px; border-radius: 99px; background: #D8DCE2; opacity: .9; }
+.scroll-hint { position: absolute; left: 22px; bottom: 10px; font-size: 11px; line-height: 14px; color: var(--tertiary); background: rgba(255,255,255,.92); border-radius: 99px; padding: 5px 10px; border: 1px solid var(--divider); }
+
+.c-screen { background: var(--paper); }
+.c-shell { flex: 1; min-height: 0; padding: 0 28px; display: flex; flex-direction: column; position: relative; }
+.c-topbar { padding: 0; height: 56px; }
+.c-topbar .deck { font-size: 14px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+.c-topbar .close {{ width: 40px; }}
+.c-progress {{ height: 2px; }}
+.c-progress > span {{ height: 2px; }}
+.c-content { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
+.c-q-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; padding: 6px 0 24px; }
+.c-question { font-family: 'ManropeLocal', Manrope, sans-serif; font-weight: 700; font-size: 35px; line-height: 47px; letter-spacing: -1.1px; margin: 26px 0 0; }
+.c-actions { flex: none; margin-top: auto; padding: 0 0 18px; display: flex; flex-direction: column; align-items: center; }
+.c-pill { height: 52px; width: 250px; border-radius: 999px; border: 1px solid var(--primary-line); background: var(--primary-soft); color: var(--primary); font-size: 15px; line-height: 20px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.c-hint { margin-top: 10px; font-size: 11px; line-height: 14px; color: var(--tertiary); }
+.c-echo { font-family: 'ManropeLocal', Manrope, sans-serif; font-weight: 600; font-size: 17px; line-height: 24px; color: var(--muted); margin: 4px 0 16px; }
+.c-answer { font-size: 24px; line-height: 36px; letter-spacing: -.25px; margin: 18px 0 0; }
+.c-answer strong { font-weight: 600; }
+.c-rating-dock { flex: none; padding: 12px 0 16px; }
+.c-rating-head { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 9px; font-size: 11px; line-height: 14px; color: var(--tertiary); }
+.c-ratings { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.c-rate { height: 54px; border-radius: 14px; border: 1px solid var(--sand-line); background: rgba(255,255,255,.55); display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 14px; line-height: 18px; font-weight: 600; }
+.c-rate .int { font-size: 11px; line-height: 13px; font-weight: 500; opacity: .72; }
+.c-rate.again { color: var(--danger); border-color: var(--danger-line); background: var(--danger-soft); }
+.c-rate.hard { color: #4A5260; background: var(--sand); }
+.c-rate.good { background: var(--primary); border-color: var(--primary); color: #fff; }
+.c-rate.easy { color: var(--mint); border-color: var(--mint-line); background: var(--mint-soft); }
+.c-rate.focus { outline: 2px solid var(--primary); outline-offset: 2px; }
+.c-image-wrap { width: 100%; height: 400px; border-radius: 20px; background: #F7F3EA; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; margin-top: 4px; }
+.c-image-wrap img { max-width: 100%; max-height: 100%; display: block; }
+.c-image-q { font-size: 30px; line-height: 41px; letter-spacing: -.65px; margin: 24px 0 0; }
+.c-expand { position: absolute; right: 12px; top: 12px; width: 34px; height: 34px; border-radius: 50%; background: rgba(255,253,249,.94); border: 1px solid #E9E3D7; display: grid; place-items: center; color: var(--muted); }
+.c-long { flex: 1; min-height: 0; overflow: hidden; position: relative; padding-right: 10px; }
+.c-long-q { font-family: 'ManropeLocal', Manrope, sans-serif; font-weight: 600; font-size: 23px; line-height: 34px; letter-spacing: -.45px; margin: 12px 0 0; }
+.c-long-a { font-size: 18px; line-height: 30px; margin: 14px 0 0; }
+.c-long-a p { margin: 0 0 12px; }
+.c-long-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 70px; background: linear-gradient(to bottom, rgba(255,253,249,0), var(--paper)); }
+.c-scrollbar { position: absolute; right: 3px; top: 8px; width: 2px; height: 76px; border-radius: 99px; background: #D8D2C6; }
+.c-divider { height: 1px; background: #E8E3D8; margin: 0 0 14px; }
+</style></head>
+<body><div class="screen c-screen">
+  <div class="progress-top c-progress"><span></span></div>
+  
+    <div class="topbar c-topbar">
+      <button class="close" aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="deck">Биология клетки</div>
+      <div class="counter">1 / 9</div>
+    </div>
+    
+  <div class="c-shell">
+        <div class="c-content">
+          <div class="c-q-wrap">
+            <div class="label"><span class="dot"></span>Вопрос</div>
+            <h1 class="c-question">Почему митохондрии называют энергетическими станциями клетки?</h1>
+          </div>
+          <div class="c-actions">
+            <button class="c-pill">Показать ответ <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9l6 6 6-6"/></svg></button>
+            <div class="c-hint">Коснитесь карточки, чтобы перевернуть</div>
+          </div>
+        </div></div>
+</div></body></html>

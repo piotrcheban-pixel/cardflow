@@ -4,9 +4,9 @@ library;
 
 import 'dart:convert';
 
-import 'package:cardflow/domain/generation/generation_attachment.dart';
-import 'package:cardflow/domain/generation/generation_provider.dart';
-import 'package:cardflow/domain/generation/generation_result.dart';
+import 'package:tezo/domain/generation/generation_attachment.dart';
+import 'package:tezo/domain/generation/generation_provider.dart';
+import 'package:tezo/domain/generation/generation_result.dart';
 
 /// HTTP-запрос провайдера в терминах метода/URL/заголовков/JSON-тела.
 class ProviderRequest {

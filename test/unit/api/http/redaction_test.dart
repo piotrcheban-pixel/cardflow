@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/http/log_redaction.dart';
-import 'package:cardflow/api/http/redacting_log_interceptor.dart';
+import 'package:tezo/api/http/log_redaction.dart';
+import 'package:tezo/api/http/redacting_log_interceptor.dart';
 
 import '../../../helpers/fake_http_adapter.dart';
 

@@ -3,8 +3,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/prompts/critic_prompt.dart';
-import 'package:cardflow/domain/generation/acceptance/critic_stage.dart';
+import 'package:tezo/api/prompts/critic_prompt.dart';
+import 'package:tezo/domain/generation/acceptance/critic_stage.dart';
 
 void main() {
   test('critic-v1 совпадает с docs/prompts/critic-v1.txt', () {

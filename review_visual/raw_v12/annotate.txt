@@ -1,0 +1,6 @@
+review_visual\screenshots\v12\annot_v12_feed_Q_2k_card1_band.png live 2K feed Q card 1: 127px = 18.9% card / 19.6% inner
+review_visual\screenshots\v12\annot_v12_feed_Q_2k_card2_band.png live 2K feed Q card 2: 145px = 21.6% card / 22.4% inner
+review_visual\screenshots\v12\annot_v12_median73_band.png widget 2K feed Q, median 73: 93px = 20.7% card / 21.8% inner
+review_visual\screenshots\v12\annot_v12_classic_Q_2k_band.png live 2K classic Q: 138px = 17.5% card / 18.0% inner
+review_visual\screenshots\v12\annot_v12_classic_A_2k_band.png live 2K classic A: 136px = 17.2% card / 17.7% inner
+done

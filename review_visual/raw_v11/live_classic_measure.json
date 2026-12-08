@@ -1,0 +1,58 @@
+[
+ {
+  "file": "live_v11_11_classic_Q_2560x1410.png",
+  "viewport": "2560x1410",
+  "card": "1840x790",
+  "card_share_width": 71.9,
+  "card_share_height": 56.0,
+  "empty_bbox": 34.9,
+  "ink_share": 16.45,
+  "empty_rows_share": 70.8,
+  "longest_empty_band_px": 138,
+  "longest_empty_band_share": 18.0,
+  "longest_empty_band_card_share": 17.5,
+  "card_h": 790
+ },
+ {
+  "file": "live_v11_12_classic_A_2560x1410.png",
+  "viewport": "2560x1410",
+  "card": "1840x790",
+  "card_share_width": 71.9,
+  "card_share_height": 56.0,
+  "empty_bbox": 31.4,
+  "ink_share": 10.77,
+  "empty_rows_share": 70.6,
+  "longest_empty_band_px": 136,
+  "longest_empty_band_share": 17.8,
+  "longest_empty_band_card_share": 17.2,
+  "card_h": 790
+ },
+ {
+  "file": "live_v11_13_classic_A_1920x1080.png",
+  "viewport": "1920x1080",
+  "card": "1378x642",
+  "card_share_width": 71.8,
+  "card_share_height": 59.4,
+  "empty_bbox": 29.2,
+  "ink_share": 11.59,
+  "empty_rows_share": 69.3,
+  "longest_empty_band_px": 106,
+  "longest_empty_band_share": 17.2,
+  "longest_empty_band_card_share": 16.5,
+  "card_h": 642
+ },
+ {
+  "file": "live_v11_14_classic_A_844x390phys.png",
+  "viewport": "844x390",
+  "card": "792x278",
+  "card_share_width": 93.8,
+  "card_share_height": 71.3,
+  "empty_bbox": 14.6,
+  "ink_share": 24.02,
+  "empty_rows_share": 41.3,
+  "longest_empty_band_px": 47,
+  "longest_empty_band_share": 18.5,
+  "longest_empty_band_card_share": 16.9,
+  "card_h": 278
+ }
+]

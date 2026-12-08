@@ -2,10 +2,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import 'package:cardflow/domain/cards/card.dart';
-import 'package:cardflow/domain/scheduling/rating.dart';
-import 'package:cardflow/ui/study/multiple_choice_screen.dart';
-import 'package:cardflow/ui/study/typing_screen.dart';
+import 'package:tezo/domain/cards/card.dart';
+import 'package:tezo/domain/scheduling/rating.dart';
+import 'package:tezo/ui/study/multiple_choice_screen.dart';
+import 'package:tezo/ui/study/typing_screen.dart';
 
 import '../../helpers/decks_fakes.dart';
 import '../../helpers/pump_app.dart';
@@ -315,7 +315,22 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
 
       expect(find.text(l10n.typingWrong), findsOneWidget);
-      expect(find.text(l10n.typingRightAnswer('Митохондрия')), findsOneWidget);
+      // REDESIGN-17 (CF-17): правильный ответ — отдельная подписанная строка
+      // («Правильный ответ» + значение), а не одна фраза «Правильный ответ: X».
+      expect(
+        plainTextUnder(
+          tester,
+          find.byKey(const ValueKey<String>('typing-expected-label')),
+        ),
+        l10n.studyCorrectAnswerLabel,
+      );
+      expect(
+        plainTextUnder(
+          tester,
+          find.byKey(const ValueKey<String>('typing-expected')),
+        ),
+        contains('Митохондрия'),
+      );
       expect(find.byKey(const ValueKey<String>('typing-diff')), findsOneWidget);
       expect(state.reviews.ratings, <Rating>[Rating.again]);
       expect(state.reviews.modes, <String>['typing']);
@@ -359,7 +374,6 @@ void main() {
         location: '/decks/deck-1/typing',
         deck: cards(),
       );
-      final l10n = l10nOf(tester);
       await tester.tap(
         find.byKey(const ValueKey<String>('typing-show-answer')),
       );
@@ -367,7 +381,13 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
 
       expect(state.reviews.ratings, <Rating>[Rating.again]);
-      expect(find.text(l10n.typingRightAnswer('Митохондрия')), findsOneWidget);
+      expect(
+        plainTextUnder(
+          tester,
+          find.byKey(const ValueKey<String>('typing-expected')),
+        ),
+        contains('Митохондрия'),
+      );
       expect(
         find.byKey(const ValueKey<String>('typing-i-was-right')),
         findsNothing,

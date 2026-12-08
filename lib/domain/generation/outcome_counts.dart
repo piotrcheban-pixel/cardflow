@@ -30,7 +30,7 @@
 /// прежнее определение неверно» (TASK «Срез 17», п. 4).
 library;
 
-import 'package:cardflow/domain/generation/generation_report.dart';
+import 'package:tezo/domain/generation/generation_report.dart';
 
 /// Исход попыток одного прогона.
 final class OutcomeCounts {

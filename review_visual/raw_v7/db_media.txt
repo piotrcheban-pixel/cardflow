@@ -1,0 +1,110 @@
+media rows 163
+CARD 5e9990de deck=459b73f6 size=2283004 image/png dims=MISSING_FILE
+   front='1'
+   back='2'
+   media_json=["771a1b86-3828-40b9-92d5-7ac04514392c"]
+CARD e0c3aceb deck=91af5425 size=1570487 image/png dims=MISSING_FILE
+   front='Чему равен ток в нейтральном проводе при симметричной нагруз'
+   back='Нулю: $I_N = 0$.'
+   media_json={"version":2,"question":["55729280-3e17-4df2-8ba8-d05550a13f4e"],"answer":[]}
+CARD 3fbf55bf deck=91af5425 size=1569649 image/png dims=MISSING_FILE
+   front='Что происходит с фазой $C$ в опыте 5?'
+   back='Она отключена: $R_C = \\infty$.'
+   media_json={"version":2,"question":["312440bd-a839-4d18-9ce8-f1b3bcbc5813"],"answer":[]}
+CARD 1f2e4ad7 deck=91af5425 size=1569649 image/png dims=MISSING_FILE
+   front='Чему равны напряжения на фазах $A$ и $B$ при обрыве фазы $C$'
+   back='$U_A = U_B = U_{\\text{л}}/2 = 200$ В.'
+   media_json={"version":2,"question":["7cc13b90-a4b0-4375-87e6-3a592b0d0549"],"answer":[]}
+CARD 83efda30 deck=91af5425 size=1569649 image/png dims=MISSING_FILE
+   front='Чему равно напряжение на разомкнутой фазе $C$ в опыте 5?'
+   back='$U_C = (\\sqrt{3}/2) U_{\\text{л}} = 346$ '
+   media_json={"version":2,"question":["5bb39cc2-ba9f-4008-bd32-204e1a97f2cc"],"answer":[]}
+CARD fe2066e0 deck=91af5425 size=1568249 image/png dims=MISSING_FILE
+   front='Что возникает при отключении нейтрального провода в несиммет'
+   back='Смещение нейтрали: напряжение между нейт'
+   media_json={"version":2,"question":["e4a0885d-6bec-44e1-b861-c3fc9a06f728"],"answer":[]}
+CARD 6240f27d deck=91af5425 size=1568249 image/png dims=MISSING_FILE
+   front='Чему равны фазные напряжения приёмников в опыте 4?'
+   back='$U_A = 328$ В, $U_B = 257$ В, $U_C = 140'
+   media_json={"version":2,"question":["f5d26e85-3c52-489a-b452-b9eaf5ca6756"],"answer":[]}
+CARD 41d775bd deck=fb9a9ac5 size=925254 image/png dims=MISSING_FILE
+   front='В чём физический смысл сопротивления паропроницанию слоя?'
+   back='Показывает, какая разность давлений пара'
+   media_json=["c3a52ecd-cef9-4b23-a4ff-4d4e1e425d33"]
+CARD 2ab96d3d deck=91af5425 size=624323 image/png dims=MISSING_FILE
+   front='Какой характер имеет нагрузка в виртуальной модели трёхфазно'
+   back='Чисто активная.'
+   media_json={"version":2,"question":["a53467d9-432d-4eb7-9079-69a0cb0ee837"],"answer":[]}
+CARD 88b3b26c deck=086b3f35 size=588208 image/jpeg dims=MISSING_FILE
+   front='Что происходит с нейтральной точкой приёмника в трёхпроводно'
+   back='Между $N$ и $N^*$ появляется напряжение '
+   media_json=["4768a206-71bc-41b7-96c4-4f30247a6e32"]
+CARD c382267b deck=086b3f35 size=588208 image/jpeg dims=MISSING_FILE
+   front='В сторону какой фазы смещается нейтральная точка $N^*$ при н'
+   back='В сторону наиболее нагруженной фазы (в о'
+   media_json=["a2fd766b-344f-431b-a2d7-961410a1f32c"]
+CARD 3d3cd13d deck=086b3f35 size=588208 image/jpeg dims=MISSING_FILE
+   front='Куда смещается нейтральная точка $N^*$ при несимметричной на'
+   back='К наиболее нагруженной фазе; в опыте 4 —'
+   media_json={"version":2,"question":[],"answer":["ddf1d3a5-4de9-41b5-82ab-dc42f029eebd"]}
+CARD 14c8250c deck=086b3f35 size=561486 image/jpeg dims=MISSING_FILE
+   front='Почему при активной нагрузке векторы фазных токов направлены'
+   back='При активной нагрузке ток и напряжение с'
+   media_json=["4f37a4df-8123-4326-a22d-ef1af72bb1a2"]
+CARD a575a99b deck=086b3f35 size=560071 image/jpeg dims=MISSING_FILE
+   front='Как соединены приёмники фаз A и B при обрыве фазы C и отключ'
+   back='Последовательно, на линейное напряжение '
+   media_json={"version":2,"question":[],"answer":["5739edcb-a125-41f4-a420-5ab84c186bbe"]}
+CARD 62b5d95b deck=086b3f35 size=560071 image/jpeg dims=MISSING_FILE
+   front='Где расположена точка $N^*$ на векторной диаграмме опыта 5?'
+   back='На середине стороны AB треугольника лине'
+   media_json={"version":2,"question":[],"answer":["05465d6c-e4fd-4879-b7d7-668f73b58c3f"]}
+CARD 04d803ed deck=fb9a9ac5 size=457949 image/png dims=MISSING_FILE
+   front='Чему равен коэффициент теплоусвоения поверхности ограждения,'
+   back='Коэффициенту теплоусвоения материала это'
+   media_json=["3c42e198-dca6-4589-b133-f88801f37201"]
+CARD 0d021595 deck=fb9a9ac5 size=415097 image/jpeg dims=MISSING_FILE
+   front='Какая величина обозначается $t_{\\text{в}}$ в расчёте требуем'
+   back='Расчётная температура внутреннего воздух'
+   media_json=["470976ee-26ef-4fa2-924b-6665115682b7"]
+CARD 19369505 deck=91af5425 size=414614 image/png dims=MISSING_FILE
+   front='По результатам каких опытов заполняют таблицу 2 и строят век'
+   back='По опытам 1, 4 и 5.'
+   media_json={"version":2,"question":["68f88b8f-d027-41a4-9e97-331e5a4f7e1c"],"answer":[]}
+CARD 6f105cd2 deck=c2bdef40 size=383191 image/jpeg dims=MISSING_FILE
+   front='С каким числом проводов может быть сеть, к которой подключаю'
+   back='С тремя или четырьмя проводами.'
+   media_json=["d58e2c3f-bf77-4c3d-8ce3-4dec7d3a0950"]
+CARD 52c40d53 deck=6eea4501 size=380944 image/jpeg dims=MISSING_FILE
+   front='Как изменяется горизонтальная составляющая скорости тела, бр'
+   back='Остаётся постоянной.'
+   media_json=["818d3650-ac1b-47dc-9664-11bb6f2857fe"]
+CARD 92afc66f deck=c2bdef40 size=364356 image/jpeg dims=MISSING_FILE
+   front='Сколько опытов предусмотрено методикой проведения работы?'
+   back='Шесть.'
+   media_json=["1ef679a5-c6cc-4193-bf5a-8f8a740131fa"]
+CARD b50d42c3 deck=fb9a9ac5 size=362369 image/jpeg dims=MISSING_FILE
+   front='Какая температура внутреннего воздуха принимается за расчётн'
+   back='Минимальная из нормируемых оптимальных т'
+   media_json=["41304426-0e33-406a-97a6-19783ed9979c"]
+CARD 583ddcd2 deck=086b3f35 size=361561 image/png dims=MISSING_FILE
+   front='Как соединяют обмотки генератора при соединении звездой?'
+   back='Концы фаз объединяют в нейтральную точку'
+   media_json=["5a5840ad-1e89-4f6f-8945-3a549bdc34a1"]
+CARD e7c9f1fe deck=086b3f35 size=361561 image/png dims=MISSING_FILE
+   front='Каким типом соединения электроприёмников является схема с об'
+   back='Соединение звездой.'
+   media_json={"version":2,"question":[],"answer":["ee7cdcd4-d9f0-488b-81f5-a5c1de714212"]}
+CARD b597c340 deck=91af5425 size=346787 image/jpeg dims=MISSING_FILE
+   front='Как в общем случае вычисляют суммарную активную мощность при'
+   back='$P = P_A + P_B + P_C$ — арифметическая с'
+   media_json={"version":2,"question":["5f238d0f-a140-440b-8e94-48ceafb919fb"],"answer":[]}
+--- media per deck ---
+DECKMEDIA ('fb9a9ac5-3a9d-41f3-a246-dc70bb5efe0f', 66)
+DECKMEDIA ('91af5425-f61b-4a40-9aa7-bee4ff54d0eb', 36)
+DECKMEDIA ('b431cdf8-fd73-4392-85a7-e0a964e68e4b', 18)
+DECKMEDIA ('6eea4501-c9be-44f7-b937-02a9af0d52d8', 15)
+DECKMEDIA ('c2bdef40-a297-4d92-859b-ab4ae3495ab0', 13)
+DECKMEDIA ('086b3f35-a231-4f8b-8f9f-5d5b7242020f', 10)
+DECKMEDIA ('459b73f6-1c6d-4d1a-8808-8be3e4ce8870', 4)
+DECKMEDIA ('00baad74-35d8-4866-b328-c8ba43a8fc0c', 1)

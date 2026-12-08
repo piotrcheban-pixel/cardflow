@@ -3,9 +3,9 @@
 //
 // Это доказательство для ADR-007/ADR-001: если компонент M3E не работает в
 // тестах, экран переводится на material_ui-эквивалент (фиксируется в отчёте).
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/m3e/m3e.dart';
-import 'package:cardflow/ui/theme/app_theme.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/m3e/m3e.dart';
+import 'package:tezo/ui/theme/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

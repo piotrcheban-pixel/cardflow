@@ -1,4 +1,4 @@
-// Drift-таблицы схемы SQLite CardFlow — SPEC A5 (10 таблиц, schemaVersion=1).
+// Drift-таблицы схемы SQLite TEZO — SPEC A5 (10 таблиц, schemaVersion=1).
 //
 // Имена таблиц/колонок — snake_case как в SPEC: drift по умолчанию переводит
 // имена геттеров в snake_case (`deckId` → `deck_id`). Data-классы переименованы

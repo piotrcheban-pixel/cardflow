@@ -6,11 +6,11 @@
 /// [CardVerdict]; Quality Gate и прочие содержательные правила — P5/P6.
 library;
 
-import 'package:cardflow/api/generation/card_response_schema.dart';
-import 'package:cardflow/api/generation/validation/card_validator.dart'
+import 'package:tezo/api/generation/card_response_schema.dart';
+import 'package:tezo/api/generation/validation/card_validator.dart'
     hide CardVerdict;
-import 'package:cardflow/domain/generation/acceptance/answer_in_front_stage.dart';
-import 'package:cardflow/domain/generation/acceptance/pipeline.dart';
+import 'package:tezo/domain/generation/acceptance/answer_in_front_stage.dart';
+import 'package:tezo/domain/generation/acceptance/pipeline.dart';
 
 /// Проверка по канонической схеме карточки A8.4.
 final class SchemaCardStage implements CardAcceptanceStage {

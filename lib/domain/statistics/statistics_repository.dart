@@ -1,7 +1,7 @@
 /// Контракт чтения статистики (SPEC A6.5, ADR-019 §4).
 library;
 
-import 'package:cardflow/domain/statistics/statistics.dart';
+import 'package:tezo/domain/statistics/statistics.dart';
 
 /// Порт статистики: только чтение существующих таблиц.
 abstract interface class StatisticsRepository {

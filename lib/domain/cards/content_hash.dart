@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 
-import 'package:cardflow/domain/text/normalization.dart';
+import 'package:tezo/domain/text/normalization.dart';
 
 /// Нормализованный текст для дедупликации (SPEC A5/A8.5): нижний регистр,
 /// `ё` → `е`, сжатые пробелы, без пунктуации.

@@ -4,22 +4,26 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/generation/generation_p_path.dart';
-import 'package:cardflow/api/generation/payload_card_caller.dart';
-import 'package:cardflow/api/parsers/txt_parser.dart';
-import 'package:cardflow/data/db/app_database.dart';
-import 'package:cardflow/data/generation/drift_generation_run_store.dart';
-import 'package:cardflow/domain/generation/generated_card.dart';
-import 'package:cardflow/domain/generation/generation_job.dart';
-import 'package:cardflow/domain/generation/generation_provider.dart';
-import 'package:cardflow/domain/generation/generation_request.dart';
-import 'package:cardflow/domain/generation/generation_result.dart';
-import 'package:cardflow/domain/generation/generation_run.dart';
-import 'package:cardflow/domain/generation/plan/unit.dart';
-import 'package:cardflow/domain/generation/plan/unit_builder.dart';
-import 'package:cardflow/domain/generation/ports.dart';
-import 'package:cardflow/domain/generation/wishes_scope.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
+import 'package:tezo/api/generation/generation_p_path.dart';
+import 'package:tezo/api/generation/payload_card_caller.dart';
+import 'package:tezo/api/parsers/txt_parser.dart';
+import 'package:tezo/data/db/app_database.dart';
+import 'package:tezo/data/generation/drift_generation_run_store.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generation_job.dart';
+import 'package:tezo/domain/generation/generation_provider.dart';
+import 'package:tezo/domain/generation/generation_request.dart';
+import 'package:tezo/domain/generation/generation_result.dart';
+import 'package:tezo/domain/generation/generation_ledger.dart';
+import 'package:tezo/domain/generation/generation_run.dart';
+import 'package:tezo/domain/generation/shortfall_reason.dart';
+import 'package:tezo/domain/generation/acceptance/pipeline.dart';
+import 'package:tezo/domain/generation/acceptance/round_loop.dart';
+import 'package:tezo/domain/generation/plan/unit.dart';
+import 'package:tezo/domain/generation/plan/unit_builder.dart';
+import 'package:tezo/domain/generation/ports.dart';
+import 'package:tezo/domain/generation/wishes_scope.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
 
 import '../helpers/generation_fakes.dart';
 
@@ -148,7 +152,12 @@ void main() {
   test('нехватка фактов: честный partial, недобор в отчёте', () async {
     final ParsedDocument document = await fixture();
     // Модель отвечает одной карточкой на запрос, какой бы заказ ни был.
-    final _FakeUnitCaller caller = _FakeUnitCaller(cardsPerRequest: 1);
+    // Модель отдаёт карточки, пока факты есть, затем честно сообщает
+    // `fewFacts` — вот это и есть исчерпание материала (GH-02).
+    final _FakeUnitCaller caller = _FakeUnitCaller(
+      cardsPerRequest: 1,
+      stopAfter: 5,
+    );
     final GenerationPPathRunner runner = GenerationPPathRunner(
       caller: caller,
       runStore: DriftGenerationRunStore(database),
@@ -166,18 +175,108 @@ void main() {
     );
 
     expect(result.report!.accepted, lessThan(20));
+    expect(result.report!.accepted, 5);
     expect(result.shortfallCards, greaterThan(0));
     expect(result.report!.shortfallReasons, isNotEmpty);
+    expect(
+      result.report!.shortfallReasons,
+      contains(ShortfallKind.exhaustedMaterial),
+    );
     expect(result.status, isNot(GenerationJobStatus.done));
   });
+
+  test('заказ 50 и медленная модель: honest partial с roundsExhausted, не «мало фактов»', () async {
+    final ParsedDocument document = await fixture();
+    final GenerationPPathRunner runner = GenerationPPathRunner(
+      caller: _FakeUnitCaller(cardsPerRequest: 1),
+      runStore: DriftGenerationRunStore(database),
+      clock: const _FixedClock(),
+      generatorFactory: (RoundGenerationScope scope) =>
+          _OneCardPerWaveGenerator(scope),
+    );
+    final GenerationRunResult result = await runner.run(
+      GenerationRunRequest(
+        documents: <ParsedDocument>[document],
+        account: testProviderAccount(modelId: 'deepseek-chat'),
+        deckName: 'Работа 5',
+        wishes: 'Только Работа №5',
+        requestedCards: 50,
+      ),
+      runId: 'run-p-3',
+    );
+
+    // Заказ и достижимая цель доходят до результата: без этого диалог
+    // «Создано меньше, чем запрошено» недостижим (GH-02).
+    expect(result.requestedCards, 50);
+    expect(result.achievableCards, 50);
+    expect(result.cards.length, lessThan(50));
+    expect(result.shortfallCards, 50 - result.cards.length);
+    expect(result.report!.stage, GenerationStage.partial);
+    expect(
+      result.report!.shortfallReasons,
+      contains(ShortfallKind.roundsExhausted),
+      reason: 'остановка предохранителем волн — машинная причина',
+    );
+    expect(
+      result.report!.shortfallReasons,
+      isNot(contains(ShortfallKind.exhaustedMaterial)),
+      reason: 'модель не сообщала fewFacts — выдавать исчерпание нельзя',
+    );
+  });
+}
+
+/// Генератор «одна карточка за волну»: модель не говорит `fewFacts`, но и не
+/// закрывает заказ. Проверяет предохранитель волн и честную причину недобора.
+final class _OneCardPerWaveGenerator implements GenerationRoundGenerator {
+  _OneCardPerWaveGenerator(this.scope);
+
+  final RoundGenerationScope scope;
+  int _sequence = 0;
+
+  @override
+  Future<RoundReply> generate(RoundRequest request) async {
+    final UnitCardRequest first = request.units.first;
+    final Unit? unit = scope.units[first.unitId];
+    if (unit == null) {
+      return RoundReply(
+        units: <UnitReply>[UnitReply(unitId: first.unitId, fewFacts: true)],
+      );
+    }
+    final String excerpt = unit.text.length > 120
+        ? unit.text.substring(0, 120).trim()
+        : unit.text.trim();
+    _sequence++;
+    return RoundReply(
+      units: <UnitReply>[
+        UnitReply(
+          unitId: first.unitId,
+          cards: <AcceptanceCard>[
+            AcceptanceCard(<String, Object?>{
+              'front':
+                  'Какой физический смысл у величины $_sequence '
+                  'в работе пять?',
+              'back':
+                  'Величина $_sequence описывает измеряемое явление '
+                  'в лабораторной работе пять.',
+              'card_type': 'basic',
+              'source_excerpt': excerpt,
+            }),
+          ],
+        ),
+      ],
+    );
+  }
 }
 
 /// Фейк вызова модели: отдаёт карточки по `<cards>`, цитата — строка юнита.
 class _FakeUnitCaller implements PayloadCardCaller {
-  _FakeUnitCaller({this.cardsPerRequest});
+  _FakeUnitCaller({this.cardsPerRequest, this.stopAfter});
 
   /// Сколько карточек вернуть на запрос; `null` — ровно `request.limit`.
   final int? cardsPerRequest;
+
+  /// После этого числа карточек модель сообщает, что факты кончились.
+  final int? stopAfter;
 
   final List<GenerationRequest> requests = <GenerationRequest>[];
   int _sequence = 0;
@@ -193,7 +292,10 @@ class _FakeUnitCaller implements PayloadCardCaller {
   }) async {
     requests.add(request);
     final String excerpt = _excerptOf(request.materialsText);
-    final int count = cardsPerRequest == null
+    final bool materialEnded = stopAfter != null && _sequence >= stopAfter!;
+    final int count = materialEnded
+        ? 0
+        : cardsPerRequest == null
         ? request.limit
         : (request.limit < cardsPerRequest! ? request.limit : cardsPerRequest!);
     final List<Map<String, Object?>> cards = <Map<String, Object?>>[
@@ -211,7 +313,7 @@ class _FakeUnitCaller implements PayloadCardCaller {
         },
     ];
     _sequence += count;
-    payloadSink?.call(cards, null);
+    payloadSink?.call(cards, materialEnded ? ShortfallReason.fewFacts : null);
     return GenerationResult(
       provider: GenerationProvider.openai,
       model: request.account.modelId,

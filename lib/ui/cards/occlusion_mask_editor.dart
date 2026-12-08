@@ -4,8 +4,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/domain/cards/occlusion.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
+import 'package:tezo/domain/cards/occlusion.dart';
+import 'package:tezo/l10n/app_localizations.dart';
 
 /// Редактор масок Image Occlusion: рисование прямоугольником/эллипсом и удаление.
 class OcclusionMaskEditor extends StatefulWidget {

@@ -1,4 +1,4 @@
-import 'package:cardflow/l10n/app_localizations.dart';
+import 'package:tezo/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -186,7 +186,7 @@ void main() {
           );
 
           // Заголовок приветствия — из ARB, целиком в пределах экрана.
-          final Rect title = tester.getRect(find.text(l10n.decksWelcomeTitle));
+          final Rect title = tester.getRect(find.text(l10n.decksEmptyTitle));
           expect(title.width, lessThanOrEqualTo(size.width));
           expect(title.left, greaterThanOrEqualTo(0));
           // Приветствие не должно «уезжать» в узкую колонку.
@@ -197,7 +197,7 @@ void main() {
           );
 
           // Иконка состояния видна и в габаритах экрана.
-          final Finder icon = find.byIcon(Icons.style_outlined);
+          final Finder icon = find.byIcon(Icons.layers_outlined);
           expect(icon, findsOneWidget);
           final Rect iconRect = tester.getRect(icon);
           expect(iconRect.left, greaterThanOrEqualTo(0));

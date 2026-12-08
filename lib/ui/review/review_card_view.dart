@@ -2,11 +2,11 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cardflow/domain/cards/card.dart' as domain;
-import 'package:cardflow/domain/cards/media_metadata.dart';
-import 'package:cardflow/l10n/app_localizations.dart';
-import 'package:cardflow/ui/review/session_card.dart';
-import 'package:cardflow/ui/state/platform_info.dart';
+import 'package:tezo/domain/cards/card.dart' as domain;
+import 'package:tezo/domain/cards/media_metadata.dart';
+import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/review/session_card.dart';
+import 'package:tezo/ui/state/platform_info.dart';
 
 /// Длительность переворота карточки (SPEC A7.2, аудит v4: 280–350 мс).
 const Duration kReviewCardFlipDuration = Duration(milliseconds: 300);

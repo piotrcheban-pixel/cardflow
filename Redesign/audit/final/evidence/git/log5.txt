@@ -1,0 +1,5 @@
+c00a46b docs(journal): CI 9/9 success на e3ababa — итерация закрыта
+e3ababa chore(release): 1.0.9+10 — сборка P7
+a33d5f5 docs(journal): P7.3 — ADR-076, L269/L270 закрыты, ограничения L289–L291
+bab80fa feat(generation): P7 в production — сохранение по ходу, resume и «Продолжить»
+ea87fb4 test(generation): красная фаза P7.3 — resume 5/10, прогресс цикла и баннер

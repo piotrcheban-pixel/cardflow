@@ -1,9 +1,9 @@
 import 'dart:typed_data';
 
-import 'package:cardflow/api/parsers/file_parsing_service.dart';
-import 'package:cardflow/domain/text/document_format.dart';
-import 'package:cardflow/domain/text/parsed_document.dart';
-import 'package:cardflow/domain/text/parser_exception.dart';
+import 'package:tezo/api/parsers/file_parsing_service.dart';
+import 'package:tezo/domain/text/document_format.dart';
+import 'package:tezo/domain/text/parsed_document.dart';
+import 'package:tezo/domain/text/parser_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdfrx/pdfrx.dart';
 
@@ -61,7 +61,7 @@ void main() {
         ),
         FileParsingInput(
           fileName: 'материалы.pdf',
-          bytes: buildPdf('Hello CardFlow PDF'),
+          bytes: buildPdf('Hello TEZO PDF'),
         ),
         FileParsingInput(
           fileName: 'старый.doc',
@@ -122,7 +122,7 @@ void main() {
     );
     expect(md.sections.first.title, 'Тема');
     expect(texts[DocumentFormat.rtf], 'Простой текст');
-    expect(texts[DocumentFormat.pdf], 'Hello CardFlow PDF');
+    expect(texts[DocumentFormat.pdf], 'Hello TEZO PDF');
 
     final List<ParsedFileFailure> failures = outcomes
         .whereType<ParsedFileFailure>()

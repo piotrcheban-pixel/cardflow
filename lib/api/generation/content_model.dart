@@ -25,9 +25,9 @@
 /// его и знали причину.
 library;
 
-import 'package:cardflow/api/generation/content_normalizer.dart';
-import 'package:cardflow/domain/generation/content_unit.dart';
-import 'package:cardflow/domain/text/document_format.dart';
+import 'package:tezo/api/generation/content_normalizer.dart';
+import 'package:tezo/domain/generation/content_unit.dart';
+import 'package:tezo/domain/text/document_format.dart';
 
 /// Причина, по которой строка документа признана мусором.
 ///

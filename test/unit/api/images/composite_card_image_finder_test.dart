@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cardflow/api/images/composite_card_image_finder.dart';
-import 'package:cardflow/domain/generation/card_image_finder.dart';
-import 'package:cardflow/domain/generation/generated_card_image.dart';
+import 'package:tezo/api/images/composite_card_image_finder.dart';
+import 'package:tezo/domain/generation/card_image_finder.dart';
+import 'package:tezo/domain/generation/generated_card_image.dart';
 
 import '../../../helpers/generation_fakes.dart';
 

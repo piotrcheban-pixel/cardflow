@@ -13,8 +13,8 @@
 /// перезапуска прогона пары восстанавливаются из строк (L219).
 library;
 
-import 'package:cardflow/domain/generation/dedup_report.dart';
-import 'package:cardflow/domain/generation/validation/semantic_matcher.dart';
+import 'package:tezo/domain/generation/dedup_report.dart';
+import 'package:tezo/domain/generation/validation/semantic_matcher.dart';
 
 /// Загрузка карточек целевой колоды для дедупа (этап Dedup).
 ///
