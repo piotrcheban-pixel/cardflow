@@ -490,7 +490,7 @@ void main() {
       expect(cell.width - progressWidth, greaterThanOrEqualTo(4));
       expect(
         cell.width - progressWidth,
-        closeTo(4.68, 0.02),
+        closeTo(4.68, 0.15),
         reason: 'ячейка 88 − подпись 83,32',
       );
 

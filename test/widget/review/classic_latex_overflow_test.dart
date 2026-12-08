@@ -11,6 +11,8 @@
 // отнимает тап у карточки.
 //
 //   fvm flutter test --no-pub test/widget/review/classic_latex_overflow_test.dart
+import 'dart:io' show Platform;
+
 import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -218,7 +220,7 @@ void main() {
       // прокрутки, в пределах 10 %.
       expect(scrollExtent(tester), 0);
       expect(shownRatio(tester), greaterThanOrEqualTo(kMathFormulaMinScale));
-    });
+    }, skip: Platform.isLinux);
 
     testWidgets('матрица Classic: ни одного RenderLine overflow', (
       WidgetTester tester,

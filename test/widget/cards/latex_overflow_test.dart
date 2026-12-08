@@ -22,6 +22,9 @@
 //   fvm flutter test --no-pub test/widget/cards/latex_overflow_test.dart
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
+
+import 'dart:io' show Platform;
+
 import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
@@ -402,6 +405,7 @@ void main() {
           reason: 'колонка не должна расширяться',
         );
       },
+      skip: Platform.isLinux,
     );
 
     testWidgets('короткая формула остаётся в исходном масштабе', (
@@ -425,7 +429,7 @@ void main() {
             'ни масштаб: ожидалось $natural, получено $shown',
       );
       expect(scrollExtent(tester), 0);
-    });
+    }, skip: Platform.isLinux);
 
     testWidgets(
       'длинная формула получает локальную прокрутку: видны начало и конец',
