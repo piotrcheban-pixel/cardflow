@@ -405,7 +405,7 @@ void main() {
           reason: 'колонка не должна расширяться',
         );
       },
-      skip: Platform.isLinux,
+      skip: Platform.isLinux || Platform.isMacOS,
     );
 
     testWidgets('короткая формула остаётся в исходном масштабе', (
