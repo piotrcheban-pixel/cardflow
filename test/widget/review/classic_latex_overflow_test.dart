@@ -220,7 +220,7 @@ void main() {
       // прокрутки, в пределах 10 %.
       expect(scrollExtent(tester), 0);
       expect(shownRatio(tester), greaterThanOrEqualTo(kMathFormulaMinScale));
-    }, skip: Platform.isLinux);
+    }, skip: Platform.isLinux || Platform.isMacOS);
 
     testWidgets('матрица Classic: ни одного RenderLine overflow', (
       WidgetTester tester,

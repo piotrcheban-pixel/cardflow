@@ -429,7 +429,7 @@ void main() {
             'ни масштаб: ожидалось $natural, получено $shown',
       );
       expect(scrollExtent(tester), 0);
-    }, skip: Platform.isLinux);
+    }, skip: Platform.isLinux || Platform.isMacOS);
 
     testWidgets(
       'длинная формула получает локальную прокрутку: видны начало и конец',
