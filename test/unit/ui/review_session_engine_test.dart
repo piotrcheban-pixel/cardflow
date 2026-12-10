@@ -1005,6 +1005,55 @@ void main() {
       },
     );
   });
+
+  // P5 (ADR-088): порядок новой сессии перемешивается seed-ом, а повторный
+  // `start()` (продолжение той же сессии) порядок не меняет.
+  group('порядок новой сессии', () {
+    List<String> orderOf(int? seed) {
+      final ReviewSessionEngine fresh = ReviewSessionEngine(
+        cards: cards,
+        scheduler: FsrsScheduler(),
+        reviewRepository: repository,
+        clock: now,
+        seed: seed,
+      )..start();
+      return fresh.state.items.map((ReviewSessionItem i) => i.card.id).toList();
+    }
+
+    test('без seed — базовый порядок ADR-008', () {
+      expect(orderOf(null), <String>['card-1', 'card-2']);
+    });
+
+    test('тот же seed — тот же порядок (продолжение сессии)', () {
+      expect(orderOf(11), orderOf(11));
+    });
+
+    test('новый seed — новый порядок (новая сессия)', () {
+      // Две карточки дают лишь два порядка: проверяем, что хотя бы один из
+      // двух seed-ов переворачивает базовый.
+      final List<String> base = orderOf(null);
+      final bool changed =
+          orderOf(1).join(',') != base.join(',') ||
+          orderOf(2).join(',') != base.join(',');
+      expect(changed, isTrue, reason: 'перемешивание применяется к очереди');
+    });
+
+    test('prebuilt-план сохраняет порядок конструктора при любом seed', () {
+      final List<Card> planCards = <Card>[cards[1], cards[0]];
+      final ReviewSessionEngine prebuilt = ReviewSessionEngine(
+        cards: planCards,
+        scheduler: FsrsScheduler(),
+        reviewRepository: repository,
+        clock: now,
+        prebuilt: true,
+        seed: 5,
+      )..start();
+      expect(
+        prebuilt.state.items.map((ReviewSessionItem i) => i.card.id),
+        <String>['card-2', 'card-1'],
+      );
+    });
+  });
 }
 
 /// Планировщик с журналом обращений: доказывает, что для недоступной карточки

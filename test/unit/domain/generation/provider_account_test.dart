@@ -7,6 +7,7 @@ import 'package:tezo/domain/generation/model_capabilities.dart';
 import 'package:tezo/domain/generation/provider_account.dart';
 import 'package:tezo/domain/generation/provider_preset.dart';
 import 'package:tezo/domain/generation/provider_protocol.dart';
+import 'package:tezo/domain/generation/reasoning_mode.dart';
 
 /// Итерация 7.5, шаг 2 (ADR-020): аккаунт провайдера и список аккаунтов.
 void main() {
@@ -485,5 +486,114 @@ void main() {
     expect(customAuto.maxImagesPerRequest, isNull);
     expect(customAuto.supportsVision, isFalse);
     expect(customAuto.capabilitiesSource, CapabilitySource.unknown);
+  });
+
+  // S2-R3-1 снят с прод-дефолта правилом A6 (рассуждение ухудшило карточки):
+  // каталог снова не задаёт режим — действует поведение провайдера. Механизм
+  // явного выбора и чтения поля `reasoning` из JSON остаётся.
+  group('режим рассуждения (S2-R3-1, откат дефолта A6)', () {
+    test('каталог и новый аккаунт из пресета: providerDefault (baseline)', () {
+      final ProviderPreset deepseekPreset = providerPresetById('deepseek')!;
+      expect(
+        deepseekPreset.modelById('deepseek-flash')!.reasoningMode,
+        ReasoningMode.providerDefault,
+      );
+      expect(
+        deepseekPreset.modelById('deepseek-v4-pro')!.reasoningMode,
+        ReasoningMode.providerDefault,
+      );
+      expect(
+        ProviderAccount.fromPreset(
+          deepseekPreset,
+          id: 'deepseek',
+        ).effectiveReasoning,
+        ReasoningMode.providerDefault,
+      );
+      expect(
+        ProviderAccount.fromPreset(
+          deepseekPreset,
+          id: 'deepseek',
+          modelId: 'deepseek-v4-pro',
+        ).effectiveReasoning,
+        ReasoningMode.providerDefault,
+      );
+      // Прочие провайдеры каталога режим не задают: поле `thinking` им не
+      // принадлежит, а OpenAI/Gemini/Anthropic его игнорируют.
+      expect(
+        providerPresetById('openai')!.defaultModel.reasoningMode,
+        ReasoningMode.providerDefault,
+      );
+    });
+
+    test('СУЩЕСТВУЮЩИЙ сохранённый аккаунт без поля reasoning → каталог', () {
+      // JSON v1-вида: ключа `reasoning` ещё не было (до обновления).
+      final ProviderAccount? legacy = ProviderAccount.fromJson(
+        <String, Object?>{
+          'id': 'deepseek',
+          'preset_id': 'deepseek',
+          'protocol': 'openai-completions',
+          'base_url': 'https://api.deepseek.com',
+          'model': 'deepseek-flash',
+        },
+      );
+      expect(legacy, isNotNull);
+      expect(legacy!.reasoning, isNull, reason: 'поле не задано в JSON');
+      expect(
+        legacy.effectiveReasoning,
+        ReasoningMode.providerDefault,
+        reason: 'baseline: каталог снова не задаёт режим без миграции записи',
+      );
+      expect(legacy.toJson()['reasoning'], isNull);
+    });
+
+    test('явный режим перекрывает каталог и переживает copyWith/JSON', () {
+      final ProviderAccount explicit = deepseek().copyWith(
+        reasoning: ReasoningMode.providerDefault,
+      );
+      expect(explicit.effectiveReasoning, ReasoningMode.providerDefault);
+      expect(explicit.toJson()['reasoning'], 'provider_default');
+      final ProviderAccount roundTrip = ProviderAccount.fromJson(
+        explicit.toJson(),
+      )!;
+      expect(roundTrip.reasoning, ReasoningMode.providerDefault);
+      expect(roundTrip, explicit);
+      expect(roundTrip.hashCode, explicit.hashCode);
+
+      final ProviderAccount disabled = deepseek().copyWith(
+        reasoning: ReasoningMode.disabled,
+      );
+      expect(disabled.toJson()['reasoning'], 'disabled');
+      expect(ProviderAccount.fromJson(disabled.toJson()), disabled);
+
+      // Сброс лимитов не переопределяет выбор, а явный disabled на аккаунте
+      // без пресета переживает и автоматические характеристики.
+      expect(
+        explicit
+            .withConfiguredCapabilities(
+              contextTokens: 128000,
+              configuredAt: DateTime.utc(2026, 12, 10),
+            )
+            .effectiveReasoning,
+        ReasoningMode.providerDefault,
+      );
+      expect(
+        testCustomProviderAccount()
+            .copyWith(reasoning: ReasoningMode.disabled)
+            .withAutomaticCapabilities()
+            .effectiveReasoning,
+        ReasoningMode.disabled,
+      );
+    });
+
+    test('не-DeepSeek провайдеры остаются providerDefault', () {
+      expect(
+        ProviderAccount.fromPreset(
+          providerPresetById('openai')!,
+          id: 'openai',
+        ).effectiveReasoning,
+        ReasoningMode.providerDefault,
+      );
+      expect(custom().effectiveReasoning, ReasoningMode.providerDefault);
+    });
   });
 }

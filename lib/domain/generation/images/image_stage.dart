@@ -13,11 +13,11 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:crypto/crypto.dart';
-
 import 'package:tezo/domain/generation/card_image_finder.dart';
 import 'package:tezo/domain/generation/generated_card.dart';
 import 'package:tezo/domain/generation/generated_card_image.dart';
+import 'package:tezo/domain/generation/images/image_identity.dart';
+import 'package:tezo/domain/generation/images/image_identity_ledger.dart';
 import 'package:tezo/domain/generation/images/image_stage_models.dart';
 import 'package:tezo/domain/generation/images/image_stage_ports.dart';
 import 'package:tezo/domain/generation/images/image_strategy.dart';
@@ -63,20 +63,20 @@ class ImageStage {
     final Map<int, ImageStageEntry> entries = <int, ImageStageEntry>{};
 
     // Одна и та же картинка не должна прикрепляться к разным карточкам.
-    // Резервируем URL и хэш байтов уже имеющихся изображений, затем добавляем
-    // найденные. Хэш нужен потому, что провайдеры отдают один файл по разным
-    // URL (зеркала/ресайзы), а URL — потому что байты могут отличаться
+    // Сет ведёт две идентичности: нормализованный URL и SHA-256 байтов.
+    // URL нужен потому, что провайдеры отдают один файл по разным адресам
+    // (зеркала/ресайзы), а хэш — потому что байты могут отличаться
     // заголовками при одном источнике.
-    final Set<String> usedSourceUrls = <String>{};
-    final Set<String> usedImageHashes = <String>{};
+    final ImageIdentityLedger ledger = ImageIdentityLedger();
     for (final GeneratedCard card in cards) {
       for (final GeneratedCardImage image in <GeneratedCardImage>[
         ...card.questionImages,
         ...card.answerImages,
       ]) {
-        final String? url = image.sourceUrl?.trim();
-        if (url != null && url.isNotEmpty) usedSourceUrls.add(url);
-        if (image.bytes.isNotEmpty) usedImageHashes.add(_digest(image.bytes));
+        ledger.seed(
+          url: image.sourceUrl,
+          hash: image.bytes.isEmpty ? null : imageContentDigest(image.bytes),
+        );
       }
     }
 
@@ -231,32 +231,38 @@ class ImageStage {
         GeneratedCardImage? found;
         ImageStageReason reason = ImageStageReason.notFound;
         var duplicate = false;
+        // Исключения этой карточки: занятые адреса прогона плюс адреса уже
+        // отклонённых кандидатов. Без второго слагаемого повторный запрос
+        // возвращал тот же самый файл (кэш поисковика отдаёт его по тому же
+        // запросу), и карточка оставалась без картинки, хотя следующий
+        // кандидат был доступен.
+        final Set<String> excluded = <String>{...ledger.reservedUrls};
         try {
           // Два прохода: если провайдер вернул уже занятый URL/байты, просим
           // следующий результат с расширенным списком исключений. Нет
           // следующего — карточка остаётся без картинки (лучше, чем дубль).
+          // Занятый адрес **не** резервируется навсегда: неудачная попытка не
+          // должна блокировать картинку для других карточек.
           for (var attempt = 0; attempt < _maxUniqueAttempts; attempt++) {
             found = await finder.findImage(
               job.query,
               fallbackQuery: job.decision.fallbackQuery,
               kind: job.decision.kind,
-              excludedSourceUrls: <String>{...usedSourceUrls},
+              excludedSourceUrls: <String>{...excluded},
             );
             if (found == null) break;
             final String? url = found.sourceUrl?.trim();
             final String? hash = found.bytes.isEmpty
                 ? null
-                : _digest(found.bytes);
-            final bool urlUsed =
-                url != null && url.isNotEmpty && usedSourceUrls.contains(url);
-            final bool hashUsed =
-                hash != null && usedImageHashes.contains(hash);
-            if (!urlUsed && !hashUsed) {
+                : imageContentDigest(found.bytes);
+            if (!ledger.contains(url: url, hash: hash)) {
               duplicate = false;
               break;
             }
             duplicate = true;
-            if (url != null && url.isNotEmpty) usedSourceUrls.add(url);
+            // Кандидат отклонён — просим другой, а не тот же: адрес попадает
+            // в исключения только этой карточки (резерв не занимает).
+            if (url != null && url.isNotEmpty) excluded.add(url);
           }
         } on Object {
           reason = ImageStageReason.searchFailed;
@@ -279,7 +285,13 @@ class ImageStage {
           entries[job.index] = _failed(job, ImageStageReason.rejected);
           continue;
         }
-        if (!_claim(found, usedSourceUrls, usedImageHashes)) {
+        // Атомарный резерв: проверка и вставка в одном синхронном вызове,
+        // поэтому два параллельных воркера не займут одну картинку.
+        final ImageIdentityLease? lease = ledger.reserve(
+          url: found.sourceUrl,
+          hash: found.bytes.isEmpty ? null : imageContentDigest(found.bytes),
+        );
+        if (lease == null) {
           entries[job.index] = _failed(job, ImageStageReason.duplicate);
           continue;
         }
@@ -287,7 +299,7 @@ class ImageStage {
         try {
           path = await store.save(runId: runId, image: found);
         } on Object {
-          _release(found, usedSourceUrls, usedImageHashes);
+          ledger.release(lease);
           entries[job.index] = _failed(job, ImageStageReason.storeFailed);
           continue;
         }
@@ -334,35 +346,6 @@ class ImageStage {
 
   /// Максимум поисковых попыток на карточку: дубль → ещё один кандидат.
   static const int _maxUniqueAttempts = 2;
-
-  /// Хэш байтов: один файл под разными URL — тоже дубль.
-  static String _digest(List<int> bytes) => sha256.convert(bytes).toString();
-
-  /// Резервирует URL/хэш; `false` — изображение уже занято в прогоне.
-  static bool _claim(
-    GeneratedCardImage image,
-    Set<String> usedUrls,
-    Set<String> usedHashes,
-  ) {
-    final String? url = image.sourceUrl?.trim();
-    final String? hash = image.bytes.isEmpty ? null : _digest(image.bytes);
-    if (url != null && url.isNotEmpty && usedUrls.contains(url)) return false;
-    if (hash != null && usedHashes.contains(hash)) return false;
-    if (url != null && url.isNotEmpty) usedUrls.add(url);
-    if (hash != null) usedHashes.add(hash);
-    return true;
-  }
-
-  /// Снимает резерв, если файл не удалось сохранить.
-  static void _release(
-    GeneratedCardImage image,
-    Set<String> usedUrls,
-    Set<String> usedHashes,
-  ) {
-    final String? url = image.sourceUrl?.trim();
-    if (url != null && url.isNotEmpty) usedUrls.remove(url);
-    if (image.bytes.isNotEmpty) usedHashes.remove(_digest(image.bytes));
-  }
 
   ImageStageEntry _failed(_ImageJob job, ImageStageReason reason) =>
       ImageStageEntry(

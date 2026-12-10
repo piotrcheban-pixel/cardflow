@@ -126,6 +126,24 @@ final class QuotaPlan extends PlanResult {
       'оценка: $estimatedCapacity, stretch: $stretchCount)';
 }
 
+/// Кэш плотности по идентичности юнита (P3, ADR-093).
+///
+/// [UnitMetrics.density] — регекс-проход по всему тексту юнита; в одном прогоне
+/// он вызывался заново на каждом `capacityEstimateFor`/`planningCapacityFor`
+/// (несколько раз на юнит в `planQuotas` и ещё раз в P-пути). [Unit] иммутабелен,
+/// поэтому значение зависит только от объекта: `Expando` не удерживает юнит
+/// живым и не переживает пересоздание единиц.
+final Expando<double> _unitDensityCache = Expando<double>('unit-density');
+
+/// Плотность юнита с кэшем по идентичности.
+double unitDensity(Unit unit) {
+  final double? cached = _unitDensityCache[unit];
+  if (cached != null) return cached;
+  final double value = UnitMetrics.density(unit.text);
+  _unitDensityCache[unit] = value;
+  return value;
+}
+
 /// Предварительная оценка ёмкости юнита: `ceil(usableChars / C · d)`.
 ///
 /// Для служебных и непригодных юнитов — 0: они не входят в ёмкость материала.
@@ -135,7 +153,7 @@ int capacityEstimateFor(Unit unit) {
       unit.usableChars <= 0) {
     return 0;
   }
-  final double d = UnitMetrics.density(unit.text);
+  final double d = unitDensity(unit);
   return (unit.usableChars / kCapacityCharsPerCard * d).ceil();
 }
 

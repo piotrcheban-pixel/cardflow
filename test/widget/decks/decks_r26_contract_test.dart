@@ -1,5 +1,3 @@
-import 'package:flutter/gestures.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
@@ -186,7 +184,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('320×720, 150 %: без overflow, фильтры скроллятся, имя полное', (
+  testWidgets('320×720, 150 %: без overflow, чипы фильтров целиком видны', (
     WidgetTester tester,
   ) async {
     await pumpHome(
@@ -200,14 +198,20 @@ void main() {
       const ValueKey<String>('decks-filter-strip'),
     );
     expect(tester.getRect(strip).width, lessThanOrEqualTo(280 + 0.01));
-    await tester.drag(strip, const Offset(-1000, 0));
-    await tester.pumpAndSettle();
-    expect(
-      tester
-          .getRect(find.byKey(const ValueKey<String>('decks-filter-due')))
-          .right,
-      lessThanOrEqualTo(300.01),
-    );
+    // ADR-091: чипы переносятся, прокрутки нет; каждый чип и его счётчик
+    // внутри поля экрана без прокрутки.
+    for (final String name in <String>[
+      'all',
+      'withNewCards',
+      'inProgress',
+      'due',
+    ]) {
+      final Rect rect = tester.getRect(
+        find.byKey(ValueKey<String>('decks-filter-$name')),
+      );
+      expect(rect.right, lessThanOrEqualTo(300.01), reason: name);
+      expect(rect.left, greaterThanOrEqualTo(19.99), reason: name);
+    }
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey<String>('deck-study-deck-1')),
       300,
@@ -505,49 +509,39 @@ void main() {
     expect(find.text(l10nOf(tester).reviewDailyLimitTitle), findsOneWidget);
   });
 
-  testWidgets('лента фильтров: колесо мыши и стрелка клавиатуры', (
+  testWidgets('полоса фильтров: перенос, а не горизонтальная прокрутка', (
     WidgetTester tester,
   ) async {
     await pumpHome(tester, size: const Size(360, 800), summaries: fiveDecks());
     final Finder strip = find.byKey(
       const ValueKey<String>('decks-filter-strip'),
     );
-    final Finder scrollable = find.descendant(
-      of: strip,
-      matching: find.byType(Scrollable),
+    expect(strip, findsOneWidget);
+    // ADR-091: внутри полосы нет Scrollable — чипы переносятся.
+    expect(
+      find.descendant(of: strip, matching: find.byType(Scrollable)),
+      findsNothing,
+      reason: 'полоса фильтров не прокручивается',
     );
-    final ScrollableState state = tester.state<ScrollableState>(scrollable);
-    expect(state.position.pixels, 0);
-
-    final TestPointer pointer = TestPointer(1, PointerDeviceKind.mouse);
-    await tester.sendEventToBinding(pointer.hover(tester.getCenter(strip)));
-    await tester.sendEventToBinding(pointer.scroll(const Offset(0, 400)));
-    await tester.pump();
-    expect(state.position.pixels, greaterThan(0));
-
-    // Возвращаем в начало и проверяем клавиатурный путь: фокус на ленте,
-    // ←/→ прокручивают её на 120 px.
-    state.position.jumpTo(0);
-    final Focus focus = tester.widget<Focus>(
-      find.byKey(const ValueKey<String>('decks-filter-focus')),
-    );
-    focus.focusNode!.requestFocus();
-    await tester.pump();
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-    await tester.pump();
-    expect(state.position.pixels, greaterThan(0));
+    for (final String name in <String>[
+      'all',
+      'withNewCards',
+      'inProgress',
+      'due',
+    ]) {
+      final Rect rect = tester.getRect(
+        find.byKey(ValueKey<String>('decks-filter-$name')),
+      );
+      expect(rect.left, greaterThanOrEqualTo(19.99), reason: name);
+      expect(rect.right, lessThanOrEqualTo(340.01), reason: name);
+    }
   });
 
-  testWidgets('в фильтрах выбранный чип сохраняется после прокрутки', (
+  testWidgets('в фильтрах выбранный чип сохраняется без прокрутки', (
     WidgetTester tester,
   ) async {
     await pumpHome(tester, size: const Size(360, 800), summaries: fiveDecks());
     final Finder due = find.byKey(const ValueKey<String>('decks-filter-due'));
-    await tester.drag(
-      find.byKey(const ValueKey<String>('decks-filter-strip')),
-      const Offset(-1000, 0),
-    );
-    await tester.pumpAndSettle();
     await tester.tap(due);
     await tester.pumpAndSettle();
     expect(tester.widget<AppFilterChip>(due).selected, isTrue);

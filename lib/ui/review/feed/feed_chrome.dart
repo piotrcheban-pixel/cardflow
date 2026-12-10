@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart' hide Card;
 
 import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/components/app_aura.dart';
 import 'package:tezo/ui/review/feed/feed_theme.dart';
 import 'package:tezo/ui/theme/app_tokens.dart';
 
@@ -42,10 +43,16 @@ class FeedHeader extends StatelessWidget {
         ? l10n.feedUnknownPosition
         : '${position.clamp(1, total).toString().padLeft(2, '0')} / '
               '${total.toString().padLeft(2, '0')}';
+    // Справа номер цикла и позиция. Требование владельца: «Цикл X» и «Y / Z»
+    // видны полностью — обрезки многоточием здесь быть не может. Поэтому блок
+    // целиком уходит в `FittedBox(scaleDown)`: при нехватке ширины или при
+    // увеличенном масштабе текста он уменьшается, но не теряет символы.
     final Widget right = total <= 0
         ? Text(
             counter,
             key: const ValueKey<String>('feed-progress-counter'),
+            maxLines: 1,
+            softWrap: false,
             style: FeedTheme.counter(context),
           )
         : Semantics(
@@ -63,7 +70,7 @@ class FeedHeader extends StatelessWidget {
                     l10n.feedCycleLabel(cycleNumber),
                     key: const ValueKey<String>('feed-cycle-counter'),
                     maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    softWrap: false,
                     style: FeedTheme.label(
                       context,
                       color: FeedTheme.muted(context),
@@ -72,52 +79,88 @@ class FeedHeader extends StatelessWidget {
                   Text(
                     counter,
                     key: const ValueKey<String>('feed-progress-counter'),
+                    maxLines: 1,
+                    softWrap: false,
                     style: FeedTheme.counter(context),
                   ),
                 ],
               ),
             ),
           );
-    return SizedBox(
-      height: FeedTheme.headerHeight,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Row(
+    final Widget cycleBlock = FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerRight,
+      child: right,
+    );
+    // SafeArea внутри шапки: на экране ленты она уже лежит в SafeArea (тогда
+    // отступ равен нулю и ничего не меняется), но шапка используется и в
+    // состояниях загрузки/ошибки, где обёртки может не быть.
+    return SafeArea(
+      bottom: false,
+      left: false,
+      right: false,
+      child: SizedBox(
+        height: FeedTheme.headerHeight,
+        child: Stack(
           children: <Widget>[
-            if (showClose)
-              IconButton(
-                key: const ValueKey<String>('review-close'),
-                tooltip: l10n.reviewCloseTooltip,
-                constraints: const BoxConstraints.tightFor(
-                  width: FeedTheme.minTouchTarget,
-                  height: FeedTheme.minTouchTarget,
-                ),
-                padding: EdgeInsets.zero,
-                onPressed: onClose,
-                icon: Icon(
-                  Icons.arrow_back,
-                  size: AppSizes.navIcon,
-                  color: FeedTheme.muted(context),
-                ),
-              )
-            else
-              const SizedBox(width: FeedTheme.minTouchTarget),
-            const SizedBox(width: 4),
-            Expanded(
-              child: Text(
-                title.toUpperCase(),
-                key: const ValueKey<String>('feed-deck-title'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: FeedTheme.label(
-                  context,
-                  color: FeedTheme.muted(context),
-                ),
+            // B3 (ORCH3): мягкая аура в шапке ленты — статичный фон, никаких
+            // анимаций и таймеров (disableAnimations не на что влиять).
+            const Positioned.fill(child: AppHeaderAura(strength: 0.7)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: LayoutBuilder(
+                builder: (BuildContext context, BoxConstraints constraints) {
+                  // Блок счётчиков занимает не больше 42 % ширины шапки: название
+                  // колоды остаётся читаемым, а блок прижат к правому краю (он
+                  // последний и не растягивается). `FittedBox` внутри уменьшает
+                  // текст, если он не влезает, — многоточия нет.
+                  final double maxCounterWidth = constraints.maxWidth * 0.42;
+                  return Row(
+                    children: <Widget>[
+                      if (showClose)
+                        IconButton(
+                          key: const ValueKey<String>('review-close'),
+                          tooltip: l10n.reviewCloseTooltip,
+                          constraints: const BoxConstraints.tightFor(
+                            width: FeedTheme.minTouchTarget,
+                            height: FeedTheme.minTouchTarget,
+                          ),
+                          padding: EdgeInsets.zero,
+                          onPressed: onClose,
+                          icon: Icon(
+                            Icons.arrow_back,
+                            size: AppSizes.navIcon,
+                            color: FeedTheme.muted(context),
+                          ),
+                        )
+                      else
+                        const SizedBox(width: FeedTheme.minTouchTarget),
+                      const SizedBox(width: 4),
+                      // Название колоды — единственный текст, которому разрешено
+                      // многоточие: оно не несёт счётного смысла.
+                      Expanded(
+                        child: Text(
+                          title.toUpperCase(),
+                          key: const ValueKey<String>('feed-deck-title'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: FeedTheme.label(
+                            context,
+                            color: FeedTheme.muted(context),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: maxCounterWidth),
+                        child: cycleBlock,
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
-            const SizedBox(width: 4),
-            right,
           ],
         ),
       ),
@@ -214,6 +257,12 @@ class _SkeletonBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color block = FeedTheme.track(context);
+    // Круг «открыть ответ» скелетона — тинт акцента из токенов, а не
+    // светлый литерал `#F1F4FE`: в тёмной теме литерал оставался светлой
+    // заплатой на тёмной карточке.
+    final Color accentCircle = AppColors.deckPrimaryTint(
+      Theme.of(context).colorScheme,
+    );
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final double height = constraints.maxHeight;
@@ -288,8 +337,8 @@ class _SkeletonBody extends StatelessWidget {
                   Container(
                     width: 54,
                     height: 54,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFFF1F4FE),
+                    decoration: BoxDecoration(
+                      color: accentCircle,
                       shape: BoxShape.circle,
                     ),
                   ),

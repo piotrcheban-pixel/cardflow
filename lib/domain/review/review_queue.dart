@@ -1,4 +1,5 @@
 import '../cards/card.dart';
+import '../session/session_seed.dart';
 import 'daily_limits.dart';
 
 /// Построение очереди классической сессии (SPEC A7.2, ADR-008).
@@ -23,11 +24,17 @@ abstract final class ReviewQueue {
   /// должен иметь возможность их пройти, даже если лимит новых на сегодня уже
   /// израсходован. Лимит новых продолжает ограничивать вчерашние и более ранние
   /// невыученные карточки.
+  ///
+  /// [shuffleSeed] (P5, ADR-088) перемешивает **итоговую** очередь новой сессии
+  /// Fisher–Yates-ом: перемешивание идёт после отбора по лимитам и eligibility,
+  /// поэтому FSRS-правила не затрагиваются. `null` — базовый порядок ADR-008
+  /// (диагностические вызовы и тесты порядка).
   static List<Card> build(
     List<Card> cards, {
     required DateTime now,
     int? newLimit,
     int? reviewLimit,
+    int? shuffleSeed,
   }) {
     final DateTime utcNow = now.toUtc();
     final List<Card> eligible = cards
@@ -62,13 +69,15 @@ abstract final class ReviewQueue {
       now,
     );
 
-    return List<Card>.unmodifiable(<Card>[
-      ..._limited(due, reviewLimit),
-      ..._limited(split.older, newLimit),
-      // Сортировка `fresh` по `createdAt` ASC означает, что «сегодняшние» стоят
-      // в конце: добавление их без лимита сохраняет порядок ADR-008.
-      ...split.createdToday,
-    ]);
+    return List<Card>.unmodifiable(
+      shuffledBySeed(<Card>[
+        ..._limited(due, reviewLimit),
+        ..._limited(split.older, newLimit),
+        // Сортировка `fresh` по `createdAt` ASC означает, что «сегодняшние» стоят
+        // в конце: добавление их без лимита сохраняет порядок ADR-008.
+        ...split.createdToday,
+      ], shuffleSeed),
+    );
   }
 
   /// Делит новые карточки на созданные сегодня и более ранние.

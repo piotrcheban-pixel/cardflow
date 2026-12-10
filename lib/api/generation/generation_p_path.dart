@@ -14,8 +14,9 @@
 /// цитату не по чему), карточки принимаются детерминированными стадиями.
 ///
 /// Что здесь есть:
-/// 1. **P1/P2** — план `GenerationPlanBuilder` с `plan.units` и `plan.quotas`;
-///    `<coverage>` — только `CoverageState.fromUnits(plan.units)`;
+/// 1. **P1/P2** — юниты `SelectedUnits` (от роутера/пожеланий) и квоты
+///    `GenerationPlanBuilder.buildQuotas` (ADR-093: без inventory и раскладки
+///    партий); `<coverage>` — только `CoverageState.fromUnits(units.units)`;
 /// 2. **P4** — `GenerationRoundLoop` исполняет готовые квоты, тексты юнитов
 ///    `SelectedUnits` — единственный источник материала запроса; запросы по
 ///    юнитам идут параллельно (см. `UnitCardsGenerator`);
@@ -39,6 +40,7 @@ import 'dart:collection';
 import 'dart:math' as math;
 
 import 'package:tezo/api/generation/acceptance/card_validator_stages.dart';
+import 'package:tezo/api/generation/acceptance/near_duplicate_stage.dart';
 import 'package:tezo/api/generation/card_content_validator.dart';
 import 'package:tezo/api/generation/generation_audit.dart';
 import 'package:tezo/api/generation/generation_cancellation.dart';
@@ -46,6 +48,7 @@ import 'package:tezo/api/generation/generation_diagnostics.dart';
 import 'package:tezo/api/generation/generation_images.dart';
 import 'package:tezo/api/generation/generation_plan_builder.dart';
 import 'package:tezo/api/generation/generation_plan_entry.dart';
+import 'package:tezo/api/generation/packed_unit_cards_generator.dart';
 import 'package:tezo/api/generation/payload_card_caller.dart';
 import 'package:tezo/api/generation/prompt_only_cards_generator.dart';
 import 'package:tezo/api/generation/unit_cards_generator.dart';
@@ -65,6 +68,7 @@ import 'package:tezo/domain/generation/completion_verdict.dart';
 import 'package:tezo/domain/generation/coverage/coverage_state.dart';
 import 'package:tezo/domain/generation/card_image_kind.dart';
 import 'package:tezo/domain/generation/card_order.dart';
+import 'package:tezo/domain/generation/deepseek_pricing.dart';
 import 'package:tezo/domain/generation/document_image.dart';
 import 'package:tezo/domain/generation/extraction/extraction_cards.dart';
 import 'package:tezo/domain/generation/extraction/extraction_intent.dart';
@@ -78,7 +82,6 @@ import 'package:tezo/domain/generation/generation_card_limit.dart';
 import 'package:tezo/domain/generation/generation_error.dart';
 import 'package:tezo/domain/generation/generation_failure_reason.dart';
 import 'package:tezo/domain/generation/generation_job.dart';
-import 'package:tezo/domain/generation/generation_plan.dart';
 import 'package:tezo/domain/generation/generation_report.dart';
 import 'package:tezo/domain/generation/generation_result.dart';
 import 'package:tezo/domain/generation/generation_run.dart';
@@ -94,6 +97,7 @@ import 'package:tezo/domain/generation/plan/unit.dart';
 import 'package:tezo/domain/generation/plan/unit_builder.dart';
 import 'package:tezo/domain/generation/plan/unit_document_images.dart';
 import 'package:tezo/domain/generation/plan/unit_documents.dart';
+import 'package:tezo/domain/generation/plan/unit_pack.dart';
 import 'package:tezo/domain/generation/ports.dart';
 import 'package:tezo/domain/generation/provider_account.dart';
 import 'package:tezo/domain/generation/generation_ledger.dart';
@@ -173,6 +177,27 @@ typedef RoundGeneratorFactory = GenerationRoundGenerator Function(
   RoundGenerationScope scope,
 );
 
+/// Лимиты каталога изображений документа на прогон (R-INJ, W1.3).
+///
+/// Дефолты — текущие константы ([kMaxDocumentImagesPerUnit] = 12,
+/// [kMaxCrossDocumentImagesPerUnit] = 4); 0 отключает соответствующую часть
+/// каталога. Лимит vision-частей ([kMaxVisionDocumentImages] = 8) живёт внутри
+/// `CardGenerationService` и в R-INJ не открыт (вне allowlist).
+final class GenerationImageLimits {
+  /// Создаёт лимиты.
+  const GenerationImageLimits({
+    this.maxDocumentImagesPerUnit = kMaxDocumentImagesPerUnit,
+    this.maxCrossDocumentImagesPerUnit = kMaxCrossDocumentImagesPerUnit,
+  }) : assert(maxDocumentImagesPerUnit >= 0, 'Лимит не отрицателен'),
+       assert(maxCrossDocumentImagesPerUnit >= 0, 'Лимит не отрицателен');
+
+  /// Сколько изображений своего документа входит в каталог юнита.
+  final int maxDocumentImagesPerUnit;
+
+  /// Сколько изображений других документов входит в каталог юнита.
+  final int maxCrossDocumentImagesPerUnit;
+}
+
 /// Исполнитель P-пайплайна (единственный production-путь генерации).
 class GenerationPPathRunner {
   /// Создаёт проводку; все зависимости — production-реализации слоёв.
@@ -192,6 +217,11 @@ class GenerationPPathRunner {
     this.criticSettings = const CriticSettings(repairEnabled: false),
     this.diagnostics = const GenerationDiagnostics(),
     this.audit,
+    this.roundLimits,
+    this.unitConcurrency,
+    this.unitPacking,
+    this.acceptanceFilter,
+    this.imageLimits,
     math.Random? random,
   }) : _random = random ?? math.Random();
 
@@ -242,6 +272,26 @@ class GenerationPPathRunner {
 
   /// Видимый журнал диагностики (ADR-073): экран/файл, работает в release.
   final GenerationAuditLog? audit;
+
+  /// Лимиты волн P4 (R-INJ, W1.3); `null` — текущие формулы цикла.
+  final RoundLimits? roundLimits;
+
+  /// Конкурентность запросов по юнитам; `null` — [kUnitGenerationConcurrency].
+  final int? unitConcurrency;
+
+  /// Лимиты упаковки юнитов в общий cards-вызов (S2-R2).
+  ///
+  /// A6: упаковка снята с прод-дефолта — по умолчанию `null` (старый
+  /// [UnitCardsGenerator], baseline-запрос на юнит). Явный [UnitPackLimits]
+  /// включает [PackedUnitCardsGenerator] как экспериментальный шов; байт-в-байт
+  /// равенство одного юнита и тесты A6/S1 проверяются явным параметром.
+  final UnitPackLimits? unitPacking;
+
+  /// Выключатели стадий приёмки; `null` — все стадии включены (прод-дефолт).
+  final AcceptanceStageFilter? acceptanceFilter;
+
+  /// Лимиты каталога изображений; `null` — текущие константы.
+  final GenerationImageLimits? imageLimits;
 
   /// Источник случайности перемешивания: в production новый `Random` на прогон,
   /// в тестах — фиксированный seed.
@@ -340,9 +390,6 @@ class GenerationPPathRunner {
         details: 'После выбора пожеланий не осталось смысловых единиц',
       );
     }
-    final ModelCapabilities capabilities = resolveModelCapabilities(
-      request.account,
-    );
     // Число карточек: явный заказ → из пожеланий → по одной на выбранный юнит.
     int requested =
         request.requestedCards ??
@@ -351,34 +398,24 @@ class GenerationPPathRunner {
     if (requested < 1) requested = 1;
 
     final Stopwatch planWatch = Stopwatch()..start();
-    // P1/P2: план строится тем же builder-ом, что и предпросмотр, но по
-    // выбранным юнитам: повторного UnitBuilder и чтения всего документа нет.
-    final GenerationPlan plan = planBuilder.build(
-      documents: material.documents,
-      units: SelectedUnits(units: selectedUnits),
-      capabilities: capabilities,
-      wishes: request.wishes,
+    // P1/P2: P-путь не использует ни `<outline>`-инвентарь, ни раскладку
+    // партий (`GenerationChunkPlanner`): материал уходит в `<materials>` из
+    // `SelectedUnits`, а заказ делится квотами. Раньше здесь строился полный
+    // `GenerationPlanBuilder.build`, чьи inventory/planner выбрасывались, —
+    // чистая нагрузка на CPU (ADR-093). Результат квот идентичен.
+    final SelectedUnits units = SelectedUnits(units: selectedUnits);
+    final PlanResult quotaResult = planBuilder.buildQuotas(
+      units: units,
       requestedCards: requested,
     );
     planWatch.stop();
-    final SelectedUnits units = plan.units ?? SelectedUnits.empty;
-    final int quotaCount = plan.quotas is QuotaPlan
-        ? (plan.quotas as QuotaPlan).entries.length
-        : 0;
-    _audit(
-      'plan',
-      'GenerationPlanBuilder: юнитов=${units.units.length}, '
-          'заказ=$requested, квот=$quotaCount',
-    );
+    _audit('plan', 'квоты: юнитов=${units.units.length}, заказ=$requested');
     if (units.isEmpty) {
       throw const GenerationException(
         GenerationErrorCode.noMaterials,
         details: 'В ограниченном материале нет смысловых единиц',
       );
     }
-    final PlanResult quotaResult =
-        plan.quotas ??
-        planQuotas(units: units.units, requestedCards: requested);
     final QuotaPlan quotaPlan = switch (quotaResult) {
       QuotaPlan value => value,
       PlanInfeasible() => throw const GenerationException(
@@ -473,12 +510,16 @@ class GenerationPPathRunner {
                 ))
               document.fileName: document,
         };
+    final GenerationImageLimits catalogLimits =
+        imageLimits ?? const GenerationImageLimits();
     final Map<String, List<DocumentImage>> unitImages =
         <String, List<DocumentImage>>{
           ...unitDocumentImages(
             units: units.units,
             images: documentImageCatalog,
             documents: documentsByFileName,
+            maxPerUnit: catalogLimits.maxDocumentImagesPerUnit,
+            maxCrossDocument: catalogLimits.maxCrossDocumentImagesPerUnit,
           ),
         };
     // GH-04/B3: отдельные JPG/PNG и страницы скана не имеют собственного юнита
@@ -511,7 +552,7 @@ class GenerationPPathRunner {
           <DocumentImage>[
             ...entry.value,
             ...orphanImages,
-          ].take(kMaxDocumentImagesPerUnit),
+          ].take(catalogLimits.maxDocumentImagesPerUnit),
         );
       }
     }
@@ -532,10 +573,19 @@ class GenerationPPathRunner {
     final CriticStage? critic = criticClient == null
         ? null
         : CriticStage(critic: criticClient, settings: criticSettings);
+    // R-INJ (W1.3): выключатели стадий; `null` — прод-конвейер без изменений.
+    final AcceptanceStageFilter filter =
+        acceptanceFilter ?? const AcceptanceStageFilter();
+    // P1 (ADR-089): почти-дубли ловятся детерминированно и до критика —
+    // отклонённая карточка не занимает слот, недостачу закрывает добор.
+    final NearDuplicateCardStage? nearDuplicate = filter.nearDuplicateEnabled
+        ? NearDuplicateCardStage(existingFronts: <String>[])
+        : null;
     final CardAcceptancePipeline pipeline = buildStandardAcceptancePipeline(
       validator: validator,
       extraStages: <CardAcceptanceStage>[provenance],
-      batchStages: <CardBatchAcceptanceStage>[?critic],
+      batchStages: <CardBatchAcceptanceStage>[?nearDuplicate, ?critic],
+      filter: filter,
     );
     final GenerationRoundGenerator generator = _generatorFor(
       RoundGenerationScope(
@@ -601,12 +651,21 @@ class GenerationPPathRunner {
             )
           : null,
       isCancelled: () => cancellation?.isCancelled ?? false,
+      roundLimits: roundLimits ?? const RoundLimits(),
     );
     final Stopwatch generationWatch = Stopwatch()..start();
     final GenerationRoundResult result = await loop.run();
     generationWatch.stop();
     diagnostics.criticRound(result);
+    if (critic != null) {
+      _audit(
+        'critic',
+        'вне критика (детерминированные): ${result.criticSkipped}, '
+            'вызовов критика: ${result.criticRequests}',
+      );
+    }
     final _GenerationStats stats = _GenerationStats.of(generator);
+    _auditPacking(stats);
     if (planOpened) {
       await _saveRoundFinal(
         runId,
@@ -643,6 +702,7 @@ class GenerationPPathRunner {
       quotas: quotas,
       unitsById: unitsById,
       usage: stats.usage,
+      account: request.account,
       producedCards: stats.returnedCards,
       producedByUnit: stats.returnedByUnit,
       finalCards: finalCards,
@@ -861,8 +921,17 @@ class GenerationPPathRunner {
         promptOnly: true,
       ),
     );
+    // P1 (ADR-089): почти-дубли отклоняются и в prompt-only режиме: тема одна,
+    // а повторы того же вопроса не должны попадать в колоду.
+    final AcceptanceStageFilter filter =
+        acceptanceFilter ?? const AcceptanceStageFilter();
+    final NearDuplicateCardStage? nearDuplicate = filter.nearDuplicateEnabled
+        ? NearDuplicateCardStage()
+        : null;
     final CardAcceptancePipeline pipeline = buildStandardAcceptancePipeline(
       validator: validator,
+      batchStages: <CardBatchAcceptanceStage>[?nearDuplicate],
+      filter: filter,
     );
     final GenerationRunCardSink sink = GenerationRunCardSink(
       store: runStore,
@@ -899,6 +968,7 @@ class GenerationPPathRunner {
         );
       },
       isCancelled: () => cancellation?.isCancelled ?? false,
+      roundLimits: roundLimits ?? const RoundLimits(),
     );
     final Stopwatch generationWatch = Stopwatch()..start();
     final GenerationRoundResult result = await loop.run();
@@ -932,6 +1002,7 @@ class GenerationPPathRunner {
       quotas: quotas,
       unitsById: const <String, Unit>{},
       usage: stats.usage,
+      account: request.account,
       producedCards: stats.returnedCards,
       producedByUnit: stats.returnedByUnit,
       finalCards: finalCards,
@@ -1097,6 +1168,8 @@ class GenerationPPathRunner {
       for (final ParsedDocument document in request.documents)
         ...document.images,
     ];
+    final GenerationImageLimits catalogLimits =
+        imageLimits ?? const GenerationImageLimits();
     final Map<String, List<DocumentImage>> resumeUnitImages =
         resumeImages.isEmpty || !resumeOffsetsExact
         ? const <String, List<DocumentImage>>{}
@@ -1104,6 +1177,8 @@ class GenerationPPathRunner {
             units: <Unit>[...unitsById.values],
             images: resumeImages,
             documents: resumeDocuments,
+            maxPerUnit: catalogLimits.maxDocumentImagesPerUnit,
+            maxCrossDocument: catalogLimits.maxCrossDocumentImagesPerUnit,
           );
     if (!resumeOffsetsExact && resumeImages.isNotEmpty) {
       _audit(
@@ -1144,10 +1219,19 @@ class GenerationPPathRunner {
     final CriticStage? critic = criticClient == null
         ? null
         : CriticStage(critic: criticClient, settings: criticSettings);
+    // P1 (ADR-089): почти-дубли. Индекс ниже дополняется восстановленными
+    // карточками снимка: продолжение прогона не должно выдавать вопрос, который
+    // уже принят до остановки.
+    final AcceptanceStageFilter filter =
+        acceptanceFilter ?? const AcceptanceStageFilter();
+    final NearDuplicateCardStage? nearDuplicate = filter.nearDuplicateEnabled
+        ? NearDuplicateCardStage()
+        : null;
     final CardAcceptancePipeline pipeline = buildStandardAcceptancePipeline(
       validator: validator,
       extraStages: <CardAcceptanceStage>[?provenance],
-      batchStages: <CardBatchAcceptanceStage>[?critic],
+      batchStages: <CardBatchAcceptanceStage>[?nearDuplicate, ?critic],
+      filter: filter,
     );
     final GenerationRoundGenerator generator = _generatorFor(
       RoundGenerationScope(
@@ -1173,6 +1257,9 @@ class GenerationPPathRunner {
         _restoredCard(saved, unit: unitsById[saved.unitId]),
     ];
     final int restored = accepted.length;
+    for (final GeneratedCard card in accepted) {
+      nearDuplicate?.remember(card.front);
+    }
     // Восстановленные карточки видны сразу: «Продолжить (N из M)» не должно
     // обнулять счётчик до первой новой карточки.
     onProgress?.call(
@@ -1231,11 +1318,20 @@ class GenerationPPathRunner {
         cardIndex: cardIndex,
       ),
       isCancelled: () => cancellation?.isCancelled ?? false,
+      roundLimits: roundLimits ?? const RoundLimits(),
     );
     final GenerationRoundResult result = await loop.resume(snapshot);
     generationWatch.stop();
     diagnostics.criticRound(result);
+    if (critic != null) {
+      _audit(
+        'critic',
+        'вне критика (детерминированные): ${result.criticSkipped}, '
+            'вызовов критика: ${result.criticRequests}',
+      );
+    }
     final _GenerationStats stats = _GenerationStats.of(generator);
+    _auditPacking(stats);
     await _saveRoundFinal(runId, result: result, loop: loop, planOpened: true);
 
     _throwIfCancelled(cancellation);
@@ -1265,6 +1361,7 @@ class GenerationPPathRunner {
       quotas: quotas,
       unitsById: unitsById,
       usage: stats.usage,
+      account: request.account,
       producedCards: stats.returnedCards,
       producedByUnit: stats.returnedByUnit,
       finalCards: finalCards,
@@ -1315,6 +1412,23 @@ class GenerationPPathRunner {
         outputTokensPerCard: scope.outputTokensPerCard,
       );
     }
+    final UnitPackLimits? packing = unitPacking;
+    if (packing != null) {
+      // S2-R2: явно включённая упаковка — юниты одного документа уходят одним
+      // cards-вызовом; по умолчанию (A6) `unitPacking == null` и работает
+      // прежний [UnitCardsGenerator] (baseline, запрос на юнит).
+      return PackedUnitCardsGenerator(
+        caller: caller,
+        account: scope.account,
+        units: scope.units,
+        wishes: scope.wishes,
+        attachments: scope.attachments,
+        documentImagesByUnit: scope.unitDocumentImages,
+        outputTokensPerCard: scope.outputTokensPerCard,
+        concurrency: unitConcurrency ?? kUnitGenerationConcurrency,
+        limits: packing,
+      );
+    }
     return UnitCardsGenerator(
       caller: caller,
       account: scope.account,
@@ -1323,6 +1437,7 @@ class GenerationPPathRunner {
       attachments: scope.attachments,
       documentImagesByUnit: scope.unitDocumentImages,
       outputTokensPerCard: scope.outputTokensPerCard,
+      concurrency: unitConcurrency ?? kUnitGenerationConcurrency,
     );
   }
 
@@ -1470,6 +1585,25 @@ class GenerationPPathRunner {
     GenerationAuditLevel level = GenerationAuditLevel.info,
   }) {
     audit?.add(stage: stage, message: message, level: level);
+  }
+
+  /// Строка журнала о качестве упаковки юнитов (S2-R2): паки и отказы
+  /// маршрутизации видны в прогоне, а не только в счётчиках стенда.
+  void _auditPacking(_GenerationStats stats) {
+    if (stats.packs == 0 && stats.unroutedCards == 0 && !stats.packUnsafe) {
+      return;
+    }
+    _audit(
+      'generation',
+      'упаковка юнитов: packs=${stats.packs}, '
+          'unrouted=${stats.unroutedCards}, '
+          'orderViolations=${stats.orderViolations}, '
+          'overQuotaDropped=${stats.overQuotaDropped}, '
+          'packUnsafe=${stats.packUnsafe}',
+      level: stats.packUnsafe
+          ? GenerationAuditLevel.warning
+          : GenerationAuditLevel.info,
+    );
   }
 
   /// Пишет тайминги этапов одной строкой на этап (журнал диагностики).
@@ -1822,6 +1956,7 @@ class GenerationPPathRunner {
     required GenerationQuotas quotas,
     required Map<String, Unit> unitsById,
     required TokenUsage? usage,
+    required ProviderAccount account,
     required int producedCards,
     required Map<String, int> producedByUnit,
     required List<GeneratedCard> finalCards,
@@ -1842,6 +1977,24 @@ class GenerationPPathRunner {
     final int invalid = result.rejectedByReason.values.fold<int>(
       0,
       (int sum, int value) => sum + value,
+    );
+    // S2-DoD-4: реальная цена прогона в ¥, cache-hit и токены — из того же
+    // расхода, что уже несёт отчёт. Тариф — на момент старта прогона: у
+    // отчёта нет отметок времени отдельных запросов, а прогон через границу
+    // окна — редкий случай (ограничение зафиксировано в doc-комментарии).
+    final Map<GenerationStage, TokenUsage> tokensByStage =
+        <GenerationStage, TokenUsage>{
+          GenerationStage.generating: usage ?? const TokenUsage(),
+        };
+    final DeepSeekPriceTable? prices = deepSeekPriceTableFor(account);
+    // Счётчики токенов — факт расхода, он есть и у чужих провайдеров; цена —
+    // только когда для модели подтверждён прайс DeepSeek. Поэтому свод
+    // считается всегда (дефолтный прайс-лист используется лишь как носитель
+    // формулы), а `costCny` берётся только при известном прайсе.
+    final DeepSeekCostEstimate totals = estimateCostCny(
+      tokensByStage.values,
+      tariff: const DeepSeekPricing().tariffAt(startedAt),
+      prices: prices ?? kDeepSeekFlashPriceTable,
     );
     // GH-02: причина недобора — по фактической остановке цикла. Прежний код
     // безусловно писал `exhaustedMaterial` для остатка, выдавая остановку
@@ -1871,9 +2024,11 @@ class GenerationPPathRunner {
             sectionId: unitsById[quota.id]?.title,
           ),
       ],
-      tokensByStage: <GenerationStage, TokenUsage>{
-        GenerationStage.generating: usage ?? const TokenUsage(),
-      },
+      tokensByStage: tokensByStage,
+      costCny: prices == null ? null : totals.costCny,
+      promptTokens: totals.promptTokens,
+      cacheHitTokens: totals.cacheHitTokens,
+      cacheMissTokens: totals.cacheMissTokens,
       promptVersions: _promptVersions(),
       duration: clock.now().difference(startedAt),
       passes: result.rounds,
@@ -1886,6 +2041,7 @@ class GenerationPPathRunner {
       criticRejected:
           result.rejectedByReason[CardReasonCode.criticRejected] ?? 0,
       criticUnreliable: result.criticUnreliable,
+      criticSkipped: result.criticSkipped,
       imageStage: images,
     );
   }
@@ -1914,7 +2070,12 @@ class GenerationPPathRunner {
       failures: const <GenerationChunkFailure>[],
       tokensUsed: tokensUsed,
       estimatedTokens: 0,
-      duplicatesRemoved: 0,
+      // P1 (ADR-089): отклонённые почти-дубли и служебные вопросы считаются
+      // по машинным причинам приёмки, а не остаются нулями.
+      duplicatesRemoved:
+          result.rejectedByReason[CardReasonCode.nearDuplicate] ?? 0,
+      triviaDropped:
+          result.rejectedByReason[CardReasonCode.organizationalTrivia] ?? 0,
       chunkCount: chunkCount,
       cancelled: false,
       rejectedCards: result.rejectedByReason.values.fold<int>(
@@ -2136,6 +2297,11 @@ final class _GenerationStats {
     this.usage,
     this.returnedCards = 0,
     this.returnedByUnit = const <String, int>{},
+    this.packs = 0,
+    this.unroutedCards = 0,
+    this.orderViolations = 0,
+    this.overQuotaDropped = 0,
+    this.packUnsafe = false,
   });
 
   factory _GenerationStats.of(GenerationRoundGenerator generator) {
@@ -2153,12 +2319,39 @@ final class _GenerationStats {
         returnedByUnit: generator.returnedByUnit,
       );
     }
+    if (generator is PackedUnitCardsGenerator) {
+      return _GenerationStats(
+        usage: generator.usage,
+        returnedCards: generator.returnedCards,
+        returnedByUnit: generator.returnedByUnit,
+        packs: generator.packs,
+        unroutedCards: generator.unroutedCards,
+        orderViolations: generator.orderViolations,
+        overQuotaDropped: generator.overQuotaDropped,
+        packUnsafe: generator.packUnsafe,
+      );
+    }
     return const _GenerationStats();
   }
 
   final TokenUsage? usage;
   final int returnedCards;
   final Map<String, int> returnedByUnit;
+
+  /// Сколько паков (2+ юнита) ушло одним cards-вызовом (S2-R2).
+  final int packs;
+
+  /// Карточки паков без подтверждённой цитаты своего юнита.
+  final int unroutedCards;
+
+  /// Случаи «модель вернулась к предыдущему блоку».
+  final int orderViolations;
+
+  /// Карточки сверх квоты юнита (отсечены циклом по слоту).
+  final int overQuotaDropped;
+
+  /// Предохранитель упаковки сработал (остаток — по одному юниту).
+  final bool packUnsafe;
 }
 
 /// Выбранный материал прогона: юниты и документы для оценки плана.

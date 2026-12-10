@@ -7553,3 +7553,93 @@ icon). iOS/macOS/Linux не собраны на Windows — L295/L296.
 `Redesign/session_modes_audit/final/IMPLEMENTATION_TEZO_REBRANDING.md`.
 
 **Следующее действие:** RM-21 — финальный сквозной аудит TEZO; не начат.
+## 2026-12-08/09 — Release Candidate: пять проблем (P1–P5)
+
+Сессия оркестратора DSH. Baseline до правок: `fvm flutter test --no-pub
+--exclude-tags golden,live` → **4965 passed, 5 skipped, 0 failed** (8:54,
+`.dsh-orch2-baseline-test.log`). Незакоммиченное изменение владельца
+`lib/ui/decks/decks_screen.dart` (alpha 0.035 → 0.012) сохранено.
+
+**P1 (ADR-089).** Промпт критика `critic-v1` → **`critic-v2`**
+(`docs/prompts/critic-v2.txt`, байтовое совпадение проверяется тестом): правило 9
+— служебный вопрос = `drop` + `reason="not_educational"` (номер работы, страница,
+титульный лист, оформление, преподаватель, баллы, срок, защита, состав отчёта),
+правило 11 — дубль внутри порции. Детерминированная стадия `TriviaCardStage` в
+`buildStandardAcceptancePipeline` (работает и при `ok` модели, и при заказе < 15);
+пакетная стадия `NearDuplicateCardStage` (SimHash, порог 3/64) с индексом на весь
+прогон, наполняется восстановленными карточками при resume. `card_trivia` расширен
+причинами `defense`/`teacher`/`grading`/`deadline`. Новая причина
+`CardReasonCode.nearDuplicate`; `organizationalTrivia` стала блокирующей. Счётчики
+`duplicatesRemoved`/`triviaDropped` больше не нули. «50 из 50» при отказах
+приёмки — тест `round_loop_quality_gates_test`.
+
+**P2 (ADR-089).** `image_identity.dart` (нормализация URL + SHA-256) и
+`image_identity_ledger.dart` (атомарный `reserve`, `release`, `seed`);
+`ImageStage` переведён на ledger, отклонённый кандидат адрес больше не занимает,
+`image_search_service` сравнивает исключения по нормализованному URL.
+
+**P3.** Шапка Ленты: с `feed-cycle-counter` снят `TextOverflow.ellipsis`, блок
+цикла/счётчика в `FittedBox(scaleDown)` + `Flexible`, `SafeArea` внутри шапки.
+Тест на 320/360/390/430 × 100/130/150 %.
+
+**P4 (ADR-090).** `generationTechnicalUiProvider` (видно в debug/profile, скрыто в
+release): токены, «≈»-оценки ёмкости, предупреждения характеристик модели, план и
+«Подробнее», счётчики этапов, пометки «Предупреждение: N»/«Без источника».
+Прогресс, действия, реальные ошибки и недобор остались.
+
+**P5 (ADR-088).** `session_seed.dart` (`shuffleForSession`, `SessionSeedSource`,
+`RandomSessionSeedSource`/`FixedSessionSeedSource`); `ReviewQueue.build`,
+`buildStudyQueue`, `PracticeQueue.build` получили `shuffleSeed` (перемешивание
+после фильтрации), движки — `seed`, экраны берут его из
+`sessionSeedSourceProvider` один раз в `initState`; Пары и Верно/Неверно больше не
+используют фиксированный seed; конструктор сессии перемешивает по умолчанию.
+
+**Изменения поведения для фикстур.** Детерминированные ворота честно отклоняют
+повторяющиеся вопросы, поэтому фейки генерации, отдававшие «Вопрос 1/2/3: то же
+самое», заменены генератором различающихся вопросов
+`test/helpers/distinct_questions.dart` (112 комбинаций, 0 ложных срабатываний).
+
+**Итог сессии (RC):** baseline 4965 → финал **5037 passed, 5 skipped, 0 failed**;
+`analyze` 0 issues; `dart format --set-exit-if-changed` 0 changed; guard-тесты 105.
+Два прохода независимого QA (5 подагентов, read-only): блокер форматирования,
+регрессия retry P2, выравнивание шапки P3, избыточное скрытие P4 и «мёртвый»
+фильтр предупреждений плана — **исправлены и покрыты тестами**; ложное
+утверждение первого аудита о рассинхроне `gen-ru-v13` опровергнуто baseline-прогоном.
+Release APK: `build/app/outputs/flutter-apk/app-release.apk`, 109 348 153 B,
+SHA-256 `2F6E3E34D1F8ABA033B75A005A307500034DCB93CCD636580FE32541DA9FE132`
+(package `ru.example.cardflow`, label TEZO, 1.0.9/10, targetSdk 36, debug-подпись).
+Отчёт: `TEZO_FINAL_QUALITY_AND_RELEASE_REPORT.md` — **READY FOR RELEASE CANDIDATE**
+с двумя внешними ограничениями (debug-подпись, нет физического устройства/adb).
+Коммитов не делалось.
+
+## 2026-12-09 — Final Quality Pass (P1–P4 + release gate)
+
+**P1 (ADR-091).** Обрезанный счётчик — это полоса фильтров главной
+(`DeckFilterStrip`), а не шапка Ленты: REDESIGN-26 прокручивал чипы
+горизонтально, и на 320 px чип «Срок наступил» занимал x=347…444 (за экраном),
+бейдж «2» — x=458…466. Заменено на `Wrap`; прокрутка/Focus/шеврон удалены.
+Regression-тест `decks_filter_visibility_test` (320/360/390/430 × 2 темы ×
+100/150 %) падает на старой реализации и проходит на новой. Контрактные тесты
+переписаны без ослабления; зазор 4 px у «По срочности».
+
+**P2 (ADR-092).** Причина «чужеродного» градиента в тёмной теме: последняя
+остановка градиента была полупрозрачной поверх `Scaffold(transparent)`.
+`deckCanvasGradient` даёт три непрозрачные остановки (тинт через alphaBlend),
+Scaffold — `canvas`; тёмная пара самостоятельная (синий 10 % на #0B0E13).
+Guard `background_palette_test` проверяет непрозрачность и тёмный тинт.
+
+**P3 (ADR-093).** P-путь строил полный `GenerationPlanBuilder.build` и
+выбрасывал inventory/planner. Добавлен `buildQuotas` (та же функция квот),
+`build()` делегирует; плотность юнита кэшируется. Benchmark 102 531 символ,
+12 юнитов: 32,74 → 3,77 мс (холодный кэш) / 0,048 мс (прогретый). Эквивалентность
+квот для N=1…200 — тест. LLM-вызовы и токены не менялись.
+
+**P4.** Аудит всех ключевых экранов рендером (реальные шрифты) в обеих темах,
+320/390 px; жёстких цветов вне токенов — минимум и только тематические.
+
+**Проверки:** полный прогон **5041 passed, 5 skipped, 0 failed** (7:29),
+analyze 0 issues, `dart format --set-exit-if-changed` 0 changed; APK
+109 362 308 B, SHA-256 `15A93F4865DE9FB8621F13FD7165E4435CBB088C2930325C337C5B595DF90F86`,
+версия 1.0.10+11, release-ключ TEZO; установлен и запущен на эмуляторе API 37,
+скриншоты обеих тем. Независимый QA (DSH) — 8 замечаний, все устранены.
+Вердикт: **READY FOR RELEASE CANDIDATE**. Коммитов не делалось.

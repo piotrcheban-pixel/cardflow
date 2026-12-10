@@ -19,6 +19,7 @@ import 'package:tezo/domain/text/document_format.dart';
 import 'package:tezo/domain/text/parsed_document.dart';
 
 import '../helpers/generation_fakes.dart';
+import '../helpers/distinct_questions.dart';
 
 /// P6 в production-проводке P-пути: drop-only (без repair), fail-open.
 void main() {
@@ -49,13 +50,17 @@ void main() {
   GenerationPPathRunner runnerFor({
     required _FakeCritic critic,
     required _FakeCaller caller,
+    bool skipDeterministic = false,
   }) {
     return GenerationPPathRunner(
       caller: caller,
       runStore: DriftGenerationRunStore(database),
       clock: const _FixedClock(),
       criticFor: (_) => critic,
-      criticSettings: const CriticSettings(repairEnabled: false),
+      criticSettings: CriticSettings(
+        repairEnabled: false,
+        skipDeterministicallyConfirmed: skipDeterministic,
+      ),
     );
   }
 
@@ -166,6 +171,74 @@ void main() {
     expect(result.cards, hasLength(50));
     expect(result.report!.criticUnreliable, isTrue);
   });
+
+  // S3-A3: S1-профиль на фейковом транспорте. Цитаты — префикс юнита, вопросы
+  // разные, ответы в вопросах не видны ⇒ все карточки детерминированно
+  // подтверждены и не стоят вызова критика. Принятое и `criticRejected` при
+  // этом не меняются: пропуск не отклоняет и не теряет карточки. S3-REVERT (A6):
+  // пропуск — экспериментальный шов, включается явно (`skipDeterministic: true`),
+  // прод-дефолт — проверять критиком каждую карточку (тест ниже).
+  test('S1-профиль: детерминированные не уходят критику, accepted = 50, '
+      'criticRejected не растёт', () async {
+    final _FakeCaller caller = _FakeCaller();
+    final _FakeCritic critic = _FakeCritic(
+      (_FakeCritic self, request) =>
+          const CriticBatchResult(items: <CriticVerdictItem>[]),
+    );
+    final GenerationRunResult result =
+        await runnerFor(
+          critic: critic,
+          caller: caller,
+          skipDeterministic: true,
+        ).run(
+          GenerationRunRequest(
+            documents: <ParsedDocument>[lecture()],
+            account: testProviderAccount(modelId: 'deepseek-chat'),
+            deckName: 'S1 skip',
+            requestedCards: 50,
+          ),
+          runId: 'run-critic-skip',
+        );
+
+    expect(result.cards, hasLength(50), reason: 'accepted не регрессирует');
+    expect(result.report!.criticRejected, 0);
+    expect(critic.requests, isEmpty, reason: 'критик не вызывался');
+    expect(
+      result.report!.criticSkipped,
+      50,
+      reason: 'метрика пропуска доходит до отчёта',
+    );
+  });
+
+  test(
+    'S1-профиль: с выключенным пропуском критик вызывается, accepted тот же',
+    () async {
+      final _FakeCaller caller = _FakeCaller();
+      final _FakeCritic critic = _FakeCritic(
+        (_FakeCritic self, request) =>
+            const CriticBatchResult(items: <CriticVerdictItem>[]),
+      );
+      final GenerationRunResult result =
+          await runnerFor(
+            critic: critic,
+            caller: caller,
+            skipDeterministic: false,
+          ).run(
+            GenerationRunRequest(
+              documents: <ParsedDocument>[lecture()],
+              account: testProviderAccount(modelId: 'deepseek-chat'),
+              deckName: 'S1 no skip',
+              requestedCards: 50,
+            ),
+            runId: 'run-critic-noskip',
+          );
+
+      expect(result.cards, hasLength(50));
+      expect(result.report!.criticRejected, 0);
+      expect(critic.requests, isNotEmpty, reason: 'контроль: критик работал');
+      expect(result.report!.criticSkipped, 0);
+    },
+  );
 }
 
 typedef _CriticResponder = FutureOr<CriticBatchResult> Function(
@@ -227,8 +300,8 @@ class _FakeCaller implements PayloadCardCaller {
     final List<Map<String, Object?>> cards = <Map<String, Object?>>[
       for (var index = 0; index < request.limit; index++)
         <String, Object?>{
-          'front': 'Вопрос ${_sequence + index}: что такое скольжение?',
-          'back': 'Ответ ${_sequence + index}: разность частот.',
+          'front': distinctQuestion(_sequence + index),
+          'back': distinctAnswer(_sequence + index),
           'card_type': 'basic',
           'source_excerpt': excerpt,
           'tags': <String>['двигатель'],

@@ -26,6 +26,28 @@ void main() {
     });
   });
 
+  group('NearDuplicateIndex.nearestDistance (S3-A3)', () {
+    test('пустой индекс — 64 бита; тот же front — 0', () {
+      final NearDuplicateIndex index = NearDuplicateIndex();
+      expect(index.nearestDistance('Закон Ома'), kSimHashBits);
+
+      index.remember('Закон Ома связывает силу тока и напряжение.');
+      expect(
+        index.nearestDistance('Закон Ома связывает силу тока и напряжение.'),
+        0,
+      );
+    });
+
+    test('разные темы — расстояние больше порога + 2', () {
+      final NearDuplicateIndex index = NearDuplicateIndex();
+      index.remember('Закон Ома связывает силу тока и напряжение.');
+      expect(
+        index.nearestDistance('Фотосинтез происходит в хлоропластах растений.'),
+        greaterThan(kNearDuplicateHammingThreshold + 2),
+      );
+    });
+  });
+
   group('NearDuplicateIndex: 10 почти-дублей находятся', () {
     const List<String> bases = <String>[
       'Закон Ома связывает силу тока напряжение и сопротивление в электрической цепи',

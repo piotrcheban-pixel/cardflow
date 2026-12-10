@@ -22,6 +22,7 @@ import 'package:tezo/domain/text/document_format.dart';
 import 'package:tezo/domain/text/parsed_document.dart';
 
 import '../helpers/generation_fakes.dart';
+import '../helpers/distinct_questions.dart';
 
 /// Production-проводка единственного P-пути: без выбора «новый/прежний»,
 /// без «понимания» документа, с отчётом и живыми prompt-only/сканами.
@@ -231,8 +232,8 @@ class _FakeCaller implements PayloadCardCaller {
     payloadSink?.call(<Map<String, Object?>>[
       for (var index = 0; index < count; index++)
         <String, Object?>{
-          'front': 'Вопрос ${_sequence + index}: что такое сила?',
-          'back': 'Ответ ${_sequence + index}: мера взаимодействия тел.',
+          'front': distinctQuestion(_sequence + index),
+          'back': distinctAnswer(_sequence + index),
           'card_type': 'basic',
           'source_excerpt': excerpt,
           'tags': <String>['физика'],

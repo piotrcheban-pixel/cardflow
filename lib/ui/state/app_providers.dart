@@ -40,6 +40,7 @@ import 'package:tezo/data/generation/drift_generation_settings_store.dart';
 import 'package:tezo/data/generation/image_stage_store.dart';
 import 'package:tezo/domain/generation/images/image_stage.dart';
 import 'package:tezo/domain/generation/model_capability_cache.dart';
+import 'package:tezo/domain/generation/ports.dart' show Clock, SystemClock;
 import 'package:tezo/domain/generation/token_calibration.dart';
 import 'package:tezo/data/generation/drift_model_capability_cache.dart';
 import 'package:tezo/data/generation/drift_token_calibration_store.dart';
@@ -76,6 +77,7 @@ import 'package:tezo/domain/scheduling/scheduler.dart';
 import 'package:tezo/domain/study/match_best_store.dart';
 import 'package:tezo/domain/session/leech_repository.dart';
 import 'package:tezo/domain/session/session_preset_repository.dart';
+import 'package:tezo/domain/session/session_seed.dart';
 import 'package:tezo/domain/settings/app_settings.dart';
 import 'package:tezo/domain/settings/app_settings_store.dart';
 import 'package:tezo/domain/statistics/statistics.dart';
@@ -171,6 +173,26 @@ final sessionPresetRepositoryProvider = Provider<SessionPresetRepository>((
 ) {
   return DriftSessionPresetRepository(ref.watch(appDatabaseProvider));
 });
+
+/// Источник seed-ов перемешивания новых сессий (P5, ADR-088).
+///
+/// Экран читает `nextSeed()` **один раз при создании новой сессии**, поэтому
+/// каждый новый запуск получает свой порядок, а продолжение уже начатой сессии
+/// порядок сохраняет (движок держит тот же seed). В тестах подменяется
+/// `FixedSessionSeedSource`, чтобы порядок был детерминированным.
+final sessionSeedSourceProvider = Provider<SessionSeedSource>((ref) {
+  return RandomSessionSeedSource();
+});
+
+/// Часы UI: единственный источник «сейчас» для тарифной подсказки (S2-R8).
+///
+/// Экран генерации читает `now()` при перерисовке и решает по
+/// `DeepSeekPricing.tariffAt`, показывать ли предупреждение о пиковом тарифе.
+/// В тестах подменяется фиксированными часами — `DateTime.now()` внутри
+/// виджетов запрещён (детерминизм), таймеров и постоянных анимаций нет:
+/// подсказка пересчитывается на следующем rebuild (известное ограничение,
+/// AGENTS: постоянных анимаций/таймеров нет).
+final clockProvider = Provider<Clock>((ref) => const SystemClock());
 
 /// Планировщик FSRS: retention и шаги обучения — из настроек (A6.6, ADR-019).
 final schedulerProvider = Provider<Scheduler>((ref) {

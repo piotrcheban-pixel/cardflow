@@ -14,6 +14,7 @@ import 'package:tezo/domain/generation/generation_request.dart';
 import 'package:tezo/domain/generation/generation_result.dart';
 import 'package:tezo/domain/generation/provider_account.dart';
 import 'package:tezo/domain/generation/provider_protocol.dart';
+import 'package:tezo/domain/generation/reasoning_mode.dart';
 import 'package:tezo/domain/generation/shortfall_reason.dart';
 
 import '../../../helpers/generation_fakes.dart';
@@ -66,6 +67,8 @@ void main() {
     String? wishes = 'Акцент на датах',
     int limit = 10,
     List<GenerationAttachment> images = const <GenerationAttachment>[],
+    String? alreadyCreated,
+    ReasoningMode? reasoningOverride,
   }) {
     return GenerationRequest(
       account: account,
@@ -73,6 +76,8 @@ void main() {
       wishes: wishes,
       limit: limit,
       images: images,
+      alreadyCreated: alreadyCreated,
+      reasoningOverride: reasoningOverride,
     );
   }
 
@@ -1421,4 +1426,212 @@ void main() {
       },
     );
   });
+
+  // S2-R3-1 снят с прод-дефолта правилом A6: каталог снова не задаёт режим,
+  // рассуждение включено (baseline). Механизм явного выбора остаётся: поле
+  // `reasoning` аккаунта обязано доходить до `buildRequest`.
+  group('режим рассуждения в запросе (S2-R3-1, откат дефолта A6)', () {
+    test(
+      'сохранённый аккаунт DeepSeek без поля → reasoning: providerDefault',
+      () async {
+        final adapter = FakeProviderAdapter(
+          provider: GenerationProvider.openaiCompatible,
+          cardsJson: cardsJson(<Map<String, Object?>>[validCardJson()]),
+        );
+        final service = serviceWith(
+          adapter: adapter,
+          apiKeyStore: FakeApiKeyStore(<String, String>{
+            'deepseek': 'test-key',
+          }),
+          transport: FakeGenerationTransport(
+            response: <String, Object?>{'ok': true},
+          ),
+        );
+        // Ровно та запись, что лежит в app_settings до обновления: ключа
+        // `reasoning` нет, модель — каталоговая `deepseek-flash`.
+        final ProviderAccount? saved = ProviderAccount.fromJson(
+          <String, Object?>{
+            'id': 'deepseek',
+            'label': 'DeepSeek',
+            'preset_id': 'deepseek',
+            'protocol': 'openai-completions',
+            'base_url': 'https://api.deepseek.com',
+            'model': 'deepseek-flash',
+            'context_tokens': 1000000,
+            'requires_api_key': true,
+          },
+        );
+        expect(saved, isNotNull);
+
+        await service.generate(requestFor(saved!));
+
+        expect(
+          adapter.buildArgs!.reasoning,
+          ReasoningMode.providerDefault,
+          reason: 'baseline: без явного поля действует поведение провайдера',
+        );
+      },
+    );
+
+    test(
+      'явный disabled в аккаунте по-прежнему выключает рассуждение',
+      () async {
+        final adapter = FakeProviderAdapter(
+          provider: GenerationProvider.openaiCompatible,
+          cardsJson: cardsJson(<Map<String, Object?>>[validCardJson()]),
+        );
+        final service = serviceWith(
+          adapter: adapter,
+          apiKeyStore: FakeApiKeyStore(<String, String>{
+            'deepseek': 'test-key',
+          }),
+          transport: FakeGenerationTransport(
+            response: <String, Object?>{'ok': true},
+          ),
+        );
+        final ProviderAccount explicit = ProviderAccount.fromJson(
+          <String, Object?>{
+            'id': 'deepseek',
+            'label': 'DeepSeek',
+            'preset_id': 'deepseek',
+            'protocol': 'openai-completions',
+            'base_url': 'https://api.deepseek.com',
+            'model': 'deepseek-flash',
+            'context_tokens': 1000000,
+            'requires_api_key': true,
+            'reasoning': 'disabled',
+          },
+        )!;
+
+        await service.generate(requestFor(explicit));
+
+        expect(
+          adapter.buildArgs!.reasoning,
+          ReasoningMode.disabled,
+          reason: 'шов R3-1 остаётся: явный выбор аккаунта доходит до адаптера',
+        );
+      },
+    );
+
+    test('нативный протокол (OpenAI) получает providerDefault', () async {
+      final adapter = FakeProviderAdapter(
+        cardsJson: cardsJson(<Map<String, Object?>>[validCardJson()]),
+      );
+      final service = serviceWith(
+        adapter: adapter,
+        transport: FakeGenerationTransport(
+          response: <String, Object?>{'ok': true},
+        ),
+      );
+
+      await service.generate(requestFor(openAiAccount()));
+
+      expect(adapter.buildArgs!.reasoning, ReasoningMode.providerDefault);
+    });
+
+    // S3-A2: гибридный режим передачи — запрос может перекрыть режим аккаунта
+    // (первый запрос юнита — lowEffort, доборы — disabled).
+    test('reasoningOverride перекрывает account.effectiveReasoning', () async {
+      for (final ReasoningMode override in <ReasoningMode>[
+        ReasoningMode.lowEffort,
+        ReasoningMode.disabled,
+      ]) {
+        final adapter = FakeProviderAdapter(
+          cardsJson: cardsJson(<Map<String, Object?>>[validCardJson()]),
+        );
+        final service = serviceWith(
+          adapter: adapter,
+          transport: FakeGenerationTransport(
+            response: <String, Object?>{'ok': true},
+          ),
+        );
+        await service.generate(
+          requestFor(openAiAccount(), reasoningOverride: override),
+        );
+        expect(
+          adapter.buildArgs!.reasoning,
+          override,
+          reason: 'override=$override обязан дойти до buildRequest',
+        );
+      }
+    });
+
+    test('без override действует account.effectiveReasoning', () async {
+      final adapter = FakeProviderAdapter(
+        provider: GenerationProvider.openaiCompatible,
+        cardsJson: cardsJson(<Map<String, Object?>>[validCardJson()]),
+      );
+      final service = serviceWith(
+        adapter: adapter,
+        transport: FakeGenerationTransport(
+          response: <String, Object?>{'ok': true},
+        ),
+      );
+      final ProviderAccount explicit = ProviderAccount(
+        id: 'deepseek',
+        label: 'DeepSeek',
+        protocol: ProviderProtocol.openaiCompletions,
+        baseUrl: 'https://api.deepseek.com',
+        modelId: 'deepseek-flash',
+        reasoning: ReasoningMode.disabled,
+      );
+
+      await service.generate(requestFor(explicit));
+
+      expect(
+        adapter.buildArgs!.reasoning,
+        explicit.effectiveReasoning,
+        reason: 'null override — не меняет прежнюю проводку',
+      );
+      expect(adapter.buildArgs!.reasoning, ReasoningMode.disabled);
+    });
+  });
+
+  test(
+    'alreadyCreated доходит до <already_created> пользовательского сообщения',
+    () async {
+      final adapter = FakeProviderAdapter(
+        cardsJson: cardsJson(<Map<String, Object?>>[validCardJson()]),
+      );
+      final service = serviceWith(
+        adapter: adapter,
+        transport: FakeGenerationTransport(
+          response: <String, Object?>{'ok': true},
+        ),
+      );
+
+      await service.generate(
+        requestFor(openAiAccount(), alreadyCreated: '- Вопрос из первой части'),
+      );
+
+      expect(
+        adapter.buildArgs!.userContent,
+        contains(
+          '<already_created>\n- Вопрос из первой части\n</already_created>',
+        ),
+      );
+    },
+  );
+
+  test(
+    'пустой alreadyCreated не меняет байты пользовательского сообщения',
+    () async {
+      final adapter = FakeProviderAdapter(
+        cardsJson: cardsJson(<Map<String, Object?>>[validCardJson()]),
+      );
+      final service = serviceWith(
+        adapter: adapter,
+        transport: FakeGenerationTransport(
+          response: <String, Object?>{'ok': true},
+        ),
+      );
+
+      await service.generate(requestFor(openAiAccount()));
+
+      expect(
+        adapter.buildArgs!.userContent,
+        isNot(contains('<already_created>')),
+      );
+    },
+  );
 }

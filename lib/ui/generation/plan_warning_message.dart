@@ -54,3 +54,26 @@ List<String> planWarningMessages(
   for (final PlanWarningCode code in plan.validity.warnings)
     if (planWarningMessage(l10n, plan, code) case final String message) message,
 ];
+
+/// true — предупреждение о характеристиках модели/технике плана, а не о
+/// потерях пользовательского материала (P4, ADR-090).
+///
+/// Технические строки («возможности модели известны не полностью», «лимит
+/// изображений не подтверждён», «окно контекста не подтверждено») скрываются
+/// вместе с остальной диагностикой. Предупреждения о реальных потерях и
+/// нехватке материала остаются видимыми всегда: «часть вложений не
+/// отправлена», «часть материалов не вошла в план», «материала хватает
+/// примерно на N из M», «модель не принимает изображения».
+bool isTechnicalPlanWarning(PlanWarningCode code) => switch (code) {
+  PlanWarningCode.unknownCapabilities ||
+  PlanWarningCode.assumedImageLimits ||
+  PlanWarningCode.imagesVisionUnconfirmed ||
+  PlanWarningCode.catalogOnlyImages ||
+  PlanWarningCode.contextUnconfirmed ||
+  PlanWarningCode.cardsAboveRequested => true,
+  PlanWarningCode.imagesWithoutVision ||
+  PlanWarningCode.omittedUnits ||
+  PlanWarningCode.requestedAbovePlan ||
+  PlanWarningCode.materialCapacityBelowRequested ||
+  PlanWarningCode.payloadLimited => false,
+};

@@ -5,6 +5,7 @@ import 'package:tezo/domain/decks/deck_summary.dart';
 import 'package:tezo/l10n/app_localizations.dart';
 import 'package:tezo/ui/components/app_surfaces.dart';
 import 'package:tezo/ui/decks/deck_card_tile.dart';
+import 'package:tezo/ui/decks/deck_cover_art.dart';
 import 'package:tezo/ui/format/app_dates.dart';
 import 'package:tezo/ui/theme/app_tokens.dart';
 import 'package:tezo/ui/theme/app_typography.dart';
@@ -109,7 +110,9 @@ class DeckShowcaseCard extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadii.card),
             side: BorderSide(
-              color: scheme.outlineVariant,
+              // B2 (ORCH3): та же семантическая граница, что у панелей —
+              // в тёмной теме ≥ 3:1, иначе карточка сливалась с холстом.
+              color: AppColors.cardBoundary(scheme),
               width: AppSizes.borderWidth,
             ),
           ),
@@ -120,115 +123,136 @@ class DeckShowcaseCard extends StatelessWidget {
                   ? AppColors.deckCardPressed(scheme)
                   : null,
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(6),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            child: Stack(
+              children: <Widget>[
+                // B3 (ORCH3): генеративная обложка — тонкий узор в акцентных
+                // цветах темы по хэшу `deck.id`. Только правый верхний угол:
+                // под текстом и цифрами узора нет, контраст AA не страдает.
+                Positioned(
+                  top: 0,
+                  right: 0,
+                  width: 168,
+                  height: 96,
+                  child: DeckCoverArt(deckId: summary.deck.id, opacity: 0.9),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      AppDeckMonogram(
-                        name: summary.deck.name,
-                        size: monogram,
-                        mint: true,
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            Text(
-                              summary.deck.name,
-                              style: AppTypography.deckCardTitle(
-                                context,
-                                color: AppColors.deckTextPrimary(scheme),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          AppDeckMonogram(
+                            name: summary.deck.name,
+                            size: monogram,
+                            mint: true,
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                Text(
+                                  summary.deck.name,
+                                  style: AppTypography.deckCardTitle(
+                                    context,
+                                    color: AppColors.deckTextPrimary(scheme),
+                                  ),
+                                ),
+                                const SizedBox(height: 1),
+                                Text(
+                                  date,
+                                  style: AppTypography.deckBodySm(
+                                    context,
+                                    color: AppColors.deckTextSecondary(scheme),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            key: ValueKey<String>(
+                              'deck-menu-${summary.deck.id}',
+                            ),
+                            tooltip: l10n.deckMoreActions,
+                            icon: const Icon(
+                              Icons.more_horiz,
+                              size: AppSizes.icon,
+                            ),
+                            onPressed: onMenu,
+                            constraints: const BoxConstraints(
+                              minWidth: AppSizes.minTouchTarget,
+                              minHeight: AppSizes.minTouchTarget,
+                            ),
+                            padding: EdgeInsets.zero,
+                            style: IconButton.styleFrom(
+                              foregroundColor: AppColors.deckTextSecondary(
+                                scheme,
                               ),
                             ),
-                            const SizedBox(height: 1),
-                            Text(
-                              date,
-                              style: AppTypography.deckBodySm(
-                                context,
-                                color: AppColors.deckTextSecondary(scheme),
-                              ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.xxs),
+                      if (total == 0) ...<Widget>[
+                        Text(
+                          l10n.deckCardsEmpty,
+                          style: AppTypography.deckBodySm(
+                            context,
+                            color: AppColors.deckTextSecondary(scheme),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Align(alignment: Alignment.centerRight, child: action),
+                      ] else ...<Widget>[
+                        Wrap(
+                          spacing: AppSpacing.sm,
+                          runSpacing: 2,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: <Widget>[
+                            _Counter(
+                              value: number.format(due),
+                              label: l10n.deckCounterDue.toUpperCase(),
+                              color: due > 0
+                                  ? AppColors.deckPrimary(scheme)
+                                  : AppColors.deckTextPrimary(scheme),
+                              scheme: scheme,
+                            ),
+                            _Counter(
+                              value: number.format(studied),
+                              label: l10n.deckCounterInProgress.toUpperCase(),
+                              color: AppColors.deckTextPrimary(scheme),
+                              scheme: scheme,
+                            ),
+                            _Counter(
+                              value: number.format(newCards),
+                              label: l10n.deckCounterNew.toUpperCase(),
+                              color: AppColors.deckTextPrimary(scheme),
+                              scheme: scheme,
                             ),
                           ],
                         ),
-                      ),
-                      IconButton(
-                        key: ValueKey<String>('deck-menu-${summary.deck.id}'),
-                        tooltip: l10n.deckMoreActions,
-                        icon: const Icon(Icons.more_horiz, size: AppSizes.icon),
-                        onPressed: onMenu,
-                        constraints: const BoxConstraints(
-                          minWidth: AppSizes.minTouchTarget,
-                          minHeight: AppSizes.minTouchTarget,
-                        ),
-                        padding: EdgeInsets.zero,
-                        style: IconButton.styleFrom(
-                          foregroundColor: AppColors.deckTextSecondary(scheme),
-                        ),
-                      ),
+                        const SizedBox(height: AppSpacing.xxs),
+                        if (stackBottom) ...<Widget>[
+                          progressBlock,
+                          const SizedBox(height: AppSpacing.xs),
+                          action,
+                        ] else
+                          Row(
+                            children: <Widget>[
+                              Expanded(child: progressBlock),
+                              const SizedBox(width: AppSpacing.xs),
+                              action,
+                            ],
+                          ),
+                      ],
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.xxs),
-                  if (total == 0) ...<Widget>[
-                    Text(
-                      l10n.deckCardsEmpty,
-                      style: AppTypography.deckBodySm(
-                        context,
-                        color: AppColors.deckTextSecondary(scheme),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Align(alignment: Alignment.centerRight, child: action),
-                  ] else ...<Widget>[
-                    Wrap(
-                      spacing: AppSpacing.sm,
-                      runSpacing: 2,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: <Widget>[
-                        _Counter(
-                          value: number.format(due),
-                          label: l10n.deckCounterDue.toUpperCase(),
-                          color: due > 0
-                              ? AppColors.deckPrimary(scheme)
-                              : AppColors.deckTextPrimary(scheme),
-                          scheme: scheme,
-                        ),
-                        _Counter(
-                          value: number.format(studied),
-                          label: l10n.deckCounterInProgress.toUpperCase(),
-                          color: AppColors.deckTextPrimary(scheme),
-                          scheme: scheme,
-                        ),
-                        _Counter(
-                          value: number.format(newCards),
-                          label: l10n.deckCounterNew.toUpperCase(),
-                          color: AppColors.deckTextPrimary(scheme),
-                          scheme: scheme,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.xxs),
-                    if (stackBottom) ...<Widget>[
-                      progressBlock,
-                      const SizedBox(height: AppSpacing.xs),
-                      action,
-                    ] else
-                      Row(
-                        children: <Widget>[
-                          Expanded(child: progressBlock),
-                          const SizedBox(width: AppSpacing.xs),
-                          action,
-                        ],
-                      ),
-                  ],
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         );
@@ -299,14 +323,19 @@ class _Counter extends StatelessWidget {
     return Semantics(
       label: '$value $label',
       excludeSemantics: true,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+      // P1/P4 (ADR-094): счётчик — не жёсткий Row. На 320 px при 150 %
+      // пара «11 111 + В ПРОЦЕССЕ» шире карточки, и Row переполнялся на 47 px
+      // (в release цифры обрезались). Wrap переносит подпись под число.
+      child: Wrap(
+        spacing: 3,
+        runSpacing: 0,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: <Widget>[
           Text(
             value,
+            maxLines: 1,
             style: AppTypography.deckCounterValue(context, color: color),
           ),
-          const SizedBox(width: 3),
           Text(
             label,
             style: AppTypography.deckCounterLabel(

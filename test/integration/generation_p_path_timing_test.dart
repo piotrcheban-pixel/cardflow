@@ -8,6 +8,7 @@ import 'package:tezo/data/db/app_database.dart';
 import 'package:tezo/data/generation/drift_generation_run_store.dart';
 import 'package:tezo/domain/generation/generated_card.dart';
 import 'package:tezo/domain/generation/generation_provider.dart';
+import 'package:tezo/domain/generation/generation_report.dart';
 import 'package:tezo/domain/generation/generation_request.dart';
 import 'package:tezo/domain/generation/generation_result.dart';
 import 'package:tezo/domain/generation/generation_run.dart';
@@ -62,9 +63,52 @@ void main() {
       );
     }
   });
+
+  // S2-DoD-4: технический отчёт Production-пути показывает реальную цену
+  // прогона в ¥, cache-hit и токены из фактического расхода модели, а не из
+  // счётчиков экрана. Часы фиксированы на off-peak (18:00 Beijing).
+  test('отчёт P-пути: цена ¥ и cache-hit из фактического расхода', () async {
+    const TokenUsage usage = TokenUsage(
+      promptTokens: 1000,
+      completionTokens: 500,
+      totalTokens: 1500,
+      cacheHitTokens: 400,
+      cacheMissTokens: 600,
+    );
+    final GenerationPPathRunner runner = GenerationPPathRunner(
+      caller: _OneUnitCaller(usage: usage),
+      runStore: DriftGenerationRunStore(database),
+      clock: const _FixedClock(),
+    );
+
+    final GenerationRunResult result = await runner.run(
+      _request(modelId: 'deepseek-flash'),
+      runId: 'run-cost',
+    );
+
+    final GenerationReport report = result.report!;
+    final TokenUsage aggregated =
+        report.tokensByStage[GenerationStage.generating]!;
+    expect(aggregated.cacheHitTokens, isNotNull, reason: 'cache-hit доехал');
+    expect(aggregated.cacheMissTokens, isNotNull, reason: 'cache-miss доехал');
+    expect(
+      report.cacheHitTokens,
+      aggregated.cacheHitTokens,
+      reason: 'отчёт берёт cache-hit из tokensByStage',
+    );
+    expect(report.cacheMissTokens, aggregated.cacheMissTokens);
+    expect(report.promptTokens, aggregated.promptTokens);
+    // Off-peak flash: 0.02 / 1.00 / 4.00 ¥ за 1M токенов.
+    final double expected =
+        (aggregated.cacheHitTokens! * 0.02 +
+            aggregated.cacheMissTokens! * 1.00 +
+            aggregated.completionTokens! * 4.00) /
+        1000000;
+    expect(report.costCny, closeTo(expected, 1e-12));
+  });
 }
 
-GenerationRunRequest _request() {
+GenerationRunRequest _request({String modelId = 'deepseek-chat'}) {
   const String text =
       'Сила равна произведению массы на ускорение.\n'
       'Импульс тела сохраняется в замкнутой системе.';
@@ -77,13 +121,24 @@ GenerationRunRequest _request() {
         sections: <ParsedSection>[ParsedSection(start: 0, end: text.length)],
       ),
     ],
-    account: testProviderAccount(modelId: 'deepseek-chat'),
+    account: testProviderAccount(modelId: modelId),
     deckName: 'Тайминги',
     requestedCards: 2,
   );
 }
 
 class _OneUnitCaller implements PayloadCardCaller {
+  _OneUnitCaller({
+    this.usage = const TokenUsage(
+      promptTokens: 10,
+      completionTokens: 5,
+      totalTokens: 15,
+    ),
+  });
+
+  /// Расход, который «сообщил провайдер».
+  final TokenUsage usage;
+
   @override
   String get promptVersion => 'gen-ru-v13';
 
@@ -107,11 +162,7 @@ class _OneUnitCaller implements PayloadCardCaller {
       model: request.account.modelId,
       promptVersion: promptVersion,
       cards: const <GeneratedCard>[],
-      usage: const TokenUsage(
-        promptTokens: 10,
-        completionTokens: 5,
-        totalTokens: 15,
-      ),
+      usage: usage,
     );
   }
 }

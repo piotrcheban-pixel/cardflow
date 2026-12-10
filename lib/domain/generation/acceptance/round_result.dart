@@ -103,6 +103,7 @@ final class GenerationRoundResult {
     this.criticDropped = 0,
     this.criticFixes = 0,
     this.criticUnreliable = false,
+    this.criticSkipped = 0,
     this.repairRequests = 0,
     this.repairCards = 0,
     this.repairAccepted = 0,
@@ -209,6 +210,10 @@ final class GenerationRoundResult {
   /// true — критик признан ненадёжным (circuit breaker), его решения
   /// не применялись; работали только детерминированные стадии.
   final bool criticUnreliable;
+
+  /// Карточек не отправлено критику: происхождение подтверждено дословно и
+  /// признаков риска нет (S3-A3, `CriticStage.skippedByDeterministic`).
+  final int criticSkipped;
 
   /// Запросов раунда починки.
   final int repairRequests;

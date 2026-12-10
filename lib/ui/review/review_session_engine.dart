@@ -153,6 +153,11 @@ class ReviewSessionState {
 /// элемента, снимок расписания — фактический результат Scheduler.
 class ReviewSessionEngine extends ChangeNotifier {
   /// Создаёт движок поверх снимка карточек колоды.
+  ///
+  /// [seed] (P5, ADR-088) — seed перемешивания очереди новой сессии. Один и
+  /// тот же seed на весь жизненный цикл движка: повторный `start()`/`refresh()`
+  /// сохраняет порядок, а новая сессия получает новый seed от экрана.
+  /// `null` — базовый порядок ADR-008 (тесты порядка и `prebuilt`-план).
   ReviewSessionEngine({
     required this.cards,
     required this.scheduler,
@@ -162,6 +167,7 @@ class ReviewSessionEngine extends ChangeNotifier {
     this.prebuilt = false,
     this.newLimit,
     this.reviewLimit,
+    this.seed,
   });
 
   /// Снимок карточек колоды на момент старта сессии.
@@ -194,6 +200,12 @@ class ReviewSessionEngine extends ChangeNotifier {
 
   /// Остаток дневного лимита повторных карточек; `null` — без лимита.
   final int? reviewLimit;
+
+  /// Seed перемешивания очереди (P5); `null` — базовый порядок ADR-008.
+  ///
+  /// Для `prebuilt`-плана не используется: порядок задан конструктором
+  /// (A6.7), и движок обязан его сохранить.
+  final int? seed;
 
   static final DateTime _epoch = DateTime.fromMillisecondsSinceEpoch(
     0,
@@ -257,6 +269,7 @@ class ReviewSessionEngine extends ChangeNotifier {
             now: now,
             newLimit: newLimit,
             reviewLimit: reviewLimit,
+            shuffleSeed: seed,
           );
     // `prebuilt` — не доказательство FSRS-доступности (SM-001) и не
     // доказательство состояния карточки: очередь одинаково проверяется для

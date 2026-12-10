@@ -27,6 +27,7 @@ import 'package:tezo/domain/generation/model_capability_cache.dart';
 import 'package:tezo/domain/generation/model_limits.dart';
 import 'package:tezo/domain/generation/token_calibration.dart';
 import 'package:tezo/ui/generation/generation_plan_details.dart';
+import 'package:tezo/ui/generation/generation_technical_ui.dart';
 import 'package:tezo/ui/generation/generation_section_label.dart';
 import 'package:tezo/ui/generation/plan_warning_message.dart';
 import 'package:tezo/ui/components/app_dialogs.dart';
@@ -39,6 +40,7 @@ import 'package:tezo/domain/generation/document_gateway.dart';
 import 'package:tezo/domain/generation/document_image.dart';
 import 'package:tezo/domain/generation/generation_attachment.dart';
 import 'package:tezo/domain/generation/deck_name.dart';
+import 'package:tezo/domain/generation/deepseek_pricing.dart';
 import 'package:tezo/domain/generation/generated_card.dart';
 import 'package:tezo/domain/generation/generated_card_image.dart';
 import 'package:tezo/domain/generation/generation_card_limit.dart';
@@ -61,6 +63,7 @@ import 'package:tezo/ui/decks/deck_actions.dart' show showAppMessage;
 import 'package:tezo/ui/settings/provider_labels.dart';
 import 'package:tezo/ui/generation/generation_error_message.dart';
 import 'package:tezo/ui/generation/generation_diagnostics_screen.dart';
+import 'package:tezo/ui/generation/generation_peak_tariff_hint.dart';
 import 'package:tezo/ui/generation/generation_preview_screen.dart';
 import 'package:tezo/ui/generation/generation_v3_progress.dart';
 import 'package:tezo/ui/generation/parser_error_message.dart';
@@ -120,6 +123,8 @@ class GenerationScreen extends ConsumerStatefulWidget {
 }
 
 class _GenerationScreenState extends ConsumerState<GenerationScreen> {
+  /// P4 (ADR-090): технические детали плана и расхода скрыты от пользователя.
+  bool get _technicalUi => ref.watch(generationTechnicalUiProvider);
   final TextEditingController _wishesController = TextEditingController();
   final TextEditingController _deckNameController = TextEditingController();
 
@@ -1435,10 +1440,22 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
         : _anyParsing
         ? l10n.generationFilesParsing
         : l10n.generationTopicRequired;
+    // Локальная переменная: продвижение типа для nullable-поля состояния.
+    final ProviderAccount? tariffAccount = _account;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        // R8: перед стартом — предупреждение о пиковом тарифе DeepSeek
+        // (цена ×2) и времени, когда станет дешевле. Только в пик и только
+        // когда запуск возможен; в off-peak подсказки нет (см. виджет).
+        if (canGenerate &&
+            tariffAccount != null &&
+            isDeepSeekAccount(tariffAccount))
+          GenerationPeakTariffHint(
+            now: ref.watch(clockProvider).now(),
+            providerLabel: tariffAccount.label,
+          ),
         // F30/F17: главное действие — кнопка 240–320, а не полоса на всю
         // нижнюю панель; на узком окне занимает доступную ширину.
         Center(
@@ -1863,34 +1880,38 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
               ),
             ),
           if (showEstimate) ...<Widget>[
-            const SizedBox(height: AppSpacing.md),
-            Divider(color: scheme.outlineVariant),
-            const SizedBox(height: AppSpacing.xs),
-            Row(
-              children: <Widget>[
-                Icon(
-                  Icons.calculate_outlined,
-                  size: AppSizes.icon,
+            // P4 (ADR-090): оценка токенов и внутренности плана — технический
+            // шум; пользователю остаются прогресс, действия и причины отказа.
+            if (_technicalUi) ...<Widget>[
+              const SizedBox(height: AppSpacing.md),
+              Divider(color: scheme.outlineVariant),
+              const SizedBox(height: AppSpacing.xs),
+              Row(
+                children: <Widget>[
+                  Icon(
+                    Icons.calculate_outlined,
+                    size: AppSizes.icon,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Expanded(
+                    child: Text(
+                      l10n.generationEstimate(estimate),
+                      key: const ValueKey<String>('generation-estimate'),
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xxs),
+              Text(
+                _planSummary(l10n, planPreview),
+                key: const ValueKey<String>('generation-plan-preview'),
+                style: theme.textTheme.bodySmall?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
-                const SizedBox(width: AppSpacing.xs),
-                Expanded(
-                  child: Text(
-                    l10n.generationEstimate(estimate),
-                    key: const ValueKey<String>('generation-estimate'),
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.xxs),
-            Text(
-              _planSummary(l10n, planPreview),
-              key: const ValueKey<String>('generation-plan-preview'),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: scheme.onSurfaceVariant,
               ),
-            ),
+            ],
             if (planPreview.validity.isInvalid)
               Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.xxs),
@@ -1905,8 +1926,14 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
                 ),
               )
             else
+              // P4 (ADR-090): метод сам решает, что показать. Технические
+              // предупреждения о характеристиках модели скрыты, сообщения о
+              // потерях материала и его нехватке видны всегда — гейт стоит
+              // внутри `_planWarningWidgets`, а не вокруг вызова.
               ..._planWarningWidgets(l10n, planPreview, theme),
-            if (planPreview.validity.isValid && planPreview.chunks.isNotEmpty)
+            if (_technicalUi &&
+                planPreview.validity.isValid &&
+                planPreview.chunks.isNotEmpty)
               GenerationPlanDetails(
                 plan: planPreview,
                 model: (_modelId ?? _account?.modelId ?? '').trim(),
@@ -1915,7 +1942,7 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
                 limits: _planLimitsFor(_requestAccount),
               ),
           ],
-          if (_actualTokens != null) ...<Widget>[
+          if (_technicalUi && _actualTokens != null) ...<Widget>[
             const SizedBox(height: AppSpacing.xxs),
             Text(
               l10n.generationTokensUsed(_actualTokens!),
@@ -2023,7 +2050,14 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
     GenerationPlan plan,
     ThemeData theme,
   ) {
-    final List<String> messages = planWarningMessages(l10n, plan);
+    final List<String> messages = <String>[
+      for (final PlanWarningCode code in plan.validity.warnings)
+        // P4 (ADR-090): технические предупреждения о характеристиках модели
+        // скрыты, сообщения о потерях материала и его нехватке — всегда видны.
+        if (_technicalUi || !isTechnicalPlanWarning(code))
+          if (planWarningMessage(l10n, plan, code) case final String message)
+            message,
+    ];
     return <Widget>[
       for (var index = 0; index < messages.length; index++)
         Padding(

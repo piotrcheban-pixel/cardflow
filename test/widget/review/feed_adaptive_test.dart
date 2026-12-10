@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
@@ -206,5 +207,88 @@ void main() {
       find.byKey(const ValueKey<String>('feed-card-back')),
       findsOneWidget,
     );
+  });
+
+  // Владелец: «Цикл X Y/Z» должны быть видны полностью без обрезки.
+  // Проверяем четыре поддерживаемые ширины и три масштаба текста: текст
+  // счётчиков не обрезается многоточием (`TextOverflow.ellipsis` запрещён),
+  // не усекается по строкам и не даёт overflow.
+  testWidgets('шапка: «Цикл X» и «Y / Z» не обрезаются на 320/360/390/430', (
+    WidgetTester tester,
+  ) async {
+    for (final Size size in <Size>[
+      const Size(320, 720),
+      const Size(360, 800),
+      const Size(390, 844),
+      const Size(430, 932),
+    ]) {
+      for (final double scale in <double>[1, 1.3, 1.5]) {
+        final String where = '$size @ $scale';
+        await pump(tester, size: size, scale: scale);
+        expect(tester.takeException(), isNull, reason: where);
+
+        final Finder cycle = find.byKey(
+          const ValueKey<String>('feed-cycle-counter'),
+        );
+        final Finder progress = find.byKey(
+          const ValueKey<String>('feed-progress-counter'),
+        );
+        expect(cycle, findsOneWidget, reason: where);
+        expect(progress, findsOneWidget, reason: where);
+
+        // Многоточие в шапке недопустимо для обоих счётчиков.
+        for (final Finder finder in <Finder>[cycle, progress]) {
+          final Text text = tester.widget<Text>(finder);
+          expect(
+            text.overflow,
+            isNot(TextOverflow.ellipsis),
+            reason: '$where: счётчик не должен обрезаться',
+          );
+          expect(
+            text.maxLines,
+            1,
+            reason: '$where: счётчик остаётся одной строкой',
+          );
+          expect(
+            text.softWrap,
+            isFalse,
+            reason: '$where: счётчик не переносится по словам',
+          );
+        }
+
+        // Содержимое полное: «Цикл 1» и «01 / 02» присутствуют в дереве.
+        expect(
+          find.text('Цикл 1'),
+          findsOneWidget,
+          reason: '$where: номер цикла виден целиком',
+        );
+        expect(
+          find.text('01 / 02'),
+          findsOneWidget,
+          reason: '$where: позиция в цикле видна целиком',
+        );
+
+        // Текст не усечён по строкам: рендер-параграф не сообщает об обрезке.
+        for (final Finder finder in <Finder>[cycle, progress]) {
+          final RenderParagraph paragraph = tester
+              .renderObject<RenderParagraph>(finder);
+          expect(
+            paragraph.didExceedMaxLines,
+            isFalse,
+            reason: '$where: текст счётчика усечён',
+          );
+        }
+
+        // Блок счётчиков прижат к правому краю шапки: он последний и не
+        // растягивается на остаток строки (иначе между ним и краем остаётся
+        // пустое место, а название колоды обрезается зря).
+        final Rect cycleRect = tester.getRect(cycle);
+        expect(
+          cycleRect.right,
+          closeTo(size.width - 12, 1.5),
+          reason: '$where: счётчик прижат к правому краю',
+        );
+      }
+    }
   });
 }

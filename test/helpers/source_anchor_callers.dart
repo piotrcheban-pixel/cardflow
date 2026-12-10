@@ -17,6 +17,8 @@ import 'package:tezo/domain/generation/generation_provider.dart';
 import 'package:tezo/domain/generation/generation_request.dart';
 import 'package:tezo/domain/generation/generation_result.dart';
 
+import 'distinct_questions.dart';
+
 /// Вызов модели, отдающий карточки с цитатой из материала запроса.
 class AnchorPayloadCaller implements PayloadCardCaller {
   /// Создаёт фейк; [cardsPerRequest] — ограничение числа карточек на запрос
@@ -50,8 +52,8 @@ class AnchorPayloadCaller implements PayloadCardCaller {
     final List<Map<String, Object?>> cards = <Map<String, Object?>>[
       for (var index = 0; index < count; index++)
         <String, Object?>{
-          'front': 'Вопрос ${_sequence + index}: что утверждает фрагмент?',
-          'back': 'Ответ ${_sequence + index}: положение из материала.',
+          'front': distinctQuestion(_sequence + index),
+          'back': distinctAnswer(_sequence + index),
           'card_type': 'basic',
           'tags': <String>['источник'],
           'source_excerpt': fragments.isEmpty

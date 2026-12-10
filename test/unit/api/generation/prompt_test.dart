@@ -1,10 +1,13 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:tezo/api/generation/generation_prompt.dart';
+import 'package:tezo/api/generation/generation_request_estimator.dart';
 import 'package:tezo/api/generation/latex_checker.dart';
 import 'package:tezo/api/prompts/system_prompt.dart';
+import 'package:tezo/domain/generation/token_estimator.dart';
 
 /// Скрытый системный промпт `gen-ru-v5` и пользовательское сообщение
 /// (SPEC A8.1, A8.5), проверка LaTeX (SPEC A8.4). fix-gen.
@@ -321,7 +324,6 @@ void main() {
 
   group('системный промпт gen-ru-v10 (итерация «Строгая фильтрация») ', () {
     test('v10 сохранён: текст и копия в docs совпадают байт в байт', () {
-      expect(systemPrompt, startsWith(systemPromptGenRuV10));
       final File file = File('docs/prompts/gen-ru-v10.txt');
       expect(file.existsSync(), isTrue, reason: 'Копия промпта потеряна');
       expect(
@@ -364,7 +366,6 @@ void main() {
 
   group('системный промпт gen-ru-v11 (итерация «Качество карточек») ', () {
     test('v11 сохранён и совпадает с копией в docs байт в байт', () {
-      expect(systemPrompt, startsWith(systemPromptGenRuV11));
       final File file = File('docs/prompts/gen-ru-v11.txt');
       expect(file.existsSync(), isTrue, reason: 'Копия промпта потеряна');
       expect(
@@ -430,9 +431,9 @@ void main() {
   });
 
   group('системный промпт gen-ru-v13 (target-семантика и покрытие) ', () {
-    test('версия production и копия в docs совпадают байт в байт', () {
-      expect(systemPromptVersion, 'gen-ru-v13');
-      expect(systemPrompt, systemPromptGenRuV13);
+    test('v13 сохранён: копия в docs совпадает байт в байт', () {
+      // S3-REVERT (A6): production снова v13 (baseline сессии 2); v14/v15 —
+      // экспериментальные артефакты. Байтовый тест v13 не ослабляется.
       final File file = File('docs/prompts/gen-ru-v13.txt');
       expect(file.existsSync(), isTrue, reason: 'Копия промпта потеряна');
       expect(
@@ -521,6 +522,449 @@ void main() {
           reason: 'В промпте v13 нет правила section_id: $fragment',
         );
       }
+    });
+  });
+
+  group(
+    'системный промпт gen-ru-v14 (артефакт S2-R1, снят с прод-дефолта A6) ',
+    () {
+      const String docsPath = 'docs/prompts/gen-ru-v14.txt';
+      final File v14File = File(docsPath);
+      final String fromFile = v14File.existsSync()
+          ? v14File.readAsStringSync()
+          : '';
+
+      test('снят с прод-дефолта: production снова v13, v14 остаётся', () {
+        expect(systemPromptVersion, 'gen-ru-v13');
+        expect(systemPrompt, systemPromptGenRuV13);
+        expect(systemPromptGenRuV14, isNot(systemPrompt));
+        expect(systemPromptGenRuV14.trim(), isNotEmpty);
+      });
+
+      test('константа и docs/prompts/gen-ru-v14.txt совпадают байт в байт', () {
+        expect(v14File.existsSync(), isTrue, reason: 'Копия промпта потеряна');
+        expect(
+          systemPromptGenRuV14,
+          fromFile,
+          reason: 'Промпт в коде должен быть дословной копией файла',
+        );
+        expect(fromFile.length, 15288, reason: 'в v14 ровно 15 288 символов');
+      });
+
+      test('копия в docs: 25 372 байта UTF-8 без BOM, LF, завершающий \\n', () {
+        expect(v14File.existsSync(), isTrue, reason: 'Копия промпта потеряна');
+        final List<int> bytes = v14File.readAsBytesSync();
+        expect(bytes, hasLength(25372));
+        final bool hasBom =
+            bytes.length >= 3 &&
+            bytes[0] == 0xEF &&
+            bytes[1] == 0xBB &&
+            bytes[2] == 0xBF;
+        expect(hasBom, isFalse, reason: 'BOM запрещён');
+        expect(bytes.contains(0x0D), isFalse, reason: 'только LF');
+        expect(bytes.last, 0x0A, reason: 'завершающий перевод строки');
+        expect(utf8.decode(bytes), fromFile);
+      });
+
+      test(
+        'объём: ≤ 6 500 и ≥ 4 000 токенов (TokenEstimator 2,5 симв./ток.)',
+        () {
+          const TokenEstimator estimator = TokenEstimator();
+          final int tokens = estimator.estimate(systemPromptGenRuV14);
+          expect(
+            tokens,
+            lessThanOrEqualTo(6500),
+            reason: 'цель S2-R1 — ≤ 6 500',
+          );
+          expect(
+            tokens,
+            greaterThanOrEqualTo(4000),
+            reason: 'не сжали в ничто',
+          );
+          expect(
+            estimator.estimate(systemPromptGenRuV13),
+            11171,
+            reason: 'baseline v13 для отчёта',
+          );
+        },
+      );
+
+      test(
+        'начинается с РОЛЬ, статичен: без дат, времени, UUID, подстановок',
+        () {
+          expect(systemPromptGenRuV14, startsWith('РОЛЬ\n'));
+          expect(systemPromptGenRuV14, isNot(contains(r'${')));
+          final RegExp dynamic = RegExp(
+            r'DateTime|\d{4}-\d{2}-\d{2}|\d{2}:\d{2}|[0-9a-f]{8}-[0-9a-f]{4}',
+          );
+          expect(
+            dynamic.hasMatch(systemPromptGenRuV14),
+            isFalse,
+            reason: 'дата в system',
+          );
+        },
+      );
+
+      test('JSON-контракт A8.4: 11 ключей карточки и 3 ключа корня', () {
+        for (final String key in <String>[
+          'front',
+          'back',
+          'hint',
+          'tags',
+          'card_type',
+          'source_excerpt',
+          'source_file',
+          'section_id',
+          'question_image_ids',
+          'answer_image_ids',
+          'image',
+        ]) {
+          expect(
+            systemPromptGenRuV14,
+            contains('"$key"'),
+            reason: 'нет ключа карточки $key',
+          );
+        }
+        for (final String key in <String>[
+          'cards',
+          'source_exhausted',
+          'shortfall_reason',
+        ]) {
+          expect(
+            systemPromptGenRuV14,
+            contains('"$key"'),
+            reason: 'нет ключа корня $key',
+          );
+        }
+        expect(systemPromptGenRuV14, contains('одиннадцать ключей'));
+        expect(systemPromptGenRuV14, contains('ровно три ключа'));
+        expect(systemPromptGenRuV14, contains('null — именно JSON-null'));
+      });
+
+      test('правила 1–13 на месте (контракт качества Q2)', () {
+        for (final String fragment in <String>[
+          'Правило 1. Атомарность: один факт — одна карточка',
+          'Правило 2. Вопрос (front) не содержит ответа',
+          'Правило 3. Ответ (back) краткий',
+          'Правило 4. Форматирование и LaTeX',
+          'Правило 5. Тип карточки (card_type)',
+          'Правило 6. Подсказка, теги, источник',
+          'Правило 7. Только знание предмета, а не организация документа',
+          'Правило 8. Данные варианта — не знание',
+          'Правило 9. Изображения',
+          'Правило 10. <cards> — цель, а не потолок',
+          'Правило 11. Покрытие элементов',
+          'Правило 12. Контрольные вопросы как материал',
+          'Правило 13. Идентификатор раздела',
+        ]) {
+          expect(
+            systemPromptGenRuV14,
+            contains(fragment),
+            reason: 'нет правила: $fragment',
+          );
+        }
+      });
+
+      test(
+        'сохранённая семантика v13: цель, недобор, покрытие, section_id',
+        () {
+          for (final String fragment in <String>[
+            'Верни ровно N карточек',
+            'source_exhausted всегда false',
+            '"fewFacts"',
+            '"duplicates"',
+            '"outOfScope"',
+            'Не повторяй темы и вопросы из <already_created>',
+            '<coverage> перечисляет элементы материала',
+            'definition, formula, numeric, classification, relation, procedure',
+            'section_id не заполняй',
+            'идентификатор раздела проставляет приложение',
+          ]) {
+            expect(
+              systemPromptGenRuV14,
+              contains(fragment),
+              reason: 'потеряна семантика v13: $fragment',
+            );
+          }
+        },
+      );
+
+      test('изображения сторон, image-объект и LaTeX-контракт сохранены', () {
+        for (final String fragment in <String>[
+          'Один id нельзя ставить в обе коллекции',
+          'Только id из <images> этого запроса',
+          'image — внешний поиск, объект ровно из четырёх ключей',
+          '"fallback_query"',
+          '"kind"',
+          '"side"',
+          'image обязателен',
+          'Markdown в front, back и hint запрещён',
+          'каждый обратный слэш удваивается',
+          '{{c1::пропущенный текст}}',
+          'basic_reversed',
+          'от 15 до 400 символов',
+          'цитата из другого раздела не годится',
+        ]) {
+          expect(
+            systemPromptGenRuV14,
+            contains(fragment),
+            reason: 'потерян фрагмент: $fragment',
+          );
+        }
+        expect(systemPromptGenRuV14, contains(r'"$\\frac{a}{b}$"'));
+        expect(systemPromptGenRuV14, contains(r'$M_z = x F_y$'));
+        expect(systemPromptGenRuV14, contains(r'$\sin \alpha$'));
+      });
+
+      test('отменённые фрагменты v13 (D1–D12) не остались', () {
+        for (final String removed in <String>[
+          '"image_id"',
+          'image_query',
+          '<limit>',
+          'девять ключей',
+          'САМОПРОВЕРКА ПЕРЕД ОТВЕТОМ',
+          'САМОПРОВЕРКА ИЗОБРАЖЕНИЙ',
+          'ПЛАНИРОВАНИЕ ВЫДАЧИ',
+          'Правило 7. Изображение обязательно',
+          '«Правило 7» предыдущего раздела устарело',
+          'Прежние правила о количестве заменяются',
+          'Схема карточки из предыдущих правил',
+          '"source_exhausted": true',
+        ]) {
+          expect(
+            systemPromptGenRuV14,
+            isNot(contains(removed)),
+            reason: 'в v14 остался отменённый фрагмент: $removed',
+          );
+        }
+      });
+
+      test('сжатие: v14 короче v13 и экономит ≥ 5 000 токенов', () {
+        const TokenEstimator estimator = TokenEstimator();
+        final int before = estimator.estimate(systemPromptGenRuV13);
+        final int after = estimator.estimate(systemPromptGenRuV14);
+        expect(
+          systemPromptGenRuV14.length,
+          lessThan(systemPromptGenRuV13.length),
+        );
+        expect(before - after, greaterThanOrEqualTo(5000));
+      });
+
+      test('v14 — артефакт: production-дефолты его не берут (A6)', () {
+        expect(
+          const GenerationRequestEstimator().systemPrompt,
+          systemPromptGenRuV13,
+          reason: 'прод-дефолт после S3-REVERT (A6) — v13',
+        );
+        expect(
+          const GenerationRequestEstimator().systemPrompt,
+          isNot(fromFile),
+        );
+      });
+    },
+  );
+
+  group('системный промпт gen-ru-v15 (S3-A1: v13 минус доказанные дубли) ', () {
+    const String docsPath = 'docs/prompts/gen-ru-v15.txt';
+    final File v15File = File(docsPath);
+    final String fromFile = v15File.existsSync()
+        ? v15File.readAsStringSync()
+        : '';
+
+    test('v15 — артефакт, копия в docs совпадает байт в байт', () {
+      // S3-REVERT (A6): production снова v13, v15 — экспериментальный шов.
+      expect(systemPromptVersion, 'gen-ru-v13');
+      expect(systemPrompt, systemPromptGenRuV13);
+      expect(systemPromptGenRuV15, isNot(systemPrompt));
+      expect(v15File.existsSync(), isTrue, reason: 'Копия промпта потеряна');
+      expect(
+        systemPromptGenRuV15,
+        fromFile,
+        reason: 'Промпт в коде должен быть дословной копией файла',
+      );
+      final List<int> bytes = v15File.readAsBytesSync();
+      final bool hasBom =
+          bytes.length >= 3 &&
+          bytes[0] == 0xEF &&
+          bytes[1] == 0xBB &&
+          bytes[2] == 0xBF;
+      expect(hasBom, isFalse, reason: 'BOM запрещён');
+      expect(bytes.contains(0x0D), isFalse, reason: 'только LF');
+      expect(bytes.last, 0x0A, reason: 'завершающий перевод строки');
+      expect(utf8.decode(bytes), fromFile);
+    });
+
+    test(
+      'объём: < 11 171 и ≥ 6 000 токенов (TokenEstimator 2,5 симв./ток.)',
+      () {
+        const TokenEstimator estimator = TokenEstimator();
+        final int v13Tokens = estimator.estimate(systemPromptGenRuV13);
+        final int v15Tokens = estimator.estimate(systemPromptGenRuV15);
+        expect(v13Tokens, 11171, reason: 'baseline v13 для отчёта');
+        expect(
+          v15Tokens,
+          lessThan(11171),
+          reason: 'v15 обязан быть легче v13 (удалены D-блоки)',
+        );
+        expect(
+          v15Tokens,
+          greaterThanOrEqualTo(6000),
+          reason:
+              'v14 провалил A6 сжатием до ~5,5 тыс.: широкие блоки сохранены',
+        );
+      },
+    );
+
+    test('planning-блок v13 сохранён дословно (все строки раздела)', () {
+      final List<String> v13Lines = File('docs/prompts/gen-ru-v13.txt')
+          .readAsLinesSync();
+      expect(v13Lines.length, greaterThanOrEqualTo(170));
+      final List<String> planning = v13Lines.sublist(160, 170);
+      expect(planning.first, 'ПЛАНИРОВАНИЕ ВЫДАЧИ');
+      for (final String line in planning) {
+        expect(
+          systemPromptGenRuV15,
+          contains(line),
+          reason: 'потеряна строка планирования v13: $line',
+        );
+      }
+      // Новый абзац A1 про already_created стоит в разделе планирования.
+      final int planningAt = systemPromptGenRuV15.indexOf(
+        'ПЛАНИРОВАНИЕ ВЫДАЧИ',
+      );
+      final int newParagraphAt = systemPromptGenRuV15.indexOf(
+        'В <already_created> перечислены front уже принятых карточек.',
+      );
+      expect(newParagraphAt, greaterThan(planningAt));
+      expect(
+        systemPromptGenRuV15,
+        contains(
+          'Если твоя карточка проверяет тот же факт или перефразирует их '
+          'вопрос — не создавай её; выбери другой факт.',
+        ),
+      );
+    });
+
+    test('JSON-контракт A8.4: одна 11-ключевая схема', () {
+      expect(
+        systemPromptGenRuV15,
+        contains(
+          'Карточка содержит ровно одиннадцать ключей: front, back, '
+          'card_type, tags, hint, source_excerpt, source_file, section_id, '
+          'question_image_ids, answer_image_ids, image.',
+        ),
+      );
+      for (final String key in <String>[
+        'front',
+        'back',
+        'card_type',
+        'tags',
+        'hint',
+        'source_excerpt',
+        'source_file',
+        'section_id',
+        'question_image_ids',
+        'answer_image_ids',
+        'image',
+      ]) {
+        expect(
+          systemPromptGenRuV15,
+          contains('"$key"'),
+          reason: 'нет ключа карточки $key в примере 11-ключевой схемы',
+        );
+      }
+      for (final String key in <String>[
+        'cards',
+        'source_exhausted',
+        'shortfall_reason',
+      ]) {
+        expect(
+          systemPromptGenRuV15,
+          contains(key),
+          reason: 'нет ключа корня $key',
+        );
+      }
+    });
+
+    test('D-блоки удалены (D1–D5, D12), v13-семантика сохранена', () {
+      for (final String removed in <String>[
+        'Правило 7. Изображение обязательно у каждой карточки',
+        'ровно девять ключей',
+        '"image_id": "string — id из <images>"',
+        'САМОПРОВЕРКА ПЕРЕД ОТВЕТОМ',
+        'Формула геометрической неизменяемости плоской фермы',
+        'Аксиома статики о равновесии двух сил',
+        'Не больше ли карточек, чем <limit>?',
+        '<limit>N</limit>',
+        'Никогда не создавай больше <limit> карточек',
+        'image_query',
+      ]) {
+        expect(
+          systemPromptGenRuV15,
+          isNot(contains(removed)),
+          reason: 'в v15 остался отменённый фрагмент: $removed',
+        );
+      }
+      // Семантика v13 (Правила 10–13) — дословно.
+      for (final String fragment in <String>[
+        'Правило 10. <cards> — цель, а не потолок',
+        '<cards>N</cards> — ЦЕЛЬ ответа, а не потолок',
+        'поле source_exhausted всегда false',
+        'Правило 11. Покрытие образовательных элементов',
+        'Правило 12. Контрольные вопросы как материал',
+        'Правило 13. Идентификатор раздела',
+      ]) {
+        expect(
+          systemPromptGenRuV15,
+          contains(fragment),
+          reason: 'потеряна семантика v13: $fragment',
+        );
+      }
+    });
+
+    test('это не сжатый v14: широкие блоки v13 и изображения на месте', () {
+      expect(systemPromptGenRuV15, isNot(systemPromptGenRuV14));
+      expect(
+        systemPromptGenRuV15,
+        isNot(contains('ПЛАН КОЛОДЫ (обязателен перед выводом)')),
+        reason: 'v14 переписывал формулировки; v15 — ручная ревизия v13',
+      );
+      for (final String fragment in <String>[
+        'РОЛЬ',
+        'Логика выбора источника',
+        'Правило 1. Атомарность: один факт = одна карточка',
+        'Правило 2. Вопрос (front) НЕ содержит ответа',
+        'Правило 3. Ответ (back) краткий',
+        'Правило 4. Форматирование и LaTeX',
+        'Правило 5. Тип карточки (card_type)',
+        'Правило 6. Подсказка, теги, источник',
+        'ЦЕННОСТЬ КАРТОЧКИ: ЗНАНИЕ ПРЕДМЕТА, А НЕ ОРГАНИЗАЦИЯ ДОКУМЕНТА',
+        'Правило 8. Только образовательная ценность',
+        'Правило 9. Не переноси в карточки входные данные задания',
+        'ИЗОБРАЖЕНИЯ ИЗ PDF И СКАНОВ',
+        'ИЗОБРАЖЕНИЯ ОБЕИХ СТОРОН: question_image_ids И answer_image_ids',
+        'САМОПРОВЕРКА ИЗОБРАЖЕНИЙ',
+      ]) {
+        expect(
+          systemPromptGenRuV15,
+          contains(fragment),
+          reason: 'потерян широкий блок v13: $fragment',
+        );
+      }
+      expect(systemPromptGenRuV15, contains(r'$M_z = x F_y - y F_x$'));
+      expect(systemPromptGenRuV15, contains(r'$\sin \alpha$'));
+      expect(systemPromptGenRuV15, contains('{{c1::пропущенный текст}}'));
+    });
+
+    test('production-дефолт — v13, v15 в прод не входит (S3-REVERT)', () {
+      expect(
+        const GenerationRequestEstimator().systemPrompt,
+        systemPromptGenRuV13,
+      );
+      expect(
+        const GenerationRequestEstimator().systemPrompt,
+        isNot(systemPromptGenRuV15),
+      );
     });
   });
 

@@ -9,6 +9,7 @@ import 'package:tezo/domain/cards/media_metadata.dart';
 import 'package:tezo/l10n/app_localizations.dart';
 import 'package:tezo/ui/cards/content/card_content_view.dart';
 import 'package:tezo/ui/motion.dart';
+import 'package:tezo/ui/review/feed/feed_index_badge.dart';
 import 'package:tezo/ui/review/feed/feed_media_slot.dart';
 import 'package:tezo/ui/review/feed/feed_reader_sheet.dart';
 import 'package:tezo/ui/review/feed/feed_theme.dart';
@@ -400,10 +401,12 @@ class _FeedFaceContentState extends State<_FeedFaceContent> {
   }
 
   Widget _textFace(BuildContext context, Color background) {
+    // B1: место под индекс резервируется по экранному условию Q3, а не по
+    // факту видимости номера. Иначе появление «Читать целиком» (номер
+    // уступает ему место) меняло бы высоту строки и сдвигало текст (GH-01).
+    final bool reserveIndex = FeedTheme.showsIndex(context);
     final bool showIndex =
-        !widget.isAnswer &&
-        FeedTheme.showsIndex(context) &&
-        widget.position > 0;
+        !widget.isAnswer && reserveIndex && widget.position > 0;
     final bool showWatermark =
         !widget.isAnswer && FeedTheme.showsWatermark(context);
     final Widget body = Padding(
@@ -419,7 +422,11 @@ class _FeedFaceContentState extends State<_FeedFaceContent> {
           // GH-01: действие «Читать целиком» живёт в строке заголовка
           // постоянной высоты. Его появление не отнимает у текста 44 px и не
           // вызывает скачка раскладки.
-          _faceHeader(context, showIndex: showIndex),
+          _faceHeader(
+            context,
+            showIndex: showIndex,
+            reserveIndex: reserveIndex,
+          ),
           const SizedBox(height: 20),
           Expanded(
             child: FeedTextBlock(
@@ -468,12 +475,20 @@ class _FeedFaceContentState extends State<_FeedFaceContent> {
   /// Строка заголовка стороны: метка, декоративный индекс и — при
   /// переполнении — «Читать целиком». Высота постоянна, поэтому появление
   /// кнопки не сдвигает текст (GH-01, F5).
-  Widget _faceHeader(BuildContext context, {required bool showIndex}) {
+  Widget _faceHeader(
+    BuildContext context, {
+    required bool showIndex,
+    bool reserveIndex = false,
+  }) {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final double buttonMaxWidth = math.max(96, constraints.maxWidth * 0.62);
         return SizedBox(
-          height: FeedTheme.minTouchTarget,
+          // B1: высота по фактическому глифу индекса, а не жёсткие 44/48 px.
+          height: FeedTheme.faceHeaderHeight(
+            context,
+            reserveIndex: reserveIndex,
+          ),
           child: Row(
             children: <Widget>[
               Expanded(child: _SideLabel(isAnswer: widget.isAnswer)),
@@ -482,11 +497,7 @@ class _FeedFaceContentState extends State<_FeedFaceContent> {
               if (showIndex && !_overflow)
                 Padding(
                   padding: const EdgeInsets.only(left: 8),
-                  child: Text(
-                    widget.position.toString().padLeft(2, '0'),
-                    key: const ValueKey<String>('feed-card-index'),
-                    style: FeedTheme.index(context),
-                  ),
+                  child: FeedIndexBadge(position: widget.position),
                 ),
               if (_overflow)
                 ConstrainedBox(

@@ -66,7 +66,11 @@ class _SessionConstructorScreenState
   SessionLimitKind _limitKind = SessionLimitKind.cards;
   int _cardsLimit = SessionConfig.defaultCardsLimit;
   int _minutesLimit = 15;
-  bool _shuffle = false;
+
+  /// Перемешивание по умолчанию **включено** (P5, ADR-088): новый запуск
+  /// сессии обязан давать новый порядок. Пользователь может выключить его
+  /// вручную — тогда действует базовый порядок ADR-008.
+  bool _shuffle = true;
   bool _interleave = false;
   bool _warmup = false;
 
@@ -264,6 +268,8 @@ class _SessionConstructorScreenState
       config: _config,
       failureCounts: _failureCounts,
       now: DateTime.now(),
+      // P5 (ADR-088): новый seed на каждый новый запуск — новая перестановка.
+      seed: ref.read(sessionSeedSourceProvider).nextSeed(),
     );
     if (plan.cards.isEmpty) return;
     _starting = true;

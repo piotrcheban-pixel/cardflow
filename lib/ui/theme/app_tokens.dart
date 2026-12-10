@@ -94,12 +94,13 @@ enum RatingRole {
   easy,
 }
 
-/// Дизайн-токены TEZO (ADR-038).
+/// Дизайн-токены TEZO (ADR-038, ADR-095).
 ///
 /// Единственное место в `lib/ui/`, где живут «сырые» цвета, радиусы, отступы и
-/// тени визуальной системы. Значения перенесены из эталонного макета
-/// Gemini/Stitch v2 (`redesign/2/src/index.css`): светлая и тёмная палитры,
-/// шкала типографики, скругления и тени.
+/// тени визуальной системы. Светлая палитра перенесена из эталонного макета
+/// Gemini/Stitch v2 (`redesign/2/src/index.css`); тёмная — самостоятельная
+/// система (ADR-095): почти чёрный холст, ступени поверхностей, светлый
+/// акцент. Типографика — `app_typography.dart`.
 ///
 /// Виджеты не используют числа/цвета напрямую — только [AppColors],
 /// [AppRadii], [AppSpacing], [AppSizes] и тему (`colorScheme`, `textTheme`).
@@ -159,54 +160,78 @@ abstract final class AppColors {
   static const Color lightSurfaceTint = Color(0xFF1E4FD8);
 
   // --- Тёмная палитра ------------------------------------------------------
-  static const Color darkPrimary = Color(0xFF7FA5FF);
-  static const Color darkOnPrimary = Color(0xFF06143A);
-  // A6: контейнер затемнён, чтобы onPrimaryContainer давал ≥ 4,5:1.
-  static const Color darkPrimaryContainer = Color(0xFF1E3A8A);
-  static const Color darkOnPrimaryContainer = Color(0xFFD8E2FF);
+  //
+  // ADR-095: тёмная тема — самостоятельная премиальная система, а не
+  // инверсия светлой. Холст почти чёрный (#0A0D13), поверхности поднимаются
+  // ступенями #161C26 → #1E2530 → #232A36 → #2C3542 → #343E4D: на OLED
+  // разница ступеней видна, а «светящихся» серых прямоугольников нет.
+  // Акцент светлее светлого (#8AB0FF) — на тёмном фоне он читается, а
+  // подпись на нём (#081430) остаётся контрастной. `surfaceBright` здесь
+  // равен третьей поверхности (#28303D): верхняя светлая ступень — это
+  // `surfaceContainerHighest`, а `surfaceBright` — поднятая панель.
+  static const Color darkPrimary = Color(0xFF8AB0FF);
+  static const Color darkOnPrimary = Color(0xFF081430);
+  static const Color darkPrimaryContainer = Color(0xFF182B5C);
+  static const Color darkOnPrimaryContainer = Color(0xFFDCE6FF);
   static const Color darkPrimaryFixed = Color(0xFF1E3A8A);
   static const Color darkPrimaryFixedDim = Color(0xFF2F55B8);
   static const Color darkOnPrimaryFixed = Color(0xFFD8E2FF);
 
-  static const Color darkSecondary = Color(0xFF5CD3BC);
-  static const Color darkOnSecondary = Color(0xFF00201A);
-  static const Color darkSecondaryContainer = Color(0xFF0C4A42);
-  static const Color darkOnSecondaryContainer = Color(0xFFC9EFE6);
+  static const Color darkSecondary = Color(0xFF4FC7A1);
+  static const Color darkOnSecondary = Color(0xFF04231B);
+  static const Color darkSecondaryContainer = Color(0xFF0F4A3C);
+  static const Color darkOnSecondaryContainer = Color(0xFF8FE6C8);
   static const Color darkSecondaryFixed = Color(0xFF0C4A42);
   static const Color darkOnSecondaryFixed = Color(0xFFC9EFE6);
 
-  static const Color darkTertiary = Color(0xFFF0B45A);
+  static const Color darkTertiary = Color(0xFFE7B45A);
   static const Color darkOnTertiary = Color(0xFF2B1700);
-  // A6: контейнер затемнён, чтобы onTertiaryContainer давал ≥ 4,5:1.
-  static const Color darkTertiaryContainer = Color(0xFF6B4200);
-  static const Color darkOnTertiaryContainer = Color(0xFFFFDF9E);
+  static const Color darkTertiaryContainer = Color(0xFF5A3F00);
+  static const Color darkOnTertiaryContainer = Color(0xFFFFE0A6);
   static const Color darkTertiaryFixed = Color(0xFF6B4200);
   static const Color darkOnTertiaryFixed = Color(0xFFFFDF9E);
 
-  static const Color darkError = Color(0xFFFFB4AB);
-  static const Color darkOnError = Color(0xFF690005);
-  static const Color darkErrorContainer = Color(0xFF93000A);
-  static const Color darkOnErrorContainer = Color(0xFFFFDAD6);
+  static const Color darkError = Color(0xFFFF8A80);
+  static const Color darkOnError = Color(0xFF2B0605);
+  static const Color darkErrorContainer = Color(0xFF7A2620);
+  static const Color darkOnErrorContainer = Color(0xFFFFD4CE);
 
-  static const Color darkSurface = Color(0xFF0B0E13);
-  static const Color darkOnSurface = Color(0xFFE7EAF0);
-  static const Color darkOnSurfaceVariant = Color(0xFFB9C0CC);
-  static const Color darkSurfaceDim = Color(0xFF3A414D);
-  static const Color darkSurfaceBright = Color(0xFF1A2029);
-  static const Color darkSurfaceContainerLowest = Color(0xFF10141A);
-  static const Color darkSurfaceContainerLow = Color(0xFF151A22);
-  static const Color darkSurfaceContainer = Color(0xFF1B2028);
-  static const Color darkSurfaceContainerHigh = Color(0xFF222833);
-  static const Color darkSurfaceContainerHighest = Color(0xFF2A3140);
+  static const Color darkSurface = Color(0xFF0A0D13);
+  static const Color darkOnSurface = Color(0xFFECF0F7);
+  static const Color darkOnSurfaceVariant = Color(0xFFB3BDCD);
+  static const Color darkSurfaceDim = Color(0xFF06090D);
+  static const Color darkSurfaceBright = Color(0xFF28303D);
+  static const Color darkSurfaceContainerLowest = Color(0xFF161C26);
+  static const Color darkSurfaceContainerLow = Color(0xFF1E2530);
+  static const Color darkSurfaceContainer = Color(0xFF232A36);
+  static const Color darkSurfaceContainerHigh = Color(0xFF2C3542);
+  static const Color darkSurfaceContainerHighest = Color(0xFF343E4D);
 
-  static const Color darkOutline = Color(0xFF9AA3B2);
-  static const Color darkOutlineVariant = Color(0xFF2E3644);
-  static const Color darkInverseSurface = Color(0xFFE7EAF0);
-  static const Color darkOnInverseSurface = Color(0xFF11161D);
+  static const Color darkOutline = Color(0xFF6E7A91);
+
+  /// Тонкий разделитель/рамка тёмной темы (B2, ORCH3).
+  ///
+  /// Было `#262E3A`: на карточке `#161C26` это 1,2:1 — линии и рамки
+  /// сливались с подложкой, и «карточка на холсте» читалась как одно пятно.
+  /// `#3F4B5C` даёт 1,9:1 к карточке и 2,2:1 к холсту — линия видна, но
+  /// остаётся фоновой (полный 3:1 для функциональной границы держит
+  /// [cardBoundary]/`outline`, см. `test/guards/contrast_test.dart`).
+  static const Color darkOutlineVariant = Color(0xFF3F4B5C);
+
+  /// Граница карточки/панели тёмной темы (B2, ORCH3).
+  ///
+  /// Тени в тёмной теме почти невидимы, поэтому граница — единственный
+  /// признак поверхности. Значение даёт ≥ 3:1 и к холсту `#0A0D13`
+  /// (3,65:1), и к карточке `#161C26` (3,21:1) — WCAG 2.1 AA, 1.4.11.
+  static const Color darkCardBoundary = Color(0xFF5D6C83);
+
+  static const Color darkInverseSurface = Color(0xFFECF0F7);
+  static const Color darkOnInverseSurface = Color(0xFF0C1119);
   static const Color darkInversePrimary = Color(0xFF1E4FD8);
-  static const Color darkSurfaceTint = Color(0xFF7FA5FF);
+  static const Color darkSurfaceTint = Color(0xFF8AB0FF);
 
-  /// Цвет тени карточек в светлой теме (тёмная тема теней не рисует).
+  /// Цвет тени карточек: общий для обеих тем, различается только
+  /// прозрачность/геометрия слоёв в [AppShadows].
   static const Color shadow = Color(0xFF0A0F1A);
 
   /// Граница интерактивного контрола (кнопка, поле, чип, сегмент).
@@ -215,6 +240,15 @@ abstract final class AppColors {
   /// граница не читается. `outline` даёт 4,55:1 (светлая) и 6,6:1 (тёмная)
   /// и остаётся спокойной: это тонкая линия, а не рамка.
   static Color controlBorder(ColorScheme scheme) => scheme.outline;
+
+  /// Граница карточки/панели — семантическая роль поверхности (B2, ORCH3).
+  ///
+  /// Светлая тема — утверждённый макет: белая карточка на белом холсте
+  /// отделяется тенью, граница остаётся прежней `outlineVariant` (не трогаем).
+  /// Тёмная тема тени не показывает, поэтому граница обязана сама давать
+  /// ≥ 3:1 к обеим соседним поверхностям — [darkCardBoundary].
+  static Color cardBoundary(ColorScheme scheme) =>
+      _isDark(scheme) ? darkCardBoundary : scheme.outlineVariant;
 
   /// Фон кнопки оценки.
   ///
@@ -449,69 +483,112 @@ abstract final class AppColors {
   static bool _isDark(ColorScheme scheme) =>
       scheme.brightness == Brightness.dark;
 
+  /// Третичный текст: служебные подписи, точки легенды, мелкие метки.
+  ///
+  /// Третий уровень текста после `onSurface` и `onSurfaceVariant`. Светлая
+  /// пара — нейтральный серый макета, тёмная — производная, читаемая на
+  /// поверхностях от холста до `surfaceContainerHighest` (≥ 4,5 : 1).
+  static Color textTertiary(ColorScheme scheme) =>
+      _isDark(scheme) ? const Color(0xFF94A0B4) : const Color(0xFF6B7280);
+
   /// Фон страницы «Мои колоды»: чистый белый / почти чёрный.
   static Color deckCanvas(ColorScheme scheme) =>
-      _isDark(scheme) ? const Color(0xFF0B0E13) : const Color(0xFFFFFFFF);
+      _isDark(scheme) ? const Color(0xFF0A0D13) : const Color(0xFFFFFFFF);
+
+  /// Вертикальный градиент холста главной: верх — чистый холст, низ — тинт
+  /// акцента (ADR-092, ADR-095).
+  ///
+  /// Все три остановки **непрозрачные**: тинт предварительно накладывается на
+  /// холст через [Color.alphaBlend]. Раньше последняя остановка была
+  /// полупрозрачным тинтом (в HEAD — `alpha: 0.035`) поверх
+  /// `Scaffold(backgroundColor: Colors.transparent)`: полупрозрачный слой
+  /// смешивался с тем, что лежит под ним, а не с холстом, и в тёмной теме низ
+  /// экрана превращался в чужеродную светло-голубую заливку.
+  ///
+  /// Тёмная пара — самостоятельная: третья остановка `#141A26` — вторая
+  /// ступень поверхности холста, ровно на одну ступень выше canvas. Градиент
+  /// даёт глубину, но не осветляет низ экрана. Светлая пара не меняется
+  /// (тинт акцента 1,2 % поверх белого).
+  static List<Color> deckCanvasGradient(ColorScheme scheme) {
+    final Color canvas = deckCanvas(scheme);
+    if (_isDark(scheme)) {
+      return <Color>[canvas, canvas, const Color(0xFF141A26)];
+    }
+    final Color tint = Color.alphaBlend(
+      deckPrimary(scheme).withValues(alpha: 0.012),
+      canvas,
+    );
+    return <Color>[canvas, canvas, tint];
+  }
 
   /// Поверхность карточки колоды и поля поиска.
   static Color deckSurface(ColorScheme scheme) =>
-      _isDark(scheme) ? const Color(0xFF151A22) : const Color(0xFFFFFFFF);
+      _isDark(scheme) ? const Color(0xFF161C26) : const Color(0xFFFFFFFF);
 
-  /// Основной акцент страницы (`#315DEB`).
+  /// Основной акцент страницы (светлая — `#315DEB`, тёмная — `#8AB0FF`).
   static Color deckPrimary(ColorScheme scheme) =>
-      _isDark(scheme) ? const Color(0xFF7FA5FF) : const Color(0xFF315DEB);
+      _isDark(scheme) ? const Color(0xFF8AB0FF) : const Color(0xFF315DEB);
 
   /// Текст/иконки на основном акценте.
   static Color deckOnPrimary(ColorScheme scheme) =>
-      _isDark(scheme) ? const Color(0xFF06143A) : const Color(0xFFFFFFFF);
+      _isDark(scheme) ? const Color(0xFF081430) : const Color(0xFFFFFFFF);
 
   /// Слабый тинт акцента: невыбранные чипы, информационная плашка.
   static Color deckPrimaryTint(ColorScheme scheme) =>
-      _isDark(scheme) ? const Color(0xFF1B2438) : const Color(0xFFF1F4FE);
+      _isDark(scheme) ? const Color(0xFF17233A) : const Color(0xFFF1F4FE);
 
   /// Нажатие tinted-элемента (чип).
   static Color deckPrimaryTintPressed(ColorScheme scheme) =>
-      _isDark(scheme) ? const Color(0xFF24304A) : const Color(0xFFE4E9FD);
+      _isDark(scheme) ? const Color(0xFF1E2C46) : const Color(0xFFE4E9FD);
 
   /// Фон недоступного основного действия (эталон `#C7D3F8`).
   static Color deckPrimaryDisabled(ColorScheme scheme) =>
-      _isDark(scheme) ? const Color(0xFF2C3A5E) : const Color(0xFFC7D3F8);
+      _isDark(scheme) ? const Color(0xFF232A36) : const Color(0xFFC7D3F8);
 
   /// Мятная поверхность монограммы и круга пустого состояния.
   static Color deckMintSurface(ColorScheme scheme) =>
-      _isDark(scheme) ? const Color(0xFF123A31) : const Color(0xFFE7F7F0);
+      _isDark(scheme) ? const Color(0xFF0F4A3C) : const Color(0xFFE7F7F0);
 
   /// Мятный текст/иконка (`#0C7057` — AA на мяте и белом).
   static Color deckMintText(ColorScheme scheme) =>
-      _isDark(scheme) ? const Color(0xFF7FE3C4) : const Color(0xFF0C7057);
+      _isDark(scheme) ? const Color(0xFF8FE6C8) : const Color(0xFF0C7057);
 
   /// Заливка полосы прогресса (`#0F8A6B`).
   static Color deckMintFill(ColorScheme scheme) =>
-      _isDark(scheme) ? const Color(0xFF5CD3BC) : const Color(0xFF0F8A6B);
+      _isDark(scheme) ? const Color(0xFF4FC7A1) : const Color(0xFF0F8A6B);
 
   /// Трек полосы прогресса: нейтральный серый без тёплого оттенка.
+  ///
+  /// B2 (ORCH3): тёмная пара поднята `#262E3A → #3F4B5C` — трек на карточке
+  /// `#161C26` теперь виден (1,9:1 вместо 1,2:1), заливка прогресса держит
+  /// к нему ≥ 3:1. Светлая пара не меняется.
   static Color deckTrack(ColorScheme scheme) =>
-      _isDark(scheme) ? const Color(0xFF2A2D33) : const Color(0xFFE7E9EE);
+      _isDark(scheme) ? const Color(0xFF3F4B5C) : const Color(0xFFE7E9EE);
 
   /// Разделитель счётчиков внутри карточки.
+  ///
+  /// B2 (ORCH3): в тёмной теме разделитель был невидим на карточке
+  /// (1,2:1); `#3F4B5C` даёт 1,9:1. Светлая пара не меняется.
   static Color deckCardDivider(ColorScheme scheme) =>
-      _isDark(scheme) ? const Color(0xFF2A2D33) : const Color(0xFFEDEFF3);
+      _isDark(scheme) ? const Color(0xFF3F4B5C) : const Color(0xFFEDEFF3);
 
   /// Разделитель строки статистики (`#E4E5EB`).
+  ///
+  /// B2 (ORCH3): тёмная пара — как у [deckCardDivider] (1,9:1 на карточке).
   static Color deckRowDivider(ColorScheme scheme) =>
-      _isDark(scheme) ? const Color(0xFF2A3140) : const Color(0xFFE4E5EB);
+      _isDark(scheme) ? const Color(0xFF3F4B5C) : const Color(0xFFE4E5EB);
 
   /// Основной текст страницы (`#252A35`).
   static Color deckTextPrimary(ColorScheme scheme) =>
-      _isDark(scheme) ? const Color(0xFFE7EAF0) : const Color(0xFF252A35);
+      _isDark(scheme) ? const Color(0xFFECF0F7) : const Color(0xFF252A35);
 
   /// Вторичный текст страницы (`#646B78`, AA на фоне и карточке).
   static Color deckTextSecondary(ColorScheme scheme) =>
-      _isDark(scheme) ? const Color(0xFFB9C0CC) : const Color(0xFF646B78);
+      _isDark(scheme) ? const Color(0xFFB3BDCD) : const Color(0xFF646B78);
 
   /// Оверлей нажатия карточки (затемнение 2 %).
   static Color deckCardPressed(ColorScheme scheme) =>
-      _isDark(scheme) ? const Color(0xFF1B2028) : const Color(0xFFF4F6F9);
+      _isDark(scheme) ? const Color(0xFF1B222D) : const Color(0xFFF4F6F9);
 }
 
 /// Скругления системы.
@@ -856,14 +933,30 @@ abstract final class AppSizes {
 
 /// Тени и границы поверхностей.
 abstract final class AppShadows {
-  /// Мягкая тень карточки (светлая тема): два слоя вместо одного плоского.
+  /// Мягкая тень карточки: два слоя вместо одного плоского.
   ///
   /// Аудит `review_final` (F01/F25): тень 4 % на 6 px не отделяла белую
   /// карточку от поверхности — глубина достигается двумя слоями (контактный
   /// 0,05/4 px и рассеянный 0,06/16 px), без «тяжёлой» рамки.
+  ///
+  /// ADR-095: тёмной теме тень возвращена — на почти чёрном холсте граница
+  /// `outlineVariant` почти не видна, и без тени карточка сливается с фоном.
+  /// Слои: контактный `0 1px 3px` и рассеянный `0 12px 32px`, оба
+  /// `rgba(0,0,0,0.45)` — тень затемняет, а не осветляет поверхность.
   static List<BoxShadow> card(Brightness brightness) =>
       brightness == Brightness.dark
-      ? const <BoxShadow>[]
+      ? const <BoxShadow>[
+          BoxShadow(
+            color: Color(0x73000000),
+            blurRadius: 3,
+            offset: Offset(0, 1),
+          ),
+          BoxShadow(
+            color: Color(0x73000000),
+            blurRadius: 32,
+            offset: Offset(0, 12),
+          ),
+        ]
       : <BoxShadow>[
           BoxShadow(
             color: AppColors.shadow.withValues(alpha: 0.05),

@@ -29,6 +29,7 @@ import 'package:tezo/domain/generation/images/image_stage_ports.dart';
 import 'package:tezo/domain/generation/images/image_strategy.dart';
 import 'package:tezo/domain/generation/provider_account.dart';
 import 'package:tezo/domain/generation/provider_protocol.dart';
+import 'package:tezo/domain/generation/reasoning_mode.dart';
 import 'package:tezo/domain/generation/schema_compat_profile.dart';
 
 /// Схема ответа классификатора под протокол аккаунта.
@@ -115,6 +116,9 @@ class HttpImageStrategyClassifier implements ImageStrategyClassifier {
         strictSchema: rung.strictSchema,
         sendMaxTokens: rung.sendMaxTokens,
         responseSchema: imageStageSchemaFor(_flavorOf(account.protocol)),
+        // S3-A2: классификатор — короткое решение по карточке, рассуждение
+        // не нужно. Режим всегда `disabled`, каталог не меняется.
+        reasoning: ReasoningMode.disabled,
       );
       var retry = 1;
       while (true) {

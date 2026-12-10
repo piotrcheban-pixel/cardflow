@@ -16,6 +16,7 @@ import 'package:tezo/domain/text/document_format.dart';
 import 'package:tezo/domain/text/parsed_document.dart';
 
 import '../helpers/generation_fakes.dart';
+import '../helpers/distinct_questions.dart';
 
 /// Задача «Перемешивание карточек»: в конце генерации принятые карточки
 /// перемешиваются случайным seed-ом. Два одинаковых прогона не должны давать
@@ -116,8 +117,8 @@ class _StableUnitCaller implements PayloadCardCaller {
     final List<Map<String, Object?>> payloads = <Map<String, Object?>>[
       for (var index = 0; index < request.limit; index++)
         <String, Object?>{
-          'front': 'Вопрос ${index + 1}: что такое сила?',
-          'back': 'Ответ ${index + 1}: мера взаимодействия тел.',
+          'front': distinctQuestion(index),
+          'back': distinctAnswer(index),
           'card_type': 'basic',
           'source_excerpt': excerpt,
         },

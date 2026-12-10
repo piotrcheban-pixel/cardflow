@@ -76,6 +76,10 @@ class _MatchScreenState extends ConsumerState<MatchScreen>
   bool _loadFailed = false;
   bool _started = false;
   bool _completed = false;
+
+  /// Seed партии (P5, ADR-088). Раньше начинался с нуля, поэтому каждая новая
+  /// партия «Пары» раскладывала плитки в одном и том же порядке. Теперь новый
+  /// seed приходит от источника сессии, а «Заново» инкрементирует его.
   int _seed = 0;
   late final Stopwatch _stopwatch;
   Timer? _ticker;
@@ -95,6 +99,7 @@ class _MatchScreenState extends ConsumerState<MatchScreen>
   void initState() {
     super.initState();
     _stopwatch = widget.stopwatch ?? Stopwatch();
+    _seed = ref.read(sessionSeedSourceProvider).nextSeed() ?? 0;
     unawaited(_load());
   }
 

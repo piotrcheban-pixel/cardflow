@@ -76,9 +76,15 @@ class MathFormulaScrollFade extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // B2 (ORCH3): в `BlendMode.dstIn` участвует только альфа источника, а не
+    // его RGB. Поэтому цвет здесь — носитель непрозрачности, и он берётся из
+    // темы, а не из белого литерала: маска работает и в светлой, и в тёмной
+    // теме и не превращается в «белую заливку», если режим смешивания однажды
+    // поменяют.
+    final Color carrier = Theme.of(context).colorScheme.surface;
     return ShaderMask(
       key: const ValueKey<String>('math-formula-scroll-fade'),
-      // Маска умножает альфу содержимого: белый с alpha 1 — без изменений.
+      // Маска умножает альфу содержимого: непрозрачный носитель — без изменений.
       blendMode: BlendMode.dstIn,
       shaderCallback: (Rect bounds) {
         final double width = bounds.width;
@@ -90,10 +96,10 @@ class MathFormulaScrollFade extends StatelessWidget {
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
           colors: <Color>[
-            Color.fromRGBO(255, 255, 255, leading.clamp(0, 1)),
-            const Color(0xFFFFFFFF),
-            const Color(0xFFFFFFFF),
-            Color.fromRGBO(255, 255, 255, trailing.clamp(0, 1)),
+            carrier.withValues(alpha: leading.clamp(0, 1)),
+            carrier,
+            carrier,
+            carrier.withValues(alpha: trailing.clamp(0, 1)),
           ],
           stops: <double>[0, stop, 1 - stop, 1],
         ).createShader(bounds);

@@ -76,11 +76,15 @@ class _MultipleChoiceScreenState extends ConsumerState<MultipleChoiceScreen>
   bool _completionHapticPlayed = false;
   _AnsweredQuestion? _answered;
 
+  /// Seed новой сессии (P5, ADR-088): порядок карточек и вариантов ответа.
+  int? _seed;
+
   bool get _hapticsEnabled => ref.read(effectiveAppSettingsProvider).haptics;
 
   @override
   void initState() {
     super.initState();
+    _seed = ref.read(sessionSeedSourceProvider).nextSeed();
     unawaited(_load());
   }
 
@@ -116,7 +120,13 @@ class _MultipleChoiceScreenState extends ConsumerState<MultipleChoiceScreen>
       final List<Card> queue = <Card>[];
       for (final Card card in eligible) {
         if (!AnswerTypes.isChoice(card)) continue;
-        final DistractorSet? set = generator.buildQuestion(card, eligible);
+        final DistractorSet? set = generator.buildQuestion(
+          card,
+          eligible,
+          // P5 (ADR-088): порядок вариантов задаётся seed-ом сессии, иначе
+          // каждый новый «Тест» предлагал бы те же варианты в том же порядке.
+          seed: _seed ?? 0,
+        );
         if (set == null) continue;
         options[card.id] = set;
         queue.add(card);
@@ -130,6 +140,7 @@ class _MultipleChoiceScreenState extends ConsumerState<MultipleChoiceScreen>
         reviewRepository: ref.read(reviewRepositoryProvider),
         practiceRepository: ref.read(practiceRepositoryProvider),
         clock: DateTime.now,
+        seed: _seed,
       )..addListener(_onChanged);
       controller.start();
       setState(() {

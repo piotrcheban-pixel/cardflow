@@ -148,4 +148,94 @@ void main() {
     );
     expect(verdict.reason, CardReasonCode.excerptFromOtherUnit);
   });
+
+  group('д) excerptMatchesUnit — публичный предикат маршрутизации S2-R2', () {
+    test('длинная цитата: подстрока после нормализации', () {
+      expect(
+        excerptMatchesUnit(
+          '  Импульс — это произведение массы тела\nна его скорость.  ',
+          unitA,
+        ),
+        isTrue,
+      );
+    });
+
+    test('длинная цитата отсутствует — false', () {
+      expect(
+        excerptMatchesUnit(
+          'квантовая запутанность описывает корреляцию состояний частиц',
+          unitA,
+        ),
+        isFalse,
+      );
+    });
+
+    test('короткая цитата: все термы обязаны быть в тексте', () {
+      expect(excerptMatchesUnit('произведение массы скорость', unitA), isTrue);
+      expect(
+        excerptMatchesUnit('произведение импульса энтропия', unitA),
+        isFalse,
+      );
+    });
+
+    test('пустая/пробельная цитата — false', () {
+      expect(excerptMatchesUnit('', unitA), isFalse);
+      expect(excerptMatchesUnit('   \n ', unitA), isFalse);
+    });
+
+    test('эквивалентность поведению стадии на таблице «цитата/юнит»', () async {
+      final List<({String excerpt, bool inA})> table =
+          <({String excerpt, bool inA})>[
+            (
+              excerpt: 'Импульс — это произведение массы тела на его скорость.',
+              inA: true,
+            ),
+            (
+              excerpt:
+                  'Второй закон Ньютона связывает силу, массу и ускорение.',
+              inA: false,
+            ),
+            (excerpt: 'произведение массы скорость', inA: true),
+            (excerpt: 'сила взаимодействия', inA: false),
+            (
+              excerpt: 'квантовая запутанность описывает корреляцию состояний',
+              inA: false,
+            ),
+          ];
+      for (final ({String excerpt, bool inA}) row in table) {
+        final SourceProvenanceStage provenance = stage();
+        final CardVerdict verdict = await provenance.evaluate(
+          card(row.excerpt, sourceUnitId: 'A'),
+        );
+        expect(
+          verdict.isAccepted,
+          excerptMatchesUnit(row.excerpt, unitA),
+          reason: 'стадия и предикат обязаны совпадать: ${row.excerpt}',
+        );
+        expect(
+          verdict.isAccepted,
+          row.inA,
+          reason: 'ожидаемая таблица: ${row.excerpt}',
+        );
+      }
+    });
+
+    test(
+      'карточки уже разложены маршрутизацией → crossUnitLeak == 0',
+      () async {
+        // Маршрутизатор назначает карточку юниту B (цитата из B); стадия
+        // принимает её без счётчика утечки.
+        final SourceProvenanceStage provenance = stage();
+        final CardVerdict verdict = await provenance.evaluate(
+          card(
+            'Второй закон Ньютона связывает силу, массу и ускорение.',
+            sourceUnitId: 'B',
+          ),
+        );
+        expect(verdict.isAccepted, isTrue);
+        expect(provenance.crossUnitLeak, 0);
+        expect(provenance.excerptNotInUnitDropped, 0);
+      },
+    );
+  });
 }

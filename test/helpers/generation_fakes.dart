@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:tezo/api/generation/generation_caller.dart';
 import 'package:tezo/api/generation/generation_cancellation.dart';
 import 'package:tezo/api/generation/generation_runner.dart';
+import 'package:tezo/api/generation/payload_card_caller.dart';
 import 'package:tezo/api/http/generation_http_client.dart';
 import 'package:tezo/api/providers/generation_provider_adapter.dart';
 import 'package:tezo/domain/cards/card.dart';
@@ -30,6 +31,7 @@ import 'package:tezo/domain/generation/provider_account.dart';
 import 'package:tezo/domain/generation/provider_accounts_store.dart';
 import 'package:tezo/domain/generation/provider_preset.dart';
 import 'package:tezo/domain/generation/provider_protocol.dart';
+import 'package:tezo/domain/generation/reasoning_mode.dart';
 
 /// In-memory хранилище ключей API для тестов (без платформы).
 ///
@@ -191,6 +193,7 @@ class RecordedBuildArgs {
     this.sendMaxTokens = true,
     this.images = const <GenerationAttachment>[],
     this.temperature,
+    this.reasoning = ReasoningMode.providerDefault,
   });
 
   /// Переданный ключ.
@@ -222,6 +225,9 @@ class RecordedBuildArgs {
 
   /// Переданная температура (`null` — не передавалась).
   final double? temperature;
+
+  /// Переданный режим рассуждения (S2-R3-1).
+  final ReasoningMode reasoning;
 }
 
 /// Фейковый адаптер провайдера: запоминает аргументы и отдаёт заданный ответ.
@@ -272,6 +278,7 @@ class FakeProviderAdapter implements GenerationProviderAdapter {
     List<GenerationAttachment> images = const <GenerationAttachment>[],
     Map<String, Object?>? responseSchema,
     double? temperature,
+    ReasoningMode reasoning = ReasoningMode.providerDefault,
   }) {
     buildCalls++;
     buildArgs = RecordedBuildArgs(
@@ -285,6 +292,7 @@ class FakeProviderAdapter implements GenerationProviderAdapter {
       sendMaxTokens: sendMaxTokens,
       images: images,
       temperature: temperature,
+      reasoning: reasoning,
     );
     return request ??
         ProviderRequest(
@@ -511,6 +519,70 @@ class FakeGenerationCaller implements GenerationCaller {
     }
     return response as GenerationResult;
   }
+}
+
+/// Фейковый вызов модели с доступом к сырым payload-ам (P4/P5).
+///
+/// В отличие от [FakeGenerationCaller], отдаёт карточки через `payloadSink` —
+/// так же, как production `CardGenerationService`: приёмке нужны сырые поля
+/// ответа (`source_excerpt`), а не нормализованные [GeneratedCard].
+class FakePayloadCardCaller implements PayloadCardCaller {
+  /// Создаёт фейк; [onGenerate] обязателен для каждого вызова.
+  FakePayloadCardCaller({this.onGenerate});
+
+  /// Обработчик: запрос, номер вызова (с 1), приёмник payload-ов.
+  Future<GenerationResult> Function(
+    GenerationRequest request,
+    int call,
+    CardPayloadSink? payloadSink,
+  )?
+  onGenerate;
+
+  /// Все запросы в порядке вызовов.
+  final List<GenerationRequest> requests = <GenerationRequest>[];
+
+  /// Сколько раз вызывали модель.
+  int get calls => requests.length;
+
+  @override
+  String get promptVersion => 'gen-ru-v13';
+
+  @override
+  Future<GenerationResult> generate(
+    GenerationRequest request, {
+    CancelToken? cancelToken,
+    CardPayloadSink? payloadSink,
+  }) {
+    requests.add(request);
+    final handler = onGenerate;
+    if (handler == null) {
+      throw StateError('FakePayloadCardCaller: не задан onGenerate');
+    }
+    return handler(request, requests.length, payloadSink);
+  }
+}
+
+/// Ответ модели для [FakePayloadCardCaller]: фиксированный расход.
+GenerationResult payloadCallResult({
+  String model = 'deepseek-chat',
+  int promptTokens = 100,
+  int completionTokens = 50,
+  bool truncated = false,
+  int salvagedCards = 0,
+}) {
+  return GenerationResult(
+    provider: GenerationProvider.openai,
+    model: model,
+    promptVersion: 'gen-ru-v13',
+    cards: const <GeneratedCard>[],
+    usage: TokenUsage(
+      promptTokens: promptTokens,
+      completionTokens: completionTokens,
+      totalTokens: promptTokens + completionTokens,
+    ),
+    truncated: truncated,
+    salvagedCards: salvagedCards,
+  );
 }
 
 /// Фейковое хранилище заданий: in-memory, журнал сохранений.

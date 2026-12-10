@@ -28,6 +28,7 @@ import 'package:tezo/domain/text/document_format.dart';
 import 'package:tezo/domain/text/parsed_document.dart';
 
 import '../helpers/generation_fakes.dart';
+import '../helpers/distinct_questions.dart';
 
 const String _jobId = 'job-p7-production';
 const String _fileName = 'лекция.txt';
@@ -95,12 +96,16 @@ AcceptanceCard _card(RoundGenerationScope scope, UnitCardRequest unit) {
   final String text = scope.units[unit.unitId]?.text ?? '';
   final String excerpt = text.length > 80 ? text.substring(0, 80) : text;
   return AcceptanceCard(<String, Object?>{
-    'front': 'Что описывает определение ${unit.attempt}-${unit.requested}?',
-    'back': 'Физическую величину и её единицу измерения.',
+    'front': distinctQuestion(_cardSequence++),
+    'back': distinctAnswer(_cardSequence),
     'card_type': 'basic',
     'source_excerpt': excerpt,
   }, sourceUnitId: unit.unitId);
 }
+
+/// Сквозной счётчик карточек: вопросы должны различаться, иначе стадия
+/// почти-дублей (P1, ADR-089) справедливо отклонит одинаковые фронты.
+int _cardSequence = 0;
 
 RoundReply _reply(RoundGenerationScope scope, RoundRequest request, int count) {
   return RoundReply(

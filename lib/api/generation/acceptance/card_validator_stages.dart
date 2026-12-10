@@ -6,6 +6,7 @@
 /// [CardVerdict]; Quality Gate и прочие содержательные правила — P5/P6.
 library;
 
+import 'package:tezo/api/generation/acceptance/trivia_stage.dart';
 import 'package:tezo/api/generation/card_response_schema.dart';
 import 'package:tezo/api/generation/validation/card_validator.dart'
     hide CardVerdict;
@@ -69,23 +70,50 @@ final class StructuralCardStage implements CardAcceptanceStage {
   }
 }
 
-/// Стандартный production-конвейер: schema → structural → answerInFront.
+/// Необязательные выключатели стадий приёмки (R-INJ, W1.3).
 ///
-/// `answerInFront` — детерминированное правило P5; `extraStages` (например,
-/// provenance с unit-контекстом) добавляются после него. `batchStages` —
-/// пакетные стадии (P6, семантический критик): вызываются после per-card
-/// стадий и получают только их выживших.
+/// Дефолт — все стадии включены: состав конвейера прода не меняется. Стенд
+/// абляции (A3.1) выключает `trivia`/`near_dup`, чтобы измерить их вклад.
+final class AcceptanceStageFilter {
+  /// Создаёт фильтр.
+  const AcceptanceStageFilter({
+    this.triviaEnabled = true,
+    this.nearDuplicateEnabled = true,
+  });
+
+  /// `TriviaCardStage` (служебные вопросы о документе).
+  final bool triviaEnabled;
+
+  /// `NearDuplicateCardStage` (почти-дубли; создаётся в P-проводке).
+  final bool nearDuplicateEnabled;
+}
+
+/// Стандартный production-конвейер: schema → structural → answerInFront →
+/// trivia.
+///
+/// `trivia` — детерминированный запрет служебных вопросов (номер работы,
+/// страница, преподаватель, защита, оформление): P1, ADR-089. Стоит в
+/// конвейере, а не только в критике, поэтому работает и для малых заказов, и
+/// когда модель ответила `ok`. `extraStages` (например, provenance с
+/// unit-контекстом) добавляются после него. `batchStages` — пакетные стадии
+/// (почти-дубли и семантический критик): вызываются после per-card стадий и
+/// получают только их выживших.
+///
+/// [filter] — необязательный выключатель стадий (R-INJ, W1.3); дефолт
+/// сохраняет текущий список байт-в-байт.
 CardAcceptancePipeline buildStandardAcceptancePipeline({
   CardResponseSchema? schema,
   CardValidator validator = const CardValidator(),
   List<CardAcceptanceStage> extraStages = const <CardAcceptanceStage>[],
   List<CardBatchAcceptanceStage> batchStages =
       const <CardBatchAcceptanceStage>[],
+  AcceptanceStageFilter filter = const AcceptanceStageFilter(),
 }) {
   return CardAcceptancePipeline(<CardAcceptanceStage>[
     SchemaCardStage(schema: schema),
     StructuralCardStage(validator: validator),
     const AnswerInFrontStage(),
+    if (filter.triviaEnabled) const TriviaCardStage(),
     ...extraStages,
   ], batchStages: batchStages);
 }

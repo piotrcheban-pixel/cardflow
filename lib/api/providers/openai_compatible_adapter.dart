@@ -19,6 +19,7 @@ import 'package:tezo/domain/generation/generation_error.dart';
 import 'package:tezo/domain/generation/generation_provider.dart';
 import 'package:tezo/domain/generation/generation_result.dart';
 import 'package:tezo/domain/generation/provider_protocol.dart';
+import 'package:tezo/domain/generation/reasoning_mode.dart';
 
 /// OpenAI-совместимый провайдер: `POST <base_url>/chat/completions`,
 /// `Authorization: Bearer <key>` (если ключ задан),
@@ -47,6 +48,7 @@ class OpenAiCompatibleAdapter implements GenerationProviderAdapter {
     List<GenerationAttachment> images = const <GenerationAttachment>[],
     Map<String, Object?>? responseSchema,
     double? temperature,
+    ReasoningMode reasoning = ReasoningMode.providerDefault,
   }) {
     for (final GenerationAttachment image in images) {
       if (image.isPdf) {
@@ -99,6 +101,18 @@ class OpenAiCompatibleAdapter implements GenerationProviderAdapter {
           'schema': responseSchema ?? openAiStrictCardSchema(),
         },
       };
+    }
+    // S2-R3-1: Thinking Mode DeepSeek включён API по умолчанию (effort `high`)
+    // и оплачивается по цене ответа — 70,5 % счёта живого прогона
+    // (S2-R3-plan §0.4). Поле пишет **только** этот адаптер: это часть
+    // OpenAI-совместимого протокола DeepSeek, а не нативных протоколов.
+    // S3-A2: `lowEffort` — Thinking явно включён на низком усилии (первый
+    // запрос юнита), `disabled` — как раньше.
+    if (reasoning.isDisabled) {
+      body['thinking'] = <String, Object?>{'type': 'disabled'};
+    } else if (reasoning.isLowEffort) {
+      body['thinking'] = <String, Object?>{'type': 'enabled'};
+      body['reasoning_effort'] = 'low';
     }
 
     return ProviderRequest(uri: uri, headers: headers, body: body);
@@ -167,9 +181,21 @@ class OpenAiCompatibleAdapter implements GenerationProviderAdapter {
 TokenUsage _parseUsage(Map<String, Object?> json) {
   final usage = jsonObjectOrNull(json['usage']);
   if (usage == null) return const TokenUsage();
+  // K1 (COST_PLAN §5): DeepSeek сообщает кэш отдельными полями. Адаптер
+  // обязан их отдать, иначе «выгодный» кэш невидим и цена завышена.
+  final int? cacheHit = jsonIntOrNull(usage['prompt_cache_hit_tokens']);
+  final int? cacheMiss = jsonIntOrNull(usage['prompt_cache_miss_tokens']);
+  // Hit-токены ВХОДЯТ в prompt_tokens, не складываются с ним. Fallback
+  // hit + miss — только когда провайдер не прислал prompt_tokens вовсе.
+  final int? promptTokens =
+      jsonIntOrNull(usage['prompt_tokens']) ??
+      (cacheHit != null && cacheMiss != null ? cacheHit + cacheMiss : null);
   return TokenUsage(
-    promptTokens: jsonIntOrNull(usage['prompt_tokens']),
+    promptTokens: promptTokens,
     completionTokens: jsonIntOrNull(usage['completion_tokens']),
     totalTokens: jsonIntOrNull(usage['total_tokens']),
+    cacheHitTokens: cacheHit,
+    cacheMissTokens: cacheMiss,
+    reasoningTokens: reasoningTokensFromUsage(usage),
   );
 }

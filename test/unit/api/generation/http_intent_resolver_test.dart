@@ -237,4 +237,32 @@ void main() {
     expect(text, contains('response_format is unsupported'));
     audit.dispose();
   });
+
+  // S3-A2: роутер — детерминированный разбор пожеланий; рассуждение ему не
+  // нужно и оплачивается как ответ. Режим передаётся явно `disabled`.
+  test('роутер: reasoning disabled в теле запроса', () async {
+    final FakeGenerationTransport transport = FakeGenerationTransport(
+      response: openAiResponse(
+        jsonEncode(<String, Object?>{
+          'status': 'resolved',
+          'selectedUnitIds': <String>['unit:a'],
+          'explanation': 'Пользователь просит работу 5.',
+        }),
+      ),
+    );
+    final HttpIntentResolver resolver = HttpIntentResolver(
+      transport: transport,
+      apiKeyStore: FakeApiKeyStore(<String, String>{'deepseek': 'sk-test'}),
+      account: testProviderAccount(modelId: 'deepseek-flash'),
+    );
+
+    await resolver.resolve(
+      wishes: '50 карточек по работе 5',
+      units: <Unit>[unitOf('unit:a')],
+    );
+
+    final Map<String, Object?> body = transport.requests.single.body;
+    expect(body['thinking'], <String, Object?>{'type': 'disabled'});
+    expect(body.containsKey('reasoning_effort'), isFalse);
+  });
 }

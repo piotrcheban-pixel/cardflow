@@ -12,6 +12,7 @@ import 'package:tezo/domain/generation/generation_error.dart';
 import 'package:tezo/domain/generation/generation_provider.dart';
 import 'package:tezo/domain/generation/generation_result.dart';
 import 'package:tezo/domain/generation/provider_protocol.dart';
+import 'package:tezo/domain/generation/reasoning_mode.dart';
 
 /// OpenAI: `POST https://api.openai.com/v1/chat/completions`,
 /// `Authorization: Bearer <key>`, `response_format: {type: "json_schema",
@@ -44,6 +45,7 @@ class OpenAiAdapter implements GenerationProviderAdapter {
     List<GenerationAttachment> images = const <GenerationAttachment>[],
     Map<String, Object?>? responseSchema,
     double? temperature,
+    ReasoningMode reasoning = ReasoningMode.providerDefault,
   }) {
     for (final GenerationAttachment image in images) {
       if (image.isPdf) {
@@ -149,5 +151,6 @@ TokenUsage _parseUsage(Map<String, Object?> json) {
     promptTokens: jsonIntOrNull(usage['prompt_tokens']),
     completionTokens: jsonIntOrNull(usage['completion_tokens']),
     totalTokens: jsonIntOrNull(usage['total_tokens']),
+    reasoningTokens: reasoningTokensFromUsage(usage),
   );
 }

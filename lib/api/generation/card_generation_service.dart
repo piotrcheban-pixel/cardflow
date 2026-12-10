@@ -37,6 +37,7 @@ import 'package:tezo/domain/generation/generation_result.dart';
 import 'package:tezo/domain/generation/model_capabilities.dart';
 import 'package:tezo/domain/generation/provider_account.dart';
 import 'package:tezo/domain/generation/provider_protocol.dart';
+import 'package:tezo/domain/generation/reasoning_mode.dart';
 import 'package:tezo/domain/generation/shortfall_reason.dart';
 import 'package:tezo/domain/text/text_sanitizer.dart';
 
@@ -210,6 +211,7 @@ class CardGenerationService implements GenerationCaller, PayloadCardCaller {
       alreadyCreated: request.alreadyCreated,
       coverage: request.coverage,
       outline: request.outline,
+      unitQuotas: request.unitQuotas,
     );
     // Vision (ADR-037): модель должна ВИДЕТЬ изображения из документов, а не
     // только их идентификаторы. Байты уходят отдельными частями с подписью
@@ -239,6 +241,7 @@ class CardGenerationService implements GenerationCaller, PayloadCardCaller {
       tolerantFallback: tolerantFallback,
       cancelToken: cancelToken,
       limits: limits,
+      reasoning: request.reasoningOverride ?? account.effectiveReasoning,
     );
 
     // Debug-диагностика (ADR-024): сырой ответ — чтобы видеть поля вроде
@@ -343,6 +346,7 @@ class CardGenerationService implements GenerationCaller, PayloadCardCaller {
     required bool tolerantFallback,
     required CancelToken? cancelToken,
     required GenerationRequestLimits limits,
+    required ReasoningMode reasoning,
   }) async {
     final List<({bool strictSchema, bool sendMaxTokens})> attempts =
         <({bool strictSchema, bool sendMaxTokens})>[
@@ -365,6 +369,7 @@ class CardGenerationService implements GenerationCaller, PayloadCardCaller {
           sendMaxTokens: attempt.sendMaxTokens,
           cancelToken: cancelToken,
           limits: limits,
+          reasoning: reasoning,
         );
       } on GenerationException catch (error) {
         lastError = error;
@@ -389,6 +394,7 @@ class CardGenerationService implements GenerationCaller, PayloadCardCaller {
     required bool sendMaxTokens,
     required CancelToken? cancelToken,
     required GenerationRequestLimits limits,
+    required ReasoningMode reasoning,
   }) async {
     final providerRequest = adapter.buildRequest(
       apiKey: apiKey,
@@ -400,6 +406,7 @@ class CardGenerationService implements GenerationCaller, PayloadCardCaller {
       strictSchema: strictSchema,
       sendMaxTokens: sendMaxTokens,
       images: images,
+      reasoning: reasoning,
     );
     _ensurePayloadFits(providerRequest, limits);
     final rawJson = await httpClient.postJson(

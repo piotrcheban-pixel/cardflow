@@ -219,4 +219,37 @@ void main() {
       ),
     );
   });
+
+  // S3-A2: классификатор стратегии — короткое решение по каждой карточке;
+  // рассуждение ему не нужно. Режим передаётся явно `disabled`.
+  test('классификатор: reasoning disabled в теле запроса', () async {
+    final FakeGenerationTransport transport = FakeGenerationTransport(
+      response: providerPayload(<String, Object?>{
+        'decisions': <Object?>[
+          for (var index = 0; index < 3; index++)
+            <String, Object?>{
+              'index': index,
+              'image_strategy': 'none',
+              'reason': null,
+              'query': null,
+              'fallback_query': null,
+              'kind': 'photo',
+            },
+        ],
+      }),
+    );
+    final HttpImageStrategyClassifier classifier = HttpImageStrategyClassifier(
+      transport: transport,
+      apiKeyStore: FakeApiKeyStore(<String, String>{'deepseek': 'sk-test'}),
+    );
+
+    await classifier.classify(
+      cards,
+      account: testProviderAccount(modelId: 'deepseek-flash'),
+    );
+
+    final Map<String, Object?> body = transport.requests.single.body;
+    expect(body['thinking'], <String, Object?>{'type': 'disabled'});
+    expect(body.containsKey('reasoning_effort'), isFalse);
+  });
 }

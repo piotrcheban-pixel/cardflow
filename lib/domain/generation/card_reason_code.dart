@@ -109,6 +109,14 @@ enum CardReasonCode {
   /// добор. Причина — `lib/domain/generation/card_trivia.dart`.
   organizationalTrivia('organizational_trivia'),
 
+  /// Почти-дубль другой карточки прогона: тот же факт, сформулированный иначе.
+  ///
+  /// Жёсткий дефект приёмки (`NearDuplicateCardStage`, P1/ADR-089): карточка не
+  /// идёт в колоду, слот возвращается в квоту, недостачу закрывает добор.
+  /// Отличается от [possibleDuplicate]: тот — **пометка** уже оставленной
+  /// карточки, а здесь карточка отклонена.
+  nearDuplicate('near_duplicate'),
+
   /// Семантический критик P6 подтвердил `drop` вторым проходом.
   ///
   /// Не детерминированная причина: карточка структурно валидна, но критик
@@ -129,6 +137,8 @@ enum CardReasonCode {
     answerInFront ||
     excerptNotInUnit ||
     excerptFromOtherUnit ||
+    organizationalTrivia ||
+    nearDuplicate ||
     criticRejected => true,
     _ => false,
   };
@@ -148,6 +158,8 @@ enum CardReasonCode {
     wrongLanguage ||
     emptyAfterNormalization ||
     unparseableLatex ||
+    organizationalTrivia ||
+    nearDuplicate ||
     criticRejected => true,
     _ => false,
   };

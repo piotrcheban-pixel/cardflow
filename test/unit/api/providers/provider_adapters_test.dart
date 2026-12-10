@@ -145,6 +145,29 @@ void main() {
       expect(response.usage.totalTokens, 33);
     });
 
+    // S2-R3-1: у reasoning-моделей OpenAI рассуждение приходит внутри
+    // completion_tokens отдельным счётчиком — иначе его не видно в отчёте.
+    test('ответ: completion_tokens_details.reasoning_tokens → usage', () {
+      final response = adapter.parseResponse(<String, Object?>{
+        'choices': <Object?>[
+          <String, Object?>{
+            'message': <String, Object?>{'content': '{"cards":[]}'},
+            'finish_reason': 'stop',
+          },
+        ],
+        'usage': <String, Object?>{
+          'prompt_tokens': 10,
+          'completion_tokens': 30,
+          'total_tokens': 40,
+          'completion_tokens_details': <String, Object?>{
+            'reasoning_tokens': 20,
+          },
+        },
+      });
+      expect(response.usage.completionTokens, 30);
+      expect(response.usage.reasoningTokens, 20);
+    });
+
     test('refusal → refused', () {
       expect(
         () => adapter.parseResponse(<String, Object?>{

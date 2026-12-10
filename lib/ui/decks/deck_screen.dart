@@ -12,8 +12,10 @@ import 'package:tezo/domain/review/review_queue.dart';
 import 'package:tezo/l10n/app_localizations.dart';
 import 'package:tezo/ui/cards/card_form_screen.dart';
 import 'package:tezo/ui/cards/content/card_text.dart';
+import 'package:tezo/ui/components/app_aura.dart';
 import 'package:tezo/ui/components/app_dialogs.dart';
 import 'package:tezo/ui/components/app_surfaces.dart';
+import 'package:tezo/ui/decks/deck_cover_art.dart';
 import 'package:tezo/ui/theme/app_tokens.dart';
 import 'package:tezo/ui/theme/app_typography.dart';
 import 'package:tezo/ui/decks/deck_actions.dart';
@@ -246,317 +248,339 @@ class _DeckScreenState extends ConsumerState<DeckScreen> {
         .value;
     final bool limitExhausted = _limitBlocksQueue(cards, limits);
     final List<Card> visibleCards = _visibleCards(cards);
-    return CustomScrollView(
-      slivers: <Widget>[
-        SliverToBoxAdapter(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: AppSizes.detailsWidth(context),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.md,
-                  AppSpacing.md,
-                  AppSpacing.md,
-                  AppSpacing.sm,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    _DeckCounters(summary: summary),
-                    const SizedBox(height: AppSpacing.md),
-                    _DeckProgress(summary: summary),
-                    const SizedBox(height: AppSpacing.md),
-                    if (limitExhausted) ...<Widget>[
-                      _DailyLimitNotice(
-                        onContinueWithoutLimits: () => context.push(
-                          AppRoutes.studyPath(deckId, ignoreDailyLimits: true),
-                        ),
-                        onPractice: () =>
-                            context.push(AppRoutes.practicePath(deckId)),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                    ],
-                    _StartSessionPanel(
-                      key: const ValueKey<String>('deck-start-session'),
-                      title: l10n.reviewStartSession,
-                      subtitle: cards.isEmpty
-                          ? l10n.deckStartNeedsCards
-                          : l10n.deckStudyModesTitle,
-                      enabled: cards.isNotEmpty,
-                      onPressed: cards.isEmpty
-                          ? () => showAppMessage(context, l10n.deckEmptySnack)
-                          : () => _startSession(
-                              context,
-                              ref,
-                              deckId: deckId,
-                              cards: cards,
-                            ),
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    LayoutBuilder(
-                      builder: (BuildContext context, BoxConstraints c) {
-                        // Аудит v4: на 390 px заголовок «Карточки» сжимался до
-                        // одного символа в строке — на узком экране заголовок
-                        // и действия идут двумя строками.
-                        final bool stacked = c.maxWidth < 560;
-                        final Widget titleRow = Row(
-                          children: <Widget>[
-                            Expanded(
-                              child: Text(
-                                l10n.deckCardsTitle,
-                                maxLines: 1,
-                                softWrap: false,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.titleLarge,
-                              ),
-                            ),
-                            const SizedBox(width: AppSpacing.xs),
-                            Text(
-                              l10n.deckCardCount(cards.length),
-                              maxLines: 1,
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onSurfaceVariant,
-                                  ),
-                            ),
-                          ],
-                        );
-                        final List<Widget> actions = <Widget>[
-                          // Находка F5: поиск и фильтр по состоянию внутри
-                          // колоды, не занимая место у списка постоянно.
-                          if (cards.isNotEmpty) ...<Widget>[
-                            IconButton(
-                              key: const ValueKey<String>(
-                                'deck-cards-search-toggle',
-                              ),
-                              tooltip: l10n.deckSearchCardsHint,
-                              icon: const Icon(Icons.search),
-                              onPressed: () => setState(() {
-                                _cardSearchVisible = !_cardSearchVisible;
-                                if (!_cardSearchVisible) _cardSearch.clear();
-                              }),
-                            ),
-                            PopupMenuButton<_CardFilter>(
-                              key: const ValueKey<String>('deck-cards-filter'),
-                              tooltip: _cardFilterLabel(l10n, _cardFilter),
-                              icon: Badge(
-                                isLabelVisible: _cardFilter != _CardFilter.all,
-                                child: const Icon(Icons.filter_list),
-                              ),
-                              onSelected: (_CardFilter filter) =>
-                                  setState(() => _cardFilter = filter),
-                              itemBuilder: (BuildContext context) =>
-                                  <PopupMenuEntry<_CardFilter>>[
-                                    for (final _CardFilter filter
-                                        in _CardFilter.values)
-                                      CheckedPopupMenuItem<_CardFilter>(
-                                        key: ValueKey<String>(
-                                          'deck-card-filter-${filter.name}',
-                                        ),
-                                        value: filter,
-                                        checked: _cardFilter == filter,
-                                        child: Text(
-                                          _cardFilterLabel(l10n, filter),
-                                        ),
-                                      ),
-                                  ],
-                            ),
-                          ],
-                          OutlinedButton.icon(
-                            key: const ValueKey<String>('deck-add-card-button'),
-                            onPressed: () =>
-                                _openCardForm(context, deckId: deckId),
-                            icon: const Icon(Icons.add),
-                            label: Text(l10n.deckAddCard),
-                          ),
-                        ];
-                        if (!stacked) {
-                          return Row(
-                            children: <Widget>[
-                              Expanded(child: titleRow),
-                              const SizedBox(width: AppSpacing.xs),
-                              ...actions,
-                            ],
-                          );
-                        }
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: <Widget>[
-                            titleRow,
-                            const SizedBox(height: AppSpacing.xs),
-                            // TASK 04 (M-06): на 320 px и при кегле 130 %
-                            // ряд «поиск + фильтр + Добавить карточку» не
-                            // помещался (overflow 14–17 px). Wrap переносит
-                            // действие на вторую строку без обрезки.
-                            Wrap(
-                              alignment: WrapAlignment.end,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              spacing: AppSpacing.xs,
-                              runSpacing: AppSpacing.xxs,
-                              children: actions,
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-                    if (cards.isNotEmpty && _cardSearchVisible) ...<Widget>[
-                      const SizedBox(height: AppSpacing.sm),
-                      TextField(
-                        key: const ValueKey<String>('deck-card-search'),
-                        controller: _cardSearch,
-                        autofocus: true,
-                        onChanged: (_) => setState(() {}),
-                        decoration: InputDecoration(
-                          hintText: l10n.deckSearchCardsHint,
-                          prefixIcon: const Icon(Icons.search, size: 18),
-                          isDense: true,
-                          // Аудит 2.0 (§6): поиск без кнопки очистки заставлял
-                          // стирать запрос вручную.
-                          suffixIcon: _cardSearch.text.isEmpty
-                              ? null
-                              : IconButton(
-                                  key: const ValueKey<String>(
-                                    'deck-card-search-clear',
-                                  ),
-                                  tooltip: l10n.deckSearchClear,
-                                  icon: const Icon(
-                                    Icons.close,
-                                    size: AppSizes.iconSmall,
-                                  ),
-                                  onPressed: () {
-                                    _cardSearch.clear();
-                                    setState(() {});
-                                  },
-                                ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-        if (cards.isEmpty)
-          SliverToBoxAdapter(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: AppSizes.detailsWidth(context),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  child: _DeckCardsEmpty(),
-                ),
-              ),
-            ),
-          )
-        else if (visibleCards.isEmpty)
-          SliverToBoxAdapter(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: AppSizes.detailsWidth(context),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  child: AppEmptyState(
-                    icon: Icons.search_off,
-                    title: l10n.deckCardsNoMatches,
-                    message: l10n.decksFilterEmptyHint,
-                    compact: true,
-                    actions: <Widget>[
-                      // Аудит 2.0 (§6): пустой результат даёт действие «сбросить»,
-                      // а не только текст.
-                      FilledButton.tonal(
-                        key: const ValueKey<String>('deck-cards-reset'),
-                        onPressed: () => setState(() {
-                          _cardSearch.clear();
-                          _cardFilter = _CardFilter.all;
-                        }),
-                        child: Text(l10n.decksSearchResetAction),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          )
-        else
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.md,
-              0,
-              AppSpacing.md,
-              AppSpacing.xxl,
-            ),
-            sliver: SliverList.separated(
-              itemCount: visibleCards.length,
-              separatorBuilder: (BuildContext context, int index) =>
-                  const SizedBox(height: AppSpacing.xs),
-              itemBuilder: (BuildContext context, int index) => Center(
+    // B3 (ORCH3): мягкая аура в шапке — фон, а не элемент раскладки.
+    return Stack(
+      children: <Widget>[
+        const Positioned.fill(child: AppHeaderAura()),
+        CustomScrollView(
+          slivers: <Widget>[
+            SliverToBoxAdapter(
+              child: Center(
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
                     maxWidth: AppSizes.detailsWidth(context),
                   ),
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: _DeckCardTile(
-                          card: visibleCards[index],
-                          onTap: () => _openCardForm(
-                            context,
-                            deckId: deckId,
-                            cardId: visibleCards[index].id,
-                          ),
-                        ),
-                      ),
-                      PopupMenuButton<String>(
-                        key: ValueKey<String>(
-                          'deck-card-menu-${visibleCards[index].id}',
-                        ),
-                        tooltip: l10n.deckCardMenuTooltip,
-                        icon: const Icon(Icons.more_vert, size: 18),
-                        onSelected: (String action) => unawaited(
-                          _onCardMenuAction(
-                            context,
-                            visibleCards[index],
-                            action,
-                          ),
-                        ),
-                        itemBuilder: (BuildContext menuContext) =>
-                            <PopupMenuEntry<String>>[
-                              PopupMenuItem<String>(
-                                key: const ValueKey<String>(
-                                  'deck-card-menu-edit',
-                                ),
-                                value: 'edit',
-                                child: Text(l10n.deckCardEdit),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.md,
+                      AppSpacing.md,
+                      AppSpacing.md,
+                      AppSpacing.sm,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        _DeckCounters(summary: summary),
+                        const SizedBox(height: AppSpacing.md),
+                        _DeckProgress(summary: summary),
+                        const SizedBox(height: AppSpacing.md),
+                        if (limitExhausted) ...<Widget>[
+                          _DailyLimitNotice(
+                            onContinueWithoutLimits: () => context.push(
+                              AppRoutes.studyPath(
+                                deckId,
+                                ignoreDailyLimits: true,
                               ),
-                              PopupMenuItem<String>(
-                                key: const ValueKey<String>(
-                                  'deck-card-menu-delete',
+                            ),
+                            onPractice: () =>
+                                context.push(AppRoutes.practicePath(deckId)),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                        ],
+                        _StartSessionPanel(
+                          key: const ValueKey<String>('deck-start-session'),
+                          deckId: deckId,
+                          title: l10n.reviewStartSession,
+                          subtitle: cards.isEmpty
+                              ? l10n.deckStartNeedsCards
+                              : l10n.deckStudyModesTitle,
+                          enabled: cards.isNotEmpty,
+                          onPressed: cards.isEmpty
+                              ? () =>
+                                    showAppMessage(context, l10n.deckEmptySnack)
+                              : () => _startSession(
+                                  context,
+                                  ref,
+                                  deckId: deckId,
+                                  cards: cards,
                                 ),
-                                value: 'delete',
-                                child: Text(
-                                  l10n.deckCardDelete,
-                                  style: TextStyle(
-                                    color: Theme.of(context).colorScheme.error,
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        LayoutBuilder(
+                          builder: (BuildContext context, BoxConstraints c) {
+                            // Аудит v4: на 390 px заголовок «Карточки» сжимался до
+                            // одного символа в строке — на узком экране заголовок
+                            // и действия идут двумя строками.
+                            final bool stacked = c.maxWidth < 560;
+                            final Widget titleRow = Row(
+                              children: <Widget>[
+                                Expanded(
+                                  child: Text(
+                                    l10n.deckCardsTitle,
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleLarge,
                                   ),
                                 ),
+                                const SizedBox(width: AppSpacing.xs),
+                                Text(
+                                  l10n.deckCardCount(cards.length),
+                                  maxLines: 1,
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onSurfaceVariant,
+                                      ),
+                                ),
+                              ],
+                            );
+                            final List<Widget> actions = <Widget>[
+                              // Находка F5: поиск и фильтр по состоянию внутри
+                              // колоды, не занимая место у списка постоянно.
+                              if (cards.isNotEmpty) ...<Widget>[
+                                IconButton(
+                                  key: const ValueKey<String>(
+                                    'deck-cards-search-toggle',
+                                  ),
+                                  tooltip: l10n.deckSearchCardsHint,
+                                  icon: const Icon(Icons.search),
+                                  onPressed: () => setState(() {
+                                    _cardSearchVisible = !_cardSearchVisible;
+                                    if (!_cardSearchVisible) {
+                                      _cardSearch.clear();
+                                    }
+                                  }),
+                                ),
+                                PopupMenuButton<_CardFilter>(
+                                  key: const ValueKey<String>(
+                                    'deck-cards-filter',
+                                  ),
+                                  tooltip: _cardFilterLabel(l10n, _cardFilter),
+                                  icon: Badge(
+                                    isLabelVisible:
+                                        _cardFilter != _CardFilter.all,
+                                    child: const Icon(Icons.filter_list),
+                                  ),
+                                  onSelected: (_CardFilter filter) =>
+                                      setState(() => _cardFilter = filter),
+                                  itemBuilder: (BuildContext context) =>
+                                      <PopupMenuEntry<_CardFilter>>[
+                                        for (final _CardFilter filter
+                                            in _CardFilter.values)
+                                          CheckedPopupMenuItem<_CardFilter>(
+                                            key: ValueKey<String>(
+                                              'deck-card-filter-${filter.name}',
+                                            ),
+                                            value: filter,
+                                            checked: _cardFilter == filter,
+                                            child: Text(
+                                              _cardFilterLabel(l10n, filter),
+                                            ),
+                                          ),
+                                      ],
+                                ),
+                              ],
+                              OutlinedButton.icon(
+                                key: const ValueKey<String>(
+                                  'deck-add-card-button',
+                                ),
+                                onPressed: () =>
+                                    _openCardForm(context, deckId: deckId),
+                                icon: const Icon(Icons.add),
+                                label: Text(l10n.deckAddCard),
                               ),
-                            ],
-                      ),
-                    ],
+                            ];
+                            if (!stacked) {
+                              return Row(
+                                children: <Widget>[
+                                  Expanded(child: titleRow),
+                                  const SizedBox(width: AppSpacing.xs),
+                                  ...actions,
+                                ],
+                              );
+                            }
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: <Widget>[
+                                titleRow,
+                                const SizedBox(height: AppSpacing.xs),
+                                // TASK 04 (M-06): на 320 px и при кегле 130 %
+                                // ряд «поиск + фильтр + Добавить карточку» не
+                                // помещался (overflow 14–17 px). Wrap переносит
+                                // действие на вторую строку без обрезки.
+                                Wrap(
+                                  alignment: WrapAlignment.end,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  spacing: AppSpacing.xs,
+                                  runSpacing: AppSpacing.xxs,
+                                  children: actions,
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                        if (cards.isNotEmpty && _cardSearchVisible) ...<Widget>[
+                          const SizedBox(height: AppSpacing.sm),
+                          TextField(
+                            key: const ValueKey<String>('deck-card-search'),
+                            controller: _cardSearch,
+                            autofocus: true,
+                            onChanged: (_) => setState(() {}),
+                            decoration: InputDecoration(
+                              hintText: l10n.deckSearchCardsHint,
+                              prefixIcon: const Icon(Icons.search, size: 18),
+                              isDense: true,
+                              // Аудит 2.0 (§6): поиск без кнопки очистки заставлял
+                              // стирать запрос вручную.
+                              suffixIcon: _cardSearch.text.isEmpty
+                                  ? null
+                                  : IconButton(
+                                      key: const ValueKey<String>(
+                                        'deck-card-search-clear',
+                                      ),
+                                      tooltip: l10n.deckSearchClear,
+                                      icon: const Icon(
+                                        Icons.close,
+                                        size: AppSizes.iconSmall,
+                                      ),
+                                      onPressed: () {
+                                        _cardSearch.clear();
+                                        setState(() {});
+                                      },
+                                    ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
+            if (cards.isEmpty)
+              SliverToBoxAdapter(
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: AppSizes.detailsWidth(context),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: _DeckCardsEmpty(),
+                    ),
+                  ),
+                ),
+              )
+            else if (visibleCards.isEmpty)
+              SliverToBoxAdapter(
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: AppSizes.detailsWidth(context),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: AppEmptyState(
+                        icon: Icons.search_off,
+                        title: l10n.deckCardsNoMatches,
+                        message: l10n.decksFilterEmptyHint,
+                        compact: true,
+                        actions: <Widget>[
+                          // Аудит 2.0 (§6): пустой результат даёт действие «сбросить»,
+                          // а не только текст.
+                          FilledButton.tonal(
+                            key: const ValueKey<String>('deck-cards-reset'),
+                            onPressed: () => setState(() {
+                              _cardSearch.clear();
+                              _cardFilter = _CardFilter.all;
+                            }),
+                            child: Text(l10n.decksSearchResetAction),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              )
+            else
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  0,
+                  AppSpacing.md,
+                  AppSpacing.xxl,
+                ),
+                sliver: SliverList.separated(
+                  itemCount: visibleCards.length,
+                  separatorBuilder: (BuildContext context, int index) =>
+                      const SizedBox(height: AppSpacing.xs),
+                  itemBuilder: (BuildContext context, int index) => Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: AppSizes.detailsWidth(context),
+                      ),
+                      child: Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: _DeckCardTile(
+                              card: visibleCards[index],
+                              onTap: () => _openCardForm(
+                                context,
+                                deckId: deckId,
+                                cardId: visibleCards[index].id,
+                              ),
+                            ),
+                          ),
+                          PopupMenuButton<String>(
+                            key: ValueKey<String>(
+                              'deck-card-menu-${visibleCards[index].id}',
+                            ),
+                            tooltip: l10n.deckCardMenuTooltip,
+                            icon: const Icon(Icons.more_vert, size: 18),
+                            onSelected: (String action) => unawaited(
+                              _onCardMenuAction(
+                                context,
+                                visibleCards[index],
+                                action,
+                              ),
+                            ),
+                            itemBuilder: (BuildContext menuContext) =>
+                                <PopupMenuEntry<String>>[
+                                  PopupMenuItem<String>(
+                                    key: const ValueKey<String>(
+                                      'deck-card-menu-edit',
+                                    ),
+                                    value: 'edit',
+                                    child: Text(l10n.deckCardEdit),
+                                  ),
+                                  PopupMenuItem<String>(
+                                    key: const ValueKey<String>(
+                                      'deck-card-menu-delete',
+                                    ),
+                                    value: 'delete',
+                                    child: Text(
+                                      l10n.deckCardDelete,
+                                      style: TextStyle(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .error,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ],
     );
   }
@@ -953,12 +977,16 @@ class _DeckProgress extends StatelessWidget {
 /// Панель «Начать сессию»: главное действие экрана колоды.
 class _StartSessionPanel extends StatelessWidget {
   const _StartSessionPanel({
+    required this.deckId,
     required this.title,
     required this.subtitle,
     required this.onPressed,
     this.enabled = true,
     super.key,
   });
+
+  /// Колода — источник генеративной обложки (B3).
+  final String deckId;
 
   final String title;
   final String subtitle;
@@ -977,37 +1005,50 @@ class _StartSessionPanel extends StatelessWidget {
     return AppPanel(
       onTap: onPressed,
       padding: const EdgeInsets.all(AppSpacing.md),
-      child: Row(
+      child: Stack(
         children: <Widget>[
-          AppIconBadge(
-            icon: Icons.play_circle_outline,
-            color: enabled ? scheme.primary : scheme.outline,
-            size: 44,
+          // B3 (ORCH3): обложка колоды — фон панели старта, под указателем
+          // её нет (IgnorePointer внутри DeckCoverArt), раскладка прежняя.
+          Positioned(
+            top: -AppSpacing.md,
+            right: -AppSpacing.md,
+            width: 148,
+            height: 84,
+            child: DeckCoverArt(deckId: deckId, opacity: 0.8),
           ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  title,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: foreground,
-                  ),
+          Row(
+            children: <Widget>[
+              AppIconBadge(
+                icon: Icons.play_circle_outline,
+                color: enabled ? scheme.primary : scheme.outline,
+                size: 44,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      title,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        color: foreground,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Icon(
-            enabled ? Icons.chevron_right : Icons.lock_outline,
-            color: scheme.outline,
+              ),
+              Icon(
+                enabled ? Icons.chevron_right : Icons.lock_outline,
+                color: scheme.outline,
+              ),
+            ],
           ),
         ],
       ),

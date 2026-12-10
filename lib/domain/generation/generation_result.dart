@@ -12,6 +12,9 @@ class TokenUsage {
     this.promptTokens,
     this.completionTokens,
     this.totalTokens,
+    this.cacheHitTokens,
+    this.cacheMissTokens,
+    this.reasoningTokens,
   });
 
   /// Токены запроса (материалы + системный промпт).
@@ -23,21 +26,53 @@ class TokenUsage {
   /// Всего токенов, если провайдер сообщает.
   final int? totalTokens;
 
+  /// Токены запроса, попавшие в кэш провайдера
+  /// (`usage.prompt_cache_hit_tokens`, K1/COST_PLAN §5).
+  ///
+  /// [promptTokens] уже включает эти токены (hit **входят**, не складываются);
+  /// `null` — провайдер кэш не сообщает.
+  final int? cacheHitTokens;
+
+  /// Токены запроса, не попавшие в кэш (`usage.prompt_cache_miss_tokens`).
+  ///
+  /// Если провайдер не прислал `prompt_tokens`, сумма hit + miss — единственный
+  /// источник размера запроса. `null` — провайдер кэш не сообщает.
+  final int? cacheMissTokens;
+
+  /// Токены рассуждения модели внутри [completionTokens] (S2-R3-1).
+  ///
+  /// Источник — `usage.completion_tokens_details.reasoning_tokens` (fallback
+  /// `usage.reasoning_tokens`). Рассуждение оплачивается по цене ответа, и без
+  /// этого поля «сколько стоило думать» не видно ни в отчёте, ни в живом
+  /// стенде. `null` — провайдер таких данных не сообщает.
+  final int? reasoningTokens;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is TokenUsage &&
           other.promptTokens == promptTokens &&
           other.completionTokens == completionTokens &&
-          other.totalTokens == totalTokens;
+          other.totalTokens == totalTokens &&
+          other.cacheHitTokens == cacheHitTokens &&
+          other.cacheMissTokens == cacheMissTokens &&
+          other.reasoningTokens == reasoningTokens;
 
   @override
-  int get hashCode => Object.hash(promptTokens, completionTokens, totalTokens);
+  int get hashCode => Object.hash(
+    promptTokens,
+    completionTokens,
+    totalTokens,
+    cacheHitTokens,
+    cacheMissTokens,
+    reasoningTokens,
+  );
 
   @override
   String toString() =>
       'TokenUsage(prompt: $promptTokens, completion: $completionTokens, '
-      'total: $totalTokens)';
+      'total: $totalTokens, cacheHit: $cacheHitTokens, '
+      'cacheMiss: $cacheMissTokens, reasoning: $reasoningTokens)';
 }
 
 /// Результат одного вызова модели: карточки, пометки и расход.

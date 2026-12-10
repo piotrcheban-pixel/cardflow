@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:tezo/domain/generation/generation_attachment.dart';
 import 'package:tezo/domain/generation/generation_provider.dart';
 import 'package:tezo/domain/generation/generation_result.dart';
+import 'package:tezo/domain/generation/reasoning_mode.dart';
 
 /// HTTP-запрос провайдера в терминах метода/URL/заголовков/JSON-тела.
 class ProviderRequest {
@@ -93,6 +94,12 @@ abstract interface class GenerationProviderAdapter {
   /// [temperature] — температура генерации; `null` — не передавать (поведение
   /// провайдера по умолчанию). Роутер пожеланий и семантический критик просят
   /// `0` для детерминированного машинного ответа.
+  ///
+  /// [reasoning] — режим рассуждения (S2-R3-1). Поле `thinking` пишет **только**
+  /// OpenAI-совместимый адаптер (протокол DeepSeek): там `disabled` отключает
+  /// Thinking Mode, включённый API по умолчанию. Нативные протоколы (OpenAI,
+  /// Gemini, Anthropic) параметр принимают и игнорируют — их модели не получают
+  /// чужое поле.
   ProviderRequest buildRequest({
     required String apiKey,
     required String model,
@@ -105,6 +112,7 @@ abstract interface class GenerationProviderAdapter {
     List<GenerationAttachment> images = const <GenerationAttachment>[],
     Map<String, Object?>? responseSchema,
     double? temperature,
+    ReasoningMode reasoning = ReasoningMode.providerDefault,
   });
 
   /// Разбирает ответ провайдера; причины остановки/отказы → `GenerationException`.

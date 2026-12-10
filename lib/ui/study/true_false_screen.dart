@@ -67,11 +67,16 @@ class _TrueFalseScreenState extends ConsumerState<TrueFalseScreen>
   bool? _wasCorrect;
   Card? _answeredCard;
 
+  /// Seed новой сессии (P5, ADR-088): перемешивает очередь и выбор
+  /// альтернативного ответа, чтобы повторный запуск не повторял задание.
+  int? _seed;
+
   bool get _hapticsEnabled => ref.read(effectiveAppSettingsProvider).haptics;
 
   @override
   void initState() {
     super.initState();
+    _seed = ref.read(sessionSeedSourceProvider).nextSeed();
     unawaited(_load());
   }
 
@@ -104,7 +109,9 @@ class _TrueFalseScreenState extends ConsumerState<TrueFalseScreen>
       );
       final List<TrueFalseQuestion> questions = buildTrueFalseQuestions(
         cards: eligible,
-        seed: widget.deckId.hashCode,
+        // P5: альтернатива тоже выбирается по seed-у сессии, а не по номеру
+        // колоды — иначе каждое новое прохождение повторяло бы ту же пару.
+        seed: _seed ?? widget.deckId.hashCode,
       );
       final Map<String, TrueFalseQuestion> byCard = <String, TrueFalseQuestion>{
         for (final TrueFalseQuestion question in questions)
@@ -123,6 +130,7 @@ class _TrueFalseScreenState extends ConsumerState<TrueFalseScreen>
         reviewRepository: ref.read(reviewRepositoryProvider),
         practiceRepository: ref.read(practiceRepositoryProvider),
         clock: DateTime.now,
+        seed: _seed,
       )..addListener(_onChanged);
       controller.start();
       setState(() {

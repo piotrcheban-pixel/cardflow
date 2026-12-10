@@ -5,6 +5,8 @@ import 'package:tezo/api/providers/generation_provider_adapter.dart';
 import 'package:tezo/api/providers/openai_compatible_adapter.dart';
 import 'package:tezo/domain/generation/generation_error.dart';
 import 'package:tezo/domain/generation/generation_provider.dart';
+import 'package:tezo/domain/generation/generation_result.dart';
+import 'package:tezo/domain/generation/reasoning_mode.dart';
 
 /// Адаптер OpenAI-совместимого сервера (ADR-013): копия логики OpenAI,
 /// но endpoint, модель и необязательный ключ — из настроек.
@@ -17,6 +19,7 @@ void main() {
     bool strictSchema = true,
     bool sendMaxTokens = true,
     int maxOutputTokens = 4096,
+    ReasoningMode reasoning = ReasoningMode.providerDefault,
   }) {
     return adapter.buildRequest(
       apiKey: apiKey,
@@ -27,6 +30,7 @@ void main() {
       baseUrl: baseUrl,
       strictSchema: strictSchema,
       sendMaxTokens: sendMaxTokens,
+      reasoning: reasoning,
     );
   }
 
@@ -89,6 +93,47 @@ void main() {
     test('max_tokens передаётся: серверный дефолт DeepSeek (4096) мал', () {
       expect(build().body['max_tokens'], 4096);
       expect(build(maxOutputTokens: 8192).body['max_tokens'], 8192);
+    });
+
+    // S2-R3-1: Thinking Mode у DeepSeek включён API по умолчанию и забирает
+    // ~70 % счёта; выключается только явным полем запроса.
+    test('thinking: disabled → {"type":"disabled"}, default → поля нет', () {
+      expect(
+        build(reasoning: ReasoningMode.disabled).body['thinking'],
+        <String, Object?>{'type': 'disabled'},
+      );
+      expect(
+        build().body.containsKey('thinking'),
+        isFalse,
+        reason: 'providerDefault не передаёт поле — поведение API по умолчанию',
+      );
+      // Лестница совместимости (ADR-021) снимает response_format/max_tokens,
+      // но выключение рассуждения обязано остаться во всех ступенях.
+      expect(
+        build(
+          strictSchema: false,
+          sendMaxTokens: false,
+          reasoning: ReasoningMode.disabled,
+        ).body['thinking'],
+        <String, Object?>{'type': 'disabled'},
+      );
+    });
+
+    // S3-A2: гибридный режим — первый запрос юнита с Thinking включён, но на
+    // низком усилии; доборы выключают рассуждение совсем.
+    test('lowEffort: thinking.enabled + reasoning_effort low', () {
+      final request = build(reasoning: ReasoningMode.lowEffort);
+      expect(request.body['thinking'], <String, Object?>{'type': 'enabled'});
+      expect(request.body['reasoning_effort'], 'low');
+      expect(
+        ReasoningMode.lowEffort.wireName,
+        'low',
+        reason: 'wire-имя режима в JSON аккаунта',
+      );
+      // providerDefault по-прежнему не передаёт ни одного из полей.
+      final defaultRequest = build();
+      expect(defaultRequest.body.containsKey('thinking'), isFalse);
+      expect(defaultRequest.body.containsKey('reasoning_effort'), isFalse);
     });
 
     test('fallback без strict: response_format отсутствует, max_tokens нет '
@@ -212,6 +257,150 @@ void main() {
           reason: 'payload=$payload',
         );
       }
+    });
+  });
+
+  // COST_PLAN §5 K1 («кэш видим»): DeepSeek сообщает usage.prompt_cache_hit_tokens /
+  // prompt_cache_miss_tokens; адаптер обязан отдать их в TokenUsage, а hit-токены
+  // ВХОДЯТ в promptTokens, не складываются с ним.
+  group('cache usage', () {
+    ProviderRawResponse parse(Map<String, Object?> usage) {
+      return adapter.parseResponse(<String, Object?>{
+        'choices': <Object?>[
+          <String, Object?>{
+            'message': <String, Object?>{'content': '{"cards":[]}'},
+            'finish_reason': 'stop',
+          },
+        ],
+        'usage': usage,
+      });
+    }
+
+    test('(а) prompt_cache_hit/miss → cacheHitTokens/cacheMissTokens', () {
+      final usage = parse(<String, Object?>{
+        'prompt_tokens': 25000,
+        'completion_tokens': 900,
+        'prompt_cache_hit_tokens': 20000,
+        'prompt_cache_miss_tokens': 5000,
+      }).usage;
+      expect(usage.promptTokens, 25000);
+      expect(usage.completionTokens, 900);
+      expect(usage.cacheHitTokens, 20000);
+      expect(usage.cacheMissTokens, 5000);
+      // K1: hit входят в promptTokens, а не прибавляются к нему.
+      expect(usage.cacheHitTokens! + usage.cacheMissTokens!, 25000);
+    });
+
+    test('(б) usage без cache-полей → оба null (обратная совместимость)', () {
+      final usage = parse(<String, Object?>{
+        'prompt_tokens': 11,
+        'completion_tokens': 22,
+        'total_tokens': 33,
+      }).usage;
+      expect(usage.cacheHitTokens, isNull);
+      expect(usage.cacheMissTokens, isNull);
+      expect(usage.promptTokens, 11);
+    });
+
+    test('(в) cache-поля без prompt_tokens → promptTokens = hit + miss', () {
+      final usage = parse(<String, Object?>{
+        'completion_tokens': 7,
+        'prompt_cache_hit_tokens': 8000,
+        'prompt_cache_miss_tokens': 1000,
+      }).usage;
+      expect(usage.cacheHitTokens, 8000);
+      expect(usage.cacheMissTokens, 1000);
+      // K1: fallback только при отсутствии prompt_tokens, не поверх него.
+      expect(usage.promptTokens, 9000);
+    });
+
+    // F3 из W1.1-T: без cache-полей в == два разных кэша сравнялись бы равными.
+    test('(г) cache-поля входят в ==, hashCode и toString', () {
+      const TokenUsage hit = TokenUsage(
+        promptTokens: 9000,
+        cacheHitTokens: 8000,
+        cacheMissTokens: 1000,
+      );
+      const TokenUsage allMiss = TokenUsage(
+        promptTokens: 9000,
+        cacheHitTokens: 0,
+        cacheMissTokens: 9000,
+      );
+      expect(hit, isNot(allMiss));
+      final TokenUsage same = TokenUsage(
+        promptTokens: 9000,
+        cacheHitTokens: 8000,
+        cacheMissTokens: 1000,
+      );
+      expect(hit, same);
+      expect(hit.hashCode, same.hashCode);
+      expect(hit.toString(), contains('cacheHit: 8000'));
+      expect(hit.toString(), contains('cacheMiss: 1000'));
+    });
+  });
+
+  // S2-R3-1: рассуждение оплачивается по цене ответа (¥4/1M), и без поля в
+  // `TokenUsage` «сколько стоило думать» не видно ни в отчёте, ни в стенде.
+  group('reasoning usage', () {
+    ProviderRawResponse parse(Map<String, Object?> usage) {
+      return adapter.parseResponse(<String, Object?>{
+        'choices': <Object?>[
+          <String, Object?>{
+            'message': <String, Object?>{'content': '{"cards":[]}'},
+            'finish_reason': 'stop',
+          },
+        ],
+        'usage': usage,
+      });
+    }
+
+    test('completion_tokens_details.reasoning_tokens → reasoningTokens', () {
+      final TokenUsage usage = parse(<String, Object?>{
+        'prompt_tokens': 25000,
+        'completion_tokens': 2507,
+        'total_tokens': 27507,
+        'completion_tokens_details': <String, Object?>{
+          'reasoning_tokens': 1443,
+        },
+      }).usage;
+      expect(usage.reasoningTokens, 1443);
+      expect(
+        usage.completionTokens,
+        2507,
+        reason: 'reasoning входит в completion_tokens, не прибавляется',
+      );
+    });
+
+    test('fallback на плоское usage.reasoning_tokens; нет данных → null', () {
+      expect(
+        parse(<String, Object?>{
+          'completion_tokens': 100,
+          'reasoning_tokens': 60,
+        }).usage.reasoningTokens,
+        60,
+      );
+      expect(
+        parse(<String, Object?>{'completion_tokens': 5}).usage.reasoningTokens,
+        isNull,
+      );
+    });
+
+    test('reasoningTokens входит в ==, hashCode и toString', () {
+      const TokenUsage withReasoning = TokenUsage(
+        completionTokens: 100,
+        reasoningTokens: 60,
+      );
+      const TokenUsage without = TokenUsage(completionTokens: 100);
+      expect(withReasoning, isNot(without));
+      expect(
+        withReasoning,
+        const TokenUsage(completionTokens: 100, reasoningTokens: 60),
+      );
+      expect(
+        withReasoning.hashCode,
+        const TokenUsage(completionTokens: 100, reasoningTokens: 60).hashCode,
+      );
+      expect(withReasoning.toString(), contains('reasoning: 60'));
     });
   });
 }

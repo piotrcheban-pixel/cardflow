@@ -178,8 +178,10 @@ void main() {
         final Finder strip = find.byKey(
           const ValueKey<String>('decks-filter-strip'),
         );
-        final ScrollableState scrollable = tester.state<ScrollableState>(
+        // ADR-091: полоса фильтров больше не прокручивается (Wrap).
+        expect(
           find.descendant(of: strip, matching: find.byType(Scrollable)),
+          findsNothing,
         );
         final Rect allChip = tester.getRect(
           find.byKey(const ValueKey<String>('decks-filter-all')),
@@ -188,8 +190,7 @@ void main() {
           find.byKey(const ValueKey<String>('decks-filter-due')),
         );
         line.write(
-          ' | row=${dueChip.top.round() == allChip.top.round() ? 1 : 2}'
-          ' scroll=${scrollable.position.maxScrollExtent.toStringAsFixed(0)}',
+          ' | row=${dueChip.top.round() == allChip.top.round() ? 1 : 2}',
         );
         // ignore: avoid_print
         print(line);

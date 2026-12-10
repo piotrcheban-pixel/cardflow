@@ -10,6 +10,7 @@ import 'package:tezo/domain/generation/generation_pricing.dart';
 import 'package:tezo/domain/generation/model_capabilities.dart';
 import 'package:tezo/domain/generation/provider_preset.dart';
 import 'package:tezo/domain/generation/provider_protocol.dart';
+import 'package:tezo/domain/generation/reasoning_mode.dart';
 
 /// Контекст пользовательского аккаунта по умолчанию — историческое поле JSON
 /// (`context_tokens`), **не** подтверждённое окно модели (L-18).
@@ -38,6 +39,7 @@ class ProviderAccount {
     this.requiresApiKey = false,
     this.supportsVision = false,
     this.visionConfigured = false,
+    this.reasoning,
     this.maxInputTokens,
     this.maxOutputTokens,
     this.maxImagesPerRequest,
@@ -104,6 +106,14 @@ class ProviderAccount {
   /// каталогом и не считается пользовательским.
   final bool visionConfigured;
 
+  /// Явно заданный режим рассуждения (S2-R3-1); `null` — «следовать каталогу».
+  ///
+  /// Отдельное хранимое поле, а не только значение каталога: аккаунты,
+  /// сохранённые **до** появления поля, обязаны после обновления получить режим
+  /// каталога (прод-дефолт), а явный выбор пользователя/будущего UI его
+  /// перекрывает. Читается через [effectiveReasoning].
+  final ReasoningMode? reasoning;
+
   /// Отдельный лимит входа модели, токенов; `null` — неизвестно.
   ///
   /// Введён в 7.18.1 (§2.4): модели с отдельным `max_input_tokens` (Anthropic,
@@ -143,6 +153,19 @@ class ProviderAccount {
   bool get isConfigured =>
       baseUrl.trim().isNotEmpty && modelId.trim().isNotEmpty;
 
+  /// Действующий режим рассуждения: явный выбор → режим модели каталога →
+  /// `providerDefault`.
+  ///
+  /// A6 снял `disabled` с прод-дефолта: каталог снова не задаёт режим, и
+  /// рассуждение включено (baseline). Механизм оставлен: явное поле
+  /// `reasoning` аккаунта (в том числе у записей без миграции) перекрывает
+  /// каталог, а провайдеры без `reasoningMode` остаются на `providerDefault` —
+  /// чужое поле `thinking` в запрос не попадает.
+  ReasoningMode get effectiveReasoning =>
+      reasoning ??
+      preset?.modelById(modelId)?.reasoningMode ??
+      ReasoningMode.providerDefault;
+
   /// Копия с изменёнными полями.
   ///
   /// `null` означает «не менять» (в том числе для новых nullable-полей
@@ -158,6 +181,7 @@ class ProviderAccount {
     bool? requiresApiKey,
     bool? supportsVision,
     bool? visionConfigured,
+    ReasoningMode? reasoning,
     int? maxInputTokens,
     int? maxOutputTokens,
     int? maxImagesPerRequest,
@@ -181,6 +205,7 @@ class ProviderAccount {
       // иначе `resolveModelLimits` считает явный Vision каталогом и может
       // перекрыть его (дефект аудита 7.18.2).
       visionConfigured: visionConfigured ?? this.visionConfigured,
+      reasoning: reasoning ?? this.reasoning,
       maxInputTokens: maxInputTokens ?? this.maxInputTokens,
       maxOutputTokens: maxOutputTokens ?? this.maxOutputTokens,
       maxImagesPerRequest: maxImagesPerRequest ?? this.maxImagesPerRequest,
@@ -214,6 +239,7 @@ class ProviderAccount {
       requiresApiKey: requiresApiKey,
       supportsVision: supportsVision,
       visionConfigured: visionConfigured,
+      reasoning: reasoning,
       maxInputTokens: maxInputTokens,
       maxOutputTokens: maxOutputTokens,
       maxImagesPerRequest: maxImagesPerRequest,
@@ -248,6 +274,7 @@ class ProviderAccount {
       // (`visionConfigured`); эвристика/старое поле сбрасываются.
       supportsVision: visionConfigured ? supportsVision : false,
       visionConfigured: visionConfigured,
+      reasoning: reasoning,
       capabilitiesSource: CapabilitySource.unknown,
     );
   }
@@ -266,6 +293,7 @@ class ProviderAccount {
     'context_tokens': contextTokens,
     'requires_api_key': requiresApiKey,
     'supports_vision': supportsVision,
+    'reasoning': reasoning?.wireName,
     'max_input_tokens': maxInputTokens,
     'max_output_tokens': maxOutputTokens,
     'max_images_per_request': maxImagesPerRequest,
@@ -322,6 +350,7 @@ class ProviderAccount {
       requiresApiKey: rawRequiresKey is bool ? rawRequiresKey : false,
       supportsVision: supportsVision,
       visionConfigured: json['vision_configured'] == true,
+      reasoning: ReasoningMode.fromWire(json['reasoning']),
       maxInputTokens: _positiveIntFromJson(json['max_input_tokens']),
       maxOutputTokens: _positiveIntFromJson(json['max_output_tokens']),
       maxImagesPerRequest: _positiveIntFromJson(json['max_images_per_request']),
@@ -351,6 +380,7 @@ class ProviderAccount {
           other.requiresApiKey == requiresApiKey &&
           other.supportsVision == supportsVision &&
           other.visionConfigured == visionConfigured &&
+          other.reasoning == reasoning &&
           other.maxInputTokens == maxInputTokens &&
           other.maxOutputTokens == maxOutputTokens &&
           other.maxImagesPerRequest == maxImagesPerRequest &&
@@ -372,6 +402,7 @@ class ProviderAccount {
     requiresApiKey,
     supportsVision,
     visionConfigured,
+    reasoning,
     maxInputTokens,
     maxOutputTokens,
     maxImagesPerRequest,

@@ -7,13 +7,13 @@
 library;
 
 import 'dart:convert';
-import 'dart:math';
 
 import 'package:tezo/domain/cards/card.dart';
 import 'package:tezo/domain/session/leech_repository.dart';
 import 'package:tezo/domain/session/session_config.dart';
 import 'package:tezo/domain/session/session_origin.dart';
 import 'package:tezo/domain/session/session_plan.dart';
+import 'package:tezo/domain/session/session_seed.dart';
 import 'package:tezo/domain/study/study_fsrs_policy.dart';
 
 /// Чистая сборка очереди конструктора.
@@ -57,6 +57,11 @@ abstract final class SessionBuilder {
   /// Собирает очередь сессии: фильтры → базовый порядок → разминка →
   /// перемешивание → интерливинг → лимит (ADR-018 §2); [seed] фиксирует
   /// перемешивание (тесты/воспроизводимость).
+  ///
+  /// `seed == null` — **не перемешивать** (базовый порядок ADR-008): так ведут
+  /// себя тесты механических свойств конструктора и диагностические вызовы.
+  /// Production передаёт seed новой сессии из `sessionSeedSourceProvider`
+  /// (P5, ADR-088), поэтому каждый новый запуск получает новый порядок.
   ///
   /// Для [SessionMode.feed] возвращает **фиксированный пул** ленты, а не
   /// очередь показа: `N cards` задаёт размер пула, а порядок циклов
@@ -158,8 +163,11 @@ abstract final class SessionBuilder {
       ];
     }
 
-    if (config.shuffle) {
-      rest = _shuffle(rest, seed ?? now.microsecondsSinceEpoch);
+    // P5 (ADR-088): перемешивание только по явному seed-у. `null` — базовый
+    // порядок ADR-008 (тесты механических свойств конструктора, диагностика).
+    // Production-экран конструктора всегда передаёт seed новой сессии.
+    if (config.shuffle && seed != null) {
+      rest = _shuffle(rest, seed);
     }
     // Интерливинг после перемешивания: иначе случайный порядок снова смешал бы
     // колоды и чередование (A7.19) перестало бы работать.
@@ -385,17 +393,11 @@ abstract final class SessionBuilder {
 
   /// Fisher–Yates с `Random(seed)` — детерминированный порядок при заданном
   /// seed (тесты) и случайный в production (seed из времени).
-  static List<Card> _shuffle(List<Card> cards, int seed) {
-    final List<Card> result = List<Card>.of(cards);
-    final Random random = Random(seed);
-    for (int index = result.length - 1; index > 0; index--) {
-      final int swap = random.nextInt(index + 1);
-      final Card temp = result[index];
-      result[index] = result[swap];
-      result[swap] = temp;
-    }
-    return result;
-  }
+  ///
+  /// Реализация — общая `shuffleForSession` (P5, ADR-088): порядок сессии не
+  /// зависит от того, какой сборщик её создал.
+  static List<Card> _shuffle(List<Card> cards, int seed) =>
+      shuffleForSession(cards, seed);
 }
 
 /// Фиксированный пул ленты и карточки разминки первого цикла (ADR-080).

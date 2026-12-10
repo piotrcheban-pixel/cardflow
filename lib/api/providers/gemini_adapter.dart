@@ -12,6 +12,7 @@ import 'package:tezo/domain/generation/generation_failure_reason.dart';
 import 'package:tezo/domain/generation/generation_provider.dart';
 import 'package:tezo/domain/generation/generation_result.dart';
 import 'package:tezo/domain/generation/provider_protocol.dart';
+import 'package:tezo/domain/generation/reasoning_mode.dart';
 
 /// Причины остановки Gemini, означающие отказ/safety-фильтр (SPEC A8.2).
 const Set<String> _refusalFinishReasons = <String>{
@@ -49,6 +50,7 @@ class GeminiAdapter implements GenerationProviderAdapter {
     List<GenerationAttachment> images = const <GenerationAttachment>[],
     Map<String, Object?>? responseSchema,
     double? temperature,
+    ReasoningMode reasoning = ReasoningMode.providerDefault,
   }) {
     final ProviderEndpoint endpoint = ProviderEndpoint.parse(
       protocol: ProviderProtocol.geminiGenerateContent,

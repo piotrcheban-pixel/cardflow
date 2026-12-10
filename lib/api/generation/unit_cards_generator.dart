@@ -23,12 +23,15 @@ import 'package:tezo/api/generation/cards_part_generator.dart';
 import 'package:tezo/api/generation/payload_card_caller.dart';
 import 'package:tezo/domain/generation/acceptance/pipeline.dart';
 import 'package:tezo/domain/generation/acceptance/round_loop.dart';
+import 'package:tezo/domain/generation/coverage/coverage_prompt.dart';
+import 'package:tezo/domain/generation/coverage/coverage_state.dart';
 import 'package:tezo/domain/generation/document_image.dart';
 import 'package:tezo/domain/generation/generation_attachment.dart';
 import 'package:tezo/domain/generation/generation_result.dart';
 import 'package:tezo/domain/generation/plan/selected_units.dart';
 import 'package:tezo/domain/generation/plan/unit.dart';
 import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/reasoning_mode.dart';
 import 'package:tezo/domain/generation/shortfall_reason.dart';
 
 export 'cards_part_generator.dart'
@@ -44,6 +47,13 @@ export 'cards_part_generator.dart'
 /// (429 приходит уже на 3–4 одновременных запросах у части аккаунтов; повтор
 /// делает `RetryPolicy` транспорта).
 const int kUnitGenerationConcurrency = 3;
+
+/// Сколько карточек просит «структурный» первый запрос крупного юнита (S3-A2).
+///
+/// 10 — компромисс: модель успевает заложить широкие понятия и ключевые связи
+/// (ради этого и включается reasoning), но платит за рассуждение один раз на
+/// небольшом ответе; детали добираются частями без рассуждения.
+const int kHybridStructureCards = 10;
 
 /// Генератор карточек по юнитам P1 (порт [GenerationRoundGenerator]).
 class UnitCardsGenerator implements GenerationRoundGenerator {
@@ -62,6 +72,8 @@ class UnitCardsGenerator implements GenerationRoundGenerator {
     this.documentImagesByUnit = const <String, List<DocumentImage>>{},
     this.outputTokensPerCard = kRoundDefaultOutputTokensPerCard,
     this.concurrency = kUnitGenerationConcurrency,
+    this.hybridReasoning = false,
+    this.includeAlreadyCreated = false,
   }) : _units = Map<String, Unit>.unmodifiable(units),
        assert(concurrency >= 1, 'Конкурентность должна быть не меньше 1');
 
@@ -87,7 +99,38 @@ class UnitCardsGenerator implements GenerationRoundGenerator {
   /// Сколько юнитов запрашивается одновременно.
   final int concurrency;
 
+  /// Гибридный режим рассуждения (S3-A2) — **экспериментальный шов**.
+  ///
+  /// S3-REVERT (A6): прод-дефолт `false` — baseline сессии 2: части квоты
+  /// делятся только [kRoundMaxCardsPerRequest], `reasoningOverride` не
+  /// передаётся (действует режим аккаунта), квота юнита не режется на
+  /// [kHybridStructureCards]. `true` включает «структурный» первый запрос с
+  /// рассуждением и дайджест `<already_created>`: гейт A6 показал потерю
+  /// концептов, поэтому прод-путь параметр не передаёт.
+  final bool hybridReasoning;
+
+  /// Передавать ли `<already_created>` (S3-A1.4) в повторные части/доборы.
+  ///
+  /// Прод-дефолт — `false`: блок менял байты запроса относительно baseline и
+  /// входил в стек A1, не прошедший A6 отдельной проверкой. Шов и тесты
+  /// сохранены; включать только вместе со следующим A6.
+  final bool includeAlreadyCreated;
+
   final Map<String, Unit> _units;
+
+  /// Front-ы уже сгенерированных карточек по юнитам (S3-A1.4).
+  ///
+  /// Генератор живёт весь прогон: дайджест переживает части одной квоты и
+  /// волны добора, поэтому модель видит, какие вопросы она уже задавала.
+  /// Хранится не больше [kAlreadyCreatedMaxFronts] строк на юнит.
+  final Map<String, List<String>> _generatedFrontsByUnit =
+      <String, List<String>>{};
+
+  /// Юниты, у которых уже был хотя бы один запрос (S3-A2.4).
+  ///
+  /// Первый запрос юнита — [ReasoningMode.lowEffort] (рассуждение на низком
+  /// усилии), все последующие части и доборы — [ReasoningMode.disabled].
+  final Set<String> _reasoningStartedUnits = <String>{};
 
   TokenUsage? _usage;
 
@@ -169,6 +212,23 @@ class UnitCardsGenerator implements GenerationRoundGenerator {
     );
   }
 
+  /// Один юнит вне общего запроса (пак из одного юнита в упакованном раунде).
+  ///
+  /// Поведение байт-в-байт совпадает с прежним `_generateUnit`: материалы,
+  /// изображения и квота — только своего юнита. Счётчики генератора
+  /// пополняются так же, как при [generate].
+  Future<UnitReply> generateSingleUnit(UnitCardRequest unitRequest) async {
+    final CardsPartGenerator parts = CardsPartGenerator(
+      caller: caller,
+      account: account,
+      wishes: wishes,
+      outputTokensPerCard: outputTokensPerCard,
+    );
+    final _UnitOutcome outcome = await _generateUnit(unitRequest, parts);
+    _httpCalls += outcome.calls;
+    return outcome.reply;
+  }
+
   /// Один юнит: все части его квоты последовательно.
   Future<_UnitOutcome> _generateUnit(
     UnitCardRequest unitRequest,
@@ -205,18 +265,42 @@ class UnitCardsGenerator implements GenerationRoundGenerator {
     var salvagedCards = 0;
     var remaining = unitRequest.requested;
     var calls = 0;
+    // S3-A2.5: «структурный» первый запрос. Мелкий юнит (1–2 карточки) — это
+    // простой факт: рассуждение не нужно вообще. Крупный юнит получает один
+    // первый запрос с полным рассуждением, но не более [kHybridStructureCards]
+    // карточек — именно там закладывается смысловой костяк колоды (широкие
+    // понятия); остальное — доборы без рассуждения. Так reasoning не платится
+    // ни за детали, ни за каждую часть большой квоты.
+    //
+    // S3-REVERT (A6): режим гибрида — шов, не прод-дефолт. При
+    // `hybridReasoning == false` части квоты делятся только
+    // [kRoundMaxCardsPerRequest], `reasoningOverride` не передаётся (решает
+    // режим аккаунта), поэтому первый запрос — те же байты, что в baseline.
+    final bool simpleUnit = unitRequest.requested <= 2;
     while (remaining > 0) {
-      // Большая квота юнита не умещается в один ответ: части делятся по
-      // [kRoundMaxCardsPerRequest], ответы склеиваются в один `UnitReply`.
-      final int part = remaining < kRoundMaxCardsPerRequest
-          ? remaining
+      final bool firstRequest = _reasoningStartedUnits.add(unitRequest.unitId);
+      final int structureLimit = hybridReasoning && firstRequest && !simpleUnit
+          ? kHybridStructureCards
           : kRoundMaxCardsPerRequest;
+      final int part = remaining < structureLimit ? remaining : structureLimit;
+      final ReasoningMode? reasoningOverride = !hybridReasoning
+          ? null
+          : simpleUnit
+          ? ReasoningMode.disabled
+          : firstRequest
+          ? ReasoningMode.providerDefault
+          : ReasoningMode.disabled;
       final CardsPartResult result = await unitParts.generate(
         materialsText: materials,
         coverageBlock: unitRequest.coverageBlock,
         outline: outline,
         limit: part,
+        alreadyCreated: includeAlreadyCreated
+            ? _alreadyCreatedDigest(unitRequest.unitId)
+            : null,
+        reasoningOverride: reasoningOverride,
       );
+      _rememberFronts(unitRequest.unitId, result.payloads);
       calls += result.calls;
       truncatedChunks += result.truncated ? 1 : 0;
       salvagedCards += result.salvagedCards;
@@ -251,6 +335,39 @@ class UnitCardsGenerator implements GenerationRoundGenerator {
       ),
       calls: calls,
     );
+  }
+
+  /// Компактный `<already_created>` своего юнита (S3-A1.4).
+  ///
+  /// Дайджест строится доменным сборщиком ([buildPromptContextBlocks]) — тот
+  /// же бюджет и пределы, что у `<coverage>`: строки `- <front>`, front ≤ 80
+  /// символов, не больше [kAlreadyCreatedMaxFronts]. Пусто → `null`: блок не
+  /// выводится, байты промпта не меняются.
+  String? _alreadyCreatedDigest(String unitId) {
+    final List<String>? fronts = _generatedFrontsByUnit[unitId];
+    if (fronts == null || fronts.isEmpty) return null;
+    final PromptContextBlocks blocks = buildPromptContextBlocks(
+      coverage: CoverageState.empty(),
+      createdFronts: fronts,
+    );
+    return blocks.alreadyCreated.isEmpty ? null : blocks.alreadyCreated;
+  }
+
+  /// Запоминает front-ы ответа юнита для следующих запросов.
+  void _rememberFronts(String unitId, List<Map<String, Object?>> payloads) {
+    if (payloads.isEmpty) return;
+    final List<String> stored = _generatedFrontsByUnit.putIfAbsent(
+      unitId,
+      () => <String>[],
+    );
+    for (final Map<String, Object?> payload in payloads) {
+      if (stored.length >= kAlreadyCreatedMaxFronts) break;
+      final Object? front = payload['front'];
+      if (front is! String) continue;
+      final String trimmed = front.trim();
+      if (trimmed.isEmpty) continue;
+      stored.add(trimmed);
+    }
   }
 }
 

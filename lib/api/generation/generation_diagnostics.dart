@@ -309,14 +309,17 @@ class GenerationDiagnostics {
 
   /// Стоимость раунда семантического критика P6: токены входа/выхода.
   ///
-  /// Только числа и итоги: текстов карточек, материалов и ключей здесь нет.
-  /// В release/выключенной диагностике — no-op.
+  /// S3-A3: `пропущено` — карточки, которые не пошли критику, потому что
+  /// происхождение подтверждено дословно и признаков риска нет. Только числа и
+  /// итоги: текстов карточек, материалов и ключей здесь нет. В release/
+  /// выключенной диагностике — no-op.
   void criticRound(GenerationRoundResult result) {
     if (!enabled) return;
     _write(
       'Генерация: критик: запросов=${result.criticRequests}, '
       'вход=${result.criticPromptTokens}, '
       'выход=${result.criticCompletionTokens}, '
+      'пропущено=${result.criticSkipped}, '
       'восстановлено=${result.criticRestored}, '
       'подтверждено=${result.criticDropped}, '
       'починок=${result.repairRequests}, '

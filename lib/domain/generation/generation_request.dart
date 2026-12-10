@@ -8,6 +8,28 @@ library;
 import 'package:tezo/domain/generation/document_image.dart';
 import 'package:tezo/domain/generation/generation_attachment.dart';
 import 'package:tezo/domain/generation/provider_account.dart';
+import 'package:tezo/domain/generation/reasoning_mode.dart';
+
+/// Квота карточек одного юнита в **общем** запросе (упаковка юнитов, S2-R2).
+///
+/// Отправляется только как блок `<units>` в изменяемом хвосте `<task>`
+/// (схема ответа A8.4 не меняется): модель возвращает карточки всех юнитов
+/// одним каноническим `cards`, а раскладывает их по юнитам приложение.
+class GenerationUnitQuota {
+  /// Создаёт квоту.
+  const GenerationUnitQuota({required this.unitId, required this.cards})
+    : assert(unitId != '', 'У квоты обязан быть id юнита'),
+      assert(cards >= 1, 'Квота юнита не меньше одной карточки');
+
+  /// Id юнита — тот же, что в заголовке `## [id]` материалов.
+  final String unitId;
+
+  /// Сколько карточек запрошено у модели для этого юнита.
+  final int cards;
+
+  @override
+  String toString() => 'GenerationUnitQuota($unitId, $cards)';
+}
 
 /// Параметры одного вызова модели (чанкинг — в пайплайне).
 class GenerationRequest {
@@ -29,6 +51,8 @@ class GenerationRequest {
     this.alreadyCreated,
     this.coverage,
     this.outline,
+    this.unitQuotas = const <GenerationUnitQuota>[],
+    this.reasoningOverride,
   });
 
   /// Провайдер: протокол, адрес, модель и id ключа.
@@ -88,6 +112,19 @@ class GenerationRequest {
 
   /// Компактное оглавление части (`<outline>`, только при дроблении).
   final String? outline;
+
+  /// Квоты по юнитам общего запроса (`<units>` в хвосте `<task>`).
+  ///
+  /// Пустой список (прод-дефолт вне упаковки) — блок не выводится, байты
+  /// промпта не меняются. Блок отправляется только при ≥ 2 юнитах.
+  final List<GenerationUnitQuota> unitQuotas;
+
+  /// Явный режим рассуждения для этого запроса (S3-A2); `null` — действующий
+  /// режим аккаунта ([ProviderAccount.effectiveReasoning]).
+  ///
+  /// Гибрид S3-A2: первый запрос юнита — `lowEffort`, все последующие части и
+  /// доборы — `disabled`. Поле не меняет ни схему, ни промпт.
+  final ReasoningMode? reasoningOverride;
 
   /// Максимум токенов ответа для этого запроса (из плана, D.2).
   ///

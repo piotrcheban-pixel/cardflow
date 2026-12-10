@@ -41,6 +41,7 @@ import 'package:tezo/ui/generation/generation_error_message.dart';
 import 'package:tezo/ui/generation/generation_diagnostics_screen.dart';
 import 'package:tezo/ui/generation/generation_failure_message.dart';
 import 'package:tezo/ui/generation/generation_result_summary.dart';
+import 'package:tezo/ui/generation/generation_technical_ui.dart';
 import 'package:tezo/ui/state/app_providers.dart';
 import 'package:tezo/ui/theme/app_tokens.dart';
 
@@ -163,6 +164,11 @@ class _GenerationPreviewScreenState
   final List<_EditableCard> _cards = <_EditableCard>[];
   bool _retrying = false;
   bool _importing = false;
+
+  /// P4 (ADR-090): технические детали (токены, ёмкость материала, этапы,
+  /// пометки) показываются только если флаг включён. По умолчанию скрыты —
+  /// пользователь видит прогресс, действия и реальные ошибки.
+  bool get _technicalUi => ref.watch(generationTechnicalUiProvider);
 
   /// Счётчик стабильных id карточек (CF-40).
   ///
@@ -593,7 +599,7 @@ class _GenerationPreviewScreenState
     // сужение пересобирает текст документа и не должно повторяться на каждой
     // перерисовке.
     final ScopedDocuments scoped = _scopedDocuments;
-    if (scoped.applied) {
+    if (_technicalUi && scoped.applied) {
       add(
         l10n.generationPreviewScopeNote(
           scoped.scope.phrase ?? '',
@@ -607,14 +613,13 @@ class _GenerationPreviewScreenState
     // P6: смысловая проверка. Отклонённые критиком карточки не занимают слот,
     // поэтому пользователь видит, что добор запросил другие, а не «модель
     // почему-то сделала меньше».
-    if (_result.report case final GenerationReport report
-        when report.criticRejected > 0) {
+    if (_technicalUi && (_result.report?.criticRejected ?? 0) > 0) {
       add(
-        l10n.generationPreviewCriticRejected(report.criticRejected),
+        l10n.generationPreviewCriticRejected(_result.report!.criticRejected),
         const ValueKey<String>('generation-preview-critic-rejected'),
       );
     }
-    if (_result.report?.criticUnreliable ?? false) {
+    if (_technicalUi && (_result.report?.criticUnreliable ?? false)) {
       add(
         l10n.generationPreviewCriticUnavailable,
         const ValueKey<String>('generation-preview-critic-unavailable'),
@@ -622,7 +627,7 @@ class _GenerationPreviewScreenState
     }
 
     final GenerationPlan? plan = _result.plan;
-    if (plan != null && plan.images.isNotEmpty) {
+    if (_technicalUi && plan != null && plan.images.isNotEmpty) {
       add(
         l10n.generationPreviewImageSummary(
           plan.imagesSentToModel,
@@ -634,7 +639,7 @@ class _GenerationPreviewScreenState
       );
     }
 
-    if (_result.recoveryRequestsUsed > 0) {
+    if (_technicalUi && _result.recoveryRequestsUsed > 0) {
       add(
         l10n.generationPreviewRecovery(_result.recoveryRequestsUsed),
         const ValueKey<String>('generation-preview-recovery'),
@@ -683,6 +688,7 @@ class _GenerationPreviewScreenState
             card: _cards[index],
             index: index,
             showNoSourceMark: _hasMaterials,
+            showDiagnosticMarks: _technicalUi,
             onSelected: (bool selected) =>
                 setState(() => _cards[index].selected = selected),
             onRemoveImage: _removeImage,
@@ -783,7 +789,7 @@ class _GenerationPreviewScreenState
                     ),
                   ),
                 ),
-              if (_result.trimmedCards > 0)
+              if (_technicalUi && _result.trimmedCards > 0)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Text(
@@ -811,7 +817,8 @@ class _GenerationPreviewScreenState
                     ),
                   ),
                 ),
-              if (_result.sectionCoverage.isNotEmpty &&
+              if (_technicalUi &&
+                  _result.sectionCoverage.isNotEmpty &&
                   emptyCoverageSections > 0)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
@@ -891,15 +898,16 @@ class _GenerationPreviewScreenState
                       ),
                     ),
                   ),
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Text(
-                    l10n.generationTokensUsed(_result.tokensUsed),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                if (_technicalUi)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      l10n.generationTokensUsed(_result.tokensUsed),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
-                ),
                 if (_autoImages > 0)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
@@ -1048,6 +1056,7 @@ class _GenerationPreviewScreenState
                 _RunReportSummary(
                   report: _result.report!,
                   l10n: l10n,
+                  showTechnical: _technicalUi,
                   showImageStage:
                       summary.outcome != GenerationResultOutcome.imagesMissing,
                 ),
@@ -1159,6 +1168,20 @@ class _GenerationPreviewScreenState
   }
 }
 
+/// Дефекты карточки, которые пользователь может исправить сам (изображения).
+///
+/// Остальные коды — машинные пометки правил приёмки: в пользовательском виде их
+/// нет, они остаются в техническом виде (P4, ADR-090) и в журнале диагностики.
+const Set<CardIssueCode> _actionableIssues = <CardIssueCode>{
+  CardIssueCode.imageNotFound,
+  CardIssueCode.imageIdUnknown,
+  CardIssueCode.imageQueryAdjusted,
+  CardIssueCode.imageDuplicatedSide,
+  CardIssueCode.imageInvalid,
+  CardIssueCode.abstractImageQuery,
+  CardIssueCode.occlusionImageMissing,
+};
+
 /// Карточка предпросмотра: чекбокс, поля front/back, картинка, пометки.
 class _PreviewCardTile extends StatelessWidget {
   const _PreviewCardTile({
@@ -1168,6 +1191,7 @@ class _PreviewCardTile extends StatelessWidget {
     required this.onRemoveImage,
     required this.onReplaceImage,
     required this.showNoSourceMark,
+    required this.showDiagnosticMarks,
     super.key,
   });
 
@@ -1183,10 +1207,23 @@ class _PreviewCardTile extends StatelessWidget {
   /// «Без источника» читается как ошибка, хотя это нормальный результат.
   final bool showNoSourceMark;
 
+  /// P4 (ADR-090): технические пометки (счётчик предупреждений, «Без
+  /// источника») видны только при включённом флаге технического вида.
+  final bool showDiagnosticMarks;
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
+    // P4 (ADR-090): в пользовательском виде — только дефекты, которые он может
+    // исправить сам (изображения и возможный дубль); машинные пометки правил
+    // приёмки остаются в техническом виде и в «Почему?».
+    final List<CardIssueCode> visibleIssues = <CardIssueCode>[
+      for (final CardIssueCode issue in card.original.issues)
+        if (issue != CardIssueCode.possibleDuplicate &&
+            (showDiagnosticMarks || _actionableIssues.contains(issue)))
+          issue,
+    ];
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: AppPanel(
@@ -1295,6 +1332,7 @@ class _PreviewCardTile extends StatelessWidget {
                   l10n,
                   card.original,
                   showNoSource: showNoSourceMark,
+                  showDiagnosticMarks: showDiagnosticMarks,
                 ),
               ],
             ),
@@ -1381,7 +1419,11 @@ class _PreviewCardTile extends StatelessWidget {
                 border: _fieldBorder,
               ),
             ),
-            if (card.original.gateReasons.isNotEmpty) ...<Widget>[
+            // P4 (ADR-090): имена машинных правил приёмки — диагностика. В
+            // пользовательском виде остаются только дефекты карточки, которые
+            // он может исправить сам.
+            if (showDiagnosticMarks &&
+                card.original.gateReasons.isNotEmpty) ...<Widget>[
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -1398,23 +1440,17 @@ class _PreviewCardTile extends StatelessWidget {
                 ],
               ),
             ],
-            if (card.original.issues
-                .where(
-                  (CardIssueCode issue) =>
-                      issue != CardIssueCode.possibleDuplicate,
-                )
-                .isNotEmpty) ...<Widget>[
+            if (visibleIssues.isNotEmpty) ...<Widget>[
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
                 runSpacing: 4,
                 children: <Widget>[
-                  for (final CardIssueCode issue in card.original.issues)
-                    if (issue != CardIssueCode.possibleDuplicate)
-                      Chip(
-                        label: Text(issueLabel(l10n, issue)),
-                        visualDensity: VisualDensity.compact,
-                      ),
+                  for (final CardIssueCode issue in visibleIssues)
+                    Chip(
+                      label: Text(issueLabel(l10n, issue)),
+                      visualDensity: VisualDensity.compact,
+                    ),
                 ],
               ),
             ],
@@ -1635,6 +1671,7 @@ String reasonLabel(AppLocalizations l10n, CardReasonCode reason) {
     CardReasonCode.sectionUnknown => l10n.generationReasonSectionUnknown,
     CardReasonCode.unitUnknown => l10n.generationReasonUnitUnknown,
     CardReasonCode.possibleDuplicate => l10n.generationReasonPossibleDuplicate,
+    CardReasonCode.nearDuplicate => l10n.generationReasonNearDuplicate,
     CardReasonCode.criticRejected => l10n.generationReasonCriticRejected,
     CardReasonCode.organizationalTrivia =>
       l10n.generationReasonOrganizationalTrivia,
@@ -1692,6 +1729,7 @@ List<Widget> previewMarks(
   AppLocalizations l10n,
   GeneratedCard card, {
   bool showNoSource = true,
+  bool showDiagnosticMarks = true,
 }) {
   final List<Widget> marks = <Widget>[];
   if (card.issues.contains(CardIssueCode.possibleDuplicate)) {
@@ -1717,7 +1755,7 @@ List<Widget> previewMarks(
       .where((CardIssueCode issue) => issue != CardIssueCode.possibleDuplicate)
       .length;
   final int reasons = card.gateReasons.length;
-  if (warnings + reasons > 0) {
+  if (showDiagnosticMarks && warnings + reasons > 0) {
     marks.add(
       AppStatusChip(
         key: const ValueKey<String>('generation-mark-warning'),
@@ -1733,7 +1771,7 @@ List<Widget> previewMarks(
   // читается как ошибка отсутствия источника там, где источника и не было.
   final bool hasVerifiedSource =
       card.sourceExcerpt != null && card.sourceExcerpt!.trim().isNotEmpty;
-  if (showNoSource && !hasVerifiedSource) {
+  if (showDiagnosticMarks && showNoSource && !hasVerifiedSource) {
     marks.add(
       AppStatusChip(
         key: const ValueKey<String>('generation-mark-no-source'),
@@ -1773,6 +1811,7 @@ class _RunReportSummary extends StatelessWidget {
     required this.report,
     required this.l10n,
     this.showImageStage = true,
+    this.showTechnical = false,
   });
 
   final GenerationReport report;
@@ -1780,6 +1819,12 @@ class _RunReportSummary extends StatelessWidget {
 
   /// Показывать строку стадии изображений; false — её уже объяснила сводка.
   final bool showImageStage;
+
+  /// P4 (ADR-090): технические строки отчёта (токены, ёмкость материала,
+  /// покрытие единиц, извлечение) — не для пользователя. Строка причины
+  /// отсутствия картинки остаётся видимой всегда: это объяснение реального
+  /// сбоя, а не счётчик конвейера.
+  final bool showTechnical;
 
   @override
   Widget build(BuildContext context) {
@@ -1822,13 +1867,15 @@ class _RunReportSummary extends StatelessWidget {
         // Заказ больше различимой ёмкости материала (срез 14): число — из
         // плана, а не «догадка по принятому». Рядом с причиной, чтобы
         // «материал исчерпан» не читалось как сбой.
-        if (report.extraction != null)
+        if (showTechnical && report.extraction != null)
           _VerdictLine(
             key: const ValueKey<String>('generation-preview-extraction'),
             text: l10n.generationReportExtraction(report.extraction!.pairs),
             color: scheme.onSurfaceVariant,
           ),
-        if (report.materialCapacity != null && report.materialCapacity! > 0)
+        if (showTechnical &&
+            report.materialCapacity != null &&
+            report.materialCapacity! > 0)
           _VerdictLine(
             key: const ValueKey<String>('generation-preview-material-capacity'),
             text: l10n.generationReportMaterialCapacity(
@@ -1837,18 +1884,32 @@ class _RunReportSummary extends StatelessWidget {
             color: scheme.onSurfaceVariant,
           ),
         const SizedBox(height: AppSpacing.xxs),
-        _VerdictLine(
-          key: const ValueKey<String>('generation-preview-report-coverage'),
-          text: l10n.generationReportCoverage(
-            report.coveredUnits,
-            report.unitCoverage.length,
+        if (showTechnical)
+          _VerdictLine(
+            key: const ValueKey<String>('generation-preview-report-coverage'),
+            text: l10n.generationReportCoverage(
+              report.coveredUnits,
+              report.unitCoverage.length,
+            ),
+            color: scheme.onSurfaceVariant,
           ),
-          color: scheme.onSurfaceVariant,
-        ),
-        if (tokens > 0)
+        if (showTechnical && tokens > 0)
           _VerdictLine(
             key: const ValueKey<String>('generation-preview-report-tokens'),
             text: l10n.generationReportTokens(tokens),
+            color: scheme.onSurfaceVariant,
+          ),
+        // S2-DoD-4: реальная цена прогона в ¥, доля cache-hit и время.
+        // Цена nullable: неизвестный расход не показывается как «¥0».
+        if (showTechnical && report.costCny != null)
+          _VerdictLine(
+            key: const ValueKey<String>('generation-preview-report-cost'),
+            text: l10n.generationReportCost(
+              report.costCny!.toStringAsFixed(4),
+              report.cacheHitPercent?.toString() ??
+                  l10n.generationReportCacheUnknown,
+              _formatRunDuration(report.duration),
+            ),
             color: scheme.onSurfaceVariant,
           ),
         if (showImageStage && imageStage != null && imageStage.withoutImage > 0)
@@ -1903,6 +1964,23 @@ class _RunReportSummary extends StatelessWidget {
       total += usage.totalTokens ?? 0;
     }
     return total;
+  }
+
+  /// Время прогона для технической строки: `0:03`, `1:02:03`.
+  ///
+  /// Пустых/отрицательных длительностей в отчёте не бывает; кламп нужен
+  /// только чтобы формат не «съел» часы при аномальном значении из теста.
+  static String _formatRunDuration(Duration duration) {
+    final int totalSeconds = duration.inSeconds.clamp(0, 359999);
+    final int hours = totalSeconds ~/ 3600;
+    final int minutes = (totalSeconds % 3600) ~/ 60;
+    final int seconds = totalSeconds % 60;
+    final String tail = '$minutes:${seconds.toString().padLeft(2, '0')}';
+    if (hours > 0) {
+      return '$hours:${minutes.toString().padLeft(2, '0')}:'
+          '${seconds.toString().padLeft(2, '0')}';
+    }
+    return tail;
   }
 }
 

@@ -11,6 +11,7 @@ import 'package:tezo/api/providers/openai_compatible_adapter.dart';
 import 'package:tezo/domain/generation/generation_attachment.dart';
 import 'package:tezo/domain/generation/generation_error.dart';
 import 'package:tezo/domain/generation/generation_provider.dart';
+import 'package:tezo/domain/generation/reasoning_mode.dart';
 
 /// Срез 5, п. 1: адаптеры не переписываются, но их исходы нормализуются в
 /// единый [ProviderResult]: контент, причина остановки, расход, отказ и код
@@ -252,6 +253,7 @@ class _ThrowingAdapter implements GenerationProviderAdapter {
     List<GenerationAttachment> images = const <GenerationAttachment>[],
     Map<String, Object?>? responseSchema,
     double? temperature,
+    ReasoningMode reasoning = ReasoningMode.providerDefault,
   }) => throw UnimplementedError();
 
   @override

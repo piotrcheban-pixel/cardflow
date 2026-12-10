@@ -152,4 +152,64 @@ void main() {
       }
     });
   });
+
+  // P1 (ADR-089): материл владельца — лабораторный журнал с требованиями к
+  // отчёту, подписями преподавателя и зачётом. Модель охотно спрашивает про
+  // процедуру вместо предмета; такие вопросы не должны попадать в колоду.
+  group('служебные категории P1: защита, преподаватель, баллы, срок', () {
+    const Map<String, CardTriviaReason> blocked = <String, CardTriviaReason>{
+      'Как защищать отчёт по лабораторной работе?': CardTriviaReason.defense,
+      'Что спросят на защите лабораторной работы?': CardTriviaReason.defense,
+      'Какие вопросы зададут на защите работы?': CardTriviaReason.defense,
+      'Кто ведёт лабораторные работы по электротехнике?':
+          CardTriviaReason.teacher,
+      'Кто преподаватель по дисциплине?': CardTriviaReason.teacher,
+      'Как зовут преподавателя?': CardTriviaReason.teacher,
+      'Кто принимает зачёт по лабораторным работам?': CardTriviaReason.teacher,
+      'Сколько баллов дают за лабораторную работу?': CardTriviaReason.grading,
+      'Какая оценка за отчёт?': CardTriviaReason.grading,
+      'Как зачитывается лабораторная работа?': CardTriviaReason.grading,
+      'Когда сдавать отчёт по работе?': CardTriviaReason.deadline,
+      'До какого числа нужно сдать работу?': CardTriviaReason.deadline,
+      'Титульный лист отчёта — что на нём указывают?':
+          CardTriviaReason.reportFormatting,
+      'Кто подписывает отчёт?': CardTriviaReason.reportFormatting,
+      'Что должно быть в отчёте?': CardTriviaReason.reportFormatting,
+    };
+    for (final MapEntry<String, CardTriviaReason> entry in blocked.entries) {
+      test('«${entry.key}»', () {
+        final CardTriviaVerdict verdict = detectCardTrivia(
+          front: entry.key,
+          back: 'По требованиям методички.',
+        );
+        expect(verdict.isTrivia, isTrue, reason: entry.key);
+        expect(verdict.reason, entry.value, reason: entry.key);
+      });
+    }
+
+    // Контроль ложных срабатываний: слова «защита», «кто», «когда», «сколько»
+    // в предметном вопросе не делают карточку служебной.
+    const List<String> allowed = <String>[
+      'Как защитить двигатель от перегрузки?',
+      'Чем обеспечивается защита двигателя от самозапуска?',
+      'Когда срабатывает тепловое реле в цепи двигателя?',
+      'Сколько опытов включает исследование трёхфазной цепи?',
+      'Кто потребляет реактивную мощность в цепи с двигателем?',
+      'Какие элементы включает трёхфазная цепь при соединении звездой?',
+      'Что происходит с ротором при увеличении нагрузки на валу?',
+    ];
+    for (final String front in allowed) {
+      test('контроль: $front', () {
+        final CardTriviaVerdict verdict = detectCardTrivia(
+          front: front,
+          back: 'Ответ по существу предмета.',
+        );
+        expect(
+          verdict.isTrivia,
+          isFalse,
+          reason: 'ложное срабатывание: $front (${verdict.reason.name})',
+        );
+      });
+    }
+  });
 }

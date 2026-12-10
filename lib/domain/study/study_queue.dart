@@ -7,6 +7,7 @@ library;
 
 import 'package:tezo/domain/cards/card.dart';
 import 'package:tezo/domain/review/review_queue.dart';
+import 'package:tezo/domain/session/session_seed.dart';
 import 'package:tezo/domain/study/study_fsrs_policy.dart';
 
 /// Допустима ли карточка как задание Study-режима (Тест/Ввод/Верно-Неверно).
@@ -41,7 +42,18 @@ List<Card> studyEligibleCards(List<Card> cards, {required DateTime now}) {
 }
 
 /// Собирает очередь нового режима изучения.
-List<Card> buildStudyQueue(List<Card> cards, {required DateTime now}) {
+///
+/// [shuffleSeed] (P5, ADR-088) перемешивает итоговую очередь: каждый новый
+/// запуск Теста/Ввода/Верно-Неверно показывает задания в новом порядке.
+/// Перемешивание идёт после фильтрации eligibility и после разделения
+/// due/future, поэтому ни одно FSRS-правило не меняется; `writesFsrs`
+/// по-прежнему решается по самой карточке, а не по её позиции. `null` —
+/// базовый порядок (тесты порядка и диагностические вызовы).
+List<Card> buildStudyQueue(
+  List<Card> cards, {
+  required DateTime now,
+  int? shuffleSeed,
+}) {
   final DateTime utcNow = now.toUtc();
   final List<Card> eligible = studyEligibleCards(cards, now: utcNow);
 
@@ -61,7 +73,9 @@ List<Card> buildStudyQueue(List<Card> cards, {required DateTime now}) {
           return byDue != 0 ? byDue : a.id.compareTo(b.id);
         });
 
-  return List<Card>.unmodifiable(<Card>[...due, ...future]);
+  return List<Card>.unmodifiable(
+    shuffledBySeed(<Card>[...due, ...future], shuffleSeed),
+  );
 }
 
 /// Карточки очереди, для которых режим вправе писать FSRS.

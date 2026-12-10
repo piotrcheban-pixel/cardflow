@@ -235,6 +235,48 @@ typedef PlanCardIdFactory = String Function(
   int cardIndex,
 );
 
+/// Необязательные лимиты цикла P4 (R-INJ, W1.3): шов абляции A3.1.
+///
+/// `null` в [maxRounds]/[topUpCap] — текущая формула от заказа
+/// ([GenerationRoundLoop.maxRoundsFor] / [GenerationRoundLoop.topUpPerRoundCapFor]);
+/// [redistribute]/[genCallsPerWave] по умолчанию равны текущим константам
+/// [GenerationRoundLoop.maxRedistributionsPerWave] и
+/// [GenerationRoundLoop.maxGeneratorCallsPerWave]. Поэтому
+/// `const RoundLimits()` побайтово сохраняет поведение прода, а свои значения
+/// передаёт только стенд/абляция.
+final class RoundLimits {
+  /// Создаёт лимиты; все поля необязательны.
+  const RoundLimits({
+    this.maxRounds,
+    this.topUpCap,
+    this.redistribute = GenerationRoundLoop.maxRedistributionsPerWave,
+    this.genCallsPerWave = GenerationRoundLoop.maxGeneratorCallsPerWave,
+  }) : assert(maxRounds == null || maxRounds >= 0, 'Волн не меньше нуля'),
+       assert(topUpCap == null || topUpCap >= 0, 'Кап добора не отрицателен'),
+       assert(redistribute >= 0, 'Перераспределений не меньше нуля'),
+       assert(genCallsPerWave >= 1, 'Хотя бы один вызов на волну');
+
+  /// Предел внешних волн; `null` — [GenerationRoundLoop.maxRoundsFor].
+  final int? maxRounds;
+
+  /// Предел добора за волну; `null` — `topUpPerRoundCapFor`.
+  final int? topUpCap;
+
+  /// Перераспределений за волну; 0 — механизм выключен (структурно ≤ 1).
+  final int redistribute;
+
+  /// Вызовов генератора за волну (раунд починки P6 не считается).
+  final int genCallsPerWave;
+
+  /// Предел волн для заказа [plannedCards] с учётом инъекции.
+  int maxRoundsFor(int plannedCards) =>
+      maxRounds ?? GenerationRoundLoop.maxRoundsFor(plannedCards);
+
+  /// Кап добора для заказа [plannedCards] с учётом инъекции.
+  int topUpCapFor(int plannedCards) =>
+      topUpCap ?? GenerationRoundLoop.topUpPerRoundCapFor(plannedCards);
+}
+
 /// Исполнитель плана квот.
 final class GenerationRoundLoop {
   /// Создаёт цикл.
@@ -249,6 +291,7 @@ final class GenerationRoundLoop {
     this.onCheckpoint,
     this.cardIdFactory,
     this.isCancelled,
+    this.roundLimits = const RoundLimits(),
   }) : _unitTexts = Map<String, String>.of(unitTexts);
 
   /// Восстанавливает цикл по снимку плана (P7.2, ADR-068 §7).
@@ -267,6 +310,7 @@ final class GenerationRoundLoop {
     RoundCheckpointSink? onCheckpoint,
     PlanCardIdFactory? cardIdFactory,
     bool Function()? isCancelled,
+    RoundLimits roundLimits = const RoundLimits(),
   }) {
     return GenerationRoundLoop(
       quotas: GenerationQuotas(
@@ -290,6 +334,7 @@ final class GenerationRoundLoop {
       onCheckpoint: onCheckpoint,
       cardIdFactory: cardIdFactory,
       isCancelled: isCancelled,
+      roundLimits: roundLimits,
     );
   }
 
@@ -363,6 +408,9 @@ final class GenerationRoundLoop {
   /// ждёт конца волны, а прерывает цикл до следующего запроса.
   final bool Function()? isCancelled;
 
+  /// Лимиты волн (R-INJ, W1.3); дефолт — текущие формулы/константы.
+  final RoundLimits roundLimits;
+
   /// Немедленная отмена: `GenerationException(cancelled)` до следующего шага.
   void _throwIfCancelled() {
     if (!(isCancelled?.call() ?? false)) return;
@@ -388,9 +436,10 @@ final class GenerationRoundLoop {
     required int remaining,
     required double? previousRoundYield,
     required int plannedCards,
+    int? topUpCap,
   }) {
     if (remaining <= 0) return 0;
-    final int cap = topUpPerRoundCapFor(plannedCards);
+    final int cap = topUpCap ?? topUpPerRoundCapFor(plannedCards);
     final double? rate = previousRoundYield;
     if (rate == null || !rate.isFinite) {
       return math.max(remaining, math.min((remaining * 1.3).ceil(), cap));
@@ -471,7 +520,7 @@ final class GenerationRoundLoop {
 
   Future<GenerationRoundResult> _execute(_RunState state) async {
     var stop = RoundStopReason.done;
-    final int maxRounds = maxRoundsFor(quotas.plannedCards);
+    final int maxRounds = roundLimits.maxRoundsFor(quotas.plannedCards);
     var stalledWaves = 0;
 
     while (true) {
@@ -497,6 +546,7 @@ final class GenerationRoundLoop {
               remaining: remaining,
               previousRoundYield: state.roundYields.last.modelRate,
               plannedCards: quotas.plannedCards,
+              topUpCap: roundLimits.topUpCap,
             );
       if (requestTotal <= 0) {
         stop = RoundStopReason.nothingToRequest;
@@ -784,6 +834,11 @@ final class GenerationRoundLoop {
     final int waveDeterministicAccepted = state.deterministicAccepted;
     final int waveGeneratorCalls = state.generatorCalls;
     final int waveHttpCalls = state.httpCalls;
+    // R-INJ (W1.3): предел вызовов волны и выключатель перераспределения.
+    // Дефолт (4 / 1) равен структурному максимуму волны, поэтому поведение
+    // прода не меняется: раунд починки считается отдельным лимитом.
+    final int callsBefore = state.generatorCalls;
+    final RoundLimits limits = roundLimits;
 
     final Set<String> retryUnits = <String>{};
     final RoundReply initialReply = await _call(
@@ -805,7 +860,8 @@ final class GenerationRoundLoop {
       state,
       retryUnits,
     );
-    if (retryAllocation.isNotEmpty) {
+    if (retryAllocation.isNotEmpty &&
+        state.generatorCalls - callsBefore < limits.genCallsPerWave) {
       state.expandedRetryUnits += retryAllocation.length;
       state.expandedRetryCards += _sum(retryAllocation);
       final RoundReply retryReply = await _call(
@@ -826,7 +882,11 @@ final class GenerationRoundLoop {
       await _processReply(state, retryAllocation, retryReply);
     }
 
-    final Map<String, int> shares = _exhaustUnits(state, exhaustedNow);
+    final Map<String, int> shares =
+        limits.redistribute > 0 &&
+            state.generatorCalls - callsBefore < limits.genCallsPerWave
+        ? _exhaustUnits(state, exhaustedNow)
+        : const <String, int>{};
     if (shares.isNotEmpty) {
       state.redistributionRequests++;
       state.redistributedCards += _sum(shares);
@@ -850,7 +910,8 @@ final class GenerationRoundLoop {
         state,
         afterRedistributionRetry,
       );
-      if (secondRetry.isNotEmpty) {
+      if (secondRetry.isNotEmpty &&
+          state.generatorCalls - callsBefore < limits.genCallsPerWave) {
         state.expandedRetryUnits += secondRetry.length;
         state.expandedRetryCards += _sum(secondRetry);
         final RoundReply secondReply = await _call(
@@ -1409,6 +1470,7 @@ final class GenerationRoundLoop {
       criticDropped: critic?.confirmedDrops ?? 0,
       criticFixes: critic?.fixes ?? 0,
       criticUnreliable: critic?.criticUnreliable ?? false,
+      criticSkipped: critic?.skippedByDeterministic ?? 0,
       repairRequests: state.repairRequests,
       repairCards: state.repairCards,
       repairAccepted: state.repairAccepted,

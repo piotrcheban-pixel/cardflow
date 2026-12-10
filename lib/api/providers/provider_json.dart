@@ -42,3 +42,17 @@ GenerationException invalidProviderResponse(String provider, String details) =>
       GenerationErrorCode.invalidResponse,
       details: '$provider: $details',
     );
+
+/// Токены рассуждения из `usage` ответа (S2-R3-1).
+///
+/// Основное место — `usage.completion_tokens_details.reasoning_tokens`
+/// (OpenAI/DeepSeek); часть серверов отдаёт плоское `usage.reasoning_tokens`.
+/// Оба счётчика входят в `completion_tokens`, а не прибавляются к ним.
+/// `null` — провайдер рассуждение не сообщает (или ответ без `usage`).
+int? reasoningTokensFromUsage(Map<String, Object?> usage) {
+  final Map<String, Object?>? details = jsonObjectOrNull(
+    usage['completion_tokens_details'],
+  );
+  return jsonIntOrNull(details?['reasoning_tokens']) ??
+      jsonIntOrNull(usage['reasoning_tokens']);
+}

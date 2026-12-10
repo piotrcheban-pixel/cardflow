@@ -19,6 +19,7 @@ import 'package:tezo/domain/generation/generation_run.dart';
 import 'package:tezo/domain/generation/intent_resolver.dart';
 import 'package:tezo/domain/generation/plan/unit.dart';
 import 'package:tezo/domain/generation/plan/unit_builder.dart';
+import 'package:tezo/domain/generation/plan/unit_pack.dart';
 import 'package:tezo/domain/generation/ports.dart';
 import 'package:tezo/domain/generation/wishes_scope.dart';
 import 'package:tezo/domain/text/parsed_document.dart';
@@ -61,6 +62,7 @@ void main() {
     required _FakeResolver resolver,
     required _FakeUnitCaller caller,
     GenerationAuditLog? audit,
+    UnitPackLimits? packing = const UnitPackLimits(),
   }) {
     return GenerationPPathRunner(
       caller: caller,
@@ -68,6 +70,7 @@ void main() {
       clock: const _FixedClock(),
       intentResolverFor: (_) => resolver,
       audit: audit,
+      unitPacking: packing,
     );
   }
 
@@ -178,10 +181,7 @@ void main() {
         auditText,
         contains('в GenerationPlanBuilder уйдёт ${expectedIds.length}'),
       );
-      expect(
-        auditText,
-        contains('GenerationPlanBuilder: юнитов=${expectedIds.length}'),
-      );
+      expect(auditText, contains('квоты: юнитов=${expectedIds.length}'));
       audit.dispose();
     },
   );
@@ -308,6 +308,10 @@ void main() {
     final GenerationPPathRunner runner = runnerFor(
       resolver: resolver,
       caller: caller,
+      // Фейк не моделирует блоки `<units>` (одна цитата первого юнита на
+      // запрос): кейс проверяет «материал целиком» без упаковки. Поведение
+      // упаковки покрыто generation_p_path_pack_test.
+      packing: null,
     );
 
     final GenerationRunResult result = await runner.run(

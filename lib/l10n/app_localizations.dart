@@ -1594,6 +1594,12 @@ abstract class AppLocalizations {
   /// **'Сгенерировать'**
   String get generationStart;
 
+  /// S2-R8: предупреждение перед запуском генерации в пиковое окно тарифа провайдера. Имя провайдера — данные аккаунта; время — локальное HH:mm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сейчас пиковый тариф {provider}: цена ×2. Дешевле — с {time} по местному времени.'**
+  String generationPeakTariffHint(String provider, String time);
+
   /// Индикатор прогресса: чтение файлов (SPEC A6.8).
   ///
   /// In ru, this message translates to:
@@ -2038,6 +2044,18 @@ abstract class AppLocalizations {
   /// **'Израсходовано токенов: {tokens}'**
   String generationReportTokens(int tokens);
 
+  /// S2-DoD-4: реальная цена прогона в ¥ (4 знака), доля cache-hit и длительность — техническая строка отчёта.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цена прогона: ¥{cost}; кэш промпта: {cache} %; время: {duration}'**
+  String generationReportCost(String cost, String cache, String duration);
+
+  /// S2-DoD-4: вместо доли cache-hit, когда входных токенов нет (0 из 0 — не доля).
+  ///
+  /// In ru, this message translates to:
+  /// **'нет данных'**
+  String get generationReportCacheUnknown;
+
   /// Строка предпросмотра режима дословного извлечения Q&A (GH-03).
   ///
   /// In ru, this message translates to:
@@ -2247,6 +2265,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Служебный вопрос без образовательной ценности: не идёт в колоду'**
   String get generationReasonOrganizationalTrivia;
+
+  /// Код причины P1 (ADR-089): почти-дубль отклонён приёмкой (near_duplicate), слот забирает добор.
+  ///
+  /// In ru, this message translates to:
+  /// **'Почти дубль: тот же факт уже спрошен другой карточкой'**
+  String get generationReasonNearDuplicate;
 
   /// Пометка предпросмотра среза 12: текст причины из ARB.
   ///

@@ -50,6 +50,21 @@ enum CardTriviaReason {
   /// вопрос явно говорит о варианте/задании, **и** ответ — числа без
   /// содержательных слов («методом конечных разностей» — не отбрасывается).
   variantData,
+
+  /// Защита работы: «как защищать отчёт», «что спросят на защите» (P1,
+  /// ADR-089). Знание предмета здесь не проверяется — проверяется процедура.
+  defense,
+
+  /// Преподаватель и его роль: «кто ведёт лабораторные», «как зовут
+  /// преподавателя», «кто принимает зачёт» (P1, ADR-089).
+  teacher,
+
+  /// Баллы и оценивание работы: «сколько баллов за отчёт», «как зачитывается
+  /// работа» (P1, ADR-089).
+  grading,
+
+  /// Сроки сдачи: «когда сдавать отчёт», «какой срок сдачи» (P1, ADR-089).
+  deadline,
 }
 
 /// Итог проверки карточки.
@@ -103,78 +118,129 @@ const String _variantMarkers =
     r'по\s+выданн\p{L}*\s+вариант\p{L}*|в\s+исходных\s+данных)';
 
 /// Правила «служебный вопрос»: каждое — свой шаблон и своя причина.
-final List<({CardTriviaReason reason, RegExp pattern})> _rules =
-    <({CardTriviaReason reason, RegExp pattern})>[
-      (
-        reason: CardTriviaReason.documentNumber,
-        pattern: RegExp(
-          '$_startпод каким номером$_end|'
-          '$_startкакой номер (у|этой|данной|имеет)$_end|'
-          '$_startномер (работы|страницы|раздела|пункта|таблицы|рисунка|'
-          'варианта)$_end|'
-          '$_startна какой страниц\\p{L}*$_end|'
-          '$_startна страниц\\p{L}*\\s*\\d|'
-          '$_startкакая страниц\\p{L}*$_end|'
-          '$_startв каком разделе (находит|располож|описан|написано)',
-          unicode: true,
-        ),
-      ),
-      (
-        reason: CardTriviaReason.documentVolume,
-        pattern: RegExp(
-          // Слова перед существительным — целыми словами: тогда совпадение
-          // начинается с начала слова, а не с его середины.
-          '$_startсколько\\s(?:[^\\s]+\\s){0,6}$_documentParts$_end',
-          unicode: true,
-        ),
-      ),
-      (
-        reason: CardTriviaReason.documentIdentity,
-        pattern: RegExp(
-          '$_startкак (называется|озаглавлен\\p{L}*)\\s.{0,40}'
-          '$_start$_documentNouns$_end|'
-          '$_startкто автор\\p{L}*$_end|'
-          '$_startкакой (вуз|университет|кафедр\\p{L}*)$_end|'
-          '$_startкакого года$_end|'
-          '$_startна каком курсе$_end|'
-          '$_startкто (написал|составил)$_end',
-          unicode: true,
-        ),
-      ),
-      (
-        reason: CardTriviaReason.documentOrder,
-        pattern: RegExp(
-          '$_start(в каком порядке|в какой последовательности)\\s.{0,50}'
-          '$_start(раздел\\p{L}*|работ\\p{L}*|пункт\\p{L}*|материал\\p{L}*)'
-          '$_end',
-          unicode: true,
-        ),
-      ),
-      (
-        reason: CardTriviaReason.reportFormatting,
-        pattern: RegExp(
-          '$_startкак оформл\\p{L}*|'
-          '$_startтребовани\\p{L}* к оформлени\\p{L}*|'
-          '$_startкакие поля (должн|следует|нужн)|'
-          '$_startкаким шрифтом$_end|'
-          '$_startкакими чернилами$_end|'
-          '$_startгде подпис\\p{L}*$_end',
-          unicode: true,
-        ),
-      ),
-      (
-        reason: CardTriviaReason.metaQuestion,
-        pattern: RegExp(
-          '$_startчто (говорится|сказано|написано|изучается|описывается) '
-          'в (данн\\p{L}*|эт\\p{L}*|разделе|работе|журнале|методичк\\p{L}*)'
-          '$_end|'
-          '$_startо ч[её]м (эта|данная|этот|данный)$_end|'
-          '$_startкакие (пункты|разделы|этапы) (включает|содержит)$_end|'
-          '$_startкакова цель (данной|этой) работы$_end',
-          unicode: true,
-        ),
-      ),
-    ];
+final List<({CardTriviaReason reason, RegExp pattern})>
+_rules = <({CardTriviaReason reason, RegExp pattern})>[
+  (
+    reason: CardTriviaReason.documentNumber,
+    pattern: RegExp(
+      '$_startпод каким номером$_end|'
+      '$_startкакой номер (у|этой|данной|имеет)$_end|'
+      '$_startномер (работы|страницы|раздела|пункта|таблицы|рисунка|'
+      'варианта)$_end|'
+      '$_startна какой страниц\\p{L}*$_end|'
+      '$_startна страниц\\p{L}*\\s*\\d|'
+      '$_startкакая страниц\\p{L}*$_end|'
+      '$_startв каком разделе (находит|располож|описан|написано)',
+      unicode: true,
+    ),
+  ),
+  (
+    reason: CardTriviaReason.grading,
+    pattern: RegExp(
+      '$_startсколько баллов|'
+      '$_startкакая оценка за$_end|'
+      '$_startкак (зачитыва\\p{L}*|оценива\\p{L}*)'
+      '.{0,30}(работ\\p{L}*|отч[её]т\\p{L}*|зач[её]т\\p{L}*)|'
+      '$_startкритерии (оценивания|зач[её]та)$_end',
+      unicode: true,
+    ),
+  ),
+  (
+    reason: CardTriviaReason.documentVolume,
+    pattern: RegExp(
+      // Слова перед существительным — целыми словами: тогда совпадение
+      // начинается с начала слова, а не с его середины.
+      '$_startсколько\\s(?:[^\\s]+\\s){0,6}$_documentParts$_end',
+      unicode: true,
+    ),
+  ),
+  (
+    reason: CardTriviaReason.documentIdentity,
+    pattern: RegExp(
+      '$_startкак (называется|озаглавлен\\p{L}*)\\s.{0,40}'
+      '$_start$_documentNouns$_end|'
+      '$_startкто автор\\p{L}*$_end|'
+      '$_startкакой (вуз|университет|кафедр\\p{L}*)$_end|'
+      '$_startкакого года$_end|'
+      '$_startна каком курсе$_end|'
+      '$_startкто (написал|составил)$_end',
+      unicode: true,
+    ),
+  ),
+  (
+    reason: CardTriviaReason.documentOrder,
+    pattern: RegExp(
+      '$_start(в каком порядке|в какой последовательности)\\s.{0,50}'
+      '$_start(раздел\\p{L}*|работ\\p{L}*|пункт\\p{L}*|материал\\p{L}*)'
+      '$_end',
+      unicode: true,
+    ),
+  ),
+  (
+    reason: CardTriviaReason.reportFormatting,
+    pattern: RegExp(
+      '$_startкак оформл\\p{L}*|'
+      '$_startтребовани\\p{L}* к оформлени\\p{L}*|'
+      '$_startкакие поля (должн|следует|нужн)|'
+      '$_startкаким шрифтом$_end|'
+      '$_startкакими чернилам\\p{L}*$_end|'
+      '$_startгде подпис\\p{L}*$_end|'
+      '$_startкто подписыва\\p{L}*$_end|'
+      '$_startтитульн\\p{L}* лист$_end|'
+      '$_startчто должно быть в (отч[её]т\\p{L}*|работ\\p{L}*)$_end|'
+      '$_startкакие (раздел\\p{L}*|пункт\\p{L}*) (должн\\p{L}*|нужн\\p{L}*)'
+      '.{0,40}отч[её]т',
+      unicode: true,
+    ),
+  ),
+  (
+    reason: CardTriviaReason.defense,
+    pattern: RegExp(
+      '$_startкак защища\\p{L}*$_end|'
+      '$_startчто (спросят|спрашивают|задают) на защит\\p{L}*$_end|'
+      '$_startкакие вопросы (зададут|задают|спросят) на защит\\p{L}*$_end|'
+      '$_startвопросы на защит\\p{L}*$_end',
+      unicode: true,
+    ),
+  ),
+  (
+    reason: CardTriviaReason.teacher,
+    pattern: RegExp(
+      '$_startкто (вед[её]т|препода[её]т|читает) '
+      '(курс|лекции|лабораторн\\p{L}*|работ\\p{L}*|дисциплин\\p{L}*|'
+      'заняти\\p{L}*)$_end|'
+      '$_startкто преподавател\\p{L}*$_end|'
+      '$_startкто экзаменатор$_end|'
+      '$_startкак зовут преподавател\\p{L}*$_end|'
+      '$_startфамили\\p{L}* преподавател\\p{L}*|'
+      '$_startкто принимает (зач[её]т|экзамен|работ\\p{L}*)$_end|'
+      '$_startкто (проверяет|оценивает) (работ\\p{L}*|отч[её]т\\p{L}*)$_end',
+      unicode: true,
+    ),
+  ),
+  (
+    reason: CardTriviaReason.deadline,
+    pattern: RegExp(
+      '$_startкогда (сдавать|сдать|нужно сдать)$_end|'
+      '$_startдо какого (числа|срока)$_end|'
+      '$_startсрок (сдачи|сдачи работ|сдачи отч[её]та)$_end|'
+      '$_startкакого числа (сдавать|сдача)$_end',
+      unicode: true,
+    ),
+  ),
+  (
+    reason: CardTriviaReason.metaQuestion,
+    pattern: RegExp(
+      '$_startчто (говорится|сказано|написано|изучается|описывается) '
+      'в (данн\\p{L}*|эт\\p{L}*|разделе|работе|журнале|методичк\\p{L}*)'
+      '$_end|'
+      '$_startо ч[её]м (эта|данная|этот|данный)$_end|'
+      '$_startкакие (пункты|разделы|этапы) (включает|содержит)$_end|'
+      '$_startкакова цель (данной|этой) работы$_end',
+      unicode: true,
+    ),
+  ),
+];
 
 /// Проверяет, является ли карточка служебной (без образовательной ценности).
 ///

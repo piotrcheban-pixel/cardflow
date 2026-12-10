@@ -53,13 +53,16 @@ class AppPanel extends StatelessWidget {
     final Widget content = Padding(padding: padding, child: child);
     // Material, а не только DecoratedBox: внутри панели живут ListTile/Switch,
     // которым для фона и splash нужен Material-предок.
+    // B2 (ORCH3): граница — семантическая роль `cardBoundary`: в светлой теме
+    // это прежний `outlineVariant` (карточку отделяет тень), в тёмной — токен
+    // с ≥ 3:1 к холсту и к поверхности (тень там не видна).
     final Widget surface = Material(
       color: color ?? scheme.surfaceContainerLowest,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: shape,
         side: BorderSide(
-          color: borderColor ?? scheme.outlineVariant,
+          color: borderColor ?? AppColors.cardBoundary(scheme),
           width: AppSizes.borderWidth,
         ),
       ),
@@ -864,11 +867,24 @@ class AppDashedBorder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final Color requested = color ?? scheme.outlineVariant;
+    // ADR-095: на тёмных поверхностях `outlineVariant` (#262E3A) почти сливается
+    // с подложкой зоны загрузки (1,2:1) — пунктир «перетащите файлы» пропадал,
+    // хотя это функциональная граница. Если вызывающий передал именно роль
+    // `outlineVariant`, в тёмной теме поднимаем штрих до `outline` (≥ 3:1).
+    // Любой явный другой цвет (например `primary` при drag&drop) не трогаем;
+    // светлая тема остаётся прежней.
+    final Color stroke =
+        scheme.brightness == Brightness.dark &&
+            requested.toARGB32() == scheme.outlineVariant.toARGB32()
+        ? scheme.outline
+        : requested;
     return CustomPaint(
       // Пунктир поверх содержимого: у зоны загрузки есть фон, painter рисует
       // под ним и был бы невидим.
       foregroundPainter: _DashedBorderPainter(
-        color: color ?? Theme.of(context).colorScheme.outlineVariant,
+        color: stroke,
         radius: radius,
         strokeWidth: strokeWidth,
         dashLength: dashLength,

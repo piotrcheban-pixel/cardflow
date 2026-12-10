@@ -13,6 +13,7 @@ import 'package:tezo/data/cards/card_image_refresher.dart';
 import 'package:tezo/domain/scheduling/scheduler.dart';
 import 'package:tezo/domain/session/leech_repository.dart';
 import 'package:tezo/domain/session/session_preset_repository.dart';
+import 'package:tezo/domain/session/session_seed.dart';
 import 'package:tezo/domain/settings/app_settings_store.dart';
 import 'package:tezo/domain/statistics/statistics_repository.dart';
 import 'package:tezo/domain/transfer/deck_transfer_service.dart';
@@ -271,6 +272,7 @@ List<Override> decksOverrides({
   DailyUsageRepository? dailyUsageRepository,
   CardImageRefresher? cardImageRefresher,
   MatchBestStore? matchBestStore,
+  SessionSeedSource? sessionSeedSource,
 }) {
   return <Override>[
     deckRepositoryProvider.overrideWithValue(deckRepository),
@@ -323,6 +325,13 @@ List<Override> decksOverrides({
       cardImageRefresherProvider.overrideWithValue(cardImageRefresher),
     matchBestStoreProvider.overrideWithValue(
       matchBestStore ?? FakeMatchBestStore(),
+    ),
+    // P5 (ADR-088): по умолчанию тесты работают в базовом порядке ADR-008
+    // (`null` — «не перемешивать»), иначе сотни проверок порядка стали бы
+    // случайными. Тест перемешивания подменяет источник явно:
+    // `FixedSessionSeedSource(<int?>[7, 8])`.
+    sessionSeedSourceProvider.overrideWithValue(
+      sessionSeedSource ?? FixedSessionSeedSource(<int?>[null]),
     ),
   ];
 }

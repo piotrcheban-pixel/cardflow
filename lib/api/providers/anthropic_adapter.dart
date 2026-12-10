@@ -13,6 +13,7 @@ import 'package:tezo/domain/generation/generation_error.dart';
 import 'package:tezo/domain/generation/generation_provider.dart';
 import 'package:tezo/domain/generation/generation_result.dart';
 import 'package:tezo/domain/generation/provider_protocol.dart';
+import 'package:tezo/domain/generation/reasoning_mode.dart';
 
 /// Версия Messages API (SPEC A8.2).
 const String _anthropicVersion = '2023-06-01';
@@ -48,6 +49,7 @@ class AnthropicAdapter implements GenerationProviderAdapter {
     List<GenerationAttachment> images = const <GenerationAttachment>[],
     Map<String, Object?>? responseSchema,
     double? temperature,
+    ReasoningMode reasoning = ReasoningMode.providerDefault,
   }) {
     final ProviderEndpoint endpoint = ProviderEndpoint.parse(
       protocol: ProviderProtocol.anthropicMessages,

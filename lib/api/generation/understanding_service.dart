@@ -398,6 +398,7 @@ class UnderstandingService {
       promptTokens: sum((TokenUsage usage) => usage.promptTokens),
       completionTokens: sum((TokenUsage usage) => usage.completionTokens),
       totalTokens: sum((TokenUsage usage) => usage.totalTokens),
+      reasoningTokens: sum((TokenUsage usage) => usage.reasoningTokens),
     );
   }
 }

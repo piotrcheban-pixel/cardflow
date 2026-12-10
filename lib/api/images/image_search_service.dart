@@ -26,6 +26,22 @@ import 'package:tezo/domain/generation/card_image_kind.dart';
 import 'package:tezo/domain/generation/generated_card_image.dart';
 import 'package:tezo/domain/generation/generation_attachment.dart';
 import 'package:tezo/domain/generation/image_relevance.dart';
+import 'package:tezo/domain/generation/images/image_identity.dart';
+
+/// true — адрес уже занят другой карточкой прогона.
+///
+/// Сравнение идёт по **нормализованному** URL (P2): зеркала/ресайзы отдают тот
+/// же файл с другим регистром, портом по умолчанию или трекинг-параметром,
+/// поэтому набор исключений и кандидат нормализуются с обеих сторон.
+bool _isExcluded(String? url, Set<String>? excluded) {
+  if (url == null || url.trim().isEmpty) return false;
+  if (excluded == null || excluded.isEmpty) return false;
+  final String key = normalizeImageUrl(url);
+  for (final String entry in excluded) {
+    if (normalizeImageUrl(entry) == key) return true;
+  }
+  return false;
+}
 
 /// Цепочка провайдеров с таймаутами, фильтрами и кэшем.
 class ImageSearchService implements CardImageFinder {
@@ -124,7 +140,7 @@ class ImageSearchService implements CardImageFinder {
       if (cached != null) {
         // Кэш не нарушает правило «одна картинка на колоду»: URL занят другой
         // карточкой — ищем дальше.
-        if (!(excludedSourceUrls?.contains(cached.sourceUrl) ?? false)) {
+        if (!_isExcluded(cached.sourceUrl, excludedSourceUrls)) {
           return cached;
         }
       }
@@ -248,7 +264,7 @@ class ImageSearchService implements CardImageFinder {
       return null;
     }
     for (final ImageCandidate candidate in candidates) {
-      if (excludedSourceUrls?.contains(candidate.url) ?? false) continue;
+      if (_isExcluded(candidate.url, excludedSourceUrls)) continue;
       if (candidate.hasKnownSize &&
           !ImageDimensions(candidate.width!, candidate.height!).isUsable) {
         continue;

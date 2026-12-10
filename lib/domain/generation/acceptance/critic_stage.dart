@@ -4,33 +4,55 @@
 /// происхождение. Они не ловят «поверхностное»: структура верна, цитата
 /// найдена, ответа в вопросе нет, а карточка плохая. Критик — одна пакетная
 /// стадия **существующего** конвейера: получает карточки, прошедшие
-/// per-card стадии, текст юнита и `<coverage>` и возвращает короткий
-/// машинный ответ:
+/// per-card стадии, фрагменты текста юнита и `<coverage>`.
 ///
-/// `{id, relevance, grounding, educational, question, answer, clarity,
-/// verdict ∈ ok|fix|drop, reason ∈ enum, fix_hint ≤ 80}`.
+/// S3-A3 — дешёвый критик, фильтр не ослаблен:
+/// * в запрос уходит не весь `unitText`, а окна ±300 символов вокруг
+///   `source_excerpt` каждой карточки порции ([buildCriticWindowText]);
+/// * ответ — только отклонённые карточки `[{"id","reason"}]`; карточка без
+///   item в ответе **принята** (compact rejected-only, `critic-v3`);
+/// * карточки с детерминированно подтверждённым происхождением и без признаков
+///   риска (точная цитата ≥ 40 символов, answer-in-front < 0,35, расстояние
+///   почти-дубля > порог + 2) в критик не отправляются — счётчик
+///   [CriticStage.skippedByDeterministic]. Пропуск выключен по умолчанию
+///   (`skipDeterministicallyConfirmed = false`, S3-REVERT): гейт A6 не пройден,
+///   прод-путь снова проверяет критиком каждую карточку.
 ///
 /// Домен не знает провайдера и сети: HTTP/промпт — отдельный адаптер
 /// (порт [CardCritic]), в unit-тестах используется детерминированный фейк.
 /// Решения:
-/// - батч 15–20 карточек, один запрос на порцию;
-/// - при доле `≠ ok` > 40 % перепроверяются **все** отклонённые, максимум
+/// - батч до [CriticSettings.maxCardsPerBatch] карточек, один запрос на порцию;
+/// - при доле отклонённых > 40 % перепроверяются **все** отклонённые, максимум
 ///   двумя дополнительными запросами; второго автоматического восстановления
 ///   «остальных» нет;
-/// - второй проход снова > 40 % не-ok → circuit breaker: `criticUnreliable`,
-///   решения критика не применяются, работают только детерминированные
-///   стадии, третьего прохода нет;
+/// - второй проход снова > 40 % отклонённых → circuit breaker:
+///   `criticUnreliable`, решения критика не применяются, работают только
+///   детерминированные стадии, третьего прохода нет;
 /// - `drop` подтверждается вторым проходом **или** совпадением с дешёвой
 ///   детерминированной причиной (`detectCardTrivia`, `answerInFrontOverlap`);
 /// - `fix` не выбрасывает карточку: уходит в раунд починки с `fix_hint`;
-///   повторный `fix` — `drop`.
+///   повторный `fix` — `drop`. Wire-формат `critic-v3` вердиктов не отдаёт:
+///   `fix` живёт только в фейках/втором проходе домена.
 library;
 
+import 'dart:math' as math;
+
+import 'package:tezo/domain/generation/acceptance/critic_window.dart';
 import 'package:tezo/domain/generation/acceptance/pipeline.dart';
+import 'package:tezo/domain/generation/acceptance/provenance_stage.dart';
 import 'package:tezo/domain/generation/answer_in_front.dart';
 import 'package:tezo/domain/generation/card_reason_code.dart';
 import 'package:tezo/domain/generation/card_trivia.dart';
 import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/near_duplicate.dart';
+import 'package:tezo/domain/generation/text/normalize.dart';
+
+/// Порог `answerInFrontOverlap`, ниже которого карточка не считается
+/// рискованной для детерминированного пропуска критика (S3-A3).
+const double kCriticSkipAnswerInFrontOverlap = 0.35;
+
+/// Запас к порогу почти-дубля: `distance > threshold + margin` — не риск.
+const int kCriticSkipNearDuplicateMargin = 2;
 
 /// Вердикт критика по одной карточке (wire-формат ответа модели).
 enum CriticVerdict {
@@ -118,7 +140,12 @@ final class CriticBatchRequest {
   /// Карточки порции.
   final List<CriticCardInput> cards;
 
-  /// Текст юнита — материал для relevance/grounding.
+  /// Фрагмент(ы) текста юнита — материал для relevance/grounding.
+  ///
+  /// Это **не** весь `unitText`: [CriticStage] собирает окна ±300 символов
+  /// вокруг `source_excerpt` карточек этой порции (`<fragment cards="…">`).
+  /// Поле остаётся `unitText`, чтобы адаптер/промпт не знали, как нарезан
+  /// материал.
   final String unitText;
 
   /// Непокрытые элементы `<coverage>`.
@@ -179,6 +206,10 @@ final class CriticVerdictItem {
 }
 
 /// Ответ критика на порцию + стоимость запроса.
+///
+/// В production (`critic-v3`) [items] содержит **только отклонённые** карточки;
+/// отсутствие id в ответе означает «карточка принята». Домен также принимает
+/// фейки/второй проход с явными `ok` — отсутствие id и `ok` равнозначны.
 final class CriticBatchResult {
   /// Создаёт ответ.
   const CriticBatchResult({
@@ -187,7 +218,7 @@ final class CriticBatchResult {
     this.completionTokens = 0,
   });
 
-  /// Вердикты по карточкам запроса.
+  /// Вердикты по карточкам запроса (в production — только `drop`).
   final List<CriticVerdictItem> items;
 
   /// Токенов входа (usage провайдера).
@@ -209,11 +240,16 @@ final class CriticSettings {
   const CriticSettings({
     this.minRunCards = 15,
     this.forceSmallRuns = false,
-    this.maxCardsPerBatch = 20,
+    // P3 (ADR-096): 20 -> 40. Текст юнита уходит в КАЖДОМ батче критика;
+    // 50 карточек одного юнита — 2 батча по 20 или 1-2 по 40: минус
+    // ~24 тыс. симв. дублированного текста. Вердикт ~35 токенов, 40 карточек
+    // ~1 400 токенов при лимите 8 192 — обрыв не грозит.
+    this.maxCardsPerBatch = 40,
     this.nonOkShareThreshold = 0.4,
     this.maxRecheckRequests = 2,
     this.maxFixHintLength = 80,
     this.repairEnabled = true,
+    this.skipDeterministicallyConfirmed = false,
   });
 
   /// Порог включения по плану прогона: `plannedCards >= minRunCards`.
@@ -241,6 +277,20 @@ final class CriticSettings {
   /// не роняя прогон на `UnsupportedError` в генераторе, пока полноценный
   /// repair не реализован отдельным срезом (ADR-072).
   final bool repairEnabled;
+
+  /// true — карточки без признаков риска не отправляются критику (S3-A3).
+  ///
+  /// Пропуск — не ослабление фильтра: цитата карточки дословно найдена в
+  /// тексте юнита (`excerptMatchesUnit`), длина ≥
+  /// [kSourceExcerptMinLiteralLength], answer-in-front <
+  /// [kCriticSkipAnswerInFrontOverlap], расстояние почти-дубля больше
+  /// `kNearDuplicateHammingThreshold + kCriticSkipNearDuplicateMargin`.
+  ///
+  /// S3-REVERT (A6): по умолчанию **false** — прод-путь снова отправляет
+  /// критику все карточки (baseline сессии 2). Гейт качества финального стека
+  /// не пройден, а рискованный пропуск — его часть. `true` остаётся
+  /// экспериментальным швом и включается явно (тесты/бенчмарк).
+  final bool skipDeterministicallyConfirmed;
 
   /// true — критик включён для прогона на `plannedCards` карточек.
   bool isEnabledFor(int plannedCards) =>
@@ -270,8 +320,16 @@ final class CriticStage implements CardBatchAcceptanceStage {
   int _repairDrops = 0;
   int _fixes = 0;
   int _skippedAfterBreaker = 0;
+  int _skippedByDeterministic = 0;
   bool _unreliable = false;
   Duration _elapsed = Duration.zero;
+
+  /// Память почти-дублей: карточки, уже оценённые критиком в этом отрезке.
+  ///
+  /// Нужна только для решения о пропуске: карточка на расстоянии ≤ порога + 2
+  /// от уже виденной уходит критику. Порция сравнивается по своим хешам,
+  /// добавление в индекс — после решения (иначе карточка нашла бы себя).
+  NearDuplicateIndex _nearDuplicates = NearDuplicateIndex();
 
   /// Сколько запросов к критику сделано.
   int get requests => _requests;
@@ -300,6 +358,9 @@ final class CriticStage implements CardBatchAcceptanceStage {
   /// Сколько карточек пропущено после circuit breaker.
   int get skippedAfterBreaker => _skippedAfterBreaker;
 
+  /// Сколько карточек не отправлено критику: детерминированно подтверждены.
+  int get skippedByDeterministic => _skippedByDeterministic;
+
   /// true — критик отключён для прогона (circuit breaker).
   bool get criticUnreliable => _unreliable;
 
@@ -307,7 +368,9 @@ final class CriticStage implements CardBatchAcceptanceStage {
   ///
   /// После перезапуска приложения критик обязан проверять заново: breaker —
   /// защита от плохой сессии, а не разрешение принимать остаток плана без
-  /// проверки (ADR-068 §7, вопрос 3).
+  /// проверки (ADR-068 §7, вопрос 3). Память почти-дублей тоже очищается:
+  /// восстановленные карточки снимка видны стадии `NearDuplicateCardStage`,
+  /// у критика своего состояния между отрезками нет.
   void reset() {
     _requests = 0;
     _promptTokens = 0;
@@ -317,6 +380,8 @@ final class CriticStage implements CardBatchAcceptanceStage {
     _repairDrops = 0;
     _fixes = 0;
     _skippedAfterBreaker = 0;
+    _skippedByDeterministic = 0;
+    _nearDuplicates = NearDuplicateIndex();
     _unreliable = false;
   }
 
@@ -334,40 +399,122 @@ final class CriticStage implements CardBatchAcceptanceStage {
       return _allAccepted(cards.length);
     }
 
-    final List<CardVerdict> verdicts = <CardVerdict>[];
-    for (
-      var offset = 0;
-      offset < cards.length;
-      offset += settings.maxCardsPerBatch
-    ) {
-      final int end = offset + settings.maxCardsPerBatch < cards.length
-          ? offset + settings.maxCardsPerBatch
-          : cards.length;
-      final List<AcceptanceCard> chunk = cards.sublist(offset, end);
-      late final List<CardVerdict> chunkVerdicts;
-      try {
-        chunkVerdicts = context.force
-            ? await _evaluateRepairChunk(chunk, context, firstId: offset)
-            : await _evaluateChunk(chunk, context, firstId: offset);
-      } on GenerationException catch (error) {
-        // Критик — улучшение качества, а не условие прогона: сетевой сбой или
-        // невалидный ответ не должны отменять уже полученные карточки.
-        // Fail-open: порция принимается, критик отключается до конца прогона.
-        if (error.code == GenerationErrorCode.cancelled) rethrow;
-        _unreliable = true;
-        chunkVerdicts = _allAccepted(chunk.length);
+    // S3-A3: сначала дешёвое детерминированное решение по каждой карточке.
+    // Хеши порции считаются один раз: почти-дубль виден и внутри порции, и в
+    // памяти прошлых порций.
+    final List<CardVerdict?> verdicts = List<CardVerdict?>.filled(
+      cards.length,
+      null,
+    );
+    final List<int> batchHashes = <int>[
+      for (final AcceptanceCard card in cards) simHash64(card.front),
+    ];
+    final List<int> pending = <int>[];
+    for (var index = 0; index < cards.length; index++) {
+      if (_canSkip(cards[index], context, index, batchHashes)) {
+        _skippedByDeterministic++;
+        verdicts[index] = const CardVerdict.accepted();
+        continue;
       }
-      verdicts.addAll(chunkVerdicts);
+      pending.add(index);
+    }
+    for (final AcceptanceCard card in cards) {
+      _nearDuplicates.remember(card.front);
+    }
+
+    final int batch = settings.maxCardsPerBatch;
+    var offset = 0;
+    while (offset < pending.length) {
+      final int end = math.min(offset + batch, pending.length);
+      final List<int> chunkIndexes = pending.sublist(offset, end);
+      final List<AcceptanceCard> chunk = <AcceptanceCard>[
+        for (final int index in chunkIndexes) cards[index],
+      ];
+      final List<CardVerdict> chunkVerdicts = await _evaluateChunkSafely(
+        chunk,
+        context,
+        firstId: chunkIndexes.first,
+      );
+      for (var position = 0; position < chunkIndexes.length; position++) {
+        verdicts[chunkIndexes[position]] = chunkVerdicts[position];
+      }
+      offset = end;
       if (_unreliable) {
-        final int rest = cards.length - end;
+        final int rest = pending.length - offset;
         if (rest > 0) {
           _skippedAfterBreaker += rest;
-          verdicts.addAll(_allAccepted(rest));
+          for (var position = offset; position < pending.length; position++) {
+            verdicts[pending[position]] = const CardVerdict.accepted();
+          }
         }
         break;
       }
     }
-    return verdicts;
+    return <CardVerdict>[
+      for (final CardVerdict? verdict in verdicts)
+        verdict ?? const CardVerdict.accepted(),
+    ];
+  }
+
+  /// true — карточку не нужно отправлять критику (S3-A3).
+  ///
+  /// Условия (все обязательны):
+  /// 1. `force` (раунд починки) не активен — там вердикт окончательный;
+  /// 2. настройка `skipDeterministicallyConfirmed` включена;
+  /// 3. цитата дословно найдена в тексте юнита тем же предикатом, что и
+  ///    `SourceProvenanceStage`, и нормализованная длина ≥ 40;
+  /// 4. answer-in-front overlap < 0,35;
+  /// 5. расстояние почти-дубля до любой известной карточки больше
+  ///    `kNearDuplicateHammingThreshold + kCriticSkipNearDuplicateMargin`.
+  bool _canSkip(
+    AcceptanceCard card,
+    CardBatchContext context,
+    int index,
+    List<int> batchHashes,
+  ) {
+    if (!settings.skipDeterministicallyConfirmed || context.force) return false;
+    if (card.front.trim().isEmpty || card.back.trim().isEmpty) return false;
+    final String excerpt = _sourceExcerpt(card).trim();
+    if (excerpt.isEmpty) return false;
+    if (normalizeText(excerpt).length < kSourceExcerptMinLiteralLength) {
+      return false;
+    }
+    if (!excerptMatchesUnit(excerpt, context.unitText)) return false;
+    if (answerInFrontOverlap(front: card.front, back: card.back) >=
+        kCriticSkipAnswerInFrontOverlap) {
+      return false;
+    }
+    final int threshold =
+        kNearDuplicateHammingThreshold + kCriticSkipNearDuplicateMargin;
+    if (_nearDuplicates.nearestDistance(card.front) <= threshold) return false;
+    final int ownHash = batchHashes[index];
+    for (var peer = 0; peer < batchHashes.length; peer++) {
+      if (peer == index) continue;
+      if (hammingDistance64(ownHash, batchHashes[peer]) <= threshold) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /// Порция с fail-open: сбой критика не отменяет полученные карточки.
+  Future<List<CardVerdict>> _evaluateChunkSafely(
+    List<AcceptanceCard> chunk,
+    CardBatchContext context, {
+    required int firstId,
+  }) async {
+    try {
+      return context.force
+          ? await _evaluateRepairChunk(chunk, context, firstId: firstId)
+          : await _evaluateChunk(chunk, context, firstId: firstId);
+    } on GenerationException catch (error) {
+      // Критик — улучшение качества, а не условие прогона: сетевой сбой или
+      // невалидный ответ не должны отменять уже полученные карточки.
+      // Fail-open: порция принимается, критик отключается до конца прогона.
+      if (error.code == GenerationErrorCode.cancelled) rethrow;
+      _unreliable = true;
+      return _allAccepted(chunk.length);
+    }
   }
 
   /// Проход раунда починки: вердикт окончательный, без перепроверки.
@@ -383,10 +530,10 @@ final class CriticStage implements CardBatchAcceptanceStage {
       stricter: false,
       repair: true,
     );
-    final Map<String, CriticVerdictItem> byId = _index(result, inputs);
+    final Map<String, CriticVerdictItem> byId = _index(result);
     final List<CardVerdict> verdicts = <CardVerdict>[];
     for (final CriticCardInput input in inputs) {
-      final CriticVerdictItem item = byId[input.id]!;
+      final CriticVerdictItem item = _itemFor(byId, input);
       if (item.verdict == CriticVerdict.ok) {
         verdicts.add(const CardVerdict.accepted());
       } else {
@@ -412,11 +559,12 @@ final class CriticStage implements CardBatchAcceptanceStage {
       stricter: false,
       repair: false,
     );
-    final Map<String, CriticVerdictItem> firstById = _index(first, inputs);
+    final Map<String, CriticVerdictItem> firstById = _index(first);
 
-    final int nonOk = firstById.values
-        .where((CriticVerdictItem item) => item.verdict != CriticVerdict.ok)
-        .length;
+    var nonOk = 0;
+    for (final CriticCardInput input in inputs) {
+      if (_itemFor(firstById, input).verdict != CriticVerdict.ok) nonOk++;
+    }
     final bool suspicious =
         nonOk / inputs.length > settings.nonOkShareThreshold;
 
@@ -424,7 +572,7 @@ final class CriticStage implements CardBatchAcceptanceStage {
         <String, CardReasonCode>{};
     final List<CriticCardInput> recheck = <CriticCardInput>[];
     for (final CriticCardInput input in inputs) {
-      final CriticVerdictItem item = firstById[input.id]!;
+      final CriticVerdictItem item = _itemFor(firstById, input);
       if (item.verdict == CriticVerdict.drop) {
         final CardReasonCode? code = _deterministicReason(input, item.reason);
         if (code != null) {
@@ -439,6 +587,8 @@ final class CriticStage implements CardBatchAcceptanceStage {
 
     final Map<String, CriticVerdictItem> secondById =
         <String, CriticVerdictItem>{};
+    final Set<String> recheckedIds = <String>{};
+    var rechecked = 0;
     for (final List<CriticCardInput> part in _splitRecheck(recheck)) {
       final CriticBatchResult second = await _call(
         part,
@@ -446,14 +596,21 @@ final class CriticStage implements CardBatchAcceptanceStage {
         stricter: true,
         repair: false,
       );
-      secondById.addAll(_index(second, part));
+      secondById.addAll(_index(second));
+      for (final CriticCardInput input in part) {
+        recheckedIds.add(input.id);
+      }
+      rechecked += part.length;
     }
 
-    if (suspicious && secondById.isNotEmpty) {
-      final int nonOkSecond = secondById.values
-          .where((CriticVerdictItem item) => item.verdict != CriticVerdict.ok)
-          .length;
-      if (nonOkSecond / secondById.length > settings.nonOkShareThreshold) {
+    if (suspicious && rechecked > 0) {
+      var nonOkSecond = 0;
+      for (final CriticCardInput input in recheck) {
+        if (_itemFor(secondById, input).verdict != CriticVerdict.ok) {
+          nonOkSecond++;
+        }
+      }
+      if (nonOkSecond / rechecked > settings.nonOkShareThreshold) {
         // Circuit breaker: решения критика не применяются, третьего прохода нет.
         _unreliable = true;
         return _allAccepted(chunk.length);
@@ -463,8 +620,12 @@ final class CriticStage implements CardBatchAcceptanceStage {
     return <CardVerdict>[
       for (final CriticCardInput input in inputs)
         _verdictFor(
-          first: firstById[input.id]!,
-          second: secondById[input.id],
+          first: _itemFor(firstById, input),
+          // rejected-only: карточка, которой нет в ответе второго прохода,
+          // восстановлена; null — карточку второй проход не проверял.
+          second: recheckedIds.contains(input.id)
+              ? _itemFor(secondById, input)
+              : null,
           deterministicCode: deterministic[input.id],
         ),
     ];
@@ -586,7 +747,11 @@ final class CriticStage implements CardBatchAcceptanceStage {
   }) async {
     final CriticBatchRequest request = CriticBatchRequest(
       cards: List<CriticCardInput>.unmodifiable(inputs),
-      unitText: context.unitText,
+      // S3-A3: не весь unitText, а окна ±300 вокруг цитат этой порции.
+      unitText: buildCriticWindowText(context.unitText, <CriticWindowRequest>[
+        for (final CriticCardInput input in inputs)
+          (id: input.id, excerpt: input.sourceExcerpt),
+      ]),
       coverageBlock: context.coverageBlock,
       stricter: stricter,
       repair: repair,
@@ -601,24 +766,22 @@ final class CriticStage implements CardBatchAcceptanceStage {
     return result;
   }
 
-  Map<String, CriticVerdictItem> _index(
-    CriticBatchResult result,
-    List<CriticCardInput> inputs,
-  ) {
+  /// Индекс ответа по id: чужой id игнорируется, дубль — первое вхождение.
+  Map<String, CriticVerdictItem> _index(CriticBatchResult result) {
     final Map<String, CriticVerdictItem> byId = <String, CriticVerdictItem>{};
     for (final CriticVerdictItem item in result.items) {
-      if (byId.containsKey(item.id)) {
-        throw StateError('Критик вернул дубль id ${item.id}');
-      }
-      byId[item.id] = item;
-    }
-    for (final CriticCardInput input in inputs) {
-      if (!byId.containsKey(input.id)) {
-        throw StateError('Критик не вернул вердикт для ${input.id}');
-      }
+      byId.putIfAbsent(item.id, () => item);
     }
     return byId;
   }
+
+  /// Вердикт по карточке: нет item — карточка принята (rejected-only, S3-A3).
+  static CriticVerdictItem _itemFor(
+    Map<String, CriticVerdictItem> byId,
+    CriticCardInput input,
+  ) =>
+      byId[input.id] ??
+      CriticVerdictItem(id: input.id, verdict: CriticVerdict.ok);
 
   List<CriticCardInput> _inputs(List<AcceptanceCard> cards, int firstId) {
     return <CriticCardInput>[

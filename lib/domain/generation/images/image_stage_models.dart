@@ -309,7 +309,9 @@ class ImageStageOutcome {
 class ImageStagePolicy {
   /// Создаёт политику.
   const ImageStagePolicy({
-    this.classifyBatchSize = 20,
+    // P3 (ADR-096): 20 -> 40: промпт классификатора (2 927 симв.) и карточки
+    // дешевле в одном запросе; вердиктов на 40 карточек ~1 200 токенов.
+    this.classifyBatchSize = 40,
     this.classifyConcurrency = 2,
     this.searchConcurrency = 3,
     this.searchBudget = const Duration(seconds: 180),

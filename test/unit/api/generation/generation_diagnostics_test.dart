@@ -14,6 +14,7 @@ GenerationRoundResult _roundResult({
   int dropped = 4,
   int fixes = 2,
   bool unreliable = false,
+  int skipped = 3,
   int repairRequests = 1,
   int repairDropped = 1,
 }) {
@@ -46,6 +47,7 @@ GenerationRoundResult _roundResult({
     criticDropped: dropped,
     criticFixes: fixes,
     criticUnreliable: unreliable,
+    criticSkipped: skipped,
     repairRequests: repairRequests,
     repairDropped: repairDropped,
   );
@@ -182,6 +184,7 @@ void main() {
       expect(messages.single, contains('выход=54'));
       expect(messages.single, contains('восстановлено=7'));
       expect(messages.single, contains('подтверждено=4'));
+      expect(messages.single, contains('пропущено=3'));
       expect(messages.single, contains('breaker=нет'));
     });
 

@@ -51,10 +51,14 @@ class PracticeSessionState {
 /// `mode = 'practice'` (ADR-025).
 class PracticeSessionEngine extends ChangeNotifier {
   /// Создаёт движок поверх снимка карточек колоды.
+  ///
+  /// [seed] (P5, ADR-088) — seed перемешивания очереди новой тренировки;
+  /// `null` — базовый порядок (тесты порядка).
   PracticeSessionEngine({
     required this.cards,
     required this.practiceRepository,
     required this.clock,
+    this.seed,
   });
 
   /// Снимок карточек колоды на момент старта.
@@ -65,6 +69,9 @@ class PracticeSessionEngine extends ChangeNotifier {
 
   /// Источник текущего времени (в тестах — управляемый).
   final DateTime Function() clock;
+
+  /// Seed перемешивания очереди (P5); `null` — базовый порядок.
+  final int? seed;
 
   PracticeSessionState _state = const PracticeSessionState(
     cards: <Card>[],
@@ -91,7 +98,7 @@ class PracticeSessionEngine extends ChangeNotifier {
   /// Строит очередь тренировки. Вызывается один раз экраном.
   void start() {
     if (_initialized) return;
-    final List<Card> queue = PracticeQueue.build(cards);
+    final List<Card> queue = PracticeQueue.build(cards, shuffleSeed: seed);
     _shownAt = clock().toUtc();
     _initialized = true;
     _emit(cards: queue, index: 0, revealed: false, busy: false);

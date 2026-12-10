@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:tezo/api/generation/acceptance/card_validator_stages.dart';
+import 'package:tezo/api/generation/acceptance/trivia_stage.dart';
 import 'package:tezo/domain/generation/acceptance/pipeline.dart';
 import 'package:tezo/domain/generation/card_reason_code.dart';
 
@@ -192,6 +194,33 @@ void main() {
       expect(evaluations.last.deterministic.isRejected, isTrue);
       expect(evaluations.last.verdict.isRejected, isTrue);
       expect(evaluations.last.verdict.reason, CardReasonCode.notAtomic);
+    },
+  );
+
+  test(
+    'AcceptanceStageFilter: дефолт включает trivia, false — выключает',
+    () async {
+      final CardAcceptancePipeline byDefault =
+          buildStandardAcceptancePipeline();
+      expect(
+        byDefault.stages.whereType<TriviaCardStage>(),
+        hasLength(1),
+        reason: 'дефолтный список стадий не меняется (R-INJ)',
+      );
+      final CardAcceptancePipeline withoutTrivia =
+          buildStandardAcceptancePipeline(
+            filter: const AcceptanceStageFilter(triviaEnabled: false),
+          );
+      expect(withoutTrivia.stages.whereType<TriviaCardStage>(), isEmpty);
+      expect(withoutTrivia.stages, hasLength(byDefault.stages.length - 1));
+
+      const AcceptanceCard trivia = AcceptanceCard(<String, Object?>{
+        'front': 'Под каким номером в журнале лабораторная работа?',
+        'back': '5',
+        'card_type': 'basic',
+      });
+      expect((await byDefault.evaluate(trivia)).isRejected, isTrue);
+      expect((await withoutTrivia.evaluate(trivia)).isAccepted, isTrue);
     },
   );
 }

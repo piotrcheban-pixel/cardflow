@@ -119,7 +119,7 @@ void main() {
     Size(390, 844),
     Size(430, 932),
   ]) {
-    testWidgets('фильтры ${size.width.toInt()} px: одна строка с прокруткой', (
+    testWidgets('фильтры ${size.width.toInt()} px: чипы целиком видны', (
       WidgetTester tester,
     ) async {
       await pumpAt(tester, size);
@@ -134,18 +134,19 @@ void main() {
       for (final Rect rect in rects) {
         expect(rect.height, greaterThanOrEqualTo(44), reason: 'зона нажатия');
         expect(rect.width, lessThan(size.width - 40));
+        // ADR-091: ни один чип (и его круглый счётчик) не выходит за поле
+        // экрана. Прокрутки больше нет — чипы переносятся.
+        expect(
+          rect.left,
+          greaterThanOrEqualTo(19.99),
+          reason: '${size.width}: левый край чипа внутри поля',
+        );
+        expect(
+          rect.right,
+          lessThanOrEqualTo(size.width - 20 + 0.01),
+          reason: '${size.width}: правый край чипа внутри поля',
+        );
       }
-      final Finder strip = find.byKey(
-        const ValueKey<String>('decks-filter-strip'),
-      );
-      await tester.drag(strip, const Offset(-1000, 0));
-      await tester.pumpAndSettle();
-      expect(
-        tester
-            .getRect(find.byKey(const ValueKey<String>('decks-filter-due')))
-            .right,
-        lessThanOrEqualTo(size.width - 20 + 0.01),
-      );
     });
   }
 
@@ -153,32 +154,28 @@ void main() {
     for (final double scale in <double>[1.3, 1.5]) {
       testWidgets(
         'фильтры ${size.width.toInt()} px, кегль ${(scale * 100).round()} %: '
-        'без переполнения, лента прокручивается',
+        'без переполнения, чипы целиком видны',
         (WidgetTester tester) async {
           await pumpAt(tester, size, textScale: scale);
           expect(tester.takeException(), isNull);
-          final Finder strip = find.byKey(
-            const ValueKey<String>('decks-filter-strip'),
-          );
-          await tester.drag(strip, const Offset(-1000, 0));
-          await tester.pumpAndSettle();
           for (final String name in <String>[
             'all',
             'withNewCards',
             'inProgress',
             'due',
           ]) {
-            expect(
-              find.byKey(ValueKey<String>('decks-filter-$name')),
-              findsOneWidget,
+            final Finder chip = find.byKey(
+              ValueKey<String>('decks-filter-$name'),
             );
+            expect(chip, findsOneWidget);
+            final Rect rect = tester.getRect(chip);
+            expect(
+              rect.right,
+              lessThanOrEqualTo(size.width - 20 + 0.01),
+              reason: '$name при $scale: чип не выходит за поле',
+            );
+            expect(rect.left, greaterThanOrEqualTo(19.99));
           }
-          expect(
-            tester
-                .getRect(find.byKey(const ValueKey<String>('decks-filter-due')))
-                .right,
-            lessThanOrEqualTo(size.width - 20 + 0.01),
-          );
           expect(tester.takeException(), isNull);
         },
       );

@@ -67,9 +67,14 @@ Anthropic/Gemini (`request_token_counter.dart`) и передаётся в пл�
   системный промпт + JSON-схема ответа + обёртка сообщения — входит в
   `requestBytes` плана. План и факт сверяются тестом: оценка против
   сериализованного payload (оценка 81 КБ против 110 КБ была дефектом).
-- **Reasoning-модели** (7.18.2): до калибровки `max_tokens` включает
-  `GenerationPlanningConfig.reasoningReserveTokens` (2048, допущение);
-  карточки партии считаются от `max_tokens − резерв`. После ≥2 замеров
+- **Reasoning-модели** (7.18.2; значение S2-R3-2): до калибровки `max_tokens`
+  включает `GenerationPlanningConfig.reasoningReserveTokens` (**4500**,
+  допущение = p99 измеренного рассуждения на вызов 3 568 × 1,26; было 2048);
+  резерв применяется только при `limits.isReasoningModel == true`.
+  `ReasoningMode` (S2-R3-1) снят с прод-дефолта по A6: каталог снова не задаёт
+  режим (`providerDefault` — рассуждение включено, baseline), а явный
+  `disabled` аккаунта остаётся швом и убирает резерв в `CardsPartGenerator`.
+  Карточки партии считаются от `max_tokens − резерв`. После ≥2 замеров
   калибровки резерв = 0 (факт `usage` уже содержит рассуждение).
 - **Точный подсчёт и изображения** (7.18.3): `RequestTokenCounter` получает
   `attachments` в том же виде, что production: Anthropic — base64

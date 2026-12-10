@@ -60,12 +60,12 @@ final class SourceProvenanceStage implements CardAcceptanceStage {
       _excerptNotInUnitDropped++;
       return const CardVerdict.rejected(CardReasonCode.excerptNotInUnit);
     }
-    if (_matches(rawExcerpt, ownText)) {
+    if (excerptMatchesUnit(rawExcerpt, ownText)) {
       return const CardVerdict.accepted();
     }
     for (final MapEntry<String, String> unit in _unitTexts.entries) {
       if (unit.key == sourceUnitId) continue;
-      if (_matches(rawExcerpt, unit.value)) {
+      if (excerptMatchesUnit(rawExcerpt, unit.value)) {
         _crossUnitLeak++;
         return const CardVerdict.rejected(CardReasonCode.excerptFromOtherUnit);
       }
@@ -73,21 +73,28 @@ final class SourceProvenanceStage implements CardAcceptanceStage {
     _excerptNotInUnitDropped++;
     return const CardVerdict.rejected(CardReasonCode.excerptNotInUnit);
   }
+}
 
-  /// true — цитата есть в тексте unit: подстрокой (длинная) или по термам.
-  static bool _matches(String excerpt, String unitText) {
-    final String normalizedExcerpt = normalizeText(excerpt);
-    if (normalizedExcerpt.isEmpty) return false;
-    final String normalizedUnit = normalizeText(unitText);
-    if (normalizedExcerpt.length >= kSourceExcerptMinLiteralLength) {
-      return normalizedUnit.contains(normalizedExcerpt);
-    }
-    final List<String> excerptTerms = normalizeTerms(normalizedExcerpt);
-    if (excerptTerms.isEmpty) return false;
-    final Set<String> unitTerms = normalizeTerms(normalizedUnit).toSet();
-    for (final String term in excerptTerms) {
-      if (!unitTerms.contains(term)) return false;
-    }
-    return true;
+/// true — цитата [excerpt] есть в тексте юнита [unitText].
+///
+/// Предикат **общий** для приёмки (`SourceProvenanceStage`) и маршрутизации
+/// карточек упакованного запроса (`routePackReply`): если маршрутизатор
+/// пользуется другим правилом, «утечка» охвата становится возможной. Один
+/// предикат — одна семантика: подстрокой (цитата ≥
+/// [kSourceExcerptMinLiteralLength] после нормализации) либо по термам
+/// (короткая цитата — каждый терм обязан встречаться в тексте).
+bool excerptMatchesUnit(String excerpt, String unitText) {
+  final String normalizedExcerpt = normalizeText(excerpt);
+  if (normalizedExcerpt.isEmpty) return false;
+  final String normalizedUnit = normalizeText(unitText);
+  if (normalizedExcerpt.length >= kSourceExcerptMinLiteralLength) {
+    return normalizedUnit.contains(normalizedExcerpt);
   }
+  final List<String> excerptTerms = normalizeTerms(normalizedExcerpt);
+  if (excerptTerms.isEmpty) return false;
+  final Set<String> unitTerms = normalizeTerms(normalizedUnit).toSet();
+  for (final String term in excerptTerms) {
+    if (!unitTerms.contains(term)) return false;
+  }
+  return true;
 }

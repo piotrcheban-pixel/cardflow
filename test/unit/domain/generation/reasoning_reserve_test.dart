@@ -23,7 +23,10 @@ void main() {
   const GenerationPlanningConfig config = GenerationPlanningConfig();
 
   /// Ожидаемый резерв рассуждения (допущение приложения, §3.4).
-  const int expectedReserve = 2048;
+  ///
+  /// S2-R3-2: 2048 → 4500 — измеренный p99 рассуждения на вызов (3 568 ток.)
+  /// с запасом; та же величина — `kRoundReasoningFloorTokens` исполнителя.
+  const int expectedReserve = 4500;
 
   ProviderAccount account() => const ProviderAccount(
     id: 'reasoner',

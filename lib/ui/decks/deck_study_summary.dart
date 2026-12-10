@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -69,6 +70,16 @@ class DeckStudySummary extends StatelessWidget {
         final String dueLabel = dueCards == 0
             ? l10n.deckAllReviewed
             : l10n.deckCounterDue.toLowerCase();
+        final String dueText = number.format(dueCards);
+        // P1 (ADR-094): ширина капсулы считается по фактической ширине числа,
+        // подписи и иконки. Раньше стояло жёсткое 108 px, иконка лежала в
+        // Stack поверх числа, а Material(clipBehavior: antiAlias) обрезал
+        // цифры, выходящие за капсулу.
+        final double dueWidth = _dueRequiredWidth(
+          context,
+          dueText: dueText,
+          dueLabel: dueLabel,
+        );
         // AUD-18-04 / P3 (REDESIGN-30): порог 1,25 пропускал кегли 1,15–1,24 —
         // в одной строке из четырёх блоков ячейки становились уже самого
         // длинного слова («КАРТОЧЕК» 72,4 px в ячейке 65,3 px) и Flutter рвал
@@ -79,10 +90,12 @@ class DeckStudySummary extends StatelessWidget {
           width: width,
           metrics: metrics,
           dueLabel: dueLabel,
+          dueWidth: dueWidth,
         );
         final bool stacked = width < 320 || textScale >= 1.25 || !fourInRow;
         final Widget due = _DueBlock(
           due: dueCards,
+          dueText: dueText,
           onStudy: dueCards > 0 ? onStudy : null,
           label: dueLabel,
         );
@@ -95,8 +108,8 @@ class DeckStudySummary extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  SizedBox(width: 108, child: due),
-                  const SizedBox(width: AppSpacing.xs + 2),
+                  SizedBox(width: dueWidth, child: due),
+                  const SizedBox(width: _rowGap),
                   Expanded(
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -165,14 +178,22 @@ class DeckStudySummary extends StatelessWidget {
   /// Минимальная ширина подписи: самое длинное её слово в текущем стиле.
   ///
   /// Перенос по границе слов разрешён, разрыв внутри слова — нет, поэтому
-  /// критерий ширины ячейки — самое длинное слово.
-  static double _labelMinWidth(BuildContext context, String label) {
+  /// критерий ширины ячейки — самое длинное слово. [upperCase] — подпись
+  /// рисуется капсом (ячейки KPI); капсула due показывает строку как есть, и
+  /// её ширина считается по той же строке, иначе «К ПОВТОРЕНИЮ» (80,3 px)
+  /// раздувала капсулу на 8 px и выталкивала ячейку «ИЗУЧЕНО» из строки.
+  static double _labelMinWidth(
+    BuildContext context,
+    String label, {
+    bool upperCase = true,
+  }) {
     final TextStyle style = AppTypography.deckCounterLabel(
       context,
       color: Theme.of(context).colorScheme.onSurface,
     );
+    final String text = upperCase ? label.toUpperCase() : label;
     double maxWidth = 0;
-    for (final String word in label.toUpperCase().split(' ')) {
+    for (final String word in text.split(' ')) {
       if (word.isEmpty) continue;
       final TextPainter painter = TextPainter(
         text: TextSpan(text: word, style: style),
@@ -186,11 +207,57 @@ class DeckStudySummary extends StatelessWidget {
     return maxWidth;
   }
 
-  /// Ширина блока «к повторению» в разложенной в строку ветке.
-  static const double _dueBlockWidth = 108;
+  /// Минимальная ширина капсулы «к повторению» (макет главной).
+  static const double _dueMinWidth = 108;
 
   /// Зазор между due-блоком и метриками в разложенной в строку ветке.
   static const double _rowGap = AppSpacing.xs + 2;
+
+  /// Ширина числа в текущем кегле/масштабе.
+  static double _textWidth(BuildContext context, String text, TextStyle style) {
+    final TextPainter painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: ui.TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final double width = painter.width;
+    painter.dispose();
+    return width;
+  }
+
+  /// Требуемая ширина капсулы «к повторению»: число, подпись и иконка.
+  ///
+  /// Иконка больше не лежит поверх числа (P1, ADR-094): её слот входит в
+  /// ширину, поэтому цифра не может оказаться под иконкой или за клипом
+  /// капсулы ни при каком числе.
+  static double _dueRequiredWidth(
+    BuildContext context, {
+    required String dueText,
+    required String dueLabel,
+  }) {
+    final double number = _textWidth(
+      context,
+      dueText,
+      // B2 (ORCH3): цвет нужен только как носитель стиля для TextPainter —
+      // ширина от цвета не зависит. Литерал `#000000` в тёмной теме не
+      // встречался нигде и был ложным следом; берём семантическую роль той же
+      // ступени, что и подпись рядом (`onSurface`, как в `_labelMinWidth`).
+      AppTypography.deckDueValue(
+        context,
+        color: Theme.of(context).colorScheme.onSurface,
+      ),
+    );
+    final double labelWord = _labelMinWidth(
+      context,
+      dueLabel,
+      upperCase: false,
+    );
+    final double content = math.max(number, labelWord);
+    final double required =
+        content + AppSpacing.xs * 2 + AppSizes.iconSmall + AppSpacing.xxs;
+    return math.max(_dueMinWidth, required);
+  }
 
   /// Помещаются ли четыре блока в одну строку при текущем кегле.
   ///
@@ -202,12 +269,20 @@ class DeckStudySummary extends StatelessWidget {
     required double width,
     required List<_MetricData> metrics,
     required String dueLabel,
+    required double dueWidth,
   }) {
     final double available = math.min(width, 620);
-    final double dueInner = _dueBlockWidth - AppSpacing.xs * 2;
-    if (_labelMinWidth(context, dueLabel) > dueInner + 0.5) return false;
+    if (dueWidth > available) return false;
+    if (_labelMinWidth(context, dueLabel, upperCase: false) >
+        dueWidth -
+            AppSpacing.xs * 2 -
+            AppSizes.iconSmall -
+            AppSpacing.xxs +
+            0.5) {
+      return false;
+    }
     if (metrics.isEmpty) return true;
-    final double metricsArea = available - _dueBlockWidth - _rowGap;
+    final double metricsArea = available - dueWidth - _rowGap;
     if (!metricsArea.isFinite || metricsArea <= 0) return false;
     final double slot = metricsArea / metrics.length;
     for (int index = 0; index < metrics.length; index++) {
@@ -224,11 +299,16 @@ class DeckStudySummary extends StatelessWidget {
 class _DueBlock extends StatelessWidget {
   const _DueBlock({
     required this.due,
+    required this.dueText,
     required this.label,
     required this.onStudy,
   });
 
   final int due;
+
+  /// Число в формате локали (ширина капсулы считается по нему, ADR-094).
+  final String dueText;
+
   final String label;
   final VoidCallback? onStudy;
 
@@ -246,7 +326,6 @@ class _DueBlock extends StatelessWidget {
     final Color secondary = enabled
         ? AppColors.deckOnPrimary(scheme).withValues(alpha: 0.82)
         : AppColors.deckTextSecondary(scheme);
-    final String dueText = '$due';
 
     return KeyedSubtree(
       key: const ValueKey<String>('decks-kpi-due'),
@@ -268,50 +347,65 @@ class _DueBlock extends StatelessWidget {
               onTap: onStudy,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48),
-                child: Stack(
-                  children: <Widget>[
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.xs,
-                        vertical: 4,
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            dueText,
-                            maxLines: 1,
-                            style: AppTypography.deckDueValue(
-                              context,
-                              color: foreground,
+                // P1 (ADR-094): иконка — сосед числа в Row, а не слой поверх
+                // него. Число не может оказаться под иконкой или за клипом.
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xs,
+                    vertical: 4,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                dueText,
+                                key: const ValueKey<String>(
+                                  'decks-kpi-due-value',
+                                ),
+                                maxLines: 1,
+                                softWrap: false,
+                                style: AppTypography.deckDueValue(
+                                  context,
+                                  color: foreground,
+                                ),
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 1),
-                          Text(
-                            label,
-                            key: const ValueKey<String>('decks-kpi-due-label'),
-                            maxLines: 2,
-                            softWrap: true,
-                            overflow: TextOverflow.visible,
-                            style: AppTypography.deckCounterLabel(
-                              context,
-                              color: secondary,
+                            const SizedBox(height: 1),
+                            Text(
+                              label,
+                              key: const ValueKey<String>(
+                                'decks-kpi-due-label',
+                              ),
+                              maxLines: 2,
+                              softWrap: true,
+                              overflow: TextOverflow.visible,
+                              style: AppTypography.deckCounterLabel(
+                                context,
+                                color: secondary,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    Positioned(
-                      right: AppSpacing.xs,
-                      top: 6,
-                      child: Icon(
-                        enabled ? Icons.play_arrow : Icons.check,
-                        size: AppSizes.iconSmall,
-                        color: foreground,
+                      const SizedBox(width: AppSpacing.xxs),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Icon(
+                          enabled ? Icons.play_arrow : Icons.check,
+                          size: AppSizes.iconSmall,
+                          color: foreground,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

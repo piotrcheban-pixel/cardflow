@@ -92,6 +92,18 @@ class GenerationPlanBuilder {
   /// Оценщик единиц содержимого (тот же, что у планировщика).
   ContentTokenEstimator get estimator => planner.estimator;
 
+  /// Квоты заказа по уже выбранным юнитам — без инвентаря и раскладки партий.
+  ///
+  /// P-путь (ADR-093) отправляет материал из [units] и делит заказ квотами;
+  /// `<outline>`-инвентарь ([inventoryOf]) и [GenerationChunkPlanner] ему не
+  /// нужны — раньше они строились и выбрасывались. Результат равен последнему
+  /// шагу [build] (`planQuotas(units: units.units, requestedCards: …)`),
+  /// поэтому качество и количество не меняются, а работа не выполняется.
+  PlanResult buildQuotas({
+    required SelectedUnits units,
+    required int requestedCards,
+  }) => planQuotas(units: units.units, requestedCards: requestedCards);
+
   /// Строит перечень единиц содержимого без вызова планировщика.
   ///
   /// Токены текста и изображений считаются [estimator] (и
@@ -225,8 +237,10 @@ class GenerationPlanBuilder {
     // P2: квоты по юнитам. Оценка ёмкости — только для UI; план всегда
     // добирает до N, если пригодный материал есть (capPlanning — предпочтение).
     final int quotaTarget = requestedCards ?? requestedCardCount(wishes) ?? 0;
-    final PlanResult quotaResult = planQuotas(
-      units: selectedUnits.units,
+    // Одна функция квот на обе ветки (ADR-093): лёгкий P-путь не может
+    // разойтись с полным планом — эквивалентность структурная, а не по тесту.
+    final PlanResult quotaResult = buildQuotas(
+      units: selectedUnits,
       requestedCards: quotaTarget,
     );
     if (quotaResult is QuotaPlan && quotaResult.stretchCount > 0) {

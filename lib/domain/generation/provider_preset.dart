@@ -8,6 +8,7 @@
 library;
 
 import 'package:tezo/domain/generation/provider_protocol.dart';
+import 'package:tezo/domain/generation/reasoning_mode.dart';
 
 /// Популярная модель провайдера: id для запроса, подпись и окно контекста.
 class ProviderPresetModel {
@@ -17,6 +18,7 @@ class ProviderPresetModel {
     required this.label,
     required this.contextTokens,
     this.supportsVision = false,
+    this.reasoningMode = ReasoningMode.providerDefault,
     this.sourceRef,
     this.verifiedOn,
   });
@@ -32,6 +34,14 @@ class ProviderPresetModel {
 
   /// Принимает ли модель изображения (Vision).
   final bool supportsVision;
+
+  /// Режим рассуждения модели (шов S2-R3-1, снят с прод-дефолта A6).
+  ///
+  /// Каталог снова не задаёт режим: у всех моделей
+  /// [ReasoningMode.providerDefault], и DeepSeek Thinking Mode включён API по
+  /// умолчанию (baseline). Явный `disabled` живёт в `ProviderAccount.reasoning`
+  /// и перекрывает каталог — механизм оставлен для будущих экспериментов.
+  final ReasoningMode reasoningMode;
 
   /// URL официальной страницы, где проверены лимиты (без query-параметров).
   ///
@@ -52,6 +62,7 @@ class ProviderPresetModel {
           other.label == label &&
           other.contextTokens == contextTokens &&
           other.supportsVision == supportsVision &&
+          other.reasoningMode == reasoningMode &&
           other.sourceRef == sourceRef &&
           other.verifiedOn == verifiedOn;
 
@@ -61,6 +72,7 @@ class ProviderPresetModel {
     label,
     contextTokens,
     supportsVision,
+    reasoningMode,
     sourceRef,
     verifiedOn,
   );
@@ -135,6 +147,9 @@ const List<ProviderPreset> kProviderPresets = <ProviderPreset>[
         label: 'DeepSeek Flash',
         contextTokens: 1000000,
         supportsVision: true,
+        // A6: режим рассуждения снова провайдерский по умолчанию (baseline);
+        // `disabled` — только явный выбор аккаунта (шов S2-R3-1).
+        reasoningMode: ReasoningMode.providerDefault,
         sourceRef: 'https://api-docs.deepseek.com/quick_start/pricing',
         verifiedOn: '2026-11-19',
       ),
@@ -142,6 +157,7 @@ const List<ProviderPreset> kProviderPresets = <ProviderPreset>[
         id: 'deepseek-v4-pro',
         label: 'DeepSeek V4 Pro',
         contextTokens: 1000000,
+        reasoningMode: ReasoningMode.providerDefault,
         sourceRef: 'https://api-docs.deepseek.com/quick_start/pricing',
         verifiedOn: '2026-11-19',
       ),

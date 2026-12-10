@@ -437,6 +437,282 @@ void main() {
     expect(outcome.cards[1].hasImages, isFalse);
     expect(outcome.report.reasons[ImageStageReason.duplicate], 1);
   });
+
+  // P2: «глобальный сет» должен узнавать зеркало того же файла. Регистр схемы
+  // и хоста, порт по умолчанию, трекинг-параметры и хвостовой `/` не делают
+  // картинку другой — иначе одна и та же иллюстрация попадает в две карточки.
+  test(
+    'зеркало с другим регистром и трекинг-параметром — тот же URL',
+    () async {
+      final _TrackingFinder finder = _TrackingFinder(
+        found: <String, GeneratedCardImage?>{
+          'q0': image('q0', sourceUrl: 'https://images.test/one.jpg'),
+          'q1': image(
+            'q1',
+            sourceUrl:
+                'HTTPS://IMAGES.TEST:443/one.jpg?utm_source=share&fbclid=abc',
+          ),
+        },
+      );
+      final ImageStageOutcome outcome =
+          await ImageStage(
+            classifier: _FakeClassifier((_) => const <ImageStrategyDecision>[]),
+            finder: finder,
+            verifier: _FakeVerifier(),
+            store: _FakeStore(),
+          ).run(
+            <GeneratedCard>[
+              card(0, strategy: ImageStrategy.concrete, query: 'q0'),
+              card(1, strategy: ImageStrategy.concrete, query: 'q1'),
+            ],
+            runId: 'run-normalized-url',
+            account: account,
+          );
+
+      expect(outcome.report.withImage, 1);
+      expect(outcome.report.reasons[ImageStageReason.duplicate], 1);
+    },
+  );
+
+  // P2: отклонённый кандидат не должен занимать свой адрес навсегда —
+  // иначе одна неудачная попытка блокирует картинку для остальных карточек.
+  test(
+    'адрес отклонённого дубля остаётся доступным для новой картинки',
+    () async {
+      final Uint8List shared = Uint8List.fromList(<int>[
+        0x89,
+        0x50,
+        0x4E,
+        0x47,
+        11,
+        12,
+      ]);
+      final _TrackingFinder finder = _TrackingFinder(
+        found: <String, GeneratedCardImage?>{
+          'q0': image(
+            'q0',
+            bytes: shared,
+            sourceUrl: 'https://images.test/y.png',
+          ),
+          // Тот же файл, другой адрес: отклоняется по SHA-256.
+          'q1': image(
+            'q1',
+            bytes: shared,
+            sourceUrl: 'https://images.test/z.png',
+          ),
+          // Новая картинка по адресу отклонённого кандидата: он не занят.
+          'q2': image('q2', sourceUrl: 'https://images.test/z.png'),
+        },
+      );
+      final ImageStageOutcome outcome =
+          await ImageStage(
+            classifier: _FakeClassifier((_) => const <ImageStrategyDecision>[]),
+            finder: finder,
+            verifier: _FakeVerifier(),
+            store: _FakeStore(),
+          ).run(
+            <GeneratedCard>[
+              card(0, strategy: ImageStrategy.concrete, query: 'q0'),
+              card(1, strategy: ImageStrategy.concrete, query: 'q1'),
+              card(2, strategy: ImageStrategy.concrete, query: 'q2'),
+            ],
+            runId: 'run-no-poison',
+            account: account,
+          );
+
+      expect(outcome.cards[0].hasImages, isTrue);
+      expect(outcome.cards[1].hasImages, isFalse);
+      expect(
+        outcome.cards[2].hasImages,
+        isTrue,
+        reason: 'адрес z.png не занят отклонённым кандидатом',
+      );
+      expect(outcome.report.reasons[ImageStageReason.duplicate], 1);
+    },
+  );
+
+  // P2: параллельные воркеры не делят одну картинку. Резерв атомарен, поэтому
+  // даже когда все три запроса получают один и тот же файл, его берёт ровно
+  // одна карточка.
+  test('параллельные воркеры не прикрепляют одну картинку дважды', () async {
+    final GeneratedCardImage same = image(
+      'same',
+      sourceUrl: 'https://images.test/same.png',
+    );
+    final _TrackingFinder finder = _TrackingFinder(
+      found: <String, GeneratedCardImage?>{'q0': same, 'q1': same, 'q2': same},
+      delay: const Duration(milliseconds: 5),
+    );
+    final ImageStageOutcome outcome =
+        await ImageStage(
+          classifier: _FakeClassifier((_) => const <ImageStrategyDecision>[]),
+          finder: finder,
+          verifier: _FakeVerifier(),
+          store: _FakeStore(),
+        ).run(
+          <GeneratedCard>[
+            card(0, strategy: ImageStrategy.concrete, query: 'q0'),
+            card(1, strategy: ImageStrategy.concrete, query: 'q1'),
+            card(2, strategy: ImageStrategy.concrete, query: 'q2'),
+          ],
+          runId: 'run-parallel',
+          account: account,
+        );
+
+    expect(outcome.report.withImage, 1);
+    expect(outcome.report.reasons[ImageStageReason.duplicate], 2);
+    expect(
+      finder.maxActive,
+      greaterThan(1),
+      reason: 'воркеры действительно параллельны',
+    );
+  });
+
+  // P2: резерв снимается, когда файл не удалось сохранить, иначе картинка
+  // «сгорает» и следующая карточка остаётся без иллюстрации.
+  test('сбой сохранения освобождает резерв изображения', () async {
+    final Uint8List shared = Uint8List.fromList(<int>[
+      0x89,
+      0x50,
+      0x4E,
+      0x47,
+      21,
+      22,
+    ]);
+    final GeneratedCardImage first = image(
+      'q0',
+      bytes: shared,
+      sourceUrl: 'https://images.test/release.png',
+    );
+    final GeneratedCardImage second = image(
+      'q1',
+      bytes: shared,
+      sourceUrl: 'https://images.test/release.png',
+    );
+    final ImageStageOutcome outcome =
+        await ImageStage(
+          classifier: _FakeClassifier((_) => const <ImageStrategyDecision>[]),
+          finder: _TrackingFinder(
+            found: <String, GeneratedCardImage?>{'q0': first, 'q1': second},
+          ),
+          verifier: _FakeVerifier(),
+          store: _FakeStore(failQuery: 'q0'),
+          policy: const ImageStagePolicy(searchConcurrency: 1),
+        ).run(
+          <GeneratedCard>[
+            card(0, strategy: ImageStrategy.concrete, query: 'q0'),
+            card(1, strategy: ImageStrategy.concrete, query: 'q1'),
+          ],
+          runId: 'run-release',
+          account: account,
+        );
+
+    expect(outcome.cards[0].hasImages, isFalse);
+    expect(outcome.report.reasons[ImageStageReason.storeFailed], 1);
+    expect(
+      outcome.cards[1].hasImages,
+      isTrue,
+      reason: 'резерв снят после сбоя сохранения',
+    );
+  });
+  // P2 (ADR-089, QA): отклонённый по хэшу кандидат не должен занимать адрес
+  // навсегда — повторный запрос обязан получить **следующий** кандидат, а не
+  // тот же самый из кэша поисковика.
+  test('повтор после дубля по хэшу берёт следующего кандидата', () async {
+    final Uint8List used = Uint8List.fromList(<int>[
+      0x89,
+      0x50,
+      0x4E,
+      0x47,
+      31,
+      32,
+    ]);
+    final Uint8List fresh = Uint8List.fromList(<int>[
+      0x89,
+      0x50,
+      0x4E,
+      0x47,
+      41,
+      42,
+    ]);
+    final GeneratedCardImage first = image(
+      'q1',
+      bytes: used,
+      sourceUrl: 'https://images.test/dup-a.png',
+    );
+    final GeneratedCardImage second = image(
+      'q1',
+      bytes: fresh,
+      sourceUrl: 'https://images.test/ok-b.png',
+    );
+    final _SequenceFinder finder = _SequenceFinder(
+      candidates: <String, List<GeneratedCardImage>>{
+        'q1': <GeneratedCardImage>[first, second],
+      },
+    );
+    final ImageStageOutcome outcome =
+        await ImageStage(
+          classifier: _FakeClassifier((_) => const <ImageStrategyDecision>[]),
+          finder: finder,
+          verifier: _FakeVerifier(),
+          store: _FakeStore(),
+        ).run(
+          <GeneratedCard>[
+            // Карточка 0 уже держит эти байты — кандидат `dup-a` занят по SHA.
+            card(
+              0,
+              strategy: ImageStrategy.concrete,
+              query: 'existing',
+              images: <GeneratedCardImage>[image('existing', bytes: used)],
+            ),
+            card(1, strategy: ImageStrategy.concrete, query: 'q1'),
+          ],
+          runId: 'run-retry-next',
+          account: account,
+        );
+
+    expect(outcome.cards[1].hasImages, isTrue, reason: 'взят второй кандидат');
+    expect(
+      outcome.cards[1].questionImages.single.sourceUrl,
+      'https://images.test/ok-b.png',
+    );
+    expect(outcome.report.reasons[ImageStageReason.duplicate], isNull);
+    expect(finder.calls, 2, reason: 'дубль → повторный запрос');
+    expect(
+      finder.exclusions.last,
+      contains('https://images.test/dup-a.png'),
+      reason: 'адрес отклонённого кандидата попал в исключения',
+    );
+  });
+}
+
+/// Поисковик, который уважает `excludedSourceUrls` и отдаёт кандидатов по
+/// порядку: именно так ведёт себя production-цепочка после кэша.
+final class _SequenceFinder implements CardImageFinder {
+  _SequenceFinder({required this.candidates});
+
+  final Map<String, List<GeneratedCardImage>> candidates;
+  final List<Set<String>> exclusions = <Set<String>>[];
+  int calls = 0;
+
+  @override
+  Future<GeneratedCardImage?> findImage(
+    String query, {
+    String? fallbackQuery,
+    GeneratedCardImageKind kind = GeneratedCardImageKind.photo,
+    Set<String>? excludedSourceUrls,
+  }) async {
+    calls++;
+    final Set<String> excluded = <String>{...?excludedSourceUrls};
+    exclusions.add(excluded);
+    for (final GeneratedCardImage candidate
+        in candidates[query] ?? const <GeneratedCardImage>[]) {
+      final String? url = candidate.sourceUrl;
+      if (url != null && excluded.contains(url)) continue;
+      return candidate;
+    }
+    return null;
+  }
 }
 
 class _FakeClassifier implements ImageStrategyClassifier {

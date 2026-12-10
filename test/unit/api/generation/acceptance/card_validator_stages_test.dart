@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:tezo/api/generation/acceptance/card_validator_stages.dart';
+import 'package:tezo/api/generation/acceptance/trivia_stage.dart';
 import 'package:tezo/api/generation/validation/card_validator.dart'
     hide CardVerdict;
 import 'package:tezo/domain/generation/acceptance/answer_in_front_stage.dart';
@@ -139,16 +140,20 @@ void main() {
     expect(verdict.reason, CardReasonCode.answerInFront);
   });
 
-  test('стандартный конвейер: schema → structural → answerInFront', () {
-    final CardAcceptancePipeline pipeline = buildStandardAcceptancePipeline(
-      validator: validator,
-    );
-    expect(pipeline.stages, hasLength(3));
-    expect(pipeline.stages[0], isA<SchemaCardStage>());
-    expect(pipeline.stages[1], isA<StructuralCardStage>());
-    expect(pipeline.stages[2], isA<AnswerInFrontStage>());
-    expect(pipeline.batchStages, isEmpty);
-  });
+  test(
+    'стандартный конвейер: schema → structural → answerInFront → trivia',
+    () {
+      final CardAcceptancePipeline pipeline = buildStandardAcceptancePipeline(
+        validator: validator,
+      );
+      expect(pipeline.stages, hasLength(4));
+      expect(pipeline.stages[0], isA<SchemaCardStage>());
+      expect(pipeline.stages[1], isA<StructuralCardStage>());
+      expect(pipeline.stages[2], isA<AnswerInFrontStage>());
+      expect(pipeline.stages[3], isA<TriviaCardStage>());
+      expect(pipeline.batchStages, isEmpty);
+    },
+  );
 
   test('стандартный конвейер принимает батч-стадию (критик P6)', () {
     final _NoopBatchStage batch = _NoopBatchStage();
@@ -156,7 +161,58 @@ void main() {
       validator: validator,
       batchStages: <CardBatchAcceptanceStage>[batch],
     );
-    expect(pipeline.stages, hasLength(3));
+    expect(pipeline.stages, hasLength(4));
     expect(pipeline.batchStages.single, same(batch));
+  });
+
+  // P1 (ADR-089): служебный вопрос отклоняется детерминированно, даже если
+  // пакетная стадия (модель) приняла бы его как `ok`.
+  test('конвейер отклоняет служебный вопрос раньше батч-стадии', () async {
+    final CardAcceptancePipeline pipeline = buildStandardAcceptancePipeline(
+      validator: validator,
+      batchStages: <CardBatchAcceptanceStage>[_NoopBatchStage()],
+    );
+    final AcceptanceCard meta = _card(
+      front: 'Под каким номером в журнале эта лабораторная работа?',
+      back: '5',
+      extra: <String, Object?>{'source_excerpt': 'Работа № 5'},
+    );
+    final List<CardEvaluation> evaluations = await pipeline.evaluateAll(
+      <AcceptanceCard>[meta],
+      const CardBatchContext(
+        unitId: 'u1',
+        unitText: 'Работа № 5. Порядок проведения работ.',
+        coverageBlock: '',
+      ),
+    );
+    expect(evaluations.single.deterministic.isRejected, isTrue);
+    expect(
+      evaluations.single.deterministic.reason,
+      CardReasonCode.organizationalTrivia,
+    );
+    expect(
+      evaluations.single.verdict.reason,
+      CardReasonCode.organizationalTrivia,
+    );
+  });
+
+  test('предметный вопрос конвейер принимает', () async {
+    final CardAcceptancePipeline pipeline = buildStandardAcceptancePipeline(
+      validator: validator,
+    );
+    final List<CardEvaluation> evaluations = await pipeline.evaluateAll(
+      <AcceptanceCard>[
+        _card(
+          front: 'Как называется прибор для измерения силы тока?',
+          back: 'Амперметр.',
+        ),
+      ],
+      const CardBatchContext(
+        unitId: 'u1',
+        unitText: 'Силу тока измеряют амперметром.',
+        coverageBlock: '',
+      ),
+    );
+    expect(evaluations.single.verdict.isAccepted, isTrue);
   });
 }

@@ -22,6 +22,7 @@ import 'package:tezo/domain/text/parsed_document.dart';
 import 'package:tezo/l10n/app_localizations.dart';
 import 'package:tezo/ui/generation/generation_preview_screen.dart';
 import 'package:tezo/ui/generation/generation_screen.dart';
+import 'package:tezo/ui/generation/generation_technical_ui.dart';
 import 'package:tezo/ui/state/app_providers.dart';
 
 import '../../helpers/decks_fakes.dart';
@@ -96,9 +97,15 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> pumpScreen(WidgetTester tester) async {
+  Future<void> pumpScreen(
+    WidgetTester tester, {
+    List<Override> extra = const <Override>[],
+  }) async {
     await tester.pumpWidget(
-      appWithHome(overrides: overrides(), home: const GenerationScreen()),
+      appWithHome(
+        overrides: <Override>[...overrides(), ...extra],
+        home: const GenerationScreen(),
+      ),
     );
     await tester.pumpAndSettle();
   }
@@ -178,6 +185,49 @@ void main() {
     expect(textOf(tester, 'plan-detail-cards-per-batch'), '22');
     expect(textOf(tester, 'plan-detail-batch-sizes'), '22, 18');
     expect(textOf(tester, 'plan-detail-batches'), '2');
+  });
+
+  // P4 (ADR-090): в пользовательском виде нехватка материала остаётся видимой
+  // (это сообщение о реальном ограничении), а технические строки скрыты.
+  testWidgets('пользовательский вид: нехватка материала видна, план скрыт', (
+    WidgetTester tester,
+  ) async {
+    final int capacity = capacityOf(lectureText(400));
+    expect(capacity, lessThan(40), reason: 'фикстура должна быть малой');
+    await pumpScreen(
+      tester,
+      extra: <Override>[generationTechnicalUiProvider.overrideWithValue(false)],
+    );
+    await attachLecture(tester, repetitions: 400);
+    await enterCards(tester, '40');
+
+    final Finder warning = find.byKey(
+      const ValueKey<String>('generation-plan-warning-0'),
+    );
+    await tester.scrollUntilVisible(
+      warning,
+      -300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(warning, findsOneWidget, reason: 'предупреждение о нехватке видно');
+    final String message = tester.widget<Text>(warning).data!;
+    expect(message, contains('Материала хватает примерно на $capacity'));
+
+    expect(
+      find.byKey(const ValueKey<String>('generation-estimate')),
+      findsNothing,
+      reason: 'оценка токенов скрыта',
+    );
+    expect(
+      find.byKey(const ValueKey<String>('generation-plan-preview')),
+      findsNothing,
+      reason: 'внутренности плана скрыты',
+    );
+    expect(
+      find.byKey(const ValueKey<String>('generation-plan-details')),
+      findsNothing,
+      reason: 'блок «Подробнее» скрыт',
+    );
   });
 
   testWidgets('нехватка материала показана отдельно от бюджета модели', (

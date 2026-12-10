@@ -36,6 +36,7 @@ class GlobalReviewPlanner {
   Future<SessionPlan?> build({
     required Iterable<String> deckIds,
     DateTime? now,
+    int? shuffleSeed,
   }) async {
     final List<String> ids = <String>{
       for (final String id in deckIds)
@@ -62,6 +63,9 @@ class GlobalReviewPlanner {
       due,
       now: now ?? DateTime.now(),
       reviewLimit: limits.reviews,
+      // P5 (ADR-088): общая очередь — такая же новая сессия, поэтому порядок
+      // перемешивается тем же seed-ом, что и у сессии колоды.
+      shuffleSeed: shuffleSeed,
     );
     if (queue.isEmpty) return null;
     // Источник задаётся здесь, а не выводится из маршрута на completion:

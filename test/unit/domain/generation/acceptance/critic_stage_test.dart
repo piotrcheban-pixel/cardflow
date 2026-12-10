@@ -3,6 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tezo/domain/generation/acceptance/critic_stage.dart';
 import 'package:tezo/domain/generation/acceptance/pipeline.dart';
 import 'package:tezo/domain/generation/card_reason_code.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+
+import '../../../../helpers/distinct_questions.dart';
 
 typedef _Responder = CriticBatchResult Function(
   CriticBatchRequest request,
@@ -429,4 +432,363 @@ void main() {
       expect(first.$1, <int>[18, 5]);
     },
   );
+
+  // ---------------------------------------------------------------------------
+  // S3-A3: окно текста, компактный ответ, пропуск детерминированных.
+  // ---------------------------------------------------------------------------
+
+  /// Цитата длиннее 40 символов и дословно есть в [_skipUnitText].
+  const String skipExcerpt =
+      'Импульс — это произведение массы на скорость и направление движения.';
+  const String skipUnitText =
+      'Импульс — это произведение массы на скорость и направление движения. '
+      'Сила — мера взаимодействия тел, она меняет скорость тела.';
+
+  AcceptanceCard skipCard(int index) => AcceptanceCard(<String, Object?>{
+    'front': distinctQuestion(index),
+    'back': distinctAnswer(index),
+    'card_type': 'basic',
+    'source_excerpt': skipExcerpt,
+  }, sourceUnitId: 'u1');
+
+  List<AcceptanceCard> skipCards(int count, {int from = 0}) => <AcceptanceCard>[
+    for (var index = from; index < from + count; index++) skipCard(index),
+  ];
+
+  CardBatchContext skipContext() =>
+      _context(unitText: skipUnitText, coverageBlock: '');
+
+  group('компактный ответ критика (rejected-only)', () {
+    test('нет вердикта для карточки — она принята', () async {
+      final _FakeCritic critic = _FakeCritic(
+        (request, call) => CriticBatchResult(
+          items: <CriticVerdictItem>[
+            CriticVerdictItem(
+              id: request.cards.first.id,
+              verdict: CriticVerdict.drop,
+              reason: CriticReason.unclear,
+            ),
+          ],
+        ),
+      );
+      final CriticStage stage = CriticStage(
+        critic: critic,
+        settings: const CriticSettings(skipDeterministicallyConfirmed: false),
+      );
+
+      final List<CardVerdict> verdicts = await stage.evaluateBatch(
+        _cards(18),
+        _context(),
+      );
+
+      expect(verdicts, hasLength(18));
+      expect(verdicts.first.isRejected, isTrue);
+      expect(verdicts.skip(1).every((CardVerdict v) => v.isAccepted), isTrue);
+      expect(critic.requests, hasLength(2), reason: 'первый проход + recheck');
+    });
+
+    test('пустой rejected — все приняты, без recheck', () async {
+      final _FakeCritic critic = _FakeCritic(
+        (request, call) =>
+            const CriticBatchResult(items: <CriticVerdictItem>[]),
+      );
+      final CriticStage stage = CriticStage(
+        critic: critic,
+        settings: const CriticSettings(skipDeterministicallyConfirmed: false),
+      );
+
+      final List<CardVerdict> verdicts = await stage.evaluateBatch(
+        _cards(18),
+        _context(),
+      );
+
+      expect(verdicts.every((CardVerdict v) => v.isAccepted), isTrue);
+      expect(critic.requests, hasLength(1));
+    });
+
+    test('второй проход не вернул карточку — она восстановлена', () async {
+      final _FakeCritic critic = _FakeCritic((request, call) {
+        if (call == 0) {
+          return CriticBatchResult(
+            items: <CriticVerdictItem>[
+              CriticVerdictItem(
+                id: request.cards.first.id,
+                verdict: CriticVerdict.drop,
+                reason: CriticReason.unclear,
+              ),
+            ],
+          );
+        }
+        // rejected-only: пустой ответ второго прохода = всё восстановлено.
+        return const CriticBatchResult(items: <CriticVerdictItem>[]);
+      });
+      final CriticStage stage = CriticStage(
+        critic: critic,
+        settings: const CriticSettings(skipDeterministicallyConfirmed: false),
+      );
+
+      final List<CardVerdict> verdicts = await stage.evaluateBatch(
+        _cards(18),
+        _context(),
+      );
+
+      expect(verdicts.every((CardVerdict v) => v.isAccepted), isTrue);
+      expect(stage.restoredCards, 1);
+      expect(stage.confirmedDrops, 0);
+      expect(critic.requests, hasLength(2));
+    });
+
+    test('невалидный ответ критика: fail-open, карточки не теряются', () async {
+      final _FakeCritic critic = _FakeCritic(
+        (request, call) => throw const GenerationException(
+          GenerationErrorCode.invalidResponse,
+          details: 'не JSON',
+        ),
+      );
+      final CriticStage stage = CriticStage(
+        critic: critic,
+        settings: const CriticSettings(skipDeterministicallyConfirmed: false),
+      );
+
+      final List<CardVerdict> verdicts = await stage.evaluateBatch(
+        _cards(18),
+        _context(),
+      );
+
+      expect(verdicts.every((CardVerdict v) => v.isAccepted), isTrue);
+      expect(stage.criticUnreliable, isTrue);
+    });
+  });
+
+  group('окно текста вокруг цитат', () {
+    test('в запрос уходит окно, а не весь unitText', () async {
+      final String filler = List<String>.filled(120, 'слово').join(' ');
+      final String far = 'ДАЛЕКИЙ-МАРКЕР-БЕЗ-ЦИТАТЫ';
+      final String unitText = '$filler $far $filler $skipExcerpt';
+      final _FakeCritic critic = _FakeCritic(
+        (request, call) =>
+            const CriticBatchResult(items: <CriticVerdictItem>[]),
+      );
+      final CriticStage stage = CriticStage(
+        critic: critic,
+        settings: const CriticSettings(skipDeterministicallyConfirmed: false),
+      );
+
+      await stage.evaluateBatch(<AcceptanceCard>[
+        skipCard(0),
+      ], _context(unitText: unitText));
+
+      final String unitBlock = critic.requests.single.unitText;
+      expect(unitBlock, contains('<fragment cards="c0">'));
+      expect(unitBlock, contains('Импульс'));
+      expect(unitBlock, isNot(contains(far)), reason: 'только окно ±300');
+    });
+
+    test('второй проход несёт окна только перепроверяемых карточек', () async {
+      final _FakeCritic critic = _FakeCritic((request, call) {
+        if (call == 0) {
+          // Отклоняем первые 5: повторный проход — только они.
+          final Iterable<CriticCardInput> dropped = request.cards.take(5);
+          return CriticBatchResult(
+            items: <CriticVerdictItem>[
+              for (final CriticCardInput card in dropped)
+                CriticVerdictItem(
+                  id: card.id,
+                  verdict: CriticVerdict.drop,
+                  reason: CriticReason.unclear,
+                ),
+            ],
+          );
+        }
+        return CriticBatchResult(
+          items: <CriticVerdictItem>[
+            for (final CriticCardInput card in request.cards)
+              CriticVerdictItem(
+                id: card.id,
+                verdict: CriticVerdict.drop,
+                reason: CriticReason.unclear,
+              ),
+          ],
+        );
+      });
+      final CriticStage stage = CriticStage(
+        critic: critic,
+        settings: const CriticSettings(skipDeterministicallyConfirmed: false),
+      );
+
+      await stage.evaluateBatch(_cards(18), _context());
+
+      expect(critic.requests, hasLength(2));
+      expect(critic.requests[1].cards, hasLength(5));
+      final String secondUnit = critic.requests[1].unitText;
+      expect(secondUnit, contains('cards="c0 c1 c2 c3 c4"'));
+      expect(secondUnit, isNot(contains('c5')));
+    });
+  });
+
+  group('пропуск детерминированно подтверждённых карточек', () {
+    test('цитата точная, рисков нет — критик не вызывается', () async {
+      final _FakeCritic critic = _FakeCritic(
+        (request, call) => throw StateError('критик не должен вызываться'),
+      );
+      final CriticStage stage = CriticStage(
+        critic: critic,
+        settings: const CriticSettings(skipDeterministicallyConfirmed: true),
+      );
+
+      final List<CardVerdict> verdicts = await stage.evaluateBatch(
+        skipCards(18),
+        skipContext(),
+      );
+
+      expect(critic.requests, isEmpty);
+      expect(verdicts.every((CardVerdict v) => v.isAccepted), isTrue);
+      expect(stage.skippedByDeterministic, 18);
+      expect(stage.requests, 0);
+    });
+
+    test('answer-in-front ≥ 0.35: карточка уходит критику', () async {
+      final AcceptanceCard risky = AcceptanceCard(<String, Object?>{
+        'front': 'Скольжение ротора — отношение чего к чему?',
+        'back': 'скольжение ротора отношение частот',
+        'card_type': 'basic',
+        'source_excerpt': skipExcerpt,
+      }, sourceUnitId: 'u1');
+      final _FakeCritic critic = _FakeCritic(
+        (request, call) =>
+            const CriticBatchResult(items: <CriticVerdictItem>[]),
+      );
+      final CriticStage stage = CriticStage(
+        critic: critic,
+        settings: const CriticSettings(skipDeterministicallyConfirmed: true),
+      );
+
+      final List<CardVerdict> verdicts = await stage.evaluateBatch(
+        <AcceptanceCard>[risky, ...skipCards(16)],
+        skipContext(),
+      );
+
+      expect(critic.requests, hasLength(1));
+      expect(critic.requests.single.cards, hasLength(1));
+      expect(stage.skippedByDeterministic, 16);
+      expect(verdicts.every((CardVerdict v) => v.isAccepted), isTrue);
+    });
+
+    test('короткая цитата (< 40) не пропускается', () async {
+      final _FakeCritic critic = _FakeCritic(
+        (request, call) =>
+            const CriticBatchResult(items: <CriticVerdictItem>[]),
+      );
+      final CriticStage stage = CriticStage(
+        critic: critic,
+        settings: const CriticSettings(skipDeterministicallyConfirmed: true),
+      );
+      final AcceptanceCard short = AcceptanceCard(<String, Object?>{
+        'front': distinctQuestion(1),
+        'back': distinctAnswer(1),
+        'card_type': 'basic',
+        'source_excerpt': 'Импульс',
+      }, sourceUnitId: 'u1');
+
+      await stage.evaluateBatch(<AcceptanceCard>[
+        short,
+        ...skipCards(16, from: 2),
+      ], skipContext());
+
+      expect(critic.requests, hasLength(1));
+      expect(critic.requests.single.cards, hasLength(1));
+      expect(stage.skippedByDeterministic, 16);
+    });
+
+    test(
+      'почти-дубль в порции (distance ≤ threshold+2) уходит критику',
+      () async {
+        final AcceptanceCard twinA = AcceptanceCard(<String, Object?>{
+          'front': distinctQuestion(0),
+          'back': distinctAnswer(0),
+          'card_type': 'basic',
+          'source_excerpt': skipExcerpt,
+        }, sourceUnitId: 'u1');
+        final AcceptanceCard twinB = AcceptanceCard(<String, Object?>{
+          'front': distinctQuestion(0),
+          'back': distinctAnswer(1),
+          'card_type': 'basic',
+          'source_excerpt': skipExcerpt,
+        }, sourceUnitId: 'u1');
+        final _FakeCritic critic = _FakeCritic(
+          (request, call) =>
+              const CriticBatchResult(items: <CriticVerdictItem>[]),
+        );
+        final CriticStage stage = CriticStage(
+          critic: critic,
+          settings: const CriticSettings(skipDeterministicallyConfirmed: true),
+        );
+
+        await stage.evaluateBatch(<AcceptanceCard>[
+          twinA,
+          twinB,
+          ...skipCards(16, from: 2),
+        ], skipContext());
+
+        expect(critic.requests, hasLength(1));
+        expect(critic.requests.single.cards, hasLength(2));
+        expect(stage.skippedByDeterministic, 16);
+      },
+    );
+
+    test('настройка по умолчанию (прод-путь) выключена: все карточки уходят критику', () async {
+      final _FakeCritic critic = _FakeCritic(
+        (request, call) =>
+            const CriticBatchResult(items: <CriticVerdictItem>[]),
+      );
+      // S3-REVERT (A6): рискованный пропуск снят с прод-дефолта — параметр
+      // `skipDeterministicallyConfirmed` в конструкторе теперь `false`.
+      const CriticSettings settings = CriticSettings();
+      expect(settings.skipDeterministicallyConfirmed, isFalse);
+      final CriticStage stage = CriticStage(critic: critic);
+
+      await stage.evaluateBatch(skipCards(18), skipContext());
+
+      expect(critic.requests, hasLength(1));
+      expect(critic.requests.single.cards, hasLength(18));
+      expect(stage.skippedByDeterministic, 0);
+    });
+
+    test('раунд починки (force) не пропускает карточки', () async {
+      final _FakeCritic critic = _FakeCritic(
+        (request, call) =>
+            const CriticBatchResult(items: <CriticVerdictItem>[]),
+      );
+      final CriticStage stage = CriticStage(
+        critic: critic,
+        settings: const CriticSettings(skipDeterministicallyConfirmed: true),
+      );
+
+      await stage.evaluateBatch(
+        skipCards(3),
+        _context(unitText: skipUnitText, force: true),
+      );
+
+      expect(critic.requests, hasLength(1));
+      expect(critic.requests.single.repair, isTrue);
+      expect(stage.skippedByDeterministic, 0);
+    });
+
+    test('reset сбрасывает счётчик пропущенных', () async {
+      final _FakeCritic critic = _FakeCritic(
+        (request, call) =>
+            const CriticBatchResult(items: <CriticVerdictItem>[]),
+      );
+      final CriticStage stage = CriticStage(
+        critic: critic,
+        settings: const CriticSettings(skipDeterministicallyConfirmed: true),
+      );
+      await stage.evaluateBatch(skipCards(3), skipContext());
+      expect(stage.skippedByDeterministic, 3);
+
+      stage.reset();
+
+      expect(stage.skippedByDeterministic, 0);
+    });
+  });
 }

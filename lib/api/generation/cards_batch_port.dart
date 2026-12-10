@@ -119,6 +119,7 @@ class AdapterCardsBatchPort implements LlmPort {
         strictSchema: attempt.strictSchema,
         sendMaxTokens: attempt.sendMaxTokens,
         responseSchema: cardSchemaV3For(_flavorOf(account.protocol)),
+        reasoning: account.effectiveReasoning,
       );
       try {
         json = await transport.postJson(request);

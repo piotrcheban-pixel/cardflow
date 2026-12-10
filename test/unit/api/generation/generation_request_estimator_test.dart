@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:tezo/api/generation/generation_request_estimator.dart';
+import 'package:tezo/api/prompts/system_prompt.dart';
 import 'package:tezo/domain/generation/generation_attachment.dart';
 import 'package:tezo/domain/generation/token_accounting.dart';
 
@@ -83,6 +84,16 @@ void main() {
   test('большой системный промпт входит в итог', () {
     final GenerationRequestEstimate result = estimate('материал');
     expect(result.systemPrompt.tokens, greaterThan(500));
+  });
+
+  test('production-дефолт системного промпта — v13 (S3-REVERT, A6)', () {
+    // A6: финальный стек (v15 + гибрид + A3) не прошёл гейт качества;
+    // production снова baseline-промпт v13.
+    expect(
+      const GenerationRequestEstimator().systemPrompt,
+      systemPromptGenRuV13,
+    );
+    expect(systemPromptVersion, 'gen-ru-v13');
   });
 
   test('одно изображение добавляет image-часть и подпись', () {

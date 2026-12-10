@@ -8,6 +8,7 @@ import 'package:tezo/domain/decks/deck_summary.dart';
 import 'package:tezo/domain/generation/provider_account.dart';
 import 'package:tezo/domain/session/session_plan.dart';
 import 'package:tezo/l10n/app_localizations.dart';
+import 'package:tezo/ui/components/app_aura.dart';
 import 'package:tezo/ui/components/app_layout.dart';
 import 'package:tezo/ui/components/app_surfaces.dart';
 import 'package:tezo/ui/decks/deck_actions.dart';
@@ -105,106 +106,111 @@ class DecksScreen extends ConsumerWidget {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final Color canvas = AppColors.deckCanvas(scheme);
     return Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor: canvas,
       body: DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: <Color>[
-              canvas,
-              canvas,
-              scheme.primary.withValues(alpha: 0.035),
-            ],
+            // Остановки непрозрачные (ADR-092): иначе в тёмной теме сквозь
+            // полупрозрачный тинт просвечивал светлый фон окна.
+            colors: AppColors.deckCanvasGradient(scheme),
           ),
         ),
-        child: AppPageScaffold(
-          maxWidth: contentWidth + horizontalPadding * 2,
-          horizontalPadding: horizontalPadding,
-          headerPadding: EdgeInsets.zero,
-          bottomPadding: AppSpacing.md + bottomInset,
-          header: shellHeader
-              ? const SizedBox.shrink()
-              : _DecksHeader(showCreate: !firstLaunch),
-          slivers: <Widget>[
-            if (providerBroken) const PrimaryProviderBanner(),
-            if (showChrome)
-              _DeckControls(
-                loaded: loaded,
-                showMetrics: loaded && !veryCompact,
-                showListHeader:
-                    loaded && !filteredEmpty && loadedDecks.isNotEmpty,
-                totalCards: totalCards,
-                dueCards: dueCards,
-                studiedCards: studiedCards,
-                decksCount: decks.length,
-                query: query,
-                sort: sort,
-                counts: _FilterCounts.fromSummaries(decks),
-                wideToolbar: wideToolbar,
-                onOpenActions: () => _openActionsSheet(context, ref),
-                onStudyGlobal: () => _startGlobalStudy(context, ref),
-              ),
-            summaries.when(
-              loading: () => const _DecksLoading(),
-              error: (Object error, StackTrace stackTrace) => AppErrorState(
-                message: l10n.decksErrorTitle,
-                retryLabel: l10n.retry,
-                onRetry: () => ref.invalidate(deckSummariesProvider),
-              ),
-              data: (List<DeckSummary> visibleDecks) {
-                if (visibleDecks.isEmpty) {
-                  if (filteredEmpty) {
-                    return ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: AppSizes.studyCardMinHeightFor(context),
-                      ),
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: AppEmptyState(
-                          hero: true,
-                          icon: Icons.search_off,
-                          title: query.normalizedSearch.isNotEmpty
-                              ? l10n.decksNoResultsForQuery(
-                                  query.normalizedSearch,
-                                )
-                              : l10n.decksNoResults,
-                          message: l10n.decksFilterEmptyHint,
-                          actions: <Widget>[
-                            FilledButton(
-                              key: const ValueKey<String>(
-                                'decks-reset-filters',
-                              ),
-                              onPressed: () {
-                                ref
-                                    .read(decksQueryProvider.notifier)
-                                    .clearSearch();
-                                ref
-                                    .read(decksQueryProvider.notifier)
-                                    .setFilter(DeckFilter.all);
-                              },
-                              child: Text(l10n.decksSearchResetAction),
+        // B3 (ORCH3): аура в шапке — фоновый слой над градиентом холста и под
+        // содержимым страницы; раскладку не меняет и указатель не перехватывает.
+        child: Stack(
+          children: <Widget>[
+            const Positioned.fill(child: AppHeaderAura()),
+            AppPageScaffold(
+              maxWidth: contentWidth + horizontalPadding * 2,
+              horizontalPadding: horizontalPadding,
+              headerPadding: EdgeInsets.zero,
+              bottomPadding: AppSpacing.md + bottomInset,
+              header: shellHeader
+                  ? const SizedBox.shrink()
+                  : _DecksHeader(showCreate: !firstLaunch),
+              slivers: <Widget>[
+                if (providerBroken) const PrimaryProviderBanner(),
+                if (showChrome)
+                  _DeckControls(
+                    loaded: loaded,
+                    showMetrics: loaded && !veryCompact,
+                    showListHeader:
+                        loaded && !filteredEmpty && loadedDecks.isNotEmpty,
+                    totalCards: totalCards,
+                    dueCards: dueCards,
+                    studiedCards: studiedCards,
+                    decksCount: decks.length,
+                    query: query,
+                    sort: sort,
+                    counts: _FilterCounts.fromSummaries(decks),
+                    wideToolbar: wideToolbar,
+                    onOpenActions: () => _openActionsSheet(context, ref),
+                    onStudyGlobal: () => _startGlobalStudy(context, ref),
+                  ),
+                summaries.when(
+                  loading: () => const _DecksLoading(),
+                  error: (Object error, StackTrace stackTrace) => AppErrorState(
+                    message: l10n.decksErrorTitle,
+                    retryLabel: l10n.retry,
+                    onRetry: () => ref.invalidate(deckSummariesProvider),
+                  ),
+                  data: (List<DeckSummary> visibleDecks) {
+                    if (visibleDecks.isEmpty) {
+                      if (filteredEmpty) {
+                        return ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: AppSizes.studyCardMinHeightFor(context),
+                          ),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: AppEmptyState(
+                              hero: true,
+                              icon: Icons.search_off,
+                              title: query.normalizedSearch.isNotEmpty
+                                  ? l10n.decksNoResultsForQuery(
+                                      query.normalizedSearch,
+                                    )
+                                  : l10n.decksNoResults,
+                              message: l10n.decksFilterEmptyHint,
+                              actions: <Widget>[
+                                FilledButton(
+                                  key: const ValueKey<String>(
+                                    'decks-reset-filters',
+                                  ),
+                                  onPressed: () {
+                                    ref
+                                        .read(decksQueryProvider.notifier)
+                                        .clearSearch();
+                                    ref
+                                        .read(decksQueryProvider.notifier)
+                                        .setFilter(DeckFilter.all);
+                                  },
+                                  child: Text(l10n.decksSearchResetAction),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                      ),
+                          ),
+                        );
+                      }
+                      return const _DecksEmptyState();
+                    }
+                    return _DeckCollection(
+                      summaries: _sortDecks(visibleDecks, sort),
+                      viewMode: viewMode,
+                      onOpen: (DeckSummary summary) =>
+                          context.push('/decks/${summary.deck.id}'),
+                      onStudy: (DeckSummary summary) =>
+                          _startStudy(context, ref, summary),
+                      onMenu: (DeckSummary summary) =>
+                          _showContextMenu(context, ref, summary),
+                      onArchive: (DeckSummary summary) =>
+                          _archiveDeck(context, ref, summary),
                     );
-                  }
-                  return const _DecksEmptyState();
-                }
-                return _DeckCollection(
-                  summaries: _sortDecks(visibleDecks, sort),
-                  viewMode: viewMode,
-                  onOpen: (DeckSummary summary) =>
-                      context.push('/decks/${summary.deck.id}'),
-                  onStudy: (DeckSummary summary) =>
-                      _startStudy(context, ref, summary),
-                  onMenu: (DeckSummary summary) =>
-                      _showContextMenu(context, ref, summary),
-                  onArchive: (DeckSummary summary) =>
-                      _archiveDeck(context, ref, summary),
-                );
-              },
+                  },
+                ),
+              ],
             ),
           ],
         ),
@@ -235,6 +241,8 @@ class DecksScreen extends ConsumerWidget {
           for (final DeckSummary summary in summaries) summary.deck.id,
         ],
         now: DateTime.now(),
+        // P5 (ADR-088): новая сессия — новый порядок карточек.
+        shuffleSeed: ref.read(sessionSeedSourceProvider).nextSeed(),
       );
       if (!context.mounted) return;
       if (plan == null) {
@@ -810,6 +818,8 @@ class _DeckSortButton extends ConsumerWidget {
                 color: primary,
               ).copyWith(fontWeight: FontWeight.w600),
             ),
+            // P4: иконка не должна касаться подписи — воздух 4 px.
+            const SizedBox(width: AppSpacing.xxs),
             Icon(Icons.expand_more, size: 16, color: primary),
           ],
         ),

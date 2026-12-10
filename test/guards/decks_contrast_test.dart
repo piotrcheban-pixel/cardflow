@@ -99,9 +99,63 @@ void main() {
         greaterThanOrEqualTo(3),
       );
     });
+
+    // ADR-095: светлая пара главной не меняется — те же три остановки,
+    // тот же тинт акцента 1,2 % поверх белого.
+    test('градиент холста: светлая пара прежняя (alpha 1,2 %)', () {
+      final List<Color> stops = AppColors.deckCanvasGradient(light);
+      expect(stops, hasLength(3));
+      expect(stops[0], const Color(0xFFFFFFFF));
+      expect(stops[1], const Color(0xFFFFFFFF));
+      // `#315DEB` @1,2 % поверх белого: 252,5 / 253,1 / 254,8 из 255.
+      expect(stops[2].r * 255, closeTo(252.5, 1.0));
+      expect(stops[2].g * 255, closeTo(253.1, 1.0));
+      expect(stops[2].b * 255, closeTo(254.8, 1.0));
+      for (final Color stop in stops) {
+        expect(stop.a, 1, reason: 'остановки градиента непрозрачны');
+      }
+    });
   });
 
-  group('палитра главной: тёмная (производная)', () {
+  group('палитра главной: тёмная (самостоятельная, ADR-095)', () {
+    // Зеркало светлого блока: каждое значение тёмной пары зафиксировано
+    // точным hex. Это защищает премиальную палитру от «дрейфа» и делает
+    // diff тёмной темы проверяемым по числам, а не только по скриншотам.
+    test('значения тёмной палитры', () {
+      expect(AppColors.deckCanvas(dark), const Color(0xFF0A0D13));
+      expect(AppColors.deckSurface(dark), const Color(0xFF161C26));
+      expect(AppColors.deckPrimary(dark), const Color(0xFF8AB0FF));
+      expect(AppColors.deckOnPrimary(dark), const Color(0xFF081430));
+      expect(AppColors.deckPrimaryTint(dark), const Color(0xFF17233A));
+      expect(AppColors.deckPrimaryTintPressed(dark), const Color(0xFF1E2C46));
+      expect(AppColors.deckPrimaryDisabled(dark), const Color(0xFF232A36));
+      expect(AppColors.deckMintSurface(dark), const Color(0xFF0F4A3C));
+      expect(AppColors.deckMintText(dark), const Color(0xFF8FE6C8));
+      expect(AppColors.deckMintFill(dark), const Color(0xFF4FC7A1));
+      // B2 (ORCH3): тёмные тонкие разделители/трек подняты
+      // `#262E3A → #3F4B5C` — на карточке `#161C26` было 1,2:1, стало 1,9:1.
+      // Светлая пара ниже не меняется.
+      expect(AppColors.deckTrack(dark), const Color(0xFF3F4B5C));
+      expect(AppColors.deckCardDivider(dark), const Color(0xFF3F4B5C));
+      expect(AppColors.deckRowDivider(dark), const Color(0xFF3F4B5C));
+      expect(AppColors.deckTextPrimary(dark), const Color(0xFFECF0F7));
+      expect(AppColors.deckTextSecondary(dark), const Color(0xFFB3BDCD));
+      expect(AppColors.deckCardPressed(dark), const Color(0xFF1B222D));
+    });
+
+    test('градиент холста: canvas → canvas → #141A26, непрозрачный', () {
+      final List<Color> stops = AppColors.deckCanvasGradient(dark);
+      expect(stops, hasLength(3));
+      expect(stops[0], const Color(0xFF0A0D13));
+      expect(stops[1], const Color(0xFF0A0D13));
+      expect(stops[2], const Color(0xFF141A26));
+      for (final Color stop in stops) {
+        expect(stop.a, 1, reason: 'тёмный градиент не полупрозрачный');
+      }
+      // Низ экрана не осветляется: третья ступень — ровно +1 ступень холста.
+      expect(contrastRatio(stops[2], stops[0]), lessThan(1.2));
+    });
+
     test('контраст текста ≥ 4,5 : 1', () {
       final List<(String, Color, Color)> pairs = <(String, Color, Color)>[
         (
@@ -120,9 +174,29 @@ void main() {
           AppColors.deckCanvas(dark),
         ),
         (
+          'textSecondary/tint',
+          AppColors.deckTextSecondary(dark),
+          AppColors.deckPrimaryTint(dark),
+        ),
+        (
+          'textSecondary/tintPressed',
+          AppColors.deckTextSecondary(dark),
+          AppColors.deckPrimaryTintPressed(dark),
+        ),
+        (
           'primary/canvas',
           AppColors.deckPrimary(dark),
           AppColors.deckCanvas(dark),
+        ),
+        (
+          'primary/surface',
+          AppColors.deckPrimary(dark),
+          AppColors.deckSurface(dark),
+        ),
+        (
+          'primary/tint',
+          AppColors.deckPrimary(dark),
+          AppColors.deckPrimaryTint(dark),
         ),
         (
           'onPrimary/primary',
@@ -133,6 +207,11 @@ void main() {
           'textPrimary/tint',
           AppColors.deckTextPrimary(dark),
           AppColors.deckPrimaryTint(dark),
+        ),
+        (
+          'textPrimary/cardPressed',
+          AppColors.deckTextPrimary(dark),
+          AppColors.deckCardPressed(dark),
         ),
         (
           'mintText/mintSurface',
@@ -149,9 +228,16 @@ void main() {
       }
     });
 
-    test('прогресс ≥ 3 : 1 к треку', () {
+    test('прогресс ≥ 3 : 1 к треку и к поверхности', () {
       expect(
         contrastRatio(AppColors.deckMintFill(dark), AppColors.deckTrack(dark)),
+        greaterThanOrEqualTo(3),
+      );
+      expect(
+        contrastRatio(
+          AppColors.deckMintFill(dark),
+          AppColors.deckSurface(dark),
+        ),
         greaterThanOrEqualTo(3),
       );
     });

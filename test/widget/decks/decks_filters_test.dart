@@ -218,7 +218,7 @@ void main() {
     Size(430, 932),
   ]) {
     testWidgets(
-      '${size.width.toInt()} px: четыре чипа в одной прокручиваемой строке',
+      '${size.width.toInt()} px: четыре чипа переносятся и видны целиком',
       (WidgetTester tester) async {
         await pumpWith(tester, size: size, summaries: fiveDecks());
         expect(tester.takeException(), isNull);
@@ -234,9 +234,7 @@ void main() {
           expect(chip(name), findsOneWidget);
           expect(tester.getRect(chip(name)).height, greaterThanOrEqualTo(44));
         }
-        // Все четыре доступны: прокручиваем ленту до последнего.
-        await tester.drag(strip, const Offset(-1000, 0));
-        await tester.pumpAndSettle();
+        // ADR-091: последний чип виден сразу, без прокрутки.
         final Rect due = tester.getRect(chip('due'));
         expect(due.right, lessThanOrEqualTo(size.width - 20 + 0.01));
         expect(due.height, greaterThanOrEqualTo(44));
@@ -248,7 +246,7 @@ void main() {
   for (final Size size in const <Size>[Size(360, 800), Size(390, 844)]) {
     for (final double scale in <double>[1.3, 1.5]) {
       testWidgets('${size.width.toInt()} px, кегль ${(scale * 100).round()} %: '
-          'подписи не теряются, лента прокручивается', (
+          'подписи не теряются, чипы целиком видны', (
         WidgetTester tester,
       ) async {
         await pumpWith(
@@ -267,11 +265,7 @@ void main() {
         ]) {
           expect(find.text(label), findsOneWidget);
         }
-        final Finder strip = find.byKey(
-          const ValueKey<String>('decks-filter-strip'),
-        );
-        await tester.drag(strip, const Offset(-1000, 0));
-        await tester.pumpAndSettle();
+        // ADR-091: последний чип виден без прокрутки и при крупном кегле.
         expect(
           tester.getRect(chip('due')).right,
           lessThanOrEqualTo(size.width - 20 + 0.01),

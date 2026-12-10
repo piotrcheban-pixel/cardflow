@@ -71,11 +71,17 @@ class _TypingScreenState extends ConsumerState<TypingScreen>
   AnswerMatch? _match;
   Card? _answeredCard;
 
+  /// Seed перемешивания очереди этой сессии (P5, ADR-088).
+  int? _seed;
+
   bool get _hapticsEnabled => ref.read(effectiveAppSettingsProvider).haptics;
 
   @override
   void initState() {
     super.initState();
+    // P5 (ADR-088): новый seed на каждую новую сессию. Хранится в состоянии
+    // экрана, поэтому повторная загрузка после сбоя порядок не меняет.
+    _seed = ref.read(sessionSeedSourceProvider).nextSeed();
     unawaited(_load());
   }
 
@@ -120,6 +126,7 @@ class _TypingScreenState extends ConsumerState<TypingScreen>
         reviewRepository: ref.read(reviewRepositoryProvider),
         practiceRepository: ref.read(practiceRepositoryProvider),
         clock: DateTime.now,
+        seed: _seed,
       )..addListener(_onChanged);
       controller.start();
       setState(() {

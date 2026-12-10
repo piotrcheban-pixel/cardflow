@@ -94,6 +94,22 @@ final class NearDuplicateIndex {
     return null;
   }
 
+  /// Минимальное расстояние Хэмминга до известных `front`-ов.
+  ///
+  /// [kSimHashBits] — индекс пуст (сравнивать не с чем). Нужен детерминированному
+  /// пропуску критика (S3-A3): карточка с расстоянием `threshold + 2` и меньше
+  /// считается рискованной и уходит критику, даже если её цитата точная.
+  int nearestDistance(String front) {
+    if (_hashes.isEmpty) return kSimHashBits;
+    final int hash = simHash64(front);
+    var best = kSimHashBits;
+    for (final int known in _hashes) {
+      final int distance = hammingDistance64(hash, known);
+      if (distance < best) best = distance;
+    }
+    return best;
+  }
+
   /// Запоминает принятый `front`; пустой — пропускается.
   void remember(String front) {
     if (normalizeTerms(front).isEmpty) return;

@@ -213,7 +213,7 @@ void main() {
   });
 
   testWidgets(
-    '320×720 @150 %: круги растут, лента по-прежнему прокручивается',
+    '320×720 @150 %: круги растут, чипы переносятся и видны целиком',
     (WidgetTester tester) async {
       await pumpHome(tester, size: const Size(320, 720), textScale: 1.5);
       expect(tester.takeException(), isNull);
@@ -238,19 +238,29 @@ void main() {
         );
       }
 
-      // Чипы остаются одной горизонтальной строкой: прокрутка, а не перенос.
+      // ADR-091: чипы переносятся, а не прокручиваются; каждый виден целиком.
       final Finder strip = find.byKey(
         const ValueKey<String>('decks-filter-strip'),
       );
       expect(strip, findsOneWidget);
-      final ScrollableState scrollable = tester.state<ScrollableState>(
-        find.descendant(of: strip, matching: find.byType(Scrollable)),
-      );
       expect(
-        scrollable.position.maxScrollExtent,
-        greaterThan(0),
-        reason: 'лента должна прокручиваться, а не сжимать чипы',
+        find.descendant(of: strip, matching: find.byType(Scrollable)),
+        findsNothing,
+        reason: 'полоса фильтров не прокручивается',
       );
+      for (final String name in <String>[
+        'all',
+        'withNewCards',
+        'inProgress',
+        'due',
+      ]) {
+        final Rect rect = tester.getRect(chip(name));
+        expect(
+          rect.right,
+          lessThanOrEqualTo(320 - 20 + 0.01),
+          reason: '$name: чип внутри поля на 320 px',
+        );
+      }
       final Rect chipTop = tester.getRect(chip('all'));
       expect(
         chipTop.height,
@@ -258,9 +268,6 @@ void main() {
         reason: 'чип не должен раздуваться из-за бейджа',
       );
 
-      await tester.drag(strip, const Offset(-1000, 0));
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
       expect(badge('due'), findsOneWidget);
       final Rect dueBadge = tester.getRect(badge('due'));
       expect(dueBadge.width, closeTo(dueBadge.height, 0.5));

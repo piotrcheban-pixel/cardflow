@@ -943,6 +943,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get generationStart => 'Сгенерировать';
 
   @override
+  String generationPeakTariffHint(String provider, String time) {
+    return 'Сейчас пиковый тариф $provider: цена ×2. Дешевле — с $time по местному времени.';
+  }
+
+  @override
   String get generationProgressReading => 'Читаем файлы…';
 
   @override
@@ -1217,6 +1222,14 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String generationReportCost(String cost, String cache, String duration) {
+    return 'Цена прогона: ¥$cost; кэш промпта: $cache %; время: $duration';
+  }
+
+  @override
+  String get generationReportCacheUnknown => 'нет данных';
+
+  @override
   String generationReportExtraction(int count) {
     return 'Извлечено дословно: $count';
   }
@@ -1345,6 +1358,10 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get generationReasonOrganizationalTrivia =>
       'Служебный вопрос без образовательной ценности: не идёт в колоду';
+
+  @override
+  String get generationReasonNearDuplicate =>
+      'Почти дубль: тот же факт уже спрошен другой карточкой';
 
   @override
   String generationReasonWarningMark(String reason) {

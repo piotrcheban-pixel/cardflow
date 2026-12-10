@@ -840,4 +840,164 @@ void main() {
     expect(GenerationRoundLoop.topUpPerRoundCapFor(100), 80);
     expect(GenerationRoundLoop.maxRoundsFor(50), greaterThanOrEqualTo(4));
   });
+
+  group('RoundLimits (R-INJ, W1.3): дефолт = текущее поведение', () {
+    test(
+      'const RoundLimits(): поля и прогон совпадают с отсутствием шва',
+      () async {
+        expect(
+          const RoundLimits().maxRoundsFor(50),
+          GenerationRoundLoop.maxRoundsFor(50),
+        );
+        expect(
+          const RoundLimits().topUpCapFor(50),
+          GenerationRoundLoop.topUpPerRoundCapFor(50),
+        );
+        expect(
+          const RoundLimits().redistribute,
+          GenerationRoundLoop.maxRedistributionsPerWave,
+        );
+        expect(
+          const RoundLimits().genCallsPerWave,
+          GenerationRoundLoop.maxGeneratorCallsPerWave,
+        );
+
+        final _Generator explicit = _Generator(
+          (RoundRequest request, int call) => _factorReply(request, 0.6),
+        );
+        final GenerationRoundResult withDefaults = await GenerationRoundLoop(
+          quotas: _quotas(<String, int>{'u': 50}),
+          generator: explicit,
+          pipeline: _pipeline(),
+          roundLimits: const RoundLimits(),
+        ).run();
+        final _Generator implicit = _Generator(
+          (RoundRequest request, int call) => _factorReply(request, 0.6),
+        );
+        final GenerationRoundResult without = await GenerationRoundLoop(
+          quotas: _quotas(<String, int>{'u': 50}),
+          generator: implicit,
+          pipeline: _pipeline(),
+        ).run();
+
+        expect(
+          explicit.requests.map((RoundRequest r) => r.requestedCards),
+          implicit.requests.map((RoundRequest r) => r.requestedCards),
+        );
+        expect(withDefaults.generatorCalls, without.generatorCalls);
+        expect(withDefaults.requestedTotal, without.requestedTotal);
+        expect(withDefaults.accepted, without.accepted);
+        expect(withDefaults.rounds, without.rounds);
+        expect(withDefaults.stopReason, without.stopReason);
+      },
+    );
+
+    test('maxRounds=1: одна волна и честный остаток', () async {
+      final _Generator generator = _Generator(
+        (RoundRequest request, int call) => _factorReply(request, 0.6),
+      );
+      final GenerationRoundResult result = await GenerationRoundLoop(
+        quotas: _quotas(<String, int>{'u': 50}),
+        generator: generator,
+        pipeline: _pipeline(),
+        roundLimits: const RoundLimits(maxRounds: 1),
+      ).run();
+
+      expect(generator.requests, hasLength(1));
+      expect(result.accepted, 30);
+      expect(result.shortfall, 20);
+      expect(result.stopReason, RoundStopReason.maxRounds);
+    });
+
+    test('topUpCap=20: добор ограничен капом, а не формулой 40', () async {
+      expect(
+        GenerationRoundLoop.requestNextFor(
+          remaining: 20,
+          previousRoundYield: 0.6,
+          plannedCards: 50,
+          topUpCap: 20,
+        ),
+        20,
+      );
+      final _Generator generator = _Generator(
+        (RoundRequest request, int call) => _factorReply(request, 0.6),
+      );
+      final GenerationRoundResult result = await GenerationRoundLoop(
+        quotas: _quotas(<String, int>{'u': 50}),
+        generator: generator,
+        pipeline: _pipeline(),
+        roundLimits: const RoundLimits(topUpCap: 20),
+      ).run();
+
+      expect(
+        generator.requests.map((RoundRequest r) => r.requestedCards),
+        <int>[50, 20, 14],
+      );
+      expect(result.accepted, 50);
+      expect(result.stopReason, RoundStopReason.done);
+    });
+
+    test(
+      'genCallsPerWave=1: expanded-повтор пропущен, волна добирает',
+      () async {
+        final _Generator generator = _Generator((
+          RoundRequest request,
+          int call,
+        ) {
+          if (call == 0) {
+            return RoundReply(
+              units: <UnitReply>[
+                for (final UnitCardRequest unit in request.units)
+                  UnitReply(unitId: unit.unitId, fewFacts: true),
+              ],
+            );
+          }
+          return _allRequested(request);
+        });
+        final GenerationRoundResult result = await GenerationRoundLoop(
+          quotas: _quotas(<String, int>{'u': 10}),
+          generator: generator,
+          pipeline: _pipeline(),
+          roundLimits: const RoundLimits(genCallsPerWave: 1),
+        ).run();
+
+        expect(
+          generator.requests.map((RoundRequest r) => r.kind),
+          <RoundRequestKind>[RoundRequestKind.initial, RoundRequestKind.topUp],
+          reason: 'expanded-повтор волны 1 пропущен лимитом вызовов',
+        );
+        expect(result.expandedRetryUnits, 0);
+        expect(result.accepted, 10);
+        expect(result.rounds, 2);
+        expect(result.stopReason, RoundStopReason.done);
+      },
+    );
+
+    test('redistribute=0: выключатель не ломает цикл (перенос пуст)', () async {
+      // `_exhaustUnits` возвращает пустые shares: `QuotaLedger.exhaust` не
+      // переносит остаток (GH-02/ADR-068, review r3). Флаг открывает блок
+      // целиком; здесь фиксируется, что выключение безопасно и цикл доходит.
+      final _Generator generator = _Generator((RoundRequest request, int call) {
+        if (call == 0) {
+          return RoundReply(
+            units: <UnitReply>[
+              for (final UnitCardRequest unit in request.units)
+                UnitReply(unitId: unit.unitId, fewFacts: true),
+            ],
+          );
+        }
+        return _allRequested(request);
+      });
+      final GenerationRoundResult result = await GenerationRoundLoop(
+        quotas: _quotas(<String, int>{'a': 10, 'b': 10}),
+        generator: generator,
+        pipeline: _pipeline(),
+        roundLimits: const RoundLimits(redistribute: 0),
+      ).run();
+
+      expect(result.redistributionRequests, 0);
+      expect(result.accepted, 20);
+      expect(result.exhaustedUnits, isEmpty);
+    });
+  });
 }

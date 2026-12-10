@@ -172,6 +172,10 @@ class StudySessionState {
 /// Контроллер очереди/оценок нового режима.
 class StudySessionController extends ChangeNotifier {
   /// Создаёт контроллер.
+  ///
+  /// [seed] (P5, ADR-088) — seed перемешивания очереди новой сессии; экран
+  /// берёт его из `sessionSeedSourceProvider`. `null` — базовый порядок
+  /// (тесты порядка и диагностические вызовы).
   StudySessionController({
     required this.cards,
     required this.mode,
@@ -179,6 +183,7 @@ class StudySessionController extends ChangeNotifier {
     required this.reviewRepository,
     required this.practiceRepository,
     required this.clock,
+    this.seed,
   }) : assert(mode != StudyMode.constructor, 'Конструктор — не сессия');
 
   /// Снимок карточек колоды на момент старта.
@@ -198,6 +203,9 @@ class StudySessionController extends ChangeNotifier {
 
   /// Источник времени (в тестах — управляемый).
   final DateTime Function() clock;
+
+  /// Seed перемешивания очереди (P5); `null` — базовый порядок.
+  final int? seed;
 
   StudySessionState _state = const StudySessionState(
     items: <StudySessionItem>[],
@@ -294,7 +302,7 @@ class StudySessionController extends ChangeNotifier {
       ..clear()
       ..add(
         _buildRound(
-          buildStudyQueue(cards, now: now),
+          buildStudyQueue(cards, now: now, shuffleSeed: seed),
           now,
           phase: StudySessionPhase.initial,
         ),

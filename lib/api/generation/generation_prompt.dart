@@ -20,6 +20,7 @@
 /// ```
 library;
 
+import 'package:tezo/domain/generation/generation_request.dart';
 import 'package:tezo/domain/generation/plan/selected_units.dart';
 import 'package:tezo/domain/generation/plan/unit.dart';
 
@@ -36,6 +37,8 @@ import 'package:tezo/domain/generation/plan/unit.dart';
 /// [alreadyCreated] — компактный дайджест уже принятых карточек.
 /// [coverage] — компактный блок покрытия образовательных элементов.
 /// [limit] — сколько карточек запрошено в этом ответе (`<cards>`).
+/// [unitQuotas] — квоты по юнитам общего запроса (`<units>`); пустой список
+/// или один юнит — блок не выводится (S1 байт-в-байт).
 String buildGenerationUserContent({
   required String materialsText,
   String? wishes,
@@ -48,6 +51,7 @@ String buildGenerationUserContent({
   String? contextOnly,
   String? alreadyCreated,
   String? coverage,
+  List<GenerationUnitQuota> unitQuotas = const <GenerationUnitQuota>[],
 }) {
   if (limit < 1) {
     throw ArgumentError.value(limit, 'limit', 'Лимит карточек должен быть ≥ 1');
@@ -112,6 +116,12 @@ String buildGenerationUserContent({
     ..write('\n<cards>')
     ..write(limit)
     ..write('</cards>');
+  final String unitsBlock = renderUnitQuotas(unitQuotas);
+  if (unitsBlock.isNotEmpty) {
+    buffer
+      ..write('\n')
+      ..write(unitsBlock);
+  }
   final String overlap = contextOnly?.trim() ?? '';
   if (overlap.isNotEmpty) {
     buffer
@@ -143,6 +153,34 @@ String generationUserContentPrefix(String content) {
   return index < 0 ? content : content.substring(0, index);
 }
 
+/// Блок `<units>` с квотами юнитов общего запроса (только при ≥ 2 юнитах).
+///
+/// Живёт **только** в изменяемом хвосте `<task>` сразу после `<cards>`:
+/// системный промпт не меняется, префиксное кэширование не ломается.
+/// Один юнит (или пустой список) — пустая строка: байты промпта прежние.
+String renderUnitQuotas(List<GenerationUnitQuota> unitQuotas) {
+  if (unitQuotas.length < 2) return '';
+  final StringBuffer buffer = StringBuffer();
+  buffer.write('<units>\n');
+  buffer.write(
+    'Карточки делай блоком на каждый юнит ниже: сначала все карточки '
+    'первого, затем второго и так далее. Блоки не смешивай, порядок '
+    'блоков — как в материалах. Число карточек в блоке — не больше '
+    'указанного. Цитата source_excerpt каждой карточки — дословно из '
+    'текста своего блока.\n',
+  );
+  for (final GenerationUnitQuota quota in unitQuotas) {
+    buffer
+      ..write('- ')
+      ..write(quota.unitId)
+      ..write(' — ')
+      ..write(quota.cards)
+      ..write('\n');
+  }
+  buffer.write('</units>');
+  return buffer.toString();
+}
+
 /// Собирает сообщение пользователя **только из выбранных юнитов** (P1).
 ///
 /// В отличие от [buildGenerationUserContent], эта функция не принимает текст
@@ -159,6 +197,7 @@ String buildGenerationUserContentFromUnits({
   String? contextOnly,
   String? alreadyCreated,
   String? coverage,
+  List<GenerationUnitQuota> unitQuotas = const <GenerationUnitQuota>[],
 }) {
   final SelectedUnits selected = SelectedUnits(units: units);
   final String outline = selected.renderOutline();
@@ -174,5 +213,6 @@ String buildGenerationUserContentFromUnits({
     contextOnly: contextOnly,
     alreadyCreated: alreadyCreated,
     coverage: coverage,
+    unitQuotas: unitQuotas,
   );
 }

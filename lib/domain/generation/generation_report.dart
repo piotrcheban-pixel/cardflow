@@ -164,6 +164,10 @@ class GenerationReport {
     required this.duration,
     required this.passes,
     required this.requests,
+    this.costCny,
+    this.promptTokens,
+    this.cacheHitTokens,
+    this.cacheMissTokens,
     this.invalid = 0,
     this.duplicates = 0,
     this.generated = 0,
@@ -173,6 +177,7 @@ class GenerationReport {
     this.crossUnitLeak = 0,
     this.criticRejected = 0,
     this.criticUnreliable = false,
+    this.criticSkipped = 0,
     Map<String, int> warningCodes = const <String, int>{},
     Map<DedupLevel, int> duplicatesByLevel = const <DedupLevel, int>{},
     int? duplicateMarked,
@@ -406,6 +411,35 @@ class GenerationReport {
   /// в этом срезе не подключался).
   final Map<GenerationStage, TokenUsage> tokensByStage;
 
+  /// Цена прогона в ¥ по официальному тарифу DeepSeek (S2-DoD-4).
+  ///
+  /// `null` — цена неизвестна: не DeepSeek-аккаунт, неподтверждённая модель
+  /// (legacy-имена) или провайдер не сообщил хотя бы одну обязательную часть
+  /// расхода. Ноль здесь не подставляется: «неизвестно» и «бесплатно» —
+  /// разные ответы. Цена считается по тарифу на момент старта прогона
+  /// ([GenerationReport.duration] не даёт разбиения по запросам).
+  final double? costCny;
+
+  /// Всего входных токенов прогона; `null` — неизвестно (не ноль).
+  final int? promptTokens;
+
+  /// Входные токены, попавшие в кэш провайдера; `null` — неизвестно.
+  final int? cacheHitTokens;
+
+  /// Входные токены, не попавшие в кэш; `null` — неизвестно.
+  final int? cacheMissTokens;
+
+  /// Доля cache-hit среди входных токенов в процентах; `null` — данных нет
+  /// (hit/miss не сообщены или вход нулевой — «0 из 0» не доля).
+  int? get cacheHitPercent {
+    final int? hit = cacheHitTokens;
+    final int? miss = cacheMissTokens;
+    if (hit == null || miss == null) return null;
+    final int total = hit + miss;
+    if (total <= 0) return null;
+    return (hit * 100 / total).round();
+  }
+
   /// Версии промптов по этапам (например, `generating: gen-cards-v4`).
   final Map<String, String> promptVersions;
 
@@ -459,6 +493,13 @@ class GenerationReport {
   ///
   /// Решения критика не применяются; работают только детерминированные стадии.
   final bool criticUnreliable;
+
+  /// Сколько карточек не отправлено критику (S3-A3).
+  ///
+  /// Цитата дословно найдена в тексте юнита, length ≥ 40, answer-in-front
+  /// < 0,35 и расстояние почти-дубля больше порога + 2 — карточка принята по
+  /// детерминированным стадиям без отдельного LLM-вызова.
+  final int criticSkipped;
 
   /// Коды пометок принятых карточек с числами (`not_atomic`: 2, …).
   ///

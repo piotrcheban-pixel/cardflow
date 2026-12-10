@@ -176,11 +176,20 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen>
   /// Haptics включены в настройках (A6.6, ADR-019 §2).
   bool get _hapticsEnabled => ref.read(effectiveAppSettingsProvider).haptics;
 
+  /// Seed перемешивания очереди этой сессии (P5, ADR-088).
+  ///
+  /// Читается **один раз** при открытии экрана: продолжение уже начатой сессии
+  /// (повторная загрузка карточек после сбоя, `refresh()`) сохраняет порядок.
+  /// Для `prebuilt`-плана конструктора seed не используется — порядок задан
+  /// планом (A6.7).
+  int? _seed;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _ignoreLimits = widget.ignoreDailyLimits;
+    _seed = ref.read(sessionSeedSourceProvider).nextSeed();
     unawaited(_load());
   }
 
@@ -266,6 +275,7 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen>
         prebuilt: prebuilt,
         newLimit: limits?.newCards,
         reviewLimit: limits?.reviews,
+        seed: _seed,
       )..addListener(_onEngineChanged);
       engine.start();
       // Начало бюджета — момент готовности экрана сессии (как и раньше,

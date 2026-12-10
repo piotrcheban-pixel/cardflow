@@ -32,6 +32,7 @@ import 'package:tezo/domain/generation/intent_resolver.dart';
 import 'package:tezo/domain/generation/plan/unit.dart';
 import 'package:tezo/domain/generation/provider_account.dart';
 import 'package:tezo/domain/generation/provider_protocol.dart';
+import 'package:tezo/domain/generation/reasoning_mode.dart';
 import 'package:tezo/domain/generation/schema_compat_profile.dart';
 
 /// Схема ответа роутера под протокол аккаунта.
@@ -150,6 +151,9 @@ class HttpIntentResolver implements IntentResolver {
         sendMaxTokens: rung.sendMaxTokens,
         responseSchema: schema,
         temperature: 0,
+        // S3-A2: роутер — детерминированный разбор пожеланий; рассуждение
+        // не нужно. Режим всегда `disabled`, каталог не меняется.
+        reasoning: ReasoningMode.disabled,
       );
       try {
         final Map<String, Object?> json = await _post(request);

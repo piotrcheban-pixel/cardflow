@@ -69,6 +69,16 @@ abstract final class AppTheme {
       scheme: scheme,
       highContrast: highContrast,
     );
+    // ADR-095: часть производных цветов светлой темы намеренно оставлена
+    // прежней (светлая палитра не меняется), тёмная получает свои.
+    final bool isDark = brightness == Brightness.dark;
+    // Тёмная подсказка поля: `outline` (#6E7A91) на поверхности #161C26 даёт
+    // 3,95:1 — ниже AA для текста, поэтому в тёмной теме подсказки/помощь/
+    // иконки поля берут `onSurfaceVariant` (9:1). Светлая остаётся на
+    // `outline` (4,58:1 на белом).
+    final Color inputHint = isDark
+        ? resolved.onSurfaceVariant
+        : resolved.outline;
     final TextTheme text = AppTypography.textTheme(scale: scale)
         .apply(bodyColor: resolved.onSurface, displayColor: resolved.onSurface);
     // Контролы растут вместе с типографикой, но не больше чем в 1,3 раза:
@@ -229,12 +239,12 @@ abstract final class AppTheme {
           horizontal: AppSpacing.sm + 4,
           vertical: (AppSpacing.sm + 2) * control,
         ),
-        hintStyle: text.bodyLarge?.copyWith(color: resolved.outline),
+        hintStyle: text.bodyLarge?.copyWith(color: inputHint),
         labelStyle: text.bodyMedium?.copyWith(color: resolved.onSurfaceVariant),
-        helperStyle: text.bodySmall?.copyWith(color: resolved.outline),
+        helperStyle: text.bodySmall?.copyWith(color: inputHint),
         errorStyle: text.bodySmall?.copyWith(color: resolved.error),
-        prefixIconColor: resolved.outline,
-        suffixIconColor: resolved.outline,
+        prefixIconColor: inputHint,
+        suffixIconColor: inputHint,
         border: OutlineInputBorder(
           borderRadius: AppRadii.inputRadius,
           borderSide: BorderSide(
@@ -340,7 +350,12 @@ abstract final class AppTheme {
         backgroundColor: resolved.surfaceContainerLowest,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        modalBarrierColor: resolved.inverseSurface.withValues(alpha: 0.45),
+        // Тёмная тема: барьер — чёрный scrim 62 %, а не светлая
+        // `inverseSurface` @45 %: светлый слой осветлял фон под листом и
+        // превращал затемнение в «молоко». Светлая тема остаётся прежней.
+        modalBarrierColor: isDark
+            ? resolved.scrim.withValues(alpha: 0.62)
+            : resolved.inverseSurface.withValues(alpha: 0.45),
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
             top: Radius.circular(AppRadii.panel),

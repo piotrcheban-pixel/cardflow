@@ -73,12 +73,16 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
   bool _undoRunning = false;
   SessionMedia _media = SessionMedia.empty;
 
+  /// Seed новой тренировки (P5, ADR-088): новый порядок на каждый запуск.
+  int? _seed;
+
   /// Haptics включены в настройках (A6.6, ADR-019 §2).
   bool get _hapticsEnabled => ref.read(effectiveAppSettingsProvider).haptics;
 
   @override
   void initState() {
     super.initState();
+    _seed = ref.read(sessionSeedSourceProvider).nextSeed();
     unawaited(_load());
   }
 
@@ -110,6 +114,7 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen>
         cards: cards,
         practiceRepository: ref.read(practiceRepositoryProvider),
         clock: DateTime.now,
+        seed: _seed,
       )..addListener(_onEngineChanged);
       engine.start();
       setState(() {

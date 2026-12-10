@@ -1,7 +1,8 @@
 /// HTTP-реализация семантического критика P6 (ADR-067/ADR-072).
 ///
-/// Один батч-запрос на порцию `CriticStage`: текст юнита, `<coverage>` и
-/// карточки. Промпт `critic-v1`, строгая JSON-схема, `temperature: 0`. Запрос
+/// Один батч-запрос на порцию `CriticStage`: фрагменты текста юнита (окна
+/// вокруг цитат), `<coverage>` и карточки. Промпт `critic-v3`, строгая
+/// JSON-схема rejected-only, `temperature: 0`, рассуждение выключено. Запрос
 /// отправляется тем же `GenerationTransport`, что и генерация, и тем же
 /// аккаунтом/ключом.
 ///
@@ -27,6 +28,7 @@ import 'package:tezo/domain/generation/generation_provider.dart';
 import 'package:tezo/domain/generation/generation_result.dart';
 import 'package:tezo/domain/generation/provider_account.dart';
 import 'package:tezo/domain/generation/provider_protocol.dart';
+import 'package:tezo/domain/generation/reasoning_mode.dart';
 import 'package:tezo/domain/generation/schema_compat_profile.dart';
 
 /// Схема ответа критика под протокол аккаунта.
@@ -43,7 +45,10 @@ class HttpCardCritic implements CardCritic {
     this.adapters = generationAdapters,
     this.normalizer = const ProviderResponseNormalizer(),
     this.extractor = const CardsJsonExtractor(),
-    this.maxOutputTokens = 8192,
+    // S3-A3: rejected-only ответ — ~10 токенов на отклонённую карточку;
+    // 40 карточек даже при полном отказе ≈ 400 токенов. 8192 было запасом
+    // под многословные вердикты + рассуждение, которых больше нет.
+    this.maxOutputTokens = 2000,
     this.audit,
     SchemaCompatProfile? compat,
   }) : compat = compat ?? SchemaCompatProfile();
@@ -66,7 +71,7 @@ class HttpCardCritic implements CardCritic {
   /// Извлекатель JSON из текста ответа.
   final CardsJsonExtractor extractor;
 
-  /// Лимит вывода: 20 карточек × короткий вердикт + возможное рассуждение.
+  /// Лимит вывода: rejected-only, 40 отклонённых карточек ≈ 400 токенов.
   final int maxOutputTokens;
 
   /// Память о совместимости strict-схемы (лестница ADR-021).
@@ -122,6 +127,9 @@ class HttpCardCritic implements CardCritic {
         sendMaxTokens: rung.sendMaxTokens,
         responseSchema: schema,
         temperature: 0,
+        // S3-A2: критик — классификация готовых карточек, рассуждение не
+        // нужно и оплачивается как ответ; режим всегда `disabled`.
+        reasoning: ReasoningMode.disabled,
       );
       try {
         final Map<String, Object?> json = await transport.postJson(
@@ -149,10 +157,8 @@ class HttpCardCritic implements CardCritic {
         audit?.add(
           stage: 'critic',
           message:
-              'ответ критика: карточек=${parsed.items.length}, '
-              'вход=${parsed.promptTokens}, выход=${parsed.completionTokens}, '
-              'drop=${parsed.items.where((CriticVerdictItem i) => i.verdict == CriticVerdict.drop).length}, '
-              'fix=${parsed.items.where((CriticVerdictItem i) => i.verdict == CriticVerdict.fix).length}',
+              'ответ критика: отклонено=${parsed.items.length}, '
+              'вход=${parsed.promptTokens}, выход=${parsed.completionTokens}',
         );
         return parsed;
       } on GenerationException catch (error) {
@@ -184,7 +190,14 @@ class HttpCardCritic implements CardCritic {
         const GenerationException(GenerationErrorCode.invalidResponse);
   }
 
-  /// Разбирает ответ: ровно один вердикт на каждую карточку, id совпадают.
+  /// Разбирает компактный rejected-only ответ `critic-v3`.
+  ///
+  /// Семантика (S3-A3):
+  /// * карточка без item в `rejected` **принята** — успешные в ответ не входят;
+  /// * неизвестный id и повторный id игнорируются (чужой item не отклоняет
+  ///   карточку прогона);
+  /// * невалидный JSON/схема/неизвестный reason — `invalidResponse`, который
+  ///   стадия превращает в fail-open (карточки не теряются).
   CriticBatchResult _parse(
     String content,
     CriticBatchRequest request, {
@@ -194,21 +207,13 @@ class HttpCardCritic implements CardCritic {
     final Object? decoded = extractor.decode(content, tolerant: tolerant);
     final JsonSchema schema = JsonSchema.create(cardCriticResponseSchema);
     if (!schema.validate(decoded).isValid) {
-      throw const GenerationException(
+      throw GenerationException(
         GenerationErrorCode.invalidResponse,
-        details: 'Ответ критика не по схеме critic-v1',
+        details: 'Ответ критика не по схеме $cardCriticPromptVersion',
       );
     }
     final Map<String, Object?> root = decoded! as Map<String, Object?>;
-    final List<Object?> rawItems = root['items']! as List<Object?>;
-    if (rawItems.length != request.cards.length) {
-      throw GenerationException(
-        GenerationErrorCode.invalidResponse,
-        details:
-            'Критик вернул ${rawItems.length} вердиктов '
-            'на ${request.cards.length} карточек',
-      );
-    }
+    final List<Object?> rawItems = root['rejected']! as List<Object?>;
     final Set<String> expected = <String>{
       for (final CriticCardInput card in request.cards) card.id,
     };
@@ -216,71 +221,47 @@ class HttpCardCritic implements CardCritic {
     for (final Object? raw in rawItems) {
       final Map<String, Object?> item = raw! as Map<String, Object?>;
       final String id = item['id']! as String;
-      if (!expected.contains(id) || byId.containsKey(id)) {
-        throw GenerationException(
-          GenerationErrorCode.invalidResponse,
-          details: 'Критик вернул неизвестный/дублирующийся id: $id',
-        );
-      }
-      byId[id] = _itemOf(item);
-    }
-    if (byId.length != expected.length) {
-      throw const GenerationException(
-        GenerationErrorCode.invalidResponse,
-        details: 'Критик пропустил карточки',
+      if (!expected.contains(id) || byId.containsKey(id)) continue;
+      byId[id] = CriticVerdictItem(
+        id: id,
+        verdict: CriticVerdict.drop,
+        reason: _reasonOf(item['reason']! as String),
       );
     }
     return CriticBatchResult(
       items: <CriticVerdictItem>[
-        for (final CriticCardInput card in request.cards) byId[card.id]!,
+        for (final CriticCardInput card in request.cards)
+          if (byId[card.id] case final CriticVerdictItem item) item,
       ],
       promptTokens: usage.promptTokens ?? 0,
       completionTokens: usage.completionTokens ?? 0,
     );
   }
 
-  CriticVerdictItem _itemOf(Map<String, Object?> raw) {
-    final String id = raw['id']! as String;
-    final CriticVerdict verdict =
-        CriticVerdict.values
-            .where((CriticVerdict value) => value.wireName == raw['verdict'])
-            .firstOrNull ??
-        (throw GenerationException(
+  /// Компактный код причины → доменная [CriticReason].
+  ///
+  /// `wrongAnswer` — ответ неверен/не подтверждён материалом (`notGrounded`);
+  /// `tooVague` — вопрос расплывчат (`unclear`); `notFromSource` — не о
+  /// материале юнита (`irrelevant`). `notEducational` и `duplicate`
+  /// сохраняются как есть: по ним работает детерминированное подтверждение.
+  static CriticReason _reasonOf(String wire) {
+    switch (wire) {
+      case 'notEducational':
+        return CriticReason.notEducational;
+      case 'duplicate':
+        return CriticReason.duplicate;
+      case 'wrongAnswer':
+        return CriticReason.notGrounded;
+      case 'tooVague':
+        return CriticReason.unclear;
+      case 'notFromSource':
+        return CriticReason.irrelevant;
+      default:
+        throw GenerationException(
           GenerationErrorCode.invalidResponse,
-          details: 'Неизвестный verdict критика: ${raw['verdict']}',
-        ));
-    final CriticReason reason =
-        CriticReason.values
-            .where((CriticReason value) => value.wireName == raw['reason'])
-            .firstOrNull ??
-        (throw GenerationException(
-          GenerationErrorCode.invalidResponse,
-          details: 'Неизвестный reason критика: ${raw['reason']}',
-        ));
-    final String fixHint = (raw['fix_hint'] as String?)?.trim() ?? '';
-    return CriticVerdictItem(
-      id: id,
-      verdict: verdict,
-      reason: reason,
-      fixHint: fixHint,
-      relevance: _score(raw['relevance']),
-      grounding: _score(raw['grounding']),
-      educational: _score(raw['educational']),
-      question: _score(raw['question']),
-      answer: _score(raw['answer']),
-      clarity: _score(raw['clarity']),
-    );
-  }
-
-  int _score(Object? value) {
-    final int score = value! as int;
-    if (score < 1 || score > 5) {
-      throw GenerationException(
-        GenerationErrorCode.invalidResponse,
-        details: 'Оценка критика вне диапазона 1..5: $score',
-      );
+          details: 'Неизвестный reason критика: $wire',
+        );
     }
-    return score;
   }
 
   GenerationProviderAdapter _adapterFor(ProviderProtocol protocol) {

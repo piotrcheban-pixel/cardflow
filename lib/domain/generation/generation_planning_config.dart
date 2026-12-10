@@ -25,7 +25,7 @@ final class GenerationPlanningConfig {
     this.unknownContextOutputTokens = 2048,
     this.defaultOutputTokens = 8192,
     this.jsonBodyOverheadBytes = 1024,
-    this.reasoningReserveTokens = 2048,
+    this.reasoningReserveTokens = 4500,
   }) : assert(tokensPerCard > 0),
        assert(outputFill > 0 && outputFill <= 1),
        assert(schemaOverheadTokens >= 0),
@@ -39,6 +39,12 @@ final class GenerationPlanningConfig {
        assert(reasoningReserveTokens >= 0);
 
   /// Токены вывода на одну карточку (средняя карточка; калибруется по usage).
+  ///
+  /// S2-R3-2: величина согласована с исполнителем запроса
+  /// (`kRoundDefaultOutputTokensPerCard` = 250 видимых токенов × запас 1,2 =
+  /// 300). Менять только вместе с формулой `max_tokens` в
+  /// `cards_part_generator.dart` — иначе предпросмотр и фактический лимит
+  /// разойдутся.
   final int tokensPerCard;
 
   /// Доля `max_tokens`, которую можно занять карточками.
@@ -73,9 +79,12 @@ final class GenerationPlanningConfig {
 
   /// Явный резерв на токены рассуждения reasoning-модели (§3.4), токенов.
   ///
-  /// Пока калибровки нет, `max_tokens` включает рассуждение: иначе партия
-  /// карточек обрезается ещё до вывода карточек. После ≥2 замеров `usage`
-  /// `tokensPerCard` уже учитывает рассуждение — планировщик ставит 0.
+  /// S2-R3-2: 2048 → 4500 — измеренный p99 рассуждения на вызов (3 568 ток.,
+  /// S2-R3-plan §4.1) с запасом; та же величина у исполнителя
+  /// (`kRoundReasoningFloorTokens`). Применяется **только** при
+  /// `limits.isReasoningModel == true`: у моделей с отключённым рассуждением
+  /// (DeepSeek по умолчанию, S2-R3-1) резерв не нужен. После ≥2 замеров
+  /// `usage` `tokensPerCard` уже учитывает рассуждение — планировщик ставит 0.
   final int reasoningReserveTokens;
 
   /// Копия с изменёнными значениями (калибровка `tokensPerCard`).

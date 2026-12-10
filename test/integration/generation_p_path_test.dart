@@ -26,6 +26,7 @@ import 'package:tezo/domain/generation/wishes_scope.dart';
 import 'package:tezo/domain/text/parsed_document.dart';
 
 import '../helpers/generation_fakes.dart';
+import '../helpers/distinct_questions.dart';
 
 /// P-пайплайн на production-проводке (без сети): реальная drift-БД,
 /// реальный парсер и план P1/P2 по фикстуре методички.
@@ -162,6 +163,10 @@ void main() {
       caller: caller,
       runStore: DriftGenerationRunStore(database),
       clock: const _FixedClock(),
+      // Фейк отдаёт одну карточку на запрос с цитатой первого юнита и не
+      // моделирует блоки `<units>`: кейс проверяет серию fewFacts/честный
+      // partial, а не упаковку (она покрыта generation_p_path_pack_test).
+      unitPacking: null,
     );
     final GenerationRunResult result = await runner.run(
       GenerationRunRequest(
@@ -252,12 +257,8 @@ final class _OneCardPerWaveGenerator implements GenerationRoundGenerator {
           unitId: first.unitId,
           cards: <AcceptanceCard>[
             AcceptanceCard(<String, Object?>{
-              'front':
-                  'Какой физический смысл у величины $_sequence '
-                  'в работе пять?',
-              'back':
-                  'Величина $_sequence описывает измеряемое явление '
-                  'в лабораторной работе пять.',
+              'front': distinctQuestion(_sequence),
+              'back': distinctAnswer(_sequence),
               'card_type': 'basic',
               'source_excerpt': excerpt,
             }),
@@ -301,12 +302,8 @@ class _FakeUnitCaller implements PayloadCardCaller {
     final List<Map<String, Object?>> cards = <Map<String, Object?>>[
       for (var index = 0; index < count; index++)
         <String, Object?>{
-          'front':
-              'Вопрос ${_sequence + index}: как работает асинхронный '
-              'двигатель?',
-          'back':
-              'Ответ ${_sequence + index}: вращение ротора за счёт '
-              'бегущего магнитного поля.',
+          'front': distinctQuestion(_sequence + index),
+          'back': distinctAnswer(_sequence + index),
           'card_type': 'basic',
           'source_excerpt': excerpt,
           'tags': <String>['двигатель'],

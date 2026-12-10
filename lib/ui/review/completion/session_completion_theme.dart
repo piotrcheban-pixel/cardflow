@@ -56,38 +56,32 @@ abstract final class SessionCompletionTheme {
   static Color softTint(BuildContext context) =>
       AppColors.deckPrimaryTint(Theme.of(context).colorScheme);
 
-  /// Сегмент «Не знаю».
+  /// Сегмент «Не знаю»: семантический контейнер ошибки.
+  ///
+  /// ADR-095: раньше это был сырой hex с `brightness`-тернарником. Роли
+  /// схемы дают согласованный тон в обеих темах и автоматически следуют
+  /// палитре (включая повышенный контраст).
   static Color againSegment(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark
-      ? const Color(0xFF7A3A36)
-      : const Color(0xFFE8B4AE);
+      Theme.of(context).colorScheme.errorContainer;
 
-  /// Сегмент «Затрудняюсь».
+  /// Сегмент «Затрудняюсь»: контейнер третичного (внимание) тона.
   static Color hardSegment(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark
-      ? const Color(0xFF5A564D)
-      : const Color(0xFFD9D4C8);
+      Theme.of(context).colorScheme.tertiaryContainer;
 
   /// Сегмент «Знаю».
   static Color goodSegment(BuildContext context) => primary(context);
 
-  /// Сегмент «Легко».
+  /// Сегмент «Легко»: контейнер успеха.
   static Color easySegment(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark
-      ? const Color(0xFF3E8C78)
-      : const Color(0xFFA8E6CD);
+      Theme.of(context).colorScheme.secondaryContainer;
 
-  /// Цвет точки/подписи «Не знаю».
+  /// Цвет точки/подписи «Не знаю»: текст на контейнере ошибки.
   static Color againInk(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark
-      ? const Color(0xFFFFB4AB)
-      : const Color(0xFFB3261E);
+      Theme.of(context).colorScheme.onErrorContainer;
 
-  /// Цвет точки/подписи «Затрудняюсь».
+  /// Цвет точки/подписи «Затрудняюсь»: третий уровень текста.
   static Color hardInk(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark
-      ? const Color(0xFFD8D3C7)
-      : const Color(0xFF5D5A52);
+      AppColors.textTertiary(Theme.of(context).colorScheme);
 
   /// Стиль заголовка героя.
   static TextStyle heroTitle(BuildContext context) => TextStyle(

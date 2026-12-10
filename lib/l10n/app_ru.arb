@@ -1155,6 +1155,18 @@
   "@generationStart": {
     "description": "Большая primary-кнопка запуска генерации (SPEC A6.8)."
   },
+  "generationPeakTariffHint": "Сейчас пиковый тариф {provider}: цена ×2. Дешевле — с {time} по местному времени.",
+  "@generationPeakTariffHint": {
+    "description": "S2-R8: предупреждение перед запуском генерации в пиковое окно тарифа провайдера. Имя провайдера — данные аккаунта; время — локальное HH:mm.",
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "generationProgressReading": "Читаем файлы…",
   "@generationProgressReading": {
     "description": "Индикатор прогресса: чтение файлов (SPEC A6.8)."
@@ -1560,6 +1572,25 @@
       }
     }
   },
+  "generationReportCost": "Цена запросов карточек: ¥{cost}; кэш промпта: {cache} %; время: {duration}",
+  "@generationReportCost": {
+    "description": "S2-DoD-4: реальная цена прогона в ¥ (4 знака), доля cache-hit и длительность — техническая строка отчёта.",
+    "placeholders": {
+      "cost": {
+        "type": "String"
+      },
+      "cache": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "generationReportCacheUnknown": "нет данных",
+  "@generationReportCacheUnknown": {
+    "description": "S2-DoD-4: вместо доли cache-hit, когда входных токенов нет (0 из 0 — не доля)."
+  },
     "generationReportExtraction": "Извлечено дословно: {count}",
   "@generationReportExtraction": {
     "description": "Строка предпросмотра режима дословного извлечения Q&A (GH-03).",
@@ -1719,6 +1750,10 @@
   },
   "@generationReasonPossibleDuplicate": {
     "description": "Код пометки среза 13: этап Dedup нашёл пару каскада, карточка оставлена (possible_duplicate)."
+  },
+  "generationReasonNearDuplicate": "Почти дубль: тот же факт уже спрошен другой карточкой",
+  "@generationReasonNearDuplicate": {
+    "description": "Код причины P1 (ADR-089): почти-дубль отклонён приёмкой (near_duplicate), слот забирает добор."
   },
   "generationReasonWarningMark": "Предупреждение: {reason}",
   "@generationReasonWarningMark": {

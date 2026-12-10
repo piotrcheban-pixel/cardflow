@@ -333,14 +333,49 @@ abstract final class FeedTheme {
   );
 
   /// Индекс «01» — крупный, но бледный.
+  ///
+  /// B1 (ORCH3): интерлиньяж 1,16 — «воздух» под выносные элементы глифов
+  /// крупного кегля. Прежний `62 / 62` давал строку ровно в кегль, и глиф
+  /// выходил за неё; вместе с жёсткой строкой 44 px номер обрезался.
+  /// Цифры — табличные (`tabularFigures`), чтобы «1» и «1000» не меняли
+  /// ширину разряда.
   static TextStyle index(BuildContext context) => TextStyle(
     fontFamily: AppTypography.deckDisplayFamily(context),
     fontSize: 62,
-    height: 62 / 62,
+    height: 1.16,
     fontWeight: FontWeight.w700,
     letterSpacing: -2,
+    fontFeatures: AppTypography.tabularFigures,
     color: decor(context),
   );
+
+  /// Высота строки индекса по фактическому глифу (B1).
+  ///
+  /// Считается `TextPainter`-ом в текущем системном кегле: жёсткие 44/48 px
+  /// не вмещают кегль 62 (ни при 100 %, ни тем более при 130–150 %).
+  /// Результат — не меньше цели нажатия и с запасом 1 px на округление
+  /// растеризации при дробном кегле.
+  static double indexLineHeight(BuildContext context) {
+    final TextPainter painter = TextPainter(
+      text: TextSpan(text: '0123456789', style: index(context)),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final double height = painter.height;
+    painter.dispose();
+    return math.max(minTouchTarget, height.ceilToDouble() + 1);
+  }
+
+  /// Высота строки заголовка стороны.
+  ///
+  /// [reserveIndex] — строка обязана вместить индекс во всех состояниях
+  /// (он виден или уступил место «Читать целиком»), поэтому высота постоянна
+  /// и не сдвигает текст при появлении кнопки (GH-01, F5).
+  static double faceHeaderHeight(
+    BuildContext context, {
+    required bool reserveIndex,
+  }) => reserveIndex ? indexLineHeight(context) : minTouchTarget;
 
   /// Водяной «?».
   static TextStyle watermark(BuildContext context) => TextStyle(

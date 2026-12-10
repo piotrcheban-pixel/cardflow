@@ -41,36 +41,11 @@ CriticBatchRequest requestOf() => const CriticBatchRequest(
   coverageBlock: '<element kind="definition">…</element>',
 );
 
-String verdictsJson({bool missingSecond = false}) =>
-    jsonEncode(<String, Object?>{
-      'items': <Object?>[
-        <String, Object?>{
-          'id': 'c0',
-          'relevance': 5,
-          'grounding': 4,
-          'educational': 5,
-          'question': 4,
-          'answer': 5,
-          'clarity': 4,
-          'verdict': 'ok',
-          'reason': 'other',
-          'fix_hint': '',
-        },
-        if (!missingSecond)
-          <String, Object?>{
-            'id': 'c1',
-            'relevance': 2,
-            'grounding': 2,
-            'educational': 3,
-            'question': 2,
-            'answer': 2,
-            'clarity': 3,
-            'verdict': 'drop',
-            'reason': 'not_grounded',
-            'fix_hint': '',
-          },
-      ],
-    });
+/// Компактный ответ `critic-v3`: только отклонённые карточки.
+String rejectedJson(
+  List<Map<String, Object?>> rejected, {
+  bool withRejected = true,
+}) => jsonEncode(<String, Object?>{if (withRejected) 'rejected': rejected});
 
 HttpCardCritic criticFor(FakeGenerationTransport transport) => HttpCardCritic(
   transport: transport,
@@ -80,18 +55,22 @@ HttpCardCritic criticFor(FakeGenerationTransport transport) => HttpCardCritic(
 
 void main() {
   test(
-    'критик: temperature 0, карточки в запросе, вердикты и токены',
+    'компактный ответ: отклонённые карточки и reason → домен, temperature 0',
     () async {
       final FakeGenerationTransport transport = FakeGenerationTransport(
-        response: openAiResponse(verdictsJson()),
+        response: openAiResponse(
+          rejectedJson(<Map<String, Object?>>[
+            <String, Object?>{'id': 'c1', 'reason': 'wrongAnswer'},
+          ]),
+        ),
       );
       final CriticBatchResult result = await criticFor(transport)
           .evaluate(requestOf());
 
-      expect(result.items, hasLength(2));
-      expect(result.items.first.verdict, CriticVerdict.ok);
-      expect(result.items.last.verdict, CriticVerdict.drop);
-      expect(result.items.last.reason, CriticReason.notGrounded);
+      expect(result.items, hasLength(1), reason: 'успешная c0 не в ответе');
+      expect(result.items.single.id, 'c1');
+      expect(result.items.single.verdict, CriticVerdict.drop);
+      expect(result.items.single.reason, CriticReason.notGrounded);
       expect(result.promptTokens, 120);
       expect(result.completionTokens, 40);
 
@@ -107,23 +86,138 @@ void main() {
     },
   );
 
-  test(
-    'критик: пропущенная карточка — invalidResponse для fail-open',
-    () async {
-      final FakeGenerationTransport transport = FakeGenerationTransport(
-        response: openAiResponse(verdictsJson(missingSecond: true)),
-      );
+  test('пустой rejected — все карточки приняты (items пуст)', () async {
+    final FakeGenerationTransport transport = FakeGenerationTransport(
+      response: openAiResponse(rejectedJson(const <Map<String, Object?>>[])),
+    );
 
-      await expectLater(
-        criticFor(transport).evaluate(requestOf()),
-        throwsA(
-          isA<GenerationException>().having(
-            (GenerationException error) => error.code,
-            'code',
-            GenerationErrorCode.invalidResponse,
-          ),
+    final CriticBatchResult result = await criticFor(transport)
+        .evaluate(requestOf());
+
+    expect(result.items, isEmpty);
+    expect(result.promptTokens, 120);
+  });
+
+  test('неизвестный id игнорируется, дубль id — первое вхождение', () async {
+    final FakeGenerationTransport transport = FakeGenerationTransport(
+      response: openAiResponse(
+        rejectedJson(<Map<String, Object?>>[
+          <String, Object?>{'id': 'zz9', 'reason': 'duplicate'},
+          <String, Object?>{'id': 'c1', 'reason': 'notFromSource'},
+          <String, Object?>{'id': 'c1', 'reason': 'wrongAnswer'},
+        ]),
+      ),
+    );
+
+    final CriticBatchResult result = await criticFor(transport)
+        .evaluate(requestOf());
+
+    expect(
+      result.items,
+      hasLength(1),
+      reason: 'чужой id не отклоняет карточку',
+    );
+    expect(result.items.single.id, 'c1');
+    expect(result.items.single.reason, CriticReason.irrelevant);
+  });
+
+  test('все пять кодов сопоставлены доменным причинам', () async {
+    const Map<String, CriticReason> expected = <String, CriticReason>{
+      'notEducational': CriticReason.notEducational,
+      'duplicate': CriticReason.duplicate,
+      'wrongAnswer': CriticReason.notGrounded,
+      'tooVague': CriticReason.unclear,
+      'notFromSource': CriticReason.irrelevant,
+    };
+    for (final MapEntry<String, CriticReason> entry in expected.entries) {
+      final FakeGenerationTransport transport = FakeGenerationTransport(
+        response: openAiResponse(
+          rejectedJson(<Map<String, Object?>>[
+            <String, Object?>{'id': 'c0', 'reason': entry.key},
+          ]),
         ),
       );
-    },
-  );
+      final CriticBatchResult result = await criticFor(transport)
+          .evaluate(requestOf());
+      expect(result.items.single.reason, entry.value, reason: entry.key);
+    }
+  });
+
+  test('невалидный JSON — invalidResponse (стадия делает fail-open)', () async {
+    final FakeGenerationTransport transport = FakeGenerationTransport(
+      response: openAiResponse('это не JSON'),
+    );
+
+    await expectLater(
+      criticFor(transport).evaluate(requestOf()),
+      throwsA(
+        isA<GenerationException>().having(
+          (GenerationException error) => error.code,
+          'code',
+          GenerationErrorCode.invalidResponse,
+        ),
+      ),
+    );
+  });
+
+  test('нет поля rejected — invalidResponse', () async {
+    final FakeGenerationTransport transport = FakeGenerationTransport(
+      response: openAiResponse(
+        rejectedJson(const <Map<String, Object?>>[], withRejected: false),
+      ),
+    );
+
+    await expectLater(
+      criticFor(transport).evaluate(requestOf()),
+      throwsA(
+        isA<GenerationException>().having(
+          (GenerationException error) => error.code,
+          'code',
+          GenerationErrorCode.invalidResponse,
+        ),
+      ),
+    );
+  });
+
+  test('неизвестный reason — invalidResponse, а не молчаливый drop', () async {
+    final FakeGenerationTransport transport = FakeGenerationTransport(
+      response: openAiResponse(
+        rejectedJson(<Map<String, Object?>>[
+          <String, Object?>{'id': 'c1', 'reason': 'badVibes'},
+        ]),
+      ),
+    );
+
+    await expectLater(
+      criticFor(transport).evaluate(requestOf()),
+      throwsA(
+        isA<GenerationException>().having(
+          (GenerationException error) => error.code,
+          'code',
+          GenerationErrorCode.invalidResponse,
+        ),
+      ),
+    );
+  });
+
+  // S3-A2/A3: критик не рассуждает (классификация по готовым карточкам), а
+  // ответ компактный: 40 карточек помещаются в ~400 токенов, 8192 не нужен.
+  test('критик: reasoning disabled, temperature 0, max_tokens 2000', () async {
+    final FakeGenerationTransport transport = FakeGenerationTransport(
+      response: openAiResponse(rejectedJson(const <Map<String, Object?>>[])),
+    );
+    final HttpCardCritic critic = HttpCardCritic(
+      transport: transport,
+      apiKeyStore: FakeApiKeyStore(<String, String>{'deepseek': 'sk-test'}),
+      account: testProviderAccount(modelId: 'deepseek-flash'),
+    );
+
+    await critic.evaluate(requestOf());
+
+    final Map<String, Object?> body = transport.requests.single.body;
+    expect(body['temperature'], 0);
+    expect(body['thinking'], <String, Object?>{'type': 'disabled'});
+    expect(body.containsKey('reasoning_effort'), isFalse);
+    expect(body['max_tokens'], 2000);
+  });
 }
