@@ -230,7 +230,12 @@ class CardContentValidator {
         // Prompt-only: цитата невозможна, карточка остаётся (fix-gen, Д1).
         sourceExcerpt = null;
       } else if (normalized.isEmpty || !normalizedSource.contains(normalized)) {
+        // W5.4: не обнуляем цитату молча. Принятая карточка с пустым
+        // `source_excerpt` выглядит «без якоря» (S2 11/30, G8). Храним
+        // нормализованный текст; вердикт цитаты даёт стадия приёмки
+        // (`SourceProvenanceStage`), а не контент-валидатор.
         issues.add(CardIssueCode.excerptMismatch);
+        if (normalized.isNotEmpty) sourceExcerpt = normalized;
       } else {
         sourceExcerpt = normalized;
       }

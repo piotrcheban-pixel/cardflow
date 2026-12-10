@@ -169,7 +169,10 @@ void main() {
     final notFound = validate(<Map<String, Object?>>[
       card(sourceExcerpt: 'Этой цитаты нет в тексте'),
     ]).single;
-    expect(notFound.sourceExcerpt, isNull);
+    // W5.4 (Сессия 5): непроверенная цитата не должна молча исчезать.
+    // Пустой `source_excerpt` у принятой карточки — баг качества (S2 11/30):
+    // храним нормализованный текст, а вердикт цитаты даёт стадия приёмки.
+    expect(notFound.sourceExcerpt, 'Этой цитаты нет в тексте');
     expect(notFound.issues, <CardIssueCode>[CardIssueCode.excerptMismatch]);
   });
 
