@@ -45,3 +45,12 @@ journal/.probe/
 # orchestration helper caches
 __pycache__/
 *.pyc
+
+# W5.6 (Сессия 5): локальные артефакты оркестратора и сырые прогоны стенда.
+# Отчёты/протоколы/A6-срезы коммитятся; логи и временные файлы — нет.
+.dsh-*.py
+.dsh-*.ps1
+.dsh-*.txt
+.dsh-*.bin
+.dsh-diag/
+orchestration/**/runs/

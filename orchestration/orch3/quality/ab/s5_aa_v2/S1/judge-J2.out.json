@@ -1,0 +1,798 @@
+{
+  "judge_id": "J2",
+  "scenario": "S1",
+  "model": "deepseek-chat",
+  "temperature": 0.0,
+  "seed": "S1|s5_aa_v2|J2|a6-v1",
+  "pack_sha256": "ee73b55e08ce5d97f8f7b6829f3c210c111ff69ce65deba64b55d98dd7dcc43c",
+  "latency_s": 11.7,
+  "usage": {
+    "prompt_tokens": 14364,
+    "completion_tokens": 5088,
+    "total_tokens": 19452,
+    "prompt_tokens_details": {
+      "cached_tokens": 4224
+    },
+    "prompt_cache_hit_tokens": 4224,
+    "prompt_cache_miss_tokens": 10140
+  },
+  "decks": {
+    "D1": {
+      "cards": [
+        {
+          "card_id": "D1-01",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Верно: ретиналь, конформация, перенос H+."
+        },
+        {
+          "card_id": "D1-02",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Верно, но узкий факт о мембранах."
+        },
+        {
+          "card_id": "D1-03",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вода как донор — верно."
+        },
+        {
+          "card_id": "D1-04",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Причина двух фотосистем с потенциалами."
+        },
+        {
+          "card_id": "D1-05",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Пространственное разделение C4 верно, без ФЕП-карбоксилазы."
+        },
+        {
+          "card_id": "D1-06",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Численный факт о водорослях, маргинально."
+        },
+        {
+          "card_id": "D1-07",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Группы аноксигенного фотосинтеза."
+        },
+        {
+          "card_id": "D1-08",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Определение фотосинтеза."
+        },
+        {
+          "card_id": "D1-09",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Этапы световой стадии."
+        },
+        {
+          "card_id": "D1-10",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Верно, но узко."
+        },
+        {
+          "card_id": "D1-11",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Хлорофиллы и ретиналь как антенны."
+        },
+        {
+          "card_id": "D1-12",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Узкий численный факт."
+        },
+        {
+          "card_id": "D1-13",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "CAM временное разделение."
+        },
+        {
+          "card_id": "D1-14",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Три стадии цикла Кальвина."
+        },
+        {
+          "card_id": "D1-15",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 1,
+          "duplicate_of": "D1-03",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D1-03."
+        },
+        {
+          "card_id": "D1-16",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Доля хлорофилла в ССК."
+        },
+        {
+          "card_id": "D1-17",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Бактериородопсин как генератор градиента."
+        },
+        {
+          "card_id": "D1-18",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Итог ФС II, 4 кванта/2 H2O."
+        },
+        {
+          "card_id": "D1-19",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Циклический поток — АТФ без НАДФН."
+        },
+        {
+          "card_id": "D1-20",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 1,
+          "duplicate_of": "D1-01",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D1-01."
+        },
+        {
+          "card_id": "D1-21",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Нет НАДФН/ферредоксина — нет фиксации CO2."
+        },
+        {
+          "card_id": "D1-22",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Классификация хлорофильный/бесхлорофильный."
+        },
+        {
+          "card_id": "D1-23",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "P680."
+        },
+        {
+          "card_id": "D1-24",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 5,
+          "duplicate": 1,
+          "duplicate_of": "D1-08",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D1-08."
+        },
+        {
+          "card_id": "D1-25",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 1,
+          "duplicate_of": "D1-07",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D1-07."
+        },
+        {
+          "card_id": "D1-26",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "P700."
+        },
+        {
+          "card_id": "D1-27",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Физиологическое определение."
+        },
+        {
+          "card_id": "D1-28",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Циклический путь ФС I."
+        },
+        {
+          "card_id": "D1-29",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "b6f перекачивает H+."
+        },
+        {
+          "card_id": "D1-30",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Исторический факт об авторах."
+        }
+      ],
+      "coverage": {
+        "S1-01": [
+          "D1-08"
+        ],
+        "S1-02": [
+          "D1-11"
+        ],
+        "S1-03": [
+          "D1-21"
+        ],
+        "S1-04": [
+          "D1-21"
+        ],
+        "S1-05": [
+          "D1-07"
+        ],
+        "S1-06": [
+          "D1-04"
+        ],
+        "S1-07": [
+          "D1-09"
+        ],
+        "S1-08": [
+          "D1-18"
+        ],
+        "S1-09": [
+          "D1-29"
+        ],
+        "S1-10": [
+          "D1-26"
+        ],
+        "S1-11": [
+          "D1-19",
+          "D1-28"
+        ],
+        "S1-12": [
+          "D1-14"
+        ],
+        "S1-13": [],
+        "S1-14": [],
+        "S1-15": [
+          "D1-05"
+        ],
+        "S1-16": [
+          "D1-13"
+        ],
+        "S1-17": [
+          "D1-02"
+        ],
+        "S1-18": [],
+        "S1-19": [],
+        "S1-20": []
+      },
+      "deck_metrics": {
+        "covered_count": 14,
+        "duplicates": 4,
+        "trivia": 0
+      }
+    },
+    "D2": {
+      "cards": [
+        {
+          "card_id": "D2-01",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Определение фотосинтеза."
+        },
+        {
+          "card_id": "D2-02",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Причина двух фотосистем."
+        },
+        {
+          "card_id": "D2-03",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вода как донор."
+        },
+        {
+          "card_id": "D2-04",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "30 АТФ у C4 vs 18 у C3."
+        },
+        {
+          "card_id": "D2-05",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Группы аноксигенного."
+        },
+        {
+          "card_id": "D2-06",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "4 кванта на O2."
+        },
+        {
+          "card_id": "D2-07",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Хлорофиллы и ретиналь."
+        },
+        {
+          "card_id": "D2-08",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Бактериородопсин — протонный градиент."
+        },
+        {
+          "card_id": "D2-09",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 1,
+          "duplicate_of": "D2-03",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D2-03."
+        },
+        {
+          "card_id": "D2-10",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Доля хлорофилла в ССК."
+        },
+        {
+          "card_id": "D2-11",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Численный факт о водорослях."
+        },
+        {
+          "card_id": "D2-12",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Узкий численный факт."
+        },
+        {
+          "card_id": "D2-13",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "P680."
+        },
+        {
+          "card_id": "D2-14",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Исторический факт Майера."
+        },
+        {
+          "card_id": "D2-15",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Фотосинтезирующие мембраны."
+        },
+        {
+          "card_id": "D2-16",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Потери при переносе энергии."
+        },
+        {
+          "card_id": "D2-17",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "b6f перекачивает H+."
+        },
+        {
+          "card_id": "D2-18",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Механизм Фёрстера."
+        },
+        {
+          "card_id": "D2-19",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Классификация по пигменту."
+        },
+        {
+          "card_id": "D2-20",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Светозависимая стадия."
+        },
+        {
+          "card_id": "D2-21",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 1,
+          "duplicate_of": "D2-15",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D2-15."
+        },
+        {
+          "card_id": "D2-22",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Нет НАДФН — нет фиксации CO2."
+        },
+        {
+          "card_id": "D2-23",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Cloze, 19 порядков — узкий факт."
+        },
+        {
+          "card_id": "D2-24",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Термин Пфеффера."
+        },
+        {
+          "card_id": "D2-25",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 1,
+          "duplicate_of": "D2-20",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D2-20."
+        },
+        {
+          "card_id": "D2-26",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 1,
+          "duplicate_of": "D2-08",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D2-08."
+        },
+        {
+          "card_id": "D2-27",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 5,
+          "duplicate": 1,
+          "duplicate_of": "D2-22",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D2-22."
+        },
+        {
+          "card_id": "D2-28",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 1,
+          "duplicate_of": "D2-05",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D2-05."
+        },
+        {
+          "card_id": "D2-29",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Исторический факт об авторах."
+        },
+        {
+          "card_id": "D2-30",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 5,
+          "duplicate": 1,
+          "duplicate_of": "D2-01",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D2-01."
+        }
+      ],
+      "coverage": {
+        "S1-01": [
+          "D2-01"
+        ],
+        "S1-02": [
+          "D2-07"
+        ],
+        "S1-03": [
+          "D2-22"
+        ],
+        "S1-04": [
+          "D2-22"
+        ],
+        "S1-05": [
+          "D2-05"
+        ],
+        "S1-06": [
+          "D2-02"
+        ],
+        "S1-07": [
+          "D2-20"
+        ],
+        "S1-08": [
+          "D2-06",
+          "D2-13"
+        ],
+        "S1-09": [
+          "D2-17"
+        ],
+        "S1-10": [],
+        "S1-11": [],
+        "S1-12": [],
+        "S1-13": [],
+        "S1-14": [],
+        "S1-15": [
+          "D2-04"
+        ],
+        "S1-16": [],
+        "S1-17": [
+          "D2-15"
+        ],
+        "S1-18": [],
+        "S1-19": [],
+        "S1-20": []
+      },
+      "deck_metrics": {
+        "covered_count": 11,
+        "duplicates": 6,
+        "trivia": 0
+      }
+    }
+  },
+  "notes": "D1 сильнее по покрытию (циклический поток, цикл Кальвина, CAM, P700). D2 имеет больше дублей. Обе колоды слабо покрывают S1-13, S1-14, S1-18, S1-19, S1-20."
+}

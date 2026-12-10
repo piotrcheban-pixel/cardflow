@@ -49,7 +49,12 @@
         "G5_duplicates": false,
         "G6_trivia": false,
         "G7_answer_in_front": false,
-        "G9_shortfall": false
+        "G9_shortfall": false,
+        "G8_unanchored": {
+          "baseline": 1,
+          "candidate": 0,
+          "diagnostic": true
+        }
       },
       "guards_ok": false,
       "verdict": "fail_regression"
@@ -100,7 +105,12 @@
         "G5_duplicates": false,
         "G6_trivia": false,
         "G7_answer_in_front": false,
-        "G9_shortfall": false
+        "G9_shortfall": false,
+        "G8_unanchored": {
+          "baseline": 0,
+          "candidate": 0,
+          "diagnostic": true
+        }
       },
       "guards_ok": false,
       "verdict": "fail_regression"
@@ -150,7 +160,12 @@
         "G5_duplicates": false,
         "G6_trivia": false,
         "G7_answer_in_front": false,
-        "G9_shortfall": false
+        "G9_shortfall": false,
+        "G8_unanchored": {
+          "baseline": 3,
+          "candidate": 11,
+          "diagnostic": true
+        }
       },
       "guards_ok": false,
       "verdict": "fail_regression"

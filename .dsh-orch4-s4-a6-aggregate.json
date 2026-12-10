@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "C:\Users\piotr\OneDrive\Desktop\CardFlow\orchestration\orch3\quality\ab\aggregate.py", line 208, in <module>
+    main(sys.argv[1] if len(sys.argv) > 1 else "s2_r1r2")
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\piotr\OneDrive\Desktop\CardFlow\orchestration\orch3\quality\ab\aggregate.py", line 61, in main
+    r = role[j][deck_label]
+        ~~~~~~~^^^^^^^^^^^^
+KeyError: 'notes'

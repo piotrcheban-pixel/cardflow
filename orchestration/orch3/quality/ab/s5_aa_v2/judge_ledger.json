@@ -1,0 +1,20 @@
+[
+  {
+    "ts": "2026-12-10T22:31:31.027301+00:00",
+    "label": "s5_aa_v2",
+    "scenario": "S1",
+    "judge": "J3",
+    "model": "deepseek-chat",
+    "usage": {
+      "prompt_tokens": 14364,
+      "completion_tokens": 5324,
+      "total_tokens": 19688,
+      "prompt_tokens_details": {
+        "cached_tokens": 14208
+      },
+      "prompt_cache_hit_tokens": 14208,
+      "prompt_cache_miss_tokens": 156
+    },
+    "latency_s": 12.1
+  }
+]
