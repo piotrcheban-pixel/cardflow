@@ -1,8 +1,7 @@
 # ORCH5 · СЕССИЯ 5 — ФИНАЛЬНЫЙ ОТЧЁТ («сначала линейка, потом рычаги»)
 
 **Дата:** 2026-12-11 00:56 — 02:20 Europe/Moscow.
-**Проект:** TEZO, `main`. HEAD на старте `95d3a2a5`; коммиты Сессии 5: `951fad01` (паки Judge),
-`5dac3071` (gold-план + W1), `3dcb01c3` (.gitignore pycache), `054c8823` (W5.4) + срез отчётов.
+**Проект:** TEZO, `main`. HEAD на старте `95d3a2a5`; коммиты Сессии 5 — см. §6 (9 срезов).
 **Live-расход Сессии 5:** генерация **¥0.581142** (3 прогона: S1×2, S0×1) + Judge **¥0.5377**
 (9 вызовов: S1×3, S0×3, S2×3) = **¥1.1188** из ¥4. Все прогоны off-peak.
 
@@ -120,7 +119,7 @@ formula (√3U1I1), formula (η=) …; покрыто: formula ×3, procedure ×
 | 5.3 | Direct extraction без resume | выбор: явный статус «без resume» (детерминированные карточки нечего возобновлять); UI-статус — следующий срез (D-033) |
 | 5.4 | S2: 11/30 пустых excerpt | **исправлено**: при непустой несовпавшей цитате храним нормализованный текст, `excerptMismatch` остаётся; RED→GREEN `content_validator_test` (D-030) |
 | 5.5 | G8 | **добавлен** в `aggregate.py` как `G8_unanchored` (diagnostic, вне `guards_ok`); S2 3/11 (D-031) |
-| 5.6 | untracked | решение: `.gitignore` для `.dsh-*.{py,ps1,txt,bin}`, `.dsh-diag/`, `orchestration/**/runs/`; A6-срезы/паки/gold-план — в git. 154 → 148 dirty-записей (D-031) |
+| 5.6 | untracked | решение: `.gitignore` для `.dsh-*.{py,ps1,txt,bin}`, `.dsh-diag/`, `orchestration/**/runs/`; A6-срезы/паки/gold-план — в git. 154 → 122 dirty-записей (D-031) |
 
 ---
 
@@ -135,8 +134,11 @@ formula (√3U1I1), formula (η=) …; покрыто: formula ×3, procedure ×
   3. `3dcb01c3` chore(orch5): ignore python caches;
   4. `054c8823` fix(generation): keep normalized source_excerpt on mismatch (W5.4);
   5. `fd03dcf6` docs(orch5): A6-v2, W3 decision, curve, decisions;
-  6. `4059c78a` docs(orch5): S2 A/A floor, final scoreboard and session report.
-* Dirty-записей: старт 154 → 148 (не растёт).
+  6. `4059c78a` docs(orch5): S2 A/A floor, final scoreboard and session report;
+  7. `a6715a45` docs(orch5): P-path regression result;
+  8. `bdaae7a4` docs(orch5): S2 noise floor in protocol conclusion;
+  9. `f103d6f6` docs(orch5): mark session-2 A6 protocol superseded.
+* Dirty-записей: старт 154 → **122** (не растёт; минус — `.gitignore` для логов/прогонов).
 
 ---
 
