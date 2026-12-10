@@ -41,3 +41,7 @@ tool/screenshots/readable/
 
 # Локальные артефакты проверки (БД владельца, настоящий DOCX) не коммитим
 journal/.probe/
+
+# orchestration helper caches
+__pycache__/
+*.pyc
