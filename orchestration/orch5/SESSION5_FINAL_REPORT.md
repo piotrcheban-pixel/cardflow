@@ -128,13 +128,14 @@ formula (√3U1I1), formula (η=) …; покрыто: formula ×3, procedure ×
 
 * `fvm flutter analyze --no-pub` — **0 issues** (134.9 с, `.dsh-orch5-s5-analyze.log`).
 * `fvm flutter test --no-pub` — **5416 passed, 19 skipped, 0 failed** (9:21, `.dsh-orch5-s5-P6-full.log`).
-* P-путь/регрессии: полный набор включает `test/integration`, `test/live` (skip без ключа), guard-тесты.
+* P-путь/регрессии отдельно: `test/unit/api/generation`, `test/unit/domain/generation`, `test/integration/uice_*`, `generation_recovery_http_test` — **1798 passed** (`.dsh-orch5-s5-P6-ppath.log`).
 * Коммиты:
   1. `951fad01` chore(orch5): session-4 blind judge packs (W1 evidence);
   2. `5dac3071` feat(orch5): gold plan + W1 re-arbitration;
   3. `3dcb01c3` chore(orch5): ignore python caches;
   4. `054c8823` fix(generation): keep normalized source_excerpt on mismatch (W5.4);
-  5. `fd03dcf6` docs(orch5): A6-v2, W3 decision, curve, decisions; финальный срез отчётов — следующим коммитом.
+  5. `fd03dcf6` docs(orch5): A6-v2, W3 decision, curve, decisions;
+  6. `4059c78a` docs(orch5): S2 A/A floor, final scoreboard and session report.
 * Dirty-записей: старт 154 → 148 (не растёт).
 
 ---
