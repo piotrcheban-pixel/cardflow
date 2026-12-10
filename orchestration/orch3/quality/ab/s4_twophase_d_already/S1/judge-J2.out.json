@@ -1,0 +1,833 @@
+{
+  "judge_id": "J2",
+  "scenario": "S1",
+  "model": "deepseek-chat",
+  "temperature": 0.0,
+  "seed": "S1|s4_twophase_d_already|J2|a6-v1",
+  "pack_sha256": "351fddcf3086ddd157fee5e93116823b4544022b71dec1b2ebfdca59a65cc546",
+  "latency_s": 12.6,
+  "usage": {
+    "prompt_tokens": 15090,
+    "completion_tokens": 5684,
+    "total_tokens": 20774,
+    "prompt_tokens_details": {
+      "cached_tokens": 4224
+    },
+    "prompt_cache_hit_tokens": 4224,
+    "prompt_cache_miss_tokens": 10866
+  },
+  "decks": {
+    "D1": {
+      "cards": [
+        {
+          "card_id": "D1-01",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Верно по материалу, но узкий факт о терминологии этапов."
+        },
+        {
+          "card_id": "D1-02",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "P680 и 680 нм — верно."
+        },
+        {
+          "card_id": "D1-03",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Бактериородопсин и АТФ-синтаза — верно."
+        },
+        {
+          "card_id": "D1-04",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Структура РЦ ФСII, пересекается с D1-02, но другой факт."
+        },
+        {
+          "card_id": "D1-05",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Историческая дата/автор термина — маргинально."
+        },
+        {
+          "card_id": "D1-06",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Возбуждение P680 — верно."
+        },
+        {
+          "card_id": "D1-07",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Фемтосекунды — верно, узкая деталь."
+        },
+        {
+          "card_id": "D1-08",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "2e−/2H+ пластохинона — верно."
+        },
+        {
+          "card_id": "D1-09",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Диапазон объёмов — малозначимая деталь."
+        },
+        {
+          "card_id": "D1-10",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Отсутствие НАДФН/ферредоксина — ключевой концепт S1-03."
+        },
+        {
+          "card_id": "D1-11",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Опыт Хилла — верно, исторический факт."
+        },
+        {
+          "card_id": "D1-12",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Причина двух фотосистем — ключевой концепт S1-06."
+        },
+        {
+          "card_id": "D1-13",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Внутренняя конверсия — верно, узкая деталь."
+        },
+        {
+          "card_id": "D1-14",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "b6f перекачивает протоны — ключевой концепт S1-09."
+        },
+        {
+          "card_id": "D1-15",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Ретиналь как условие — верно, узкая деталь."
+        },
+        {
+          "card_id": "D1-16",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Постулат Майера — верно, исторический."
+        },
+        {
+          "card_id": "D1-17",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Расщепление воды как событие эволюции — верно."
+        },
+        {
+          "card_id": "D1-18",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Суммарный результат ФСII — ключевой концепт S1-08."
+        },
+        {
+          "card_id": "D1-19",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "E0 = −0,7 В — верно."
+        },
+        {
+          "card_id": "D1-20",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Открытие бактериородопсина — верно, исторический."
+        },
+        {
+          "card_id": "D1-21",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вода как донор — верно."
+        },
+        {
+          "card_id": "D1-22",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Переносчики ФСI — верно."
+        },
+        {
+          "card_id": "D1-23",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": ">90% хлорофилла в ССК — верно, узкая деталь."
+        },
+        {
+          "card_id": "D1-24",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Циклический транспорт → только АТФ — верно."
+        },
+        {
+          "card_id": "D1-25",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Пигменты на тилакоидах — верно."
+        },
+        {
+          "card_id": "D1-26",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Доноры у аноксигенных — верно."
+        },
+        {
+          "card_id": "D1-27",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Группы оксигенного фотосинтеза — верно."
+        },
+        {
+          "card_id": "D1-28",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Фотофосфорилирование — верно."
+        },
+        {
+          "card_id": "D1-29",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Времена электронного транспорта — верно, узкая деталь."
+        },
+        {
+          "card_id": "D1-30",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Механизм Фёрстера — верно."
+        },
+        {
+          "card_id": "D1-31",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "30 vs 18 АТФ — верно."
+        },
+        {
+          "card_id": "D1-32",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Историческая дата выделения хлорофилла — маргинально."
+        },
+        {
+          "card_id": "D1-33",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вклад водорослей в кислород — верно, узкая деталь."
+        }
+      ],
+      "coverage": {
+        "S1-01": [],
+        "S1-02": [],
+        "S1-03": [
+          "D1-10",
+          "D1-28"
+        ],
+        "S1-04": [],
+        "S1-05": [
+          "D1-21",
+          "D1-27"
+        ],
+        "S1-06": [
+          "D1-12"
+        ],
+        "S1-07": [
+          "D1-01"
+        ],
+        "S1-08": [
+          "D1-18"
+        ],
+        "S1-09": [
+          "D1-14"
+        ],
+        "S1-10": [
+          "D1-22"
+        ],
+        "S1-11": [
+          "D1-24"
+        ],
+        "S1-12": [],
+        "S1-13": [],
+        "S1-14": [],
+        "S1-15": [
+          "D1-31"
+        ],
+        "S1-16": [],
+        "S1-17": [
+          "D1-25"
+        ],
+        "S1-18": [],
+        "S1-19": [
+          "D1-33"
+        ],
+        "S1-20": [
+          "D1-17"
+        ]
+      },
+      "deck_metrics": {
+        "covered_count": 12,
+        "duplicates": 0,
+        "trivia": 0
+      }
+    },
+    "D2": {
+      "cards": [
+        {
+          "card_id": "D2-01",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": ">90% хлорофилла в ССК — верно, узкая деталь."
+        },
+        {
+          "card_id": "D2-02",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "ФЕП-карбоксилаза в мезофилле — ключевой концепт S1-15."
+        },
+        {
+          "card_id": "D2-03",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "19 порядков времён — малозначимая деталь."
+        },
+        {
+          "card_id": "D2-04",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Постулат Майера — верно, исторический."
+        },
+        {
+          "card_id": "D2-05",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Отсутствие НАДФН при бесхлорофилльном — ключевой концепт S1-03."
+        },
+        {
+          "card_id": "D2-06",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Фотофизический+фотохимический — верно, узкий факт."
+        },
+        {
+          "card_id": "D2-07",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Циклический транспорт → только АТФ — верно."
+        },
+        {
+          "card_id": "D2-08",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "30 vs 18 АТФ — верно."
+        },
+        {
+          "card_id": "D2-09",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Бактериородопсин как протонный насос — ключевой концепт S1-03."
+        },
+        {
+          "card_id": "D2-10",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Диапазон объёмов — малозначимая деталь."
+        },
+        {
+          "card_id": "D2-11",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "P680 и E0 — верно."
+        },
+        {
+          "card_id": "D2-12",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вода как донор — верно."
+        },
+        {
+          "card_id": "D2-13",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Ретиналь как антенна — верно."
+        },
+        {
+          "card_id": "D2-14",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Причина двух фотосистем с потенциалами — ключевой концепт S1-06."
+        },
+        {
+          "card_id": "D2-15",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Механизм Фёрстера — верно."
+        },
+        {
+          "card_id": "D2-16",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Открытие бактериородопсина — верно, исторический."
+        },
+        {
+          "card_id": "D2-17",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 1,
+          "duplicate_of": "D2-14",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Смысловой дубль D2-14 (та же причина двух фотосистем)."
+        },
+        {
+          "card_id": "D2-18",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вклад водорослей в кислород — верно, узкая деталь."
+        },
+        {
+          "card_id": "D2-19",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Опыт Хилла — верно, исторический."
+        },
+        {
+          "card_id": "D2-20",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Пигменты на тилакоидах — верно."
+        },
+        {
+          "card_id": "D2-21",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "4 протона b6f — верно."
+        },
+        {
+          "card_id": "D2-22",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 1,
+          "duplicate_of": "D2-08",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D2-08 (30 vs 18 АТФ)."
+        },
+        {
+          "card_id": "D2-23",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "4 кванта/4 такта ВОК — ключевой концепт S1-08."
+        },
+        {
+          "card_id": "D2-24",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Суммарный результат ФСII — ключевой концепт S1-08."
+        },
+        {
+          "card_id": "D2-25",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "GSB1 — верно, узкий факт."
+        },
+        {
+          "card_id": "D2-26",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Историческая дата выделения хлорофилла — маргинально."
+        },
+        {
+          "card_id": "D2-27",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Определение фотосинтеза — ключевой концепт S1-01."
+        },
+        {
+          "card_id": "D2-28",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Доноры у аноксигенных — верно."
+        },
+        {
+          "card_id": "D2-29",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Внутренняя конверсия — верно, узкая деталь."
+        },
+        {
+          "card_id": "D2-30",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "6 CO2/12 НАДФН/18 АТФ — ключевой концепт S1-13."
+        }
+      ],
+      "coverage": {
+        "S1-01": [
+          "D2-27"
+        ],
+        "S1-02": [
+          "D2-13"
+        ],
+        "S1-03": [
+          "D2-05",
+          "D2-09"
+        ],
+        "S1-04": [],
+        "S1-05": [
+          "D2-12",
+          "D2-28"
+        ],
+        "S1-06": [
+          "D2-14"
+        ],
+        "S1-07": [
+          "D2-06"
+        ],
+        "S1-08": [
+          "D2-23",
+          "D2-24"
+        ],
+        "S1-09": [
+          "D2-21"
+        ],
+        "S1-10": [],
+        "S1-11": [
+          "D2-07"
+        ],
+        "S1-12": [],
+        "S1-13": [
+          "D2-30"
+        ],
+        "S1-14": [],
+        "S1-15": [
+          "D2-02",
+          "D2-08"
+        ],
+        "S1-16": [],
+        "S1-17": [
+          "D2-20"
+        ],
+        "S1-18": [],
+        "S1-19": [
+          "D2-18"
+        ],
+        "S1-20": []
+      },
+      "deck_metrics": {
+        "covered_count": 13,
+        "duplicates": 2,
+        "trivia": 0
+      }
+    }
+  },
+  "notes": "Обе колоды корректны фактически; D2 покрывает больше концептов (включая определение S1-01 и числа Кальвина S1-13), но имеет два смысловых дубля (D2-17, D2-22). D1 без дублей, но не покрывает S1-01, S1-02, S1-12, S1-13 и др."
+}

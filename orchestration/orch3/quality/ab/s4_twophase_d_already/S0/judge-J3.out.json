@@ -1,0 +1,1278 @@
+{
+  "judge_id": "J3",
+  "scenario": "S0",
+  "model": "deepseek-chat",
+  "temperature": 0.0,
+  "seed": "S0|s4_twophase_d_already|J3|a6-v1",
+  "pack_sha256": "2ef24a8da9e25f201851db58687b4684d63716418ebf1db3050a7ee37138087d",
+  "latency_s": 18.8,
+  "usage": {
+    "prompt_tokens": 18610,
+    "completion_tokens": 8654,
+    "total_tokens": 27264,
+    "prompt_tokens_details": {
+      "cached_tokens": 18432
+    },
+    "prompt_cache_hit_tokens": 18432,
+    "prompt_cache_miss_tokens": 178
+  },
+  "decks": {
+    "D1": {
+      "cards": [
+        {
+          "card_id": "D1-01",
+          "correctness": 3,
+          "atomicity": 3,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Точки мех. характеристики упомянуты частично (номинал, критич. скольжение), но без пуска S=1; приемлемо, но неполно."
+        },
+        {
+          "card_id": "D1-02",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Верно про повышение пускового момента через R ротора."
+        },
+        {
+          "card_id": "D1-03",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Тахогенератор + вольтметр в об/мин — верно."
+        },
+        {
+          "card_id": "D1-04",
+          "correctness": 2,
+          "atomicity": 2,
+          "educational": 1,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 1,
+          "answer_in_front": 0,
+          "note": "Организационная отсылка к методичке, не факт."
+        },
+        {
+          "card_id": "D1-05",
+          "correctness": 2,
+          "atomicity": 2,
+          "educational": 1,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 1,
+          "answer_in_front": 0,
+          "note": "Организационная инструкция."
+        },
+        {
+          "card_id": "D1-06",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Измеряемые величины U1,I1,P1 — верно."
+        },
+        {
+          "card_id": "D1-07",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Уставка тепловых реле (1,1–1,15)I1н — верно."
+        },
+        {
+          "card_id": "D1-08",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "η=P2/P1 верно."
+        },
+        {
+          "card_id": "D1-09",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Назначение пускателя верно."
+        },
+        {
+          "card_id": "D1-10",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Паспортное значение 550 Вт — узкий факт."
+        },
+        {
+          "card_id": "D1-11",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Оси рабочих характеристик верно."
+        },
+        {
+          "card_id": "D1-12",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Шунтирование S2 блок-контактом верно."
+        },
+        {
+          "card_id": "D1-13",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "P2=Mn2/9,55 верно."
+        },
+        {
+          "card_id": "D1-14",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Паспортный ток 2,9 А — узкий факт."
+        },
+        {
+          "card_id": "D1-15",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "cosφ1=P1/(√3U1I1) верно."
+        },
+        {
+          "card_id": "D1-16",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Калибровка моста тензорезистора — верно."
+        },
+        {
+          "card_id": "D1-17",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Паспортный КПД 0,7 — узкий факт."
+        },
+        {
+          "card_id": "D1-18",
+          "correctness": 5,
+          "atomicity": 3,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Базовые режимы для относительных величин — два факта."
+        },
+        {
+          "card_id": "D1-19",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Смысл скольжения описан, но без формулы."
+        },
+        {
+          "card_id": "D1-20",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Опыт 1 = ХХ верно."
+        },
+        {
+          "card_id": "D1-21",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Регулирование момента через ток ОВЭТ — верно."
+        },
+        {
+          "card_id": "D1-22",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Паспортная n2=1370 — узкий факт."
+        },
+        {
+          "card_id": "D1-23",
+          "correctness": 4,
+          "atomicity": 3,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Подготовительная инструкция, малозначимо."
+        },
+        {
+          "card_id": "D1-24",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Диапазон нагрузки до 1,1–1,2 P2н верно."
+        },
+        {
+          "card_id": "D1-25",
+          "correctness": 4,
+          "atomicity": 3,
+          "educational": 2,
+          "duplicate": 1,
+          "duplicate_of": "D1-23",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D1-23 (ознакомление с устройством)."
+        },
+        {
+          "card_id": "D1-26",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Опыт 4 = номинал верно."
+        },
+        {
+          "card_id": "D1-27",
+          "correctness": 5,
+          "atomicity": 3,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Цель работы — три задачи, широко."
+        },
+        {
+          "card_id": "D1-28",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Снимают механическую и рабочие характеристики."
+        },
+        {
+          "card_id": "D1-29",
+          "correctness": 4,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "n1=1500 без связи с f и p — частично."
+        },
+        {
+          "card_id": "D1-30",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Рост n2 с частотой питания — верно."
+        },
+        {
+          "card_id": "D1-31",
+          "correctness": 4,
+          "atomicity": 3,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "n*(M*) и нагрузки — два факта."
+        },
+        {
+          "card_id": "D1-32",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Измерение момента тензорезистором — верно."
+        },
+        {
+          "card_id": "D1-33",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Опыт 1 = ХХ, дубль по смыслу с D1-20."
+        },
+        {
+          "card_id": "D1-34",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S=(n1-n2)/n1 верно."
+        },
+        {
+          "card_id": "D1-35",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Пуск фазного ротора через реостат — верно, но не про изучаемый КЗ ротор."
+        },
+        {
+          "card_id": "D1-36",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "110 В на ЭМТ — узкий факт стенда."
+        },
+        {
+          "card_id": "D1-37",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Биметалл размыкает F1/F2 — верно."
+        },
+        {
+          "card_id": "D1-38",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 1,
+          "duplicate_of": "D1-11",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D1-11 (оси рабочих характеристик)."
+        },
+        {
+          "card_id": "D1-39",
+          "correctness": 3,
+          "atomicity": 3,
+          "educational": 1,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 1,
+          "answer_in_front": 0,
+          "note": "Оформление выводов — организационно."
+        },
+        {
+          "card_id": "D1-40",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Соединение Δ — паспортный факт."
+        },
+        {
+          "card_id": "D1-41",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "U1=220 В — паспортный факт."
+        },
+        {
+          "card_id": "D1-42",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Три метода регулирования n — верно."
+        },
+        {
+          "card_id": "D1-43",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Критическое скольжение = макс. момент — верно."
+        },
+        {
+          "card_id": "D1-44",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Причина отставания ротора — верно, но кратко."
+        },
+        {
+          "card_id": "D1-45",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 1,
+          "duplicate_of": "D1-07",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D1-07 (уставка тепловых реле)."
+        },
+        {
+          "card_id": "D1-46",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "n2 падает, S растёт — верно."
+        },
+        {
+          "card_id": "D1-47",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Тип ротора — узкий факт."
+        },
+        {
+          "card_id": "D1-48",
+          "correctness": 4,
+          "atomicity": 3,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Разгон до точки равновесия — верно, но зависит от рис. 5."
+        },
+        {
+          "card_id": "D1-49",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Измеряют M и n2 — верно."
+        },
+        {
+          "card_id": "D1-50",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Защита от самозапуска — верно."
+        },
+        {
+          "card_id": "D1-51",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Условия кругового поля — верно."
+        },
+        {
+          "card_id": "D1-52",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Опрокидывание при M>Mmax — верно."
+        }
+      ],
+      "coverage": {
+        "S0-01": [],
+        "S0-02": [],
+        "S0-03": [
+          "D1-51"
+        ],
+        "S0-04": [
+          "D1-29"
+        ],
+        "S0-05": [
+          "D1-34"
+        ],
+        "S0-06": [
+          "D1-44"
+        ],
+        "S0-07": [
+          "D1-01"
+        ],
+        "S0-08": [
+          "D1-11"
+        ],
+        "S0-09": [
+          "D1-13"
+        ],
+        "S0-10": [
+          "D1-08",
+          "D1-15"
+        ],
+        "S0-11": [],
+        "S0-12": [],
+        "S0-13": [
+          "D1-43"
+        ],
+        "S0-14": [],
+        "S0-15": [
+          "D1-42"
+        ],
+        "S0-16": [
+          "D1-09"
+        ],
+        "S0-17": [
+          "D1-12",
+          "D1-50"
+        ],
+        "S0-18": [
+          "D1-07",
+          "D1-37"
+        ],
+        "S0-19": [
+          "D1-03",
+          "D1-32"
+        ],
+        "S0-20": [
+          "D1-24"
+        ]
+      },
+      "deck_metrics": {
+        "covered_count": 15,
+        "duplicates": 3,
+        "trivia": 3
+      }
+    },
+    "D2": {
+      "cards": [
+        {
+          "card_id": "D2-01",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "110 В на ЭМТ — узкий факт стенда."
+        },
+        {
+          "card_id": "D2-02",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Снимают механическую и рабочие характеристики."
+        },
+        {
+          "card_id": "D2-03",
+          "correctness": 4,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "n1=1500 без связи с f и p."
+        },
+        {
+          "card_id": "D2-04",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Паспортная мощность 550 Вт."
+        },
+        {
+          "card_id": "D2-05",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Регулирование момента через ток ОВЭТ."
+        },
+        {
+          "card_id": "D2-06",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Уставка (1,1–1,15)I1н верно."
+        },
+        {
+          "card_id": "D2-07",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "f1=50 Гц — паспортный факт."
+        },
+        {
+          "card_id": "D2-08",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Мех. характеристика n*(M*) верно."
+        },
+        {
+          "card_id": "D2-09",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S=(n1-n2)/n1 верно."
+        },
+        {
+          "card_id": "D2-10",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Токи статора растут при перегрузке — верно."
+        },
+        {
+          "card_id": "D2-11",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Индукция ЭДС/тока в роторе — верно, но без момента."
+        },
+        {
+          "card_id": "D2-12",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "η=P2/P1 верно."
+        },
+        {
+          "card_id": "D2-13",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Реверс двумя фазами — верно."
+        },
+        {
+          "card_id": "D2-14",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Тип ротора — узкий факт."
+        },
+        {
+          "card_id": "D2-15",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "U1=220 В — паспортный факт."
+        },
+        {
+          "card_id": "D2-16",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "m=3 — паспортный факт."
+        },
+        {
+          "card_id": "D2-17",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Характерные режимы опытов — верно."
+        },
+        {
+          "card_id": "D2-18",
+          "correctness": 3,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Точки мех. характеристики без пуска S=1."
+        },
+        {
+          "card_id": "D2-19",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 1,
+          "duplicate_of": "D2-14",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D2-14 (тип ротора)."
+        },
+        {
+          "card_id": "D2-20",
+          "correctness": 3,
+          "atomicity": 3,
+          "educational": 1,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 1,
+          "answer_in_front": 0,
+          "note": "Оформление выводов — организационно."
+        },
+        {
+          "card_id": "D2-21",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Ротор не тронется при Mс>Mп — верно."
+        },
+        {
+          "card_id": "D2-22",
+          "correctness": 4,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "n2*=n2/n1 — верно, excerpt пуст."
+        },
+        {
+          "card_id": "D2-23",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "P2=Mn2/9,55 верно."
+        },
+        {
+          "card_id": "D2-24",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 1,
+          "duplicate_of": "D2-14",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D2-14 (тип ротора)."
+        },
+        {
+          "card_id": "D2-25",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "cosφ1=P1/(√3U1I1) верно."
+        },
+        {
+          "card_id": "D2-26",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Виды потерь перечислены верно."
+        },
+        {
+          "card_id": "D2-27",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "ЭМТ как нагрузка — верно."
+        },
+        {
+          "card_id": "D2-28",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Cloze S=1 при пуске — верно."
+        },
+        {
+          "card_id": "D2-29",
+          "correctness": 3,
+          "atomicity": 3,
+          "educational": 1,
+          "duplicate": 1,
+          "duplicate_of": "D2-20",
+          "trivia": 1,
+          "answer_in_front": 0,
+          "note": "Дубль D2-20 (выводы), организационно."
+        },
+        {
+          "card_id": "D2-30",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Мех. характеристика с нагрузками — верно."
+        },
+        {
+          "card_id": "D2-31",
+          "correctness": 3,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Точки мех. характеристики без пуска."
+        },
+        {
+          "card_id": "D2-32",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Состав рабочих характеристик верно."
+        },
+        {
+          "card_id": "D2-33",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 1,
+          "duplicate_of": "D2-23",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D2-23 (P2=Mn2/9,55)."
+        },
+        {
+          "card_id": "D2-34",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 1,
+          "duplicate_of": "D2-02",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D2-02 (снимают характеристики)."
+        },
+        {
+          "card_id": "D2-35",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "I1н=2,9 А — паспортный факт."
+        },
+        {
+          "card_id": "D2-36",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Биметалл размыкает F1/F2 — верно."
+        },
+        {
+          "card_id": "D2-37",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 1,
+          "duplicate_of": "D2-14",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D2-14 (тип ротора)."
+        },
+        {
+          "card_id": "D2-38",
+          "correctness": 4,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Стенд ЭВ-4 — узкий факт оборудования."
+        },
+        {
+          "card_id": "D2-39",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Условия кругового поля — верно."
+        },
+        {
+          "card_id": "D2-40",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "n2 падает, S растёт — верно."
+        },
+        {
+          "card_id": "D2-41",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 1,
+          "duplicate_of": "D2-27",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D2-27 (ЭМТ как нагрузка)."
+        },
+        {
+          "card_id": "D2-42",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "7 опытов — верно."
+        },
+        {
+          "card_id": "D2-43",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Причина отставания ротора — верно."
+        },
+        {
+          "card_id": "D2-44",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Mmax ∝ U1² — верно."
+        },
+        {
+          "card_id": "D2-45",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Диапазон нагрузки до 1,1–1,2 P2н верно."
+        },
+        {
+          "card_id": "D2-46",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Измеряемые величины — верно."
+        },
+        {
+          "card_id": "D2-47",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 1,
+          "duplicate_of": "D2-35",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D2-35 (I1н=2,9 А)."
+        },
+        {
+          "card_id": "D2-48",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Самоподхват блок-контактом — верно."
+        },
+        {
+          "card_id": "D2-49",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "p=2 — паспортный факт."
+        },
+        {
+          "card_id": "D2-50",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Критическое скольжение = макс. момент — верно."
+        }
+      ],
+      "coverage": {
+        "S0-01": [
+          "D2-11"
+        ],
+        "S0-02": [],
+        "S0-03": [
+          "D2-39"
+        ],
+        "S0-04": [
+          "D2-03"
+        ],
+        "S0-05": [
+          "D2-09"
+        ],
+        "S0-06": [
+          "D2-43"
+        ],
+        "S0-07": [
+          "D2-08"
+        ],
+        "S0-08": [
+          "D2-32"
+        ],
+        "S0-09": [
+          "D2-23"
+        ],
+        "S0-10": [
+          "D2-12",
+          "D2-25"
+        ],
+        "S0-11": [
+          "D2-26"
+        ],
+        "S0-12": [
+          "D2-28"
+        ],
+        "S0-13": [
+          "D2-44",
+          "D2-50"
+        ],
+        "S0-14": [
+          "D2-13"
+        ],
+        "S0-15": [],
+        "S0-16": [],
+        "S0-17": [
+          "D2-48"
+        ],
+        "S0-18": [
+          "D2-06",
+          "D2-36"
+        ],
+        "S0-19": [
+          "D2-27"
+        ],
+        "S0-20": [
+          "D2-42",
+          "D2-45"
+        ]
+      },
+      "deck_metrics": {
+        "covered_count": 17,
+        "duplicates": 7,
+        "trivia": 2
+      }
+    }
+  },
+  "notes": "D1: много паспортных/организационных карточек, слабое покрытие принципа действия и устройства. D2: лучше покрытие ключевых концептов (потери, реверс, Mmax∝U², 7 опытов), но много дублей по типу ротора и паспортным данным."
+}

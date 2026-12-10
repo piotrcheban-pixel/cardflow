@@ -1,0 +1,73 @@
+{
+  "model": "deepseek-chat",
+  "calls": 9,
+  "prompt_tokens": 138816,
+  "completion_tokens": 56728,
+  "cache_hit_tokens": 48128,
+  "approx_cost_cny": 0.6593,
+  "rows": [
+    {
+      "scenario": "S0",
+      "judge": "J1",
+      "prompt_tokens": 18610,
+      "completion_tokens": 8092,
+      "latency_s": 17.1
+    },
+    {
+      "scenario": "S0",
+      "judge": "J2",
+      "prompt_tokens": 18610,
+      "completion_tokens": 7938,
+      "latency_s": 16.8
+    },
+    {
+      "scenario": "S0",
+      "judge": "J3",
+      "prompt_tokens": 18610,
+      "completion_tokens": 8654,
+      "latency_s": 18.8
+    },
+    {
+      "scenario": "S1",
+      "judge": "J1",
+      "prompt_tokens": 15090,
+      "completion_tokens": 5529,
+      "latency_s": 12.7
+    },
+    {
+      "scenario": "S1",
+      "judge": "J2",
+      "prompt_tokens": 15090,
+      "completion_tokens": 5684,
+      "latency_s": 12.6
+    },
+    {
+      "scenario": "S1",
+      "judge": "J3",
+      "prompt_tokens": 15090,
+      "completion_tokens": 5346,
+      "latency_s": 12.0
+    },
+    {
+      "scenario": "S2",
+      "judge": "J1",
+      "prompt_tokens": 12572,
+      "completion_tokens": 5055,
+      "latency_s": 11.8
+    },
+    {
+      "scenario": "S2",
+      "judge": "J2",
+      "prompt_tokens": 12572,
+      "completion_tokens": 5254,
+      "latency_s": 12.3
+    },
+    {
+      "scenario": "S2",
+      "judge": "J3",
+      "prompt_tokens": 12572,
+      "completion_tokens": 5176,
+      "latency_s": 11.8
+    }
+  ]
+}

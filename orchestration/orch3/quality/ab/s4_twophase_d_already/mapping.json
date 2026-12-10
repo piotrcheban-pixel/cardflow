@@ -1,0 +1,54 @@
+{
+  "label": "s4_twophase_d_already",
+  "sealed_at": "2026-12-10T20:54:10.809630+00:00",
+  "scenarios": {
+    "S0": {
+      "judges": {
+        "J1": {
+          "D1": "candidate",
+          "D2": "baseline"
+        },
+        "J2": {
+          "D1": "candidate",
+          "D2": "baseline"
+        },
+        "J3": {
+          "D1": "candidate",
+          "D2": "baseline"
+        }
+      }
+    },
+    "S1": {
+      "judges": {
+        "J1": {
+          "D1": "candidate",
+          "D2": "baseline"
+        },
+        "J2": {
+          "D1": "candidate",
+          "D2": "baseline"
+        },
+        "J3": {
+          "D1": "candidate",
+          "D2": "baseline"
+        }
+      }
+    },
+    "S2": {
+      "judges": {
+        "J1": {
+          "D1": "baseline",
+          "D2": "candidate"
+        },
+        "J2": {
+          "D1": "baseline",
+          "D2": "candidate"
+        },
+        "J3": {
+          "D1": "candidate",
+          "D2": "baseline"
+        }
+      }
+    }
+  }
+}
