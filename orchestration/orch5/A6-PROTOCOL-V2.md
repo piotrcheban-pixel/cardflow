@@ -59,7 +59,7 @@ Baseline против baseline, S1 N=30 и S0 N=50; 3 слепых Judge, оди
 |---|---|---|---:|---:|---:|
 | S0 (работа №5, 50 карт.) | `s4_r0` 95 % | `s5_s0aa` 90 % | 1 (S0-06) | 0 | **1** |
 | S1 (фотосинтез, 30 карт.) | `s5_aa1` 60 % | `s5_aa2` 80 % | 0 | 4 (S1-10,11,12,16) | **4** |
-| S2 (журнал, 28 карт.) | `baseline_now` 47.4 % | `s4_r0` 63.16 % | см. `s5_s2aa-result.json` | — | (измеряется) |
+| S2 (журнал, 28 карт.) | `baseline_now` 47.4 % | `s4_r0` 63.16 % | 2 (S2-03,09) | 3 (S2-01,06,11) | **3** |
 
 **Вывод:** G1 v1 («ноль потерь») неисполним: baseline теряет 1 концепт на S0 и 4 на S1 **без всякого
 рычага**. Четыре отката Сессий 2–4, где G1 срабатывал на 2–5 концептах, как минимум частично были
@@ -131,8 +131,8 @@ G6 trivia (+2), G7 answer-in-front (+1), G9 shortfall (90 %), G10 invalid (5 %),
 
 ## 7. Ограничения (честно)
 
-1. A/A измерен одной парой на сценарий; это оценка сверху для шума, не распределение. S2-пара
-   измеряется отдельно (`s5_s2aa`).
+1. A/A измерен одной парой на сценарий; это оценка сверху для шума, не распределение.
+   S2-пара (`baseline_now` vs `s4_r0`) дала N=3.
 2. Три Judge — одна модель (`deepseek-chat`), коррелированный риск; κ высок, но систематическая
    рубричная ошибка не ловится согласием.
 3. Gold-план построен детерминированно из окон `source_hint`; часть концептов — стандартные факты,
@@ -153,4 +153,5 @@ python orchestration/orch5/w2_agreement.py           # κ судей
 python orchestration/orch5/w2_threshold.py           # порог метрики
 python orchestration/orch5/aa_aggregate.py           # A/A S1
 python orchestration/orch5/pair_aggregate.py --label s5_s0aa --scenario S0 --run1 s4_r0 --run2 s5_s0aa
+python orchestration/orch5/pair_aggregate.py --label s5_s2aa --scenario S2 --run1 baseline_now --run2 s4_r0
 ```

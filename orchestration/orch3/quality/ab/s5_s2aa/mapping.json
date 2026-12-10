@@ -1,0 +1,22 @@
+{
+  "label": "s5_s2aa",
+  "sealed_at": "2026-12-10T22:36:24.626017+00:00",
+  "scenarios": {
+    "S2": {
+      "judges": {
+        "J1": {
+          "D1": "baseline",
+          "D2": "candidate"
+        },
+        "J2": {
+          "D1": "candidate",
+          "D2": "baseline"
+        },
+        "J3": {
+          "D1": "candidate",
+          "D2": "baseline"
+        }
+      }
+    }
+  }
+}

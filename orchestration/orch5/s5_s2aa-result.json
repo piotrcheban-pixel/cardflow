@@ -1,0 +1,308 @@
+{
+ "label": "s5_s2aa",
+ "scenario": "S2",
+ "run1": "baseline_now",
+ "run2": "s4_r0",
+ "gold_count": 19,
+ "coverage": {
+  "run1": 0.6316,
+  "run2": 0.6842
+ },
+ "loss_run1_to_run2": [
+  "S2-03",
+  "S2-09"
+ ],
+ "loss_run2_to_run1": [
+  "S2-01",
+  "S2-06",
+  "S2-11"
+ ],
+ "noise_floor_concepts": 3,
+ "symmetric_difference": 5,
+ "metrics": {
+  "baseline": {
+   "n": 84,
+   "corr": 4.917,
+   "atom": 4.631,
+   "edu": 3.464,
+   "dup": 0,
+   "trivia": 0
+  },
+  "candidate": {
+   "n": 84,
+   "corr": 4.94,
+   "atom": 4.69,
+   "edu": 3.571,
+   "dup": 0,
+   "trivia": 0
+  }
+ },
+ "per_concept": {
+  "S2-01": {
+   "run1_votes": [
+    0,
+    0,
+    0
+   ],
+   "run2_votes": [
+    1,
+    1,
+    1
+   ],
+   "covered_run1": 0,
+   "covered_run2": 1
+  },
+  "S2-02": {
+   "run1_votes": [
+    1,
+    1,
+    1
+   ],
+   "run2_votes": [
+    1,
+    1,
+    1
+   ],
+   "covered_run1": 1,
+   "covered_run2": 1
+  },
+  "S2-03": {
+   "run1_votes": [
+    1,
+    1,
+    1
+   ],
+   "run2_votes": [
+    0,
+    0,
+    0
+   ],
+   "covered_run1": 1,
+   "covered_run2": 0
+  },
+  "S2-04": {
+   "run1_votes": [
+    0,
+    0,
+    0
+   ],
+   "run2_votes": [
+    0,
+    0,
+    0
+   ],
+   "covered_run1": 0,
+   "covered_run2": 0
+  },
+  "S2-05": {
+   "run1_votes": [
+    1,
+    1,
+    1
+   ],
+   "run2_votes": [
+    1,
+    1,
+    1
+   ],
+   "covered_run1": 1,
+   "covered_run2": 1
+  },
+  "S2-06": {
+   "run1_votes": [
+    0,
+    0,
+    0
+   ],
+   "run2_votes": [
+    1,
+    1,
+    1
+   ],
+   "covered_run1": 0,
+   "covered_run2": 1
+  },
+  "S2-07": {
+   "run1_votes": [
+    0,
+    0,
+    0
+   ],
+   "run2_votes": [
+    0,
+    0,
+    0
+   ],
+   "covered_run1": 0,
+   "covered_run2": 0
+  },
+  "S2-08": {
+   "run1_votes": [
+    1,
+    1,
+    1
+   ],
+   "run2_votes": [
+    1,
+    1,
+    1
+   ],
+   "covered_run1": 1,
+   "covered_run2": 1
+  },
+  "S2-09": {
+   "run1_votes": [
+    1,
+    1,
+    1
+   ],
+   "run2_votes": [
+    0,
+    0,
+    0
+   ],
+   "covered_run1": 1,
+   "covered_run2": 0
+  },
+  "S2-10": {
+   "run1_votes": [
+    0,
+    0,
+    0
+   ],
+   "run2_votes": [
+    0,
+    0,
+    0
+   ],
+   "covered_run1": 0,
+   "covered_run2": 0
+  },
+  "S2-11": {
+   "run1_votes": [
+    0,
+    0,
+    0
+   ],
+   "run2_votes": [
+    1,
+    1,
+    1
+   ],
+   "covered_run1": 0,
+   "covered_run2": 1
+  },
+  "S2-12": {
+   "run1_votes": [
+    1,
+    1,
+    1
+   ],
+   "run2_votes": [
+    1,
+    1,
+    1
+   ],
+   "covered_run1": 1,
+   "covered_run2": 1
+  },
+  "S2-13": {
+   "run1_votes": [
+    1,
+    1,
+    1
+   ],
+   "run2_votes": [
+    1,
+    1,
+    1
+   ],
+   "covered_run1": 1,
+   "covered_run2": 1
+  },
+  "S2-14": {
+   "run1_votes": [
+    1,
+    1,
+    1
+   ],
+   "run2_votes": [
+    1,
+    1,
+    1
+   ],
+   "covered_run1": 1,
+   "covered_run2": 1
+  },
+  "S2-15": {
+   "run1_votes": [
+    1,
+    1,
+    1
+   ],
+   "run2_votes": [
+    1,
+    1,
+    1
+   ],
+   "covered_run1": 1,
+   "covered_run2": 1
+  },
+  "S2-16": {
+   "run1_votes": [
+    0,
+    0,
+    0
+   ],
+   "run2_votes": [
+    0,
+    0,
+    0
+   ],
+   "covered_run1": 0,
+   "covered_run2": 0
+  },
+  "S2-17": {
+   "run1_votes": [
+    1,
+    1,
+    1
+   ],
+   "run2_votes": [
+    1,
+    1,
+    1
+   ],
+   "covered_run1": 1,
+   "covered_run2": 1
+  },
+  "S2-18": {
+   "run1_votes": [
+    1,
+    1,
+    1
+   ],
+   "run2_votes": [
+    1,
+    1,
+    1
+   ],
+   "covered_run1": 1,
+   "covered_run2": 1
+  },
+  "S2-19": {
+   "run1_votes": [
+    1,
+    1,
+    1
+   ],
+   "run2_votes": [
+    1,
+    1,
+    1
+   ],
+   "covered_run1": 1,
+   "covered_run2": 1
+  }
+ }
+}
