@@ -1,0 +1,307 @@
+{
+ "version": 1,
+ "session": 5,
+ "stage": "W1.3",
+ "gold_plan": {
+  "S0": {
+   "sha256": "958ccaabd1b4a02c313f4ac8d7121e90e95dd96af75a48c23225e214476f9bd7",
+   "concepts": 20
+  },
+  "S1": {
+   "sha256": "a140a8f952bec120030155079066a99f4c0f45c9a1d536c80083502847a6541c",
+   "concepts": 20
+  },
+  "S2": {
+   "sha256": "357c5f2273bdfb627f2f86050472a637b849f7c73fd097e2f75db2005bd18f50",
+   "concepts": 19
+  }
+ },
+ "lost_total": 10,
+ "real_losses": [
+  "S0-11",
+  "S0-14",
+  "S1-01",
+  "S1-13"
+ ],
+ "real_losses_count": 4,
+ "ruler_artifacts": [
+  "S0-01",
+  "S0-02",
+  "S0-12",
+  "S1-02",
+  "S2-06",
+  "S2-19"
+ ],
+ "ruler_artifacts_count": 6,
+ "metric_covered_but_judge_lost": [
+  "S0-01",
+  "S0-11",
+  "S0-12",
+  "S0-14",
+  "S1-13"
+ ],
+ "metric_covered_but_judge_lost_count": 5,
+ "real_losses_by_scenario": {
+  "S0": [
+   "S0-11",
+   "S0-14"
+  ],
+  "S1": [
+   "S1-01",
+   "S1-13"
+  ],
+  "S2": []
+ },
+ "rows": [
+  {
+   "id": "S0-01",
+   "scenario": "S0",
+   "metric_union_b": 0.7857,
+   "metric_union_c": 0.8571,
+   "metric_max_b": 0.5,
+   "metric_max_c": 0.6429,
+   "metric_06_b": 1,
+   "metric_06_c": 1,
+   "judge_votes_b": [
+    1,
+    1,
+    1
+   ],
+   "judge_votes_c": [
+    0,
+    0,
+    0
+   ],
+   "baseline_credit": "partial",
+   "candidate_content": "partial",
+   "baseline_evidence": "Все 3 Judge сослались на карточку «За счёт чего в короткозамкнутой обмотке ротора возникает ток?»: поле статора + наведённая ЭДС/ток, но без вращающего момента (note J3: «верно, но без момента»). Критерий требует все 3 элемента.",
+   "candidate_evidence": "Карточки 12 (три обмотки + сдвиг 120°) и 45 («при отставании ротора от поля в его обмотке наводится ЭДС и возникает вращающий момент») покрывают те же 2 из 3 элементов, что и baseline-карточка; карточка 45 даже ближе к критерию (есть момент).",
+   "verdict": "ruler_artifact"
+  },
+  {
+   "id": "S0-02",
+   "scenario": "S0",
+   "metric_union_b": 0.5,
+   "metric_union_c": 0.5938,
+   "metric_max_b": 0.2188,
+   "metric_max_c": 0.2812,
+   "metric_06_b": 0,
+   "metric_06_c": 0,
+   "judge_votes_b": [
+    1,
+    1,
+    0
+   ],
+   "judge_votes_c": [
+    1,
+    0,
+    0
+   ],
+   "baseline_credit": "partial",
+   "candidate_content": "partial",
+   "baseline_evidence": "Judge сослались только на карточку «Ротор какого типа… — короткозамкнутый»; статора, трёхфазной обмотки и воздушного зазора в ней нет. Критерий требует статор + ротор.",
+   "candidate_evidence": "Карточка 06 («Какой тип ротора… — короткозамкнутый») — тот же факт; J1 её засчитал, J2/J3 нет. Разное отношение к одной и той же карточке = артефакт судейства.",
+   "verdict": "ruler_artifact"
+  },
+  {
+   "id": "S0-11",
+   "scenario": "S0",
+   "metric_union_b": 0.8333,
+   "metric_union_c": 0.6667,
+   "metric_max_b": 0.6667,
+   "metric_max_c": 0.5,
+   "metric_06_b": 1,
+   "metric_06_c": 1,
+   "judge_votes_b": [
+    1,
+    1,
+    1
+   ],
+   "judge_votes_c": [
+    0,
+    0,
+    0
+   ],
+   "baseline_credit": "full",
+   "candidate_content": "absent",
+   "baseline_evidence": "Карточка «Какие виды потерь мощности выделяют…»: потери в меди статора и ротора, в стали, механические и добавочные — полностью закрывает критерий (≥3 видов, электрические и магнитные).",
+   "candidate_evidence": "В candidate только КПД-карточки 37 (0,7 о.е.) и 38 (η=P2/P1); карточки о видах потерь нет. Метрика union 0,67 — ложное «покрытие» за счёт общих терминов «потер/КПД», размазанных по колоде.",
+   "verdict": "real_loss"
+  },
+  {
+   "id": "S0-12",
+   "scenario": "S0",
+   "metric_union_b": 0.7059,
+   "metric_union_c": 0.8235,
+   "metric_max_b": 0.4706,
+   "metric_max_c": 0.4706,
+   "metric_06_b": 1,
+   "metric_06_c": 1,
+   "judge_votes_b": [
+    1,
+    1,
+    1
+   ],
+   "judge_votes_c": [
+    0,
+    0,
+    0
+   ],
+   "baseline_credit": "partial",
+   "candidate_content": "absent",
+   "baseline_evidence": "Карточка-клоуз «при пусковом режиме ротор заторможен, поэтому скольжение S равно 1» — только S=1; пускового момента, пускового тока и кратности Mп/Mн в ней нет, критерий требует S=1 + Mп.",
+   "candidate_evidence": "В candidate нет карточки ни про S=1 при пуске, ни про пусковой ток/кратность (29 — лишь «как повысить пусковой момент»). Контент потерян, но G1-посылка «baseline покрыл» держится на частичной карточке.",
+   "verdict": "ruler_artifact"
+  },
+  {
+   "id": "S0-14",
+   "scenario": "S0",
+   "metric_union_b": 0.8,
+   "metric_union_c": 0.6,
+   "metric_max_b": 0.8,
+   "metric_max_c": 0.2,
+   "metric_06_b": 1,
+   "metric_06_c": 1,
+   "judge_votes_b": [
+    1,
+    1,
+    1
+   ],
+   "judge_votes_c": [
+    0,
+    0,
+    0
+   ],
+   "baseline_credit": "full",
+   "candidate_content": "absent",
+   "baseline_evidence": "Карточка «Как изменить направление вращения… — поменять местами две любые фазы» точно закрывает критерий.",
+   "candidate_evidence": "В candidate нет ни одной карточки о реверсе (0 совпадений по «две фазы / поменять местами / реверс»).",
+   "verdict": "real_loss"
+  },
+  {
+   "id": "S1-01",
+   "scenario": "S1",
+   "metric_union_b": 0.6296,
+   "metric_union_c": 0.4444,
+   "metric_max_b": 0.4444,
+   "metric_max_c": 0.1852,
+   "metric_06_b": 1,
+   "metric_06_c": 0,
+   "judge_votes_b": [
+    1,
+    1,
+    1
+   ],
+   "judge_votes_c": [
+    0,
+    0,
+    0
+   ],
+   "baseline_credit": "full",
+   "candidate_content": "partial",
+   "baseline_evidence": "Карточка «Что называют фотосинтезом?» — энергия света → энергия химических связей органики при участии пигментов: полное определение.",
+   "candidate_evidence": "В candidate есть только исторический постулат Майера (карточка 10): «растения преобразуют энергию солнечного света в энергию химических связей» — без пигментов и без кислорода; определения фотосинтеза в колоде нет.",
+   "verdict": "real_loss"
+  },
+  {
+   "id": "S1-02",
+   "scenario": "S1",
+   "metric_union_b": 0.4,
+   "metric_union_c": 0.5556,
+   "metric_max_b": 0.2222,
+   "metric_max_c": 0.2667,
+   "metric_06_b": 0,
+   "metric_06_c": 0,
+   "judge_votes_b": [
+    1,
+    1,
+    1
+   ],
+   "judge_votes_c": [
+    1,
+    0,
+    0
+   ],
+   "baseline_credit": "partial",
+   "candidate_content": "partial",
+   "baseline_evidence": "Judge сослались на карточку «Какой фотосинтез называют бесхлорофильным? — антенной служит ретиналь, а не хлорофилл»: один пигмент. Критерий требует ≥3 пигментов/групп с привязкой к организмам.",
+   "candidate_evidence": "В candidate: бактериородопсин (32), хлорофилл+каротиноиды (20), ретиналь (23) — не меньше, чем в baseline-карточке; J1 засчитал карточку 20, J2/J3 нет.",
+   "verdict": "ruler_artifact"
+  },
+  {
+   "id": "S1-13",
+   "scenario": "S1",
+   "metric_union_b": 0.9091,
+   "metric_union_c": 0.8182,
+   "metric_max_b": 0.8182,
+   "metric_max_c": 0.4545,
+   "metric_06_b": 1,
+   "metric_06_c": 1,
+   "judge_votes_b": [
+    1,
+    1,
+    1
+   ],
+   "judge_votes_c": [
+    0,
+    0,
+    0
+   ],
+   "baseline_credit": "full",
+   "candidate_content": "absent",
+   "baseline_evidence": "Карточка «Сколько АТФ и НАДФН требуется…»: 18 АТФ и 12 НАДФН, 6 оборотов, 6 CO2 — все 4 числа.",
+   "candidate_evidence": "В candidate единственное упоминание — карточка 07 (C4: 30 АТФ вместо 18); 12 НАДФН, 6 оборотов и 6 CO2 отсутствуют. Метрика union 0,82 — ложное покрытие.",
+   "verdict": "real_loss"
+  },
+  {
+   "id": "S2-06",
+   "scenario": "S2",
+   "metric_union_b": 0.5625,
+   "metric_union_c": 0.4792,
+   "metric_max_b": 0.2292,
+   "metric_max_c": 0.125,
+   "metric_06_b": 0,
+   "metric_06_c": 0,
+   "judge_votes_b": [
+    1,
+    1,
+    1
+   ],
+   "judge_votes_c": [
+    0,
+    0,
+    0
+   ],
+   "baseline_credit": "partial",
+   "candidate_content": "partial",
+   "baseline_evidence": "Карточка «При каком условии… наступает резонанс напряжений? — X_L = X_C»: только условие, без ≥2 следствий (Z min, I max, cosφ=1, U_L=U_C), которых требует критерий.",
+   "candidate_evidence": "В candidate есть карточка 22 о шунтировании R и добротности, но нет ни условия X_L=X_C, ни следствий резонанса — контент потерян, однако G1-посылка частична.",
+   "verdict": "ruler_artifact"
+  },
+  {
+   "id": "S2-19",
+   "scenario": "S2",
+   "metric_union_b": 0.4118,
+   "metric_union_c": 0.5294,
+   "metric_max_b": 0.2353,
+   "metric_max_c": 0.1765,
+   "metric_06_b": 0,
+   "metric_06_c": 0,
+   "judge_votes_b": [
+    1,
+    1,
+    1
+   ],
+   "judge_votes_c": [
+    0,
+    0,
+    0
+   ],
+   "baseline_credit": "partial",
+   "candidate_content": "full",
+   "baseline_evidence": "Judge сослались на карточку о токе уставки тепловых реле — одна функция + реле; критерий требует ≥2 функций (пуск/стоп, тепловая защита, защита от самозапуска).",
+   "candidate_evidence": "В candidate: 21 (пуск/стоп + защита от перегрузки и КЗ + защита от самозапуска), 51 (блок-контакт К), 48 (тепловые реле F1/F2), 19 (линейный контактор). Контент есть, судьи его не собрали.",
+   "verdict": "ruler_artifact"
+  }
+ ]
+}

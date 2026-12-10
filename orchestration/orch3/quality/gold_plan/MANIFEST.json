@@ -1,0 +1,23 @@
+{
+ "version": 1,
+ "plans": {
+  "S0": {
+   "path": "orchestration/orch3/quality/gold_plan/S0.json",
+   "sha256": "958ccaabd1b4a02c313f4ac8d7121e90e95dd96af75a48c23225e214476f9bd7",
+   "concepts": 20,
+   "material_sha256": "5908bcab1a50ecc768b70695573b121eeeb44af7996effab3173f96b97d8e89b"
+  },
+  "S1": {
+   "path": "orchestration/orch3/quality/gold_plan/S1.json",
+   "sha256": "a140a8f952bec120030155079066a99f4c0f45c9a1d536c80083502847a6541c",
+   "concepts": 20,
+   "material_sha256": "8df3a2282269c4f1443688af405d85a8300bbdb84c45c9ee5cb880bf8dcce5e1"
+  },
+  "S2": {
+   "path": "orchestration/orch3/quality/gold_plan/S2.json",
+   "sha256": "357c5f2273bdfb627f2f86050472a637b849f7c73fd097e2f75db2005bd18f50",
+   "concepts": 19,
+   "material_sha256": "e83486530f6e8d8b714d9b981e23fddc0ca55865c4bdacb1f089cbccaf276b11"
+  }
+ }
+}

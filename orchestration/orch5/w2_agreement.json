@@ -1,0 +1,72 @@
+{
+ "version": 1,
+ "unit": "coverage bit per (scenario, role, concept)",
+ "coverage_pairwise": {
+  "S0/J1/J2": {
+   "n": 40,
+   "agreement": 0.975,
+   "kappa": 0.908
+  },
+  "S0/J1/J3": {
+   "n": 40,
+   "agreement": 0.95,
+   "kappa": 0.828
+  },
+  "S0/J2/J3": {
+   "n": 40,
+   "agreement": 0.975,
+   "kappa": 0.918
+  },
+  "S1/J1/J2": {
+   "n": 40,
+   "agreement": 0.925,
+   "kappa": 0.833
+  },
+  "S1/J1/J3": {
+   "n": 40,
+   "agreement": 0.95,
+   "kappa": 0.886
+  },
+  "S1/J2/J3": {
+   "n": 40,
+   "agreement": 0.925,
+   "kappa": 0.838
+  },
+  "S2/J1/J2": {
+   "n": 38,
+   "agreement": 1.0,
+   "kappa": 1.0
+  },
+  "S2/J1/J3": {
+   "n": 38,
+   "agreement": 0.974,
+   "kappa": 0.944
+  },
+  "S2/J2/J3": {
+   "n": 38,
+   "agreement": 0.974,
+   "kappa": 0.944
+  }
+ },
+ "coverage_pooled_by_pair": {
+  "J1/J2": {
+   "n": 118,
+   "agreement": 0.966,
+   "kappa": 0.917
+  },
+  "J1/J3": {
+   "n": 118,
+   "agreement": 0.958,
+   "kappa": 0.898
+  },
+  "J2/J3": {
+   "n": 118,
+   "agreement": 0.958,
+   "kappa": 0.901
+  }
+ },
+ "unanimous_vs_split": {
+  "unanimous": 111,
+  "split": 7
+ }
+}
