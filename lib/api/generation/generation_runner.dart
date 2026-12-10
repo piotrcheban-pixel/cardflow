@@ -14,7 +14,12 @@ import 'package:uuid/uuid.dart';
 
 import 'package:tezo/api/generation/generation_cancellation.dart';
 import 'package:tezo/api/generation/generation_p_path.dart';
+import 'package:tezo/api/generation/uice_preflight.dart';
+import 'package:tezo/core/intent/ambiguity_conflict_validator.dart';
 import 'package:tezo/data/generation/drift_generation_plan_store.dart';
+import 'package:tezo/domain/generation/generated_card.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
+import 'package:tezo/domain/generation/generation_job.dart';
 import 'package:tezo/domain/generation/generation_run.dart';
 import 'package:tezo/domain/generation/persistence/generation_plan_snapshot.dart';
 
@@ -74,7 +79,11 @@ class PPathGenerationRunner implements GenerationRunner {
     required this.path,
     required this.planStore,
     this.jobIdFactory = defaultGenerationJobId,
+    this.uicePreflight = const UicePreflight(),
   });
+
+  /// UICE preflight: intent/constraints до платного вызова (сессия 4).
+  final UicePreflight uicePreflight;
 
   /// P-проводка: план, раунды, приёмка, изображения, перемешивание.
   final GenerationPPathRunner path;
@@ -90,9 +99,52 @@ class PPathGenerationRunner implements GenerationRunner {
     GenerationRunRequest request, {
     GenerationProgressCallback? onProgress,
     GenerationCancellation? cancellation,
-  }) {
-    return path.run(
+  }) async {
+    final UicePreflightDecision decision = await uicePreflight.evaluate(
       request,
+    );
+    final ValidationResult? rejected = decision.rejected;
+    if (rejected is ValidationAmbiguous) {
+      throw GenerationException(
+        rejected.reasonCode == ValidationReasonCode.outOfDomainIntent
+            ? GenerationErrorCode.intentOutOfDomain
+            : GenerationErrorCode.intentAmbiguous,
+        details: rejected.userMessage,
+      );
+    }
+    final List<GeneratedCard>? direct = decision.directCards;
+    if (direct != null) {
+      if (decision.directEmpty) {
+        throw const GenerationException(GenerationErrorCode.extractionNotFound);
+      }
+      final GenerationRunResult result = GenerationRunResult(
+        jobId: jobIdFactory(),
+        status: GenerationJobStatus.done,
+        cards: List<GeneratedCard>.unmodifiable(direct),
+        failures: const <GenerationChunkFailure>[],
+        tokensUsed: 0,
+        estimatedTokens: 0,
+        duplicatesRemoved: 0,
+        chunkCount: 1,
+        cancelled: false,
+        requestedCardsOverride: request.requestedCards,
+        achievableCardsOverride: direct.length,
+      );
+      onProgress?.call(
+        GenerationProgress(
+          phase: GenerationProgressPhase.receiving,
+          cards: List<GeneratedCard>.unmodifiable(direct),
+          requestedCards: request.requestedCards,
+        ),
+      );
+      return result;
+    }
+    return path.run(
+      request.copyWith(
+        filterMask: decision.filterMask,
+        rulesBlock: decision.rulesBlock,
+        priorParsedIntent: decision.parsed,
+      ),
       runId: jobIdFactory(),
       onProgress: onProgress,
       cancellation: cancellation,

@@ -1690,6 +1690,18 @@ abstract class AppLocalizations {
   /// **'Не удалось найти пары «вопрос — ответ» для дословного извлечения. Проверьте, что в файлах есть блоки вопросов и ответов.'**
   String get generationErrorExtractionNotFound;
 
+  /// UICE: противоречивые/неоднозначные ограничения; пайплайн остановлен до платного вызова (сессия 4).
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось однозначно понять запрос: он противоречит себе или допускает несколько трактовок. Уточните формат и область карточек.'**
+  String get generationErrorIntentAmbiguous;
+
+  /// UICE: запрос не про генерацию карточек (перевод/конспект/переписывание).
+  ///
+  /// In ru, this message translates to:
+  /// **'Этот запрос не про создание карточек. Опишите, какие карточки нужны: тема, формат и раздел документа.'**
+  String get generationErrorIntentOutOfDomain;
+
   /// Заголовок диалога, когда LLM-роутер не смог однозначно выбрать разделы (ADR-072).
   ///
   /// In ru, this message translates to:
@@ -2047,7 +2059,7 @@ abstract class AppLocalizations {
   /// S2-DoD-4: реальная цена прогона в ¥ (4 знака), доля cache-hit и длительность — техническая строка отчёта.
   ///
   /// In ru, this message translates to:
-  /// **'Цена прогона: ¥{cost}; кэш промпта: {cache} %; время: {duration}'**
+  /// **'Цена запросов карточек: ¥{cost}; кэш промпта: {cache} %; время: {duration}'**
   String generationReportCost(String cost, String cache, String duration);
 
   /// S2-DoD-4: вместо доли cache-hit, когда входных токенов нет (0 из 0 — не доля).

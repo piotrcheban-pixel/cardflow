@@ -114,6 +114,7 @@ class CardsPartGenerator {
     this.attachments = const <GenerationAttachment>[],
     this.documentImages = const <DocumentImage>[],
     this.outputTokensPerCard = kRoundDefaultOutputTokensPerCard,
+    this.rulesBlock,
   });
 
   /// Production-сервис вызова модели.
@@ -133,6 +134,9 @@ class CardsPartGenerator {
 
   /// Оценка вывода на карточку при расчёте `max_tokens`.
   final int outputTokensPerCard;
+
+  /// Блок жёстких правил UICE (`<rules>`); `null` — байты промпта не меняются.
+  final String? rulesBlock;
 
   /// Выполняет запрос части [limit] карточек.
   ///
@@ -176,6 +180,7 @@ class CardsPartGenerator {
             outline: outline.isEmpty ? null : outline,
             alreadyCreated: alreadyCreated,
             reasoningOverride: reasoningOverride,
+            rulesBlock: rulesBlock,
             maxOutputTokens: maxOutputTokens,
             unitQuotas: unitQuotas,
           ),

@@ -62,6 +62,10 @@ String generationErrorCodeMessage(
       l10n.generationErrorStorageUnavailable,
     GenerationErrorCode.wishesScopeNotFound =>
       l10n.generationErrorWishesScopeNotFound,
+    GenerationErrorCode.intentAmbiguous =>
+      l10n.generationErrorIntentAmbiguous,
+    GenerationErrorCode.intentOutOfDomain =>
+      l10n.generationErrorIntentOutOfDomain,
     GenerationErrorCode.scanScopeUnsupported =>
       l10n.generationErrorScanScopeUnsupported,
     GenerationErrorCode.wishesAmbiguous => l10n.generationErrorWishesAmbiguous,

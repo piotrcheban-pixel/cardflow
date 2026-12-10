@@ -178,6 +178,10 @@ class GenerationReport {
     this.criticRejected = 0,
     this.criticUnreliable = false,
     this.criticSkipped = 0,
+    this.coverageRepairTargets = 0,
+    this.coverageRepairRequests = 0,
+    this.coverageRepairAccepted = 0,
+    this.coverageRepairDropped = 0,
     Map<String, int> warningCodes = const <String, int>{},
     Map<DedupLevel, int> duplicatesByLevel = const <DedupLevel, int>{},
     int? duplicateMarked,
@@ -500,6 +504,18 @@ class GenerationReport {
   /// < 0,35 и расстояние почти-дубля больше порога + 2 — карточка принята по
   /// детерминированным стадиям без отдельного LLM-вызова.
   final int criticSkipped;
+
+  /// Дефицитных концептов нашёл точечный Coverage-Repair (сессия 4).
+  final int coverageRepairTargets;
+
+  /// Точечных микро-запросов сделано.
+  final int coverageRepairRequests;
+
+  /// Карточек принято точечным добором.
+  final int coverageRepairAccepted;
+
+  /// Точечных доборов отброшено приёмкой.
+  final int coverageRepairDropped;
 
   /// Коды пометок принятых карточек с числами (`not_atomic`: 2, …).
   ///

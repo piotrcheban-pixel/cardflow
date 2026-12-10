@@ -10,12 +10,14 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:tezo/core/generation/coverage_repair_controller.dart';
 import 'package:tezo/domain/generation/acceptance/critic_stage.dart';
 import 'package:tezo/domain/generation/acceptance/pipeline.dart';
 import 'package:tezo/domain/generation/acceptance/quota_contract.dart';
 import 'package:tezo/domain/generation/acceptance/quota_ledger.dart';
 import 'package:tezo/domain/generation/acceptance/round_progress.dart';
 import 'package:tezo/domain/generation/acceptance/round_result.dart';
+import 'package:tezo/domain/generation/acceptance/targeted_coverage_repair.dart';
 import 'package:tezo/domain/generation/card_reason_code.dart';
 import 'package:tezo/domain/generation/coverage/coverage_element.dart';
 import 'package:tezo/domain/generation/coverage/coverage_prompt.dart';
@@ -24,6 +26,7 @@ import 'package:tezo/domain/generation/generation_error.dart';
 import 'package:tezo/domain/generation/generation_job.dart';
 import 'package:tezo/domain/generation/persistence/generation_plan_snapshot.dart';
 import 'package:tezo/domain/generation/persistence/plan_unit_round_update.dart';
+import 'package:tezo/domain/generation/reasoning_mode.dart';
 import 'package:tezo/domain/generation/shortfall_reason.dart';
 
 /// Вид запроса к генератору.
@@ -42,6 +45,9 @@ enum RoundRequestKind {
 
   /// Раунд починки карточек с вердиктом `fix` (P6, не более одного).
   repair,
+
+  /// Точечный добор непокрытого широкого концепта (сессия 4, A6).
+  coverageRepair,
 }
 
 /// Карточка, ушедшая в раунд починки: id драфта и подсказка критика.
@@ -76,6 +82,8 @@ final class UnitCardRequest {
     required this.coverageBlock,
     this.attempt = 1,
     this.expanded = false,
+    this.targetedRepair,
+    this.repairReasoning,
     List<CardRepairItem> repairItems = const <CardRepairItem>[],
   }) : assert(attempt >= 1, 'Номер запроса юнита начинается с 1'),
        repairItems = List<CardRepairItem>.unmodifiable(repairItems);
@@ -103,6 +111,12 @@ final class UnitCardRequest {
 
   /// Карточки для починки; `requested` для такого запроса равен 0.
   final List<CardRepairItem> repairItems;
+
+  /// Точечный добор концепта (сессия 4); `null` — обычный запрос.
+  final CoverageRepairTarget? targetedRepair;
+
+  /// Явный режим reasoning для точечного ремонта; `null` — режим генератора.
+  final ReasoningMode? repairReasoning;
 }
 
 /// Запрос одной волны/внутренней попытки.
@@ -292,6 +306,7 @@ final class GenerationRoundLoop {
     this.cardIdFactory,
     this.isCancelled,
     this.roundLimits = const RoundLimits(),
+    this.targetedCoverageRepair = const TargetedCoverageRepairSettings(),
   }) : _unitTexts = Map<String, String>.of(unitTexts);
 
   /// Восстанавливает цикл по снимку плана (P7.2, ADR-068 §7).
@@ -311,6 +326,8 @@ final class GenerationRoundLoop {
     PlanCardIdFactory? cardIdFactory,
     bool Function()? isCancelled,
     RoundLimits roundLimits = const RoundLimits(),
+    TargetedCoverageRepairSettings targetedCoverageRepair =
+        const TargetedCoverageRepairSettings(),
   }) {
     return GenerationRoundLoop(
       quotas: GenerationQuotas(
@@ -335,6 +352,7 @@ final class GenerationRoundLoop {
       cardIdFactory: cardIdFactory,
       isCancelled: isCancelled,
       roundLimits: roundLimits,
+      targetedCoverageRepair: targetedCoverageRepair,
     );
   }
 
@@ -410,6 +428,9 @@ final class GenerationRoundLoop {
 
   /// Лимиты волн (R-INJ, W1.3); дефолт — текущие формулы/константы.
   final RoundLimits roundLimits;
+
+  /// Точечный Coverage-Repair (сессия 4): база без reasoning + микро-доборы.
+  final TargetedCoverageRepairSettings targetedCoverageRepair;
 
   /// Немедленная отмена: `GenerationException(cancelled)` до следующего шага.
   void _throwIfCancelled() {
@@ -601,6 +622,10 @@ final class GenerationRoundLoop {
     }
 
     _lastState = state;
+    if (targetedCoverageRepair.enabled) {
+      await _runTargetedCoverageRepair(state);
+      _lastState = state;
+    }
     return _buildResult(state, stop);
   }
 
@@ -1216,6 +1241,131 @@ final class GenerationRoundLoop {
     await sink(progress);
   }
 
+  /// Точечный Coverage-Repair (сессия 4).
+  ///
+  /// После основных волн считается дефицит Gold-плана (элементы `<coverage>`)
+  /// с маской UICE **до** diff; на каждый недостающий широкий концепт — один
+  /// микро-запрос с reasoning, `<coverage>` только по этому элементу и
+  /// `<cards>1</cards>`. Разрешён небольшой overshoot сверх плана: потеря
+  /// концепта при 50/50 — ровно тот случай, который закрывает A6 G1.
+  Future<void> _runTargetedCoverageRepair(_RunState state) async {
+    final TargetedCoverageRepairSettings settings = targetedCoverageRepair;
+    if (!settings.enabled) return;
+    final List<CoverageElement> elements = state.coverage.elements;
+    if (elements.isEmpty) return;
+    final Set<String> covered = <String>{
+      for (final CoverageElement element in elements)
+        if (element.status == CoverageStatus.covered ||
+            (!settings.includePartial &&
+                element.status == CoverageStatus.partial))
+          element.id,
+    };
+    final CoverageRepairController controller = CoverageRepairController(
+      maxTargets: settings.maxTargets,
+    );
+    final CoverageRepairPlan plan = controller.computeDeficit(
+      goldPlan: coverageConceptRefs(elements),
+      coveredConceptIds: covered,
+      mask: settings.filterMask,
+    );
+    if (plan.targets.isEmpty) return;
+    state.coverageRepairTargets += plan.targets.length;
+    final Map<String, CoverageElement> byId = _elementsById(state.coverage);
+    final bool criticEnabled =
+        critic?.settings.isEnabledFor(quotas.plannedCards) ?? false;
+    for (final CoverageDeficit deficit in plan.targets) {
+      final CoverageElement? element = byId[deficit.concept.id];
+      if (element == null) continue;
+      if (element.status == CoverageStatus.covered) continue;
+      if (state.accepted >= quotas.plannedCards + settings.maxOvershoot) break;
+      _throwIfCancelled();
+      final String block = buildPromptContextBlocks(
+        coverage: CoverageState.fromElements(<CoverageElement>[element]),
+        unitId: element.unitId,
+      ).coverage;
+      final UnitCardRequest unitRequest = UnitCardRequest(
+        unitId: element.unitId,
+        requested: 1,
+        attempt: _nextAttempt(state, element.unitId),
+        coverageBlock: block,
+        targetedRepair: CoverageRepairTarget(
+          elementId: element.id,
+          anchor: element.anchor,
+          kind: element.kind,
+        ),
+        repairReasoning: settings.repairReasoning,
+      );
+      state.attemptByUnit[element.unitId] = unitRequest.attempt;
+      state.generatorCalls++;
+      state.coverageRepairRequests++;
+      final RoundRequest request = RoundRequest(
+        round: state.rounds + 1,
+        kind: RoundRequestKind.coverageRepair,
+        units: <UnitCardRequest>[unitRequest],
+      );
+      final RoundReply reply = await generator.generate(request);
+      state.httpCalls += reply.httpCalls;
+      final List<AcceptanceCard> cards = <AcceptanceCard>[
+        for (final AcceptanceCard card
+            in (reply.replyFor(element.unitId)?.cards ??
+                    const <AcceptanceCard>[])
+                .take(1))
+          card.sourceUnitId == element.unitId
+              ? card
+              : card.withSourceUnit(element.unitId),
+      ];
+      if (cards.isEmpty) {
+        state.coverageRepairDropped++;
+        continue;
+      }
+      final Map<String, CoverageElement> elementsBefore = _elementsById(
+        state.coverage,
+      );
+      final int rejectionsBefore = state.coverage.rejections.length;
+      final CardBatchContext context = CardBatchContext(
+        unitId: element.unitId,
+        unitText: _unitText(element.unitId),
+        coverageBlock: block,
+        enabled: criticEnabled,
+      );
+      final List<CardEvaluation> evaluations = await pipeline.evaluateAll(
+        cards,
+        context,
+      );
+      final CardEvaluation evaluation = evaluations.first;
+      if (!evaluation.deterministic.isAccepted ||
+          !evaluation.verdict.isAccepted) {
+        final CardReasonCode reason =
+            evaluation.deterministic.reason ??
+            evaluation.verdict.reason ??
+            CardReasonCode.criticRejected;
+        state.rejectedByReason[reason] =
+            (state.rejectedByReason[reason] ?? 0) + 1;
+        state.coverage = state.coverage.rejectCard(
+          unitId: element.unitId,
+          front: cards.first.front,
+          reason: reason,
+        );
+        state.coverageRepairDropped++;
+        continue;
+      }
+      final String cardId = await _acceptCard(
+        state,
+        unitId: element.unitId,
+        card: cards.first,
+      );
+      state.coverageRepairAccepted++;
+      await _emitUnitProgress(
+        state,
+        unitId: element.unitId,
+        attempt: unitRequest.attempt,
+        acceptedIds: <String>[cardId],
+        elementsBefore: elementsBefore,
+        rejectionsBefore: rejectionsBefore,
+      );
+    }
+  }
+
   /// Раунд починки: не более одного запроса за волну (P6).
   ///
   /// Повторный `fix`/`drop` в починке — drop, слот возвращается. Ответ
@@ -1475,6 +1625,10 @@ final class GenerationRoundLoop {
       repairCards: state.repairCards,
       repairAccepted: state.repairAccepted,
       repairDropped: state.repairDropped,
+      coverageRepairTargets: state.coverageRepairTargets,
+      coverageRepairRequests: state.coverageRepairRequests,
+      coverageRepairAccepted: state.coverageRepairAccepted,
+      coverageRepairDropped: state.coverageRepairDropped,
       truncatedChunks: state.truncatedChunks,
       salvagedCards: state.salvagedCards,
       modelShortfallReasons: state.modelShortfallReasons,
@@ -1529,6 +1683,10 @@ final class _RunState {
   int repairCards = 0;
   int repairAccepted = 0;
   int repairDropped = 0;
+  int coverageRepairTargets = 0;
+  int coverageRepairRequests = 0;
+  int coverageRepairAccepted = 0;
+  int coverageRepairDropped = 0;
   int fixSequence = 0;
   int truncatedChunks = 0;
   int salvagedCards = 0;

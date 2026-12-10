@@ -40,6 +40,10 @@ String generationFailureReasonMessage(
       l10n.generationErrorScanScopeUnsupported,
     GenerationFailureReason.wishesAmbiguous =>
       l10n.generationErrorWishesAmbiguous,
+    GenerationFailureReason.intentAmbiguous =>
+      l10n.generationErrorIntentAmbiguous,
+    GenerationFailureReason.intentOutOfDomain =>
+      l10n.generationErrorIntentOutOfDomain,
     GenerationFailureReason.extractionNotFound =>
       l10n.generationErrorExtractionNotFound,
   };

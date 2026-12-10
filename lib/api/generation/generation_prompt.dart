@@ -51,6 +51,7 @@ String buildGenerationUserContent({
   String? contextOnly,
   String? alreadyCreated,
   String? coverage,
+  String? rulesBlock,
   List<GenerationUnitQuota> unitQuotas = const <GenerationUnitQuota>[],
 }) {
   if (limit < 1) {
@@ -92,6 +93,13 @@ String buildGenerationUserContent({
       ..write('\n');
   }
   buffer.write('</wishes>');
+  final String rules = rulesBlock?.trim() ?? '';
+  if (rules.isNotEmpty) {
+    buffer
+      ..write('\n<rules>\n')
+      ..write(rules)
+      ..write('\n</rules>');
+  }
   // Изменяемый хвост: единственное, что различается между запросами.
   buffer.write('\n<task>');
   if (partIndexHint != null && partCountHint != null) {
@@ -197,6 +205,7 @@ String buildGenerationUserContentFromUnits({
   String? contextOnly,
   String? alreadyCreated,
   String? coverage,
+  String? rulesBlock,
   List<GenerationUnitQuota> unitQuotas = const <GenerationUnitQuota>[],
 }) {
   final SelectedUnits selected = SelectedUnits(units: units);
@@ -213,6 +222,7 @@ String buildGenerationUserContentFromUnits({
     contextOnly: contextOnly,
     alreadyCreated: alreadyCreated,
     coverage: coverage,
+    rulesBlock: rulesBlock,
     unitQuotas: unitQuotas,
   );
 }

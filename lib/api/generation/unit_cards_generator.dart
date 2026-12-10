@@ -74,6 +74,8 @@ class UnitCardsGenerator implements GenerationRoundGenerator {
     this.concurrency = kUnitGenerationConcurrency,
     this.hybridReasoning = false,
     this.includeAlreadyCreated = false,
+    this.baseReasoning,
+    this.rulesBlock,
   }) : _units = Map<String, Unit>.unmodifiable(units),
        assert(concurrency >= 1, 'Конкурентность должна быть не меньше 1');
 
@@ -115,6 +117,17 @@ class UnitCardsGenerator implements GenerationRoundGenerator {
   /// входил в стек A1, не прошедший A6 отдельной проверкой. Шов и тесты
   /// сохранены; включать только вместе со следующим A6.
   final bool includeAlreadyCreated;
+
+  /// Режим reasoning базовых (не repair) запросов (сессия 4, two-phase).
+  ///
+  /// `null` — не переопределять режим аккаунта (baseline). Фаза 1 двухфазного
+  /// пайплайна передаёт [ReasoningMode.disabled]; точечные repair-запросы
+  /// всегда идут с [ReasoningMode.providerDefault] (см. `repairReasoning` в
+  /// [UnitCardRequest]).
+  final ReasoningMode? baseReasoning;
+
+  /// Блок жёстких правил UICE (`<rules>`); `null` — байты промпта не меняются.
+  final String? rulesBlock;
 
   final Map<String, Unit> _units;
 
@@ -176,6 +189,7 @@ class UnitCardsGenerator implements GenerationRoundGenerator {
       account: account,
       wishes: wishes,
       outputTokensPerCard: outputTokensPerCard,
+      rulesBlock: rulesBlock,
     );
     var next = 0;
     var httpCalls = 0;
@@ -223,6 +237,7 @@ class UnitCardsGenerator implements GenerationRoundGenerator {
       account: account,
       wishes: wishes,
       outputTokensPerCard: outputTokensPerCard,
+      rulesBlock: rulesBlock,
     );
     final _UnitOutcome outcome = await _generateUnit(unitRequest, parts);
     _httpCalls += outcome.calls;
@@ -257,6 +272,7 @@ class UnitCardsGenerator implements GenerationRoundGenerator {
       documentImages:
           documentImagesByUnit[unitRequest.unitId] ?? const <DocumentImage>[],
       outputTokensPerCard: parts.outputTokensPerCard,
+      rulesBlock: parts.rulesBlock,
     );
     final List<Map<String, Object?>> payloads = <Map<String, Object?>>[];
     var fewFacts = false;
@@ -277,25 +293,36 @@ class UnitCardsGenerator implements GenerationRoundGenerator {
     // [kRoundMaxCardsPerRequest], `reasoningOverride` не передаётся (решает
     // режим аккаунта), поэтому первый запрос — те же байты, что в baseline.
     final bool simpleUnit = unitRequest.requested <= 2;
+    final bool targetedRepair = unitRequest.targetedRepair != null;
     while (remaining > 0) {
       final bool firstRequest = _reasoningStartedUnits.add(unitRequest.unitId);
       final int structureLimit = hybridReasoning && firstRequest && !simpleUnit
           ? kHybridStructureCards
           : kRoundMaxCardsPerRequest;
       final int part = remaining < structureLimit ? remaining : structureLimit;
-      final ReasoningMode? reasoningOverride = !hybridReasoning
-          ? null
-          : simpleUnit
-          ? ReasoningMode.disabled
-          : firstRequest
-          ? ReasoningMode.providerDefault
-          : ReasoningMode.disabled;
+      final ReasoningMode? reasoningOverride;
+      if (targetedRepair) {
+        // Точечный добор: reasoning только на один концепт (A6).
+        reasoningOverride =
+            unitRequest.repairReasoning ?? ReasoningMode.providerDefault;
+      } else if (baseReasoning != null) {
+        // Фаза 1 two-phase: база без рассуждения.
+        reasoningOverride = baseReasoning;
+      } else if (!hybridReasoning) {
+        reasoningOverride = null;
+      } else if (simpleUnit) {
+        reasoningOverride = ReasoningMode.disabled;
+      } else if (firstRequest) {
+        reasoningOverride = ReasoningMode.providerDefault;
+      } else {
+        reasoningOverride = ReasoningMode.disabled;
+      }
       final CardsPartResult result = await unitParts.generate(
         materialsText: materials,
         coverageBlock: unitRequest.coverageBlock,
         outline: outline,
         limit: part,
-        alreadyCreated: includeAlreadyCreated
+        alreadyCreated: targetedRepair || includeAlreadyCreated
             ? _alreadyCreatedDigest(unitRequest.unitId)
             : null,
         reasoningOverride: reasoningOverride,

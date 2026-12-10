@@ -53,6 +53,7 @@ class GenerationRequest {
     this.outline,
     this.unitQuotas = const <GenerationUnitQuota>[],
     this.reasoningOverride,
+    this.rulesBlock,
   });
 
   /// Провайдер: протокол, адрес, модель и id ключа.
@@ -125,6 +126,13 @@ class GenerationRequest {
   /// Гибрид S3-A2: первый запрос юнита — `lowEffort`, все последующие части и
   /// доборы — `disabled`. Поле не меняет ни схему, ни промпт.
   final ReasoningMode? reasoningOverride;
+
+  /// Блок жёстких правил UICE (`<rules>`), собранный
+  /// `PromptRulePrecedenceBuilder`; `null` — запрос без явных ограничений.
+  ///
+  /// Вставляется после `<wishes>` и до `<task>`: стабильный префикс
+  /// `<materials>` не меняется, кэш промпта не ломается.
+  final String? rulesBlock;
 
   /// Максимум токенов ответа для этого запроса (из плана, D.2).
   ///

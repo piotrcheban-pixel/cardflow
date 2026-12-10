@@ -108,6 +108,10 @@ final class GenerationRoundResult {
     this.repairCards = 0,
     this.repairAccepted = 0,
     this.repairDropped = 0,
+    this.coverageRepairTargets = 0,
+    this.coverageRepairRequests = 0,
+    this.coverageRepairAccepted = 0,
+    this.coverageRepairDropped = 0,
     this.truncatedChunks = 0,
     this.salvagedCards = 0,
     Map<ShortfallReason, int> modelShortfallReasons =
@@ -226,6 +230,18 @@ final class GenerationRoundResult {
 
   /// Карточек, отброшенных после починки (повторный fix/drop/нет ответа).
   final int repairDropped;
+
+  /// Сколько дефицитных концептов нашёл Coverage-Repair (сессия 4).
+  final int coverageRepairTargets;
+
+  /// Сколько точечных микро-запросов сделано.
+  final int coverageRepairRequests;
+
+  /// Сколько карточек принято точечным добором.
+  final int coverageRepairAccepted;
+
+  /// Сколько точечных доборов отброшено приёмкой.
+  final int coverageRepairDropped;
 
   /// Сколько ответов модели оборвано по лимиту вывода (GH-02).
   final int truncatedChunks;

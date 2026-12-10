@@ -64,6 +64,7 @@ import 'package:tezo/domain/generation/acceptance/quota_contract.dart';
 import 'package:tezo/domain/generation/acceptance/round_loop.dart';
 import 'package:tezo/domain/generation/acceptance/round_progress.dart';
 import 'package:tezo/domain/generation/acceptance/round_result.dart';
+import 'package:tezo/domain/generation/acceptance/targeted_coverage_repair.dart';
 import 'package:tezo/domain/generation/completion_verdict.dart';
 import 'package:tezo/domain/generation/coverage/coverage_state.dart';
 import 'package:tezo/domain/generation/card_image_kind.dart';
@@ -131,6 +132,7 @@ final class RoundGenerationScope {
     this.attachments = const <GenerationAttachment>[],
     this.outputTokensPerCard = kRoundDefaultOutputTokensPerCard,
     this.promptOnly = false,
+    this.rulesBlock,
     Map<String, List<DocumentImage>> unitDocumentImages =
         const <String, List<DocumentImage>>{},
     List<DocumentImage> documentImages = const <DocumentImage>[],
@@ -161,6 +163,9 @@ final class RoundGenerationScope {
 
   /// true — материал без текста (тема/скан, одна квота).
   final bool promptOnly;
+
+  /// Блок жёстких правил UICE (`<rules>`) для промпта; `null` — без изменений.
+  final String? rulesBlock;
 
   /// Каталог изображений документа по юнитам (GH-04).
   ///
@@ -220,6 +225,7 @@ class GenerationPPathRunner {
     this.roundLimits,
     this.unitConcurrency,
     this.unitPacking,
+    this.targetedCoverageRepair,
     this.acceptanceFilter,
     this.imageLimits,
     math.Random? random,
@@ -286,6 +292,12 @@ class GenerationPPathRunner {
   /// включает [PackedUnitCardsGenerator] как экспериментальный шов; байт-в-байт
   /// равенство одного юнита и тесты A6/S1 проверяются явным параметром.
   final UnitPackLimits? unitPacking;
+
+  /// Двухфазный Targeted Coverage-Repair (сессия 4); `null` — выключен.
+  ///
+  /// Включает базу без reasoning и точечные микро-доборы с reasoning после
+  /// приёмки. Дефолт `null` до прохождения A6; шов сохраняется, как R3-1.
+  final TargetedCoverageRepairSettings? targetedCoverageRepair;
 
   /// Выключатели стадий приёмки; `null` — все стадии включены (прод-дефолт).
   final AcceptanceStageFilter? acceptanceFilter;
@@ -595,6 +607,7 @@ class GenerationPPathRunner {
         attachments: request.images,
         outputTokensPerCard: outputTokensPerCard,
         unitDocumentImages: unitImages,
+        rulesBlock: request.rulesBlock,
       ),
     );
     final GenerationRunCardSink sink = GenerationRunCardSink(
@@ -652,11 +665,23 @@ class GenerationPPathRunner {
           : null,
       isCancelled: () => cancellation?.isCancelled ?? false,
       roundLimits: roundLimits ?? const RoundLimits(),
+      targetedCoverageRepair:
+          (targetedCoverageRepair ?? const TargetedCoverageRepairSettings())
+              .copyWith(filterMask: request.filterMask),
     );
     final Stopwatch generationWatch = Stopwatch()..start();
     final GenerationRoundResult result = await loop.run();
     generationWatch.stop();
     diagnostics.criticRound(result);
+    if (result.coverageRepairRequests > 0) {
+      _audit(
+        'coverage_repair',
+        'целей: ${result.coverageRepairTargets}, '
+            'вызовов: ${result.coverageRepairRequests}, '
+            'принято: ${result.coverageRepairAccepted}, '
+            'отброшено: ${result.coverageRepairDropped}',
+      );
+    }
     if (critic != null) {
       _audit(
         'critic',
@@ -919,6 +944,7 @@ class GenerationPPathRunner {
         documentImages: request.documentImages,
         outputTokensPerCard: outputTokensPerCard,
         promptOnly: true,
+        rulesBlock: request.rulesBlock,
       ),
     );
     // P1 (ADR-089): почти-дубли отклоняются и в prompt-only режиме: тема одна,
@@ -1245,6 +1271,7 @@ class GenerationPPathRunner {
         documentImages: request.documentImages,
         outputTokensPerCard: outputTokensPerCard,
         promptOnly: promptOnly,
+        rulesBlock: request.rulesBlock,
       ),
     );
     final GenerationRunCardSink sink = GenerationRunCardSink(
@@ -1413,7 +1440,8 @@ class GenerationPPathRunner {
       );
     }
     final UnitPackLimits? packing = unitPacking;
-    if (packing != null) {
+    final bool twoPhase = targetedCoverageRepair?.enabled ?? false;
+    if (packing != null && !twoPhase) {
       // S2-R2: явно включённая упаковка — юниты одного документа уходят одним
       // cards-вызовом; по умолчанию (A6) `unitPacking == null` и работает
       // прежний [UnitCardsGenerator] (baseline, запрос на юнит).
@@ -1438,6 +1466,11 @@ class GenerationPPathRunner {
       documentImagesByUnit: scope.unitDocumentImages,
       outputTokensPerCard: scope.outputTokensPerCard,
       concurrency: unitConcurrency ?? kUnitGenerationConcurrency,
+      baseReasoning: targetedCoverageRepair?.baseReasoning,
+      hybridReasoning: targetedCoverageRepair?.hybridReasoning ?? false,
+      includeAlreadyCreated:
+          targetedCoverageRepair?.includeAlreadyCreated ?? false,
+      rulesBlock: scope.rulesBlock,
     );
   }
 
@@ -2042,6 +2075,10 @@ class GenerationPPathRunner {
           result.rejectedByReason[CardReasonCode.criticRejected] ?? 0,
       criticUnreliable: result.criticUnreliable,
       criticSkipped: result.criticSkipped,
+      coverageRepairTargets: result.coverageRepairTargets,
+      coverageRepairRequests: result.coverageRepairRequests,
+      coverageRepairAccepted: result.coverageRepairAccepted,
+      coverageRepairDropped: result.coverageRepairDropped,
       imageStage: images,
     );
   }

@@ -72,7 +72,13 @@ enum GenerationFailureReason {
   wishesAmbiguous('wishes_ambiguous'),
 
   /// Просили дословное извлечение Q&A, но пары не найдены (GH-03).
-  extractionNotFound('extraction_not_found');
+  extractionNotFound('extraction_not_found'),
+
+  /// UICE: неоднозначный/противоречивый запрос (сессия 4).
+  intentAmbiguous('intent_ambiguous'),
+
+  /// UICE: запрос не про карточки (перевод/конспект).
+  intentOutOfDomain('intent_out_of_domain');
 
   const GenerationFailureReason(this.code);
 
@@ -107,6 +113,8 @@ enum GenerationFailureReason {
       GenerationErrorCode.wishesScopeNotFound => scopeNotFound,
       GenerationErrorCode.scanScopeUnsupported => scanScopeUnsupported,
       GenerationErrorCode.wishesAmbiguous => wishesAmbiguous,
+      GenerationErrorCode.intentAmbiguous => intentAmbiguous,
+      GenerationErrorCode.intentOutOfDomain => intentOutOfDomain,
       GenerationErrorCode.extractionNotFound => extractionNotFound,
     };
   }

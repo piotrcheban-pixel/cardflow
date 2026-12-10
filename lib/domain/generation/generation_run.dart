@@ -4,6 +4,8 @@
 /// `lib/api/generation/`.
 library;
 
+import 'package:tezo/core/intent/filter_mask.dart';
+import 'package:tezo/core/intent/intent_parse_result.dart';
 import 'package:tezo/domain/generation/completion_verdict.dart';
 import 'package:tezo/domain/generation/document_image.dart';
 import 'package:tezo/domain/generation/generated_card.dart';
@@ -30,6 +32,9 @@ class GenerationRunRequest {
     this.targetDeckId,
     this.images = const <GenerationAttachment>[],
     this.documentImages = const <DocumentImage>[],
+    this.filterMask = FilterMask.empty,
+    this.rulesBlock,
+    this.priorParsedIntent,
   }) : assert(
          requestedCards == null || requestedCards > 0,
          'Заказ карточек должен быть положительным или null',
@@ -61,6 +66,46 @@ class GenerationRunRequest {
 
   /// Существующая колода; `null` — создать новую.
   final String? targetDeckId;
+
+  /// Маска Gold-плана/Coverage-Repair от UICE (сессия 4); пустая — baseline.
+  final FilterMask filterMask;
+
+  /// Блок `<rules>` от UICE; `null` — байты промпта не меняются.
+  final String? rulesBlock;
+
+  /// Разобранное намерение из preflight (для аудита/повторного использования);
+  /// `null` — без UICE (пустые пожелания/prompt-only).
+  final IntentParseResult? priorParsedIntent;
+
+  /// Копия запроса с заменой полей (UICE-preflight).
+  GenerationRunRequest copyWith({
+    List<ParsedDocument>? documents,
+    List<GenerationAttachment>? images,
+    List<DocumentImage>? documentImages,
+    ProviderAccount? account,
+    String? deckName,
+    String? wishes,
+    int? requestedCards,
+    String? targetDeckId,
+    FilterMask? filterMask,
+    String? rulesBlock,
+    IntentParseResult? priorParsedIntent,
+    bool clearWishes = false,
+  }) {
+    return GenerationRunRequest(
+      documents: documents ?? this.documents,
+      account: account ?? this.account,
+      deckName: deckName ?? this.deckName,
+      wishes: clearWishes ? null : wishes ?? this.wishes,
+      requestedCards: requestedCards ?? this.requestedCards,
+      targetDeckId: targetDeckId ?? this.targetDeckId,
+      images: images ?? this.images,
+      documentImages: documentImages ?? this.documentImages,
+      filterMask: filterMask ?? this.filterMask,
+      rulesBlock: rulesBlock ?? this.rulesBlock,
+      priorParsedIntent: priorParsedIntent ?? this.priorParsedIntent,
+    );
+  }
 }
 
 /// Данные баннера «Продолжить» (P7.3, ADR-076).

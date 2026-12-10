@@ -1008,6 +1008,14 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось найти пары «вопрос — ответ» для дословного извлечения. Проверьте, что в файлах есть блоки вопросов и ответов.';
 
   @override
+  String get generationErrorIntentAmbiguous =>
+      'Не удалось однозначно понять запрос: он противоречит себе или допускает несколько трактовок. Уточните формат и область карточек.';
+
+  @override
+  String get generationErrorIntentOutOfDomain =>
+      'Этот запрос не про создание карточек. Опишите, какие карточки нужны: тема, формат и раздел документа.';
+
+  @override
   String get generationWishesAmbiguousTitle => 'Уточните пожелание';
 
   @override
@@ -1223,7 +1231,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String generationReportCost(String cost, String cache, String duration) {
-    return 'Цена прогона: ¥$cost; кэш промпта: $cache %; время: $duration';
+    return 'Цена запросов карточек: ¥$cost; кэш промпта: $cache %; время: $duration';
   }
 
   @override

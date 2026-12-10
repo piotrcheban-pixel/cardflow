@@ -1263,6 +1263,14 @@
   },  "@generationErrorWishesAmbiguous": {
     "description": "Генерация: LLM-роутер не понял пожелание однозначно (ADR-072). Генерация не запускается, UI просит уточнить разделы."
   },
+  "generationErrorIntentAmbiguous": "Не удалось однозначно понять запрос: он противоречит себе или допускает несколько трактовок. Уточните формат и область карточек.",
+  "@generationErrorIntentAmbiguous": {
+    "description": "UICE: противоречивые/неоднозначные ограничения; пайплайн остановлен до платного вызова (сессия 4)."
+  },
+  "generationErrorIntentOutOfDomain": "Этот запрос не про создание карточек. Опишите, какие карточки нужны: тема, формат и раздел документа.",
+  "@generationErrorIntentOutOfDomain": {
+    "description": "UICE: запрос не про генерацию карточек (перевод/конспект/переписывание)."
+  },
   "generationWishesAmbiguousTitle": "Уточните пожелание",
   "@generationWishesAmbiguousTitle": {
     "description": "Заголовок диалога, когда LLM-роутер не смог однозначно выбрать разделы (ADR-072)."

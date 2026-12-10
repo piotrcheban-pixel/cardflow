@@ -74,6 +74,8 @@ void main() {
         GenerationErrorCode.scanScopeUnsupported,
         GenerationErrorCode.wishesAmbiguous,
         GenerationErrorCode.extractionNotFound,
+        GenerationErrorCode.intentAmbiguous,
+        GenerationErrorCode.intentOutOfDomain,
       });
     });
 
