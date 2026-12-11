@@ -1,6 +1,6 @@
 {name: decks-390-light, route: /, size: 390x844, theme: light, bytes: 292921}
 {name: deck-390-light, route: /decks/deck-1, size: 390x844, theme: light, bytes: 246137}
-{name: feed-390-light, route: /decks/deck-1/feed, size: 390x844, theme: light, bytes: 74139}
+{name: feed-390-light, route: /decks/deck-1/feed, size: 390x844, theme: light, bytes: 74000}
 {name: stats-390-light, route: /statistics, size: 390x844, theme: light, bytes: 86607}
 {name: settings-390-light, route: /settings, size: 390x844, theme: light, bytes: 103531}
 {name: generate-390-light, route: /generate, size: 390x844, theme: light, bytes: 122297}
@@ -8,7 +8,7 @@
 {name: test-390-light, route: /decks/deck-1/test, size: 390x844, theme: light, bytes: 61653}
 {name: decks-390-dark, route: /, size: 390x844, theme: dark, bytes: 337433}
 {name: deck-390-dark, route: /decks/deck-1, size: 390x844, theme: dark, bytes: 265346}
-{name: feed-390-dark, route: /decks/deck-1/feed, size: 390x844, theme: dark, bytes: 78778}
+{name: feed-390-dark, route: /decks/deck-1/feed, size: 390x844, theme: dark, bytes: 78739}
 {name: stats-390-dark, route: /statistics, size: 390x844, theme: dark, bytes: 87657}
 {name: settings-390-dark, route: /settings, size: 390x844, theme: dark, bytes: 103982}
 {name: generate-390-dark, route: /generate, size: 390x844, theme: dark, bytes: 122679}
@@ -16,7 +16,7 @@
 {name: test-390-dark, route: /decks/deck-1/test, size: 390x844, theme: dark, bytes: 63463}
 {name: decks-320-light, route: /, size: 320x720, theme: light, bytes: 249150}
 {name: deck-320-light, route: /decks/deck-1, size: 320x720, theme: light, bytes: 163752}
-{name: feed-320-light, route: /decks/deck-1/feed, size: 320x720, theme: light, bytes: 60655}
+{name: feed-320-light, route: /decks/deck-1/feed, size: 320x720, theme: light, bytes: 60643}
 {name: stats-320-light, route: /statistics, size: 320x720, theme: light, bytes: 85280}
 {name: settings-320-light, route: /settings, size: 320x720, theme: light, bytes: 89133}
 {name: generate-320-light, route: /generate, size: 320x720, theme: light, bytes: 101137}
@@ -24,7 +24,7 @@
 {name: test-320-light, route: /decks/deck-1/test, size: 320x720, theme: light, bytes: 60615}
 {name: decks-320-dark, route: /, size: 320x720, theme: dark, bytes: 281936}
 {name: deck-320-dark, route: /decks/deck-1, size: 320x720, theme: dark, bytes: 177275}
-{name: feed-320-dark, route: /decks/deck-1/feed, size: 320x720, theme: dark, bytes: 64913}
+{name: feed-320-dark, route: /decks/deck-1/feed, size: 320x720, theme: dark, bytes: 64909}
 {name: stats-320-dark, route: /statistics, size: 320x720, theme: dark, bytes: 86404}
 {name: settings-320-dark, route: /settings, size: 320x720, theme: dark, bytes: 89365}
 {name: generate-320-dark, route: /generate, size: 320x720, theme: dark, bytes: 101511}
