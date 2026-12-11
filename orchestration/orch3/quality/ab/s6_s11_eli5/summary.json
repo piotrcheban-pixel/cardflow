@@ -1,19 +1,33 @@
 {
  "label": "s6_s11",
+ "scenario": "bio",
  "rubric": "eli5-v2",
+ "cards": 20,
+ "judges": [
+  "J1",
+  "J2",
+  "J3"
+ ],
  "means": {
   "simplicity": 5.0,
-  "no_jargon": 3.467,
-  "correctness": 3.617,
-  "age_appropriate": 3.15,
-  "completeness": 3.467
+  "no_jargon": 3.983,
+  "correctness": 5.0,
+  "age_appropriate": 3.183,
+  "completeness": 3.683,
+  "overall": 4.17
  },
  "thresholds": {
-  "simplicity": 3.8,
-  "no_jargon": 4.0,
+  "mean_overall": 3.8,
   "correctness": 4.0,
-  "age_appropriate": 3.8,
-  "completeness": 3.8
+  "no_jargon": 4.0
  },
+ "diagnostic": [
+  "simplicity",
+  "age_appropriate",
+  "completeness"
+ ],
+ "failures": [
+  "below_no_jargon"
+ ],
  "passed": false
 }

@@ -564,7 +564,11 @@ void main() {
                 : null,
           ),
           planStore: planStore,
-          jobIdFactory: () => 'bench-${scenario.id}',
+          // S6-QA: jobId уникален на прогон (`bench-<сценарий>-<метка>-<epoch>`),
+          // а не константа: два прогона одного сценария не делят run_id, и
+          // записи аудита/ledger остаются привязанными к своему прогону.
+          jobIdFactory: () =>
+              'bench-${scenario.id}-$label-${DateTime.now().microsecondsSinceEpoch}',
           // Прод-путь не меняется: дефолт preflight — `NullIntentAuditSink`.
           uicePreflight: UicePreflight(auditSink: intentAudit),
         );

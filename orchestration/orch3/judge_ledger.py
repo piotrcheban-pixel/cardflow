@@ -1,4 +1,4 @@
-"""Единый ledger судейских вызовов (S6-P5.3).
+"""Единый ledger судейских вызовов (S6-P5.3, S6-QA).
 
 Зачем. Судьи S5 писали usage только в свои артефакты (`judge_ledger.json`,
 `judge-summary.json`), а сквозной `orchestration/orch3/live_cost.jsonl` видел
@@ -10,16 +10,23 @@
 `ts, run_id, scenario, stage, tariff, model, prompt_tokens, cache_hit,
 cache_miss, completion_tokens, reasoning_tokens, cost_cny, ok`; судейские поля —
 `call_type: "judge"`, `agent_role: "Judge"`, `stage: "judge"`. `run_id` судьи —
-`"<label>|<scenario>|<judge>"`; он же ключ дедупликации исторического бэкфилла
-(`tool/orch3/backfill_judge_costs.dart`): одна строка на один судейский вызов.
+`"<label>|<scenario>|<judge>|<ts>"`, где `<ts>` — момент вызова из поля `ts`
+(ISO-8601 UTC): повторный вызов того же судьи получает новый `run_id`, а не
+переиспользует строку прежнего прогона. `run_id` — ключ дедупликации
+исторического бэкфилла (`tool/orch3/backfill_judge_costs.dart`): одна строка на
+один судейский вызов. Строка пишется **один раз после успеха и вне retry** —
+неудачная попытка в ledger не попадает.
 
 Тариф — по **Берлину** (`Europe/Berlin`): пик пн–пт 02:00–05:00 и 07:00–11:00,
-иначе `off_peak`; выходные — `off_peak`. Это те же окна, что пик DeepSeek по
-Пекину (09–12 и 14–18 UTC+8), только в часовом поясе отчёта.
+иначе `off_peak`; выходные — `off_peak`. В зимнее время это те же окна, что пик
+DeepSeek по Пекину (09:00–12:00 и 14:00–18:00 UTC+8); окна фиксированы по
+Берлину и переходом на летнее время не сдвигаются.
 
-Цены ¥ за 1M токенов, off_peak: hit 0.2, miss 2.0, output 8.0; peak — ×2.
-`completion_tokens` включает reasoning, отдельно он не суммируется (как в
-`lib/domain/generation/deepseek_pricing.dart`).
+Цены ¥ за 1M токенов, off_peak: hit **0.02**, miss **1.00**, output **4.00**;
+peak — ×2. Это прайс `deepseek-flash` из
+`lib/domain/generation/deepseek_pricing.dart` (`kDeepSeekFlashPriceTable`);
+прежние 0.2 / 2.0 / 8.0 завышали судейские расходы в 10 раз. `completion_tokens`
+включает reasoning, отдельно он не суммируется.
 """
 from __future__ import annotations
 
@@ -41,10 +48,11 @@ BERLIN = ZoneInfo("Europe/Berlin")
 #: Пиковые окна Берлина в минутах от полуночи: 02:00–05:00 и 07:00–11:00.
 PEAK_WINDOWS: tuple[tuple[int, int], ...] = ((2 * 60, 5 * 60), (7 * 60, 11 * 60))
 
-#: Цены off-peak ¥/1M: cache hit, cache miss, output.
-OFF_PEAK_HIT_CNY = 0.2
-OFF_PEAK_MISS_CNY = 2.0
-OFF_PEAK_OUTPUT_CNY = 8.0
+#: Цены off-peak ¥/1M: cache hit, cache miss, output (паритет с
+#: `lib/domain/generation/deepseek_pricing.dart`, `kDeepSeekFlashPriceTable`).
+OFF_PEAK_HIT_CNY = 0.02
+OFF_PEAK_MISS_CNY = 1.0
+OFF_PEAK_OUTPUT_CNY = 4.0
 
 
 def berlin_tariff(instant: datetime) -> str:
@@ -118,16 +126,21 @@ def judge_row(
     usage: dict[str, Any] | None,
     ts: datetime | None = None,
 ) -> dict[str, Any]:
-    """Строка ledger для одного успешного судейского вызова."""
+    """Строка ledger для одного успешного судейского вызова.
+
+    `run_id` включает момент вызова (`<label>|<scenario>|<judge>|<ts>`), поэтому
+    строка уникальна даже при повторном вызове того же судьи.
+    """
     moment = ts or datetime.now(timezone.utc)
     if moment.tzinfo is None:
         moment = moment.replace(tzinfo=timezone.utc)
     moment = moment.astimezone(timezone.utc)
+    stamp = moment.isoformat().replace("+00:00", "Z")
     fields = usage_fields(usage)
     tariff = berlin_tariff(moment)
     return {
-        "ts": moment.isoformat().replace("+00:00", "Z"),
-        "run_id": f"{label}|{scenario}|{judge}",
+        "ts": stamp,
+        "run_id": f"{label}|{scenario}|{judge}|{stamp}",
         "call_type": "judge",
         "agent_role": "Judge",
         "scenario": scenario,
@@ -170,7 +183,11 @@ def write_judge_call(
     ts: datetime | None = None,
     path: Path = LEDGER_PATH,
 ) -> dict[str, Any]:
-    """Считает и сразу пишет строку судьи в ledger; возвращает её."""
+    """Считает и сразу пишет строку судьи в ledger; возвращает её.
+
+    Вызывается **один раз после успешного ответа** судьи (вне retry): строка
+    неудачной попытки в ledger не попадает.
+    """
     row = judge_row(
         label=label,
         scenario=scenario,

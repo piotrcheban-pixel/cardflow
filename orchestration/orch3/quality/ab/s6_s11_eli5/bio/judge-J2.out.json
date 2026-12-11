@@ -11,8 +11,8 @@
   {
    "id": 2,
    "simplicity": 5,
-   "no_jargon": 1,
-   "correctness": 3,
+   "no_jargon": 3,
+   "correctness": 5,
    "age_appropriate": 3,
    "completeness": 4
   },
@@ -21,14 +21,14 @@
    "simplicity": 5,
    "no_jargon": 1,
    "correctness": 5,
-   "age_appropriate": 3,
+   "age_appropriate": 2,
    "completeness": 4
   },
   {
    "id": 4,
    "simplicity": 5,
-   "no_jargon": 1,
-   "correctness": 3,
+   "no_jargon": 3,
+   "correctness": 5,
    "age_appropriate": 3,
    "completeness": 3
   },
@@ -36,22 +36,22 @@
    "id": 5,
    "simplicity": 5,
    "no_jargon": 1,
-   "correctness": 3,
-   "age_appropriate": 3,
+   "correctness": 5,
+   "age_appropriate": 2,
    "completeness": 3
   },
   {
    "id": 6,
    "simplicity": 5,
    "no_jargon": 5,
-   "correctness": 1,
+   "correctness": 5,
    "age_appropriate": 3,
-   "completeness": 3
+   "completeness": 4
   },
   {
    "id": 7,
    "simplicity": 5,
-   "no_jargon": 1,
+   "no_jargon": 5,
    "correctness": 5,
    "age_appropriate": 4,
    "completeness": 4
@@ -68,7 +68,7 @@
    "id": 9,
    "simplicity": 5,
    "no_jargon": 5,
-   "correctness": 1,
+   "correctness": 5,
    "age_appropriate": 3,
    "completeness": 3
   },
@@ -76,7 +76,7 @@
    "id": 10,
    "simplicity": 5,
    "no_jargon": 5,
-   "correctness": 4,
+   "correctness": 5,
    "age_appropriate": 5,
    "completeness": 4
   },
@@ -86,7 +86,7 @@
    "no_jargon": 5,
    "correctness": 5,
    "age_appropriate": 3,
-   "completeness": 4
+   "completeness": 3
   },
   {
    "id": 12,
@@ -94,23 +94,23 @@
    "no_jargon": 5,
    "correctness": 5,
    "age_appropriate": 3,
-   "completeness": 4
+   "completeness": 3
   },
   {
    "id": 13,
    "simplicity": 5,
    "no_jargon": 1,
-   "correctness": 3,
-   "age_appropriate": 3,
-   "completeness": 3
+   "correctness": 5,
+   "age_appropriate": 2,
+   "completeness": 4
   },
   {
    "id": 14,
    "simplicity": 5,
    "no_jargon": 5,
-   "correctness": 3,
+   "correctness": 5,
    "age_appropriate": 3,
-   "completeness": 3
+   "completeness": 4
   },
   {
    "id": 15,
@@ -123,10 +123,10 @@
   {
    "id": 16,
    "simplicity": 5,
-   "no_jargon": 1,
-   "correctness": 3,
-   "age_appropriate": 3,
-   "completeness": 3
+   "no_jargon": 5,
+   "correctness": 5,
+   "age_appropriate": 4,
+   "completeness": 4
   },
   {
    "id": 17,
@@ -147,27 +147,27 @@
   {
    "id": 19,
    "simplicity": 5,
-   "no_jargon": 1,
-   "correctness": 3,
+   "no_jargon": 3,
+   "correctness": 5,
    "age_appropriate": 3,
-   "completeness": 3
+   "completeness": 4
   },
   {
    "id": 20,
    "simplicity": 5,
-   "no_jargon": 1,
-   "correctness": 3,
+   "no_jargon": 3,
+   "correctness": 5,
    "age_appropriate": 3,
-   "completeness": 3
+   "completeness": 4
   }
  ],
  "summary": {
   "mean_simplicity": 5.0,
-  "mean_no_jargon": 3.3,
-  "mean_correctness": 3.7,
-  "mean_age_appropriate": 3.25,
-  "mean_completeness": 3.45,
-  "mean_overall": 3.74,
+  "mean_no_jargon": 3.9,
+  "mean_correctness": 5.0,
+  "mean_age_appropriate": 3.15,
+  "mean_completeness": 3.65,
+  "mean_overall": 4.14,
   "passed": false
  }
 }

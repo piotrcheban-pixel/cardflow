@@ -1,33 +1,42 @@
 /// S6-P5.3 · Бэкфилл исторических судейских расходов в общий ledger.
 ///
-/// Зачем. Судейские вызовы S5 (A6-протокол `s5_w4_*` и контент-рубрики
-/// `s5_p4_*`) сохранили `usage` только в своих артефактах
-/// (`quality/ab/<label>/judge_ledger.json`, `.../judge-summary.json`,
-/// `judge-*.out.json`), а сквозной `orchestration/orch3/live_cost.jsonl`
-/// содержит только генерацию. Скрипт читает снятые артефакты (сети нет,
-/// live-вызовов нет), считает стоимость каждого судейского вызова и дописывает
-/// недостающие строки в общий ledger — так фактический расход считается одной
-/// суммой, а не собирается вручную в отчётах.
+/// Зачем. Судейские вызовы S5 (A6-протокол `s5_w4_*`, AA-пары
+/// `s5_s0aa`/`s5_s2aa`/`s5_aa_v2` и контент-рубрики `s5_p4_*`) сохранили
+/// `usage` только в своих артефактах (`quality/ab/<label>/judge_ledger.json`,
+/// `.../judge-summary.json`, `judge-*.out.json`), а сквозной
+/// `orchestration/orch3/live_cost.jsonl` содержит только генерацию и живые
+/// судейские вызовы. Скрипт читает снятые артефакты (сети нет, live-вызовов
+/// нет), считает стоимость каждого судейского вызова и дописывает недостающие
+/// строки в общий ledger — так фактический расход считается одной суммой, а не
+/// собирается вручную в отчётах.
+///
+/// Отбор меток (S6-QA): все `s5_*` (включая `s5_s0aa`, `s5_s2aa`, `s5_aa_v2`)
+/// и ELI5-судья S6 (`s6_s11_eli5`). Прочие каталоги (`final`, `s6_s6`, …) не
+/// трогаются: их строки уже в ledger либо вне этого учёта.
 ///
 /// Формат строки — как у новых судей (`orchestration/orch3/judge_ledger.py`) и
 /// стенда: `ts`, `run_id`, `call_type`, `agent_role`, `scenario`, `stage`,
 /// `tariff`, `model`, `prompt_tokens`, `cache_hit`, `cache_miss`,
 /// `completion_tokens`, `reasoning_tokens`, `cost_cny`, `ok`, где
-/// `run_id = label|scenario|judge`.
+/// `run_id = label|scenario|judge|ts`. Момент вызова делает ключ уникальным:
+/// повторный вызов того же судьи — отдельная судейская строка.
 ///
-/// Дедупликация — по `run_id`: он уже содержит судью, поэтому повторный запуск
-/// скрипта не создаёт дублей (`run_id+judge` — тот же ключ). Существующая
-/// judge-строка с тем же `run_id` пропускается.
+/// Дедупликация — по `run_id`: одна строка на один судейский вызов, поэтому
+/// повторный запуск скрипта не создаёт дублей (второй прогон — 0 новых).
 ///
 /// Тариф — по Берлину: пик пн–пт 02:00–05:00 и 07:00–11:00, иначе `off_peak`
-/// (выходные — `off_peak`). Цены ¥/1M: hit 0.2, miss 2.0, output 8.0 off-peak,
-/// peak — ×2.
+/// (выходные — `off_peak`). Цены ¥/1M — прайс `deepseek-flash` из
+/// `lib/domain/generation/deepseek_pricing.dart` (`kDeepSeekFlashPriceTable`):
+/// off-peak hit 0.02, miss 1.00, output 4.00; peak — ×2.
 ///
 /// Источник `ts`: `judge_ledger.json`, если строка судьи там есть (у
 /// `s5_p4_s6/bio` и `s5_p4_s11/bio` ledger'а нет — там `judge-summary.json`,
 /// поэтому берётся время файла `judge-*.out.json`, единственный сохранившийся
-/// след вызова). `model` — из out.json/ledger, иначе `deepseek-chat` (модель
-/// обоих судейских скриптов).
+/// след вызова). У исторического `s6_s11_eli5` в `judge-*.out.json` нет `usage`
+/// (старый ELI5-судья его не сохранял): бэкфилл печатает «без usage» и строку
+/// не выдумывает — будущие live-вызовы пишут ledger сами (`s6_eli5_judge.py`).
+/// `model` — из out.json/ledger, иначе `deepseek-chat` (модель судейских
+/// скриптов).
 ///
 /// Запуск из корня репозитория:
 /// `fvm dart run tool/orch3/backfill_judge_costs.dart`.
@@ -45,10 +54,11 @@ const String _ledgerPath = 'orchestration/orch3/live_cost.jsonl';
 /// Модель судейских скриптов по умолчанию (в out.json `s5_p4_s6/bio` её нет).
 const String _defaultJudgeModel = 'deepseek-chat';
 
-/// Цены off-peak ¥/1M: cache hit, cache miss, output.
-const double _hitCny = 0.2;
-const double _missCny = 2.0;
-const double _outputCny = 8.0;
+/// Цены off-peak ¥/1M: cache hit, cache miss, output (паритет с
+/// `lib/domain/generation/deepseek_pricing.dart`, `kDeepSeekFlashPriceTable`).
+const double _hitCny = 0.02;
+const double _missCny = 1.0;
+const double _outputCny = 4.0;
 
 /// Имя файла судьи: `judge-J1.out.json`.
 final RegExp _judgeFile = RegExp(r'^judge-(.+)\.out\.json$');
@@ -75,9 +85,10 @@ bool _run() {
           .listSync()
           .whereType<Directory>()
           .map(_fileName)
+          // S6-QA: все s5_* (A6-протокол, AA-пары, контент-рубрики) плюс
+          // ELI5-судья S6; остальные каталоги (`final`, `s6_s6`, …) — вне учёта.
           .where(
-            (String name) =>
-                name.startsWith('s5_w4_') || name.startsWith('s5_p4_'),
+            (String name) => name.startsWith('s5_') || name == 's6_s11_eli5',
           )
           .toList()
         ..sort();
@@ -87,7 +98,8 @@ bool _run() {
   }
   if (artifacts.isEmpty) {
     throw StateError(
-      'нет судейских артефактов s5_w4_*/s5_p4_* в $_abRoot/judge-*.out.json',
+      'нет судейских артефактов s5_*/s6_s11_eli5 в '
+      '$_abRoot/judge-*.out.json',
     );
   }
 
@@ -108,7 +120,7 @@ bool _run() {
       );
       continue;
     }
-    if (!knownRunIds.add(artifact.runId)) {
+    if (!knownRunIds.add(_runIdOf(artifact))) {
       skipped++;
       continue;
     }
@@ -138,7 +150,7 @@ bool _run() {
   final int peak = newRows.length - offPeak;
   stdout.writeln(
     'Judge-ledger: артефактов ${artifacts.length}, новых строк '
-    '${newRows.length}, уже было (run_id+judge) $skipped, без usage '
+    '${newRows.length}, уже было (run_id) $skipped, без usage '
     '$missingUsage; тарифы новых: off_peak $offPeak, peak $peak',
   );
   stdout.writeln(
@@ -208,9 +220,10 @@ List<_JudgeArtifact> _artifactsOf(Directory labelDir, String label) {
 Map<String, Object?> _rowOf(_JudgeArtifact artifact) {
   final _Usage usage = artifact.usage!;
   final String tariff = _tariffAt(artifact.timestamp);
+  final String ts = artifact.timestamp.toUtc().toIso8601String();
   return <String, Object?>{
-    'ts': artifact.timestamp.toUtc().toIso8601String(),
-    'run_id': artifact.runId,
+    'ts': ts,
+    'run_id': _runIdOf(artifact),
     'call_type': 'judge',
     'agent_role': 'Judge',
     'scenario': artifact.scenario,
@@ -226,6 +239,14 @@ Map<String, Object?> _rowOf(_JudgeArtifact artifact) {
     'ok': true,
   };
 }
+
+/// `run_id` судейской строки: метка|сценарий|судья|момент вызова.
+///
+/// Момент вызова делает ключ уникальным: повторный вызов того же судьи —
+/// отдельная строка ledger, а не переиспользование прежней.
+String _runIdOf(_JudgeArtifact artifact) =>
+    '${artifact.label}|${artifact.scenario}|${artifact.judge}|'
+    '${artifact.timestamp.toUtc().toIso8601String()}';
 
 /// Стоимость вызова в ¥ по тарифу (peak — ×2 ко всем категориям).
 double _costCny(_Usage usage, String tariff) {
@@ -498,7 +519,4 @@ final class _JudgeArtifact {
 
   /// Разобранный `usage`; `null` — расход неизвестен (строка не пишется).
   final _Usage? usage;
-
-  /// Ключ дедупликации и `run_id` ledger: метка|сценарий|судья.
-  String get runId => '$label|$scenario|$judge';
 }
