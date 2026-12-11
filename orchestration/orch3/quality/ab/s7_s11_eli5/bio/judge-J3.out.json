@@ -27,7 +27,7 @@
   {
    "id": 4,
    "simplicity": 5,
-   "no_jargon": 5,
+   "no_jargon": 4,
    "correctness": 5,
    "age_appropriate": 5,
    "completeness": 4
@@ -43,7 +43,7 @@
   {
    "id": 6,
    "simplicity": 5,
-   "no_jargon": 5,
+   "no_jargon": 4,
    "correctness": 5,
    "age_appropriate": 4,
    "completeness": 4
@@ -67,7 +67,7 @@
   {
    "id": 9,
    "simplicity": 5,
-   "no_jargon": 5,
+   "no_jargon": 4,
    "correctness": 5,
    "age_appropriate": 3,
    "completeness": 4
@@ -99,7 +99,7 @@
   {
    "id": 13,
    "simplicity": 5,
-   "no_jargon": 5,
+   "no_jargon": 4,
    "correctness": 5,
    "age_appropriate": 4,
    "completeness": 4
@@ -123,7 +123,7 @@
   {
    "id": 16,
    "simplicity": 5,
-   "no_jargon": 5,
+   "no_jargon": 4,
    "correctness": 5,
    "age_appropriate": 3,
    "completeness": 4
@@ -131,7 +131,7 @@
   {
    "id": 17,
    "simplicity": 5,
-   "no_jargon": 5,
+   "no_jargon": 4,
    "correctness": 5,
    "age_appropriate": 4,
    "completeness": 4
@@ -155,7 +155,7 @@
   {
    "id": 20,
    "simplicity": 5,
-   "no_jargon": 5,
+   "no_jargon": 4,
    "correctness": 5,
    "age_appropriate": 3,
    "completeness": 4
@@ -163,11 +163,11 @@
  ],
  "summary": {
   "mean_simplicity": 5.0,
-  "mean_no_jargon": 5.0,
+  "mean_no_jargon": 4.55,
   "mean_correctness": 5.0,
-  "mean_age_appropriate": 3.6,
-  "mean_completeness": 4.0,
-  "mean_overall": 4.52,
-  "passed": true
+  "mean_age_appropriate": 3.65,
+  "mean_completeness": 3.95,
+  "mean_overall": 4.43,
+  "passed": false
  }
 }

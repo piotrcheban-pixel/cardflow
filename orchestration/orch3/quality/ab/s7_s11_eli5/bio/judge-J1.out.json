@@ -45,7 +45,7 @@
    "simplicity": 5,
    "no_jargon": 5,
    "correctness": 5,
-   "age_appropriate": 5,
+   "age_appropriate": 4,
    "completeness": 4
   },
   {
@@ -69,7 +69,7 @@
    "simplicity": 5,
    "no_jargon": 5,
    "correctness": 5,
-   "age_appropriate": 4,
+   "age_appropriate": 3,
    "completeness": 4
   },
   {
@@ -101,7 +101,7 @@
    "simplicity": 5,
    "no_jargon": 5,
    "correctness": 5,
-   "age_appropriate": 4,
+   "age_appropriate": 3,
    "completeness": 4
   },
   {
@@ -165,9 +165,9 @@
   "mean_simplicity": 5.0,
   "mean_no_jargon": 5.0,
   "mean_correctness": 5.0,
-  "mean_age_appropriate": 3.7,
-  "mean_completeness": 3.95,
-  "mean_overall": 4.53,
-  "passed": true
+  "mean_age_appropriate": 3.6,
+  "mean_completeness": 4.0,
+  "mean_overall": 4.52,
+  "passed": false
  }
 }

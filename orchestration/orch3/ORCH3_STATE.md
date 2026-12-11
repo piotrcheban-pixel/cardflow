@@ -1,5 +1,18 @@
 # ORCH3_STATE — активное состояние
 
+## Сессия 8 · P7 (2026-12-11 17:36–18:00) — S11 product pass, S6 honest partial
+
+**Бюджет:** ¥9.0536 из ¥12.5; остаток ¥3.4464 (до ¥13 — ¥3.9464). Live S8: ¥0.0224 (ре-суд S11).
+**P7.0 PASS:** hash-ключ бэкфилла (golden 48, touch → 0 дублей), `ok:false` попытки, тариф Asia/Shanghai (D-052).
+**P7.1 PASS:** blacklist **22 термина**, scorer +5 тестов (20/20); ре-суд S11: **no_jargon 4.767**,
+correctness 5.0, overall 4.46, passed=true (D-051; preliminary снят).
+**P7.2 PASS:** D-050 — S6 honest partial (S5 20–25 % → S6 20 % → S7 66.7 %; ¥0.129/0.166/0.442),
+v16 не запускается, gate в проде.
+**Границы:** повторный 3×Reviewer по S8 не запускался (analyze 0 + 20 тестов + ledger self-test);
+`gate_replay` всё ещё на S5-паке; аудит без card_id (D-049). S12/W4 — не трогали.
+Отчёт — `ORCH3_FINAL_REPORT_S8.md`.
+
+
 ## Сессия 7 · P6 (2026-12-11 17:04–17:35) — S11 pass (prelim), S6 fail
 
 **Бюджет:** ¥9.0312 из ¥12.5 (hard cap ¥13); остаток ¥3.4688. S7-прирост ¥0.5632.

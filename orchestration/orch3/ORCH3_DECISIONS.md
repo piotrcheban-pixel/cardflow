@@ -346,7 +346,42 @@ Visual-Review после фикса — **approve** (короткие загол
 5) при `_generating` `onGenerate=null` (кнопка честно disabled). Code-review B — **approve**,
 Visual-Review — **approve**, 21 целевых + 194 widget зелёные, 16 PNG пересняты. **Gate P4.1 PASS.**
 
+## D-050 · S6 «≥90 % чистых формул» — honest partial, граница модели (owner decision)
+
+**Факт (без S4 — сценарий S6 появился в S5):**
+
+| Попытка | Промпт/рычаг | Результат compliant | ¥ прогона | Вывод |
+|---|---|---|---|---|
+| S5 | v13 + `<rules>` UICE | 4–5/20 = 20–25 % | 0.1291 | промпт не удерживает |
+| S6 | v13 + ContentTypeGate | 4/20 = 20 % (gate отбросил 11) | 0.1658 | gate фильтрует, но числа внутри формул проходят |
+| S7 | + правило «только чистая формула» | 10/15 = 66.7 % (по cards 73.3 %) | 0.4419 | рост цены ×2.7, цель 0.90 не взята |
+
+**Решение:** S6 — **honest partial underrun**, не блокер прода. Gate остаётся в проде (запрет
+forbidden content-types, аудит, S0–S2 не затронуты). v16 **не запускается**: 4 сессии без результата,
+вероятность успеха < 30 %, расход ≥¥0.20 и риск для S0–S2. Если пользователю критично ≥90 % чистых
+формул — рекомендуемый путь: другая модель со strict formatting или ручная проверка, **не** тюнинг
+gate/промпта.
+
+## D-051 · S11 — product pass (preliminary снят)
+
+Расширенный blacklist (`tool/orch3/eval/eli5_blacklist.txt`, 22 термина) + ре-суд сохранённых S7-карточек
+(3 Judge × 20, off_peak, ¥0.0099): **no_jargon 4.767** (было 5.0 — завышение подтверждено),
+correctness 5.0, simplicity 5.0, age 3.583, completeness 3.95, overall 4.46 → пороги 3.8/4.0/4.0
+пройдены, `failures=[]`. `blacklist_sha256` — в summary. D-047 обновлён: **product pass**, порог 3.95
+не применялся.
+
+## D-052 · Ledger: hash-ключ, ok:false, единый тариф
+
+1. Ключ бэкфилла — `sha256(judge.out.json) + label|scenario|judge`, golden `judge_cost_keys.json`
+   (48 ключей); повтор после `touch` всех 36 артефактов — **0 новых**, ledger sha256 не изменён.
+2. Неудачные попытки пишутся `ok:false` (usage если провайдер вернул, иначе tokens/¥ = 0) во всех
+   3 судейских скриптах.
+3. Тариф унифицирован по **Asia/Shanghai** (как генерация): peak 09:00–12:00 и 14:00–18:00; Берлин-вариант
+   отклонён — генерационный writer уже Пекин, все 1554 строки off_peak, расхождения данных нет.
+
 ## D-045 · definitionsOnly: «или» в allowed, «и» в forbidden (S7-P6.1)
+
+
 
 **До:** `allowed={formulas, definitionsOnly}` ⇒ жёсткий definition-фильтр, формулы отбрасывались → kept 2/20.
 **После:** allowed = ≥1 allowed-детектор pass (formula ИЛИ definition), forbidden definitionsOnly = «карточка

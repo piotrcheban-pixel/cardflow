@@ -10,11 +10,11 @@
  ],
  "means": {
   "simplicity": 5.0,
-  "no_jargon": 5.0,
+  "no_jargon": 4.767,
   "correctness": 5.0,
-  "age_appropriate": 3.65,
-  "completeness": 4.0,
-  "overall": 4.53
+  "age_appropriate": 3.583,
+  "completeness": 3.95,
+  "overall": 4.46
  },
  "thresholds": {
   "mean_overall": 3.8,
@@ -27,5 +27,6 @@
   "completeness"
  ],
  "failures": [],
- "passed": true
+ "passed": true,
+ "blacklist_sha256": "ca0dcd7324943639d19264b60af2833f8368fef16d62d5961270324ceb0e45c0"
 }
