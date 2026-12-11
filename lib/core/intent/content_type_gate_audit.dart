@@ -21,7 +21,7 @@ import 'package:tezo/core/intent/user_hard_constraints.dart';
 
 /// Версия детекторов гейта: меняется вместе с правилами
 /// `content_type_gate.dart`, чтобы записи аудита разных ревизий не смешивались.
-const String kContentTypeGateDetectorVersion = 'content-type-gate-v1';
+const String kContentTypeGateDetectorVersion = 'content-type-gate-v2';
 
 /// Одна запись аудита: карточка отклонена ограничением [violated].
 final class ContentTypeGateAuditRecord {

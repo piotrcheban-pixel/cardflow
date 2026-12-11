@@ -289,6 +289,49 @@ void main() {
       expect(prompt, contains('только формула'));
     });
 
+    test('комбинация: определения и OR-наборы в правиле ФОРМУЛЫ', () {
+      String ruleOf(UserHardConstraints constraints) => builder
+          .build(constraints, GenerationMode.standardQA, base)
+          .split('\n')
+          .firstWhere((String line) => line.startsWith('- ФОРМУЛЫ:'));
+      final String withDefinitions = ruleOf(
+        const UserHardConstraints(
+          allowedContentTypes: <ContentTypeConstraint>{
+            ContentTypeConstraint.formulas,
+            ContentTypeConstraint.definitionsOnly,
+          },
+        ),
+      );
+      expect(withDefinitions, contains('определение'));
+      expect(withDefinitions, contains('числа'));
+      // определения в forbidden — в правиле их нет;
+      final String definitionsForbidden = ruleOf(
+        const UserHardConstraints(
+          allowedContentTypes: <ContentTypeConstraint>{
+            ContentTypeConstraint.formulas,
+            ContentTypeConstraint.definitionsOnly,
+          },
+          forbiddenContentTypes: <ContentTypeConstraint>{
+            ContentTypeConstraint.definitionsOnly,
+          },
+        ),
+      );
+      expect(definitionsForbidden, isNot(contains('определени')));
+      // OR-набор с числами и датами: они не объявляются запрещёнными.
+      final String orSet = ruleOf(
+        const UserHardConstraints(
+          allowedContentTypes: <ContentTypeConstraint>{
+            ContentTypeConstraint.formulas,
+            ContentTypeConstraint.numbers,
+            ContentTypeConstraint.dates,
+          },
+        ),
+      );
+      expect(orSet, isNot(contains('числа')));
+      expect(orSet, isNot(contains('даты')));
+      expect(orSet, contains('единицы'));
+    });
+
     test('без formulas правила ФОРМУЛЫ нет', () {
       final String prompt = builder.build(
         const UserHardConstraints(

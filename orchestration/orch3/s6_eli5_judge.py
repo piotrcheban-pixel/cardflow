@@ -35,6 +35,7 @@ import hashlib
 import json
 import os
 import pathlib
+import re
 import statistics
 import sys
 import urllib.request
@@ -78,6 +79,55 @@ DIAGNOSTIC = ("simplicity", "age_appropriate", "completeness")
 
 #: Попыток на судью: первый ответ плюс один повтор при нарушении контракта.
 MAX_ATTEMPTS = 2
+
+#: Термины blacklist (нижний регистр, без BOM и `#`-комментариев) — вход штрафа.
+BLACKLIST_TERMS = frozenset(
+    line.replace("\ufeff", "").strip().lower()
+    for line in BLACKLIST.splitlines()
+    if line.strip() and not line.strip().startswith("#")
+)
+
+#: Маркеры пояснения/аналогии — те же, что в `tool/orch3/eval/eli5_scorer.dart`.
+ANALOGY_MARKERS = ("как ", "похож", "словно", "представь", "например", "вроде")
+
+
+def has_explanation(text):
+    """Пояснение термина: скобки с текстом, оборот «— это» или маркер аналогии."""
+    return (
+        re.search(r"\([^)]{2,}\)", text) is not None
+        or "— это" in text
+        or "– это" in text
+        or " - это" in text
+        or any(marker in text for marker in ANALOGY_MARKERS)
+    )
+
+
+def jargon_penalty(text, judge_score):
+    """Штраф за термин blacklist без пояснения: `min(judgeScore, 4)`.
+
+    Контракт — как у офлайн-скорера (`eli5_scorer.dart`): термин без пояснения
+    ограничивает `no_jargon` четырьмя; пояснение в той же карточке снимает штраф.
+    """
+    lower = text.lower()
+    explained = has_explanation(lower)
+    for term in BLACKLIST_TERMS:
+        if term in lower:
+            return judge_score if explained or judge_score < 4 else 4
+    return judge_score
+
+
+def penalize_jargon(judgments, deck):
+    """Применяет штраф к `no_jargon` всех оценок; возвращает число штрафов."""
+    penalized = 0
+    for parsed in judgments:
+        for card in parsed["cards"]:
+            source = deck[card["id"] - 1]
+            before = card["no_jargon"]
+            card["no_jargon"] = jargon_penalty(
+                f"{source['front']} {source['back']}", before
+            )
+            penalized += card["no_jargon"] != before
+    return penalized
 
 
 def call(key, user):
@@ -297,6 +347,7 @@ def main():
 
     values = {criterion: [] for criterion in CRITERIA}
     judges = []
+    judged = []
     for judge in ("J1", "J2", "J3"):
         result = judge_once(
             key, user, judge, card_ids, args.label, args.scenario
@@ -308,9 +359,7 @@ def main():
             json.dumps(parsed, ensure_ascii=False, indent=1), encoding="utf-8"
         )
         judges.append(judge)
-        for card in parsed["cards"]:
-            for criterion in CRITERIA:
-                values[criterion].append(float(card[criterion]))
+        judged.append(parsed)
         # S6-QA: строка стоимости — один раз после успеха (вне retry).
         cost_row = judge_ledger.write_judge_call(
             label=args.label,
@@ -324,9 +373,17 @@ def main():
             f"cost=¥{cost_row['cost_cny']:.6f}"
         )
 
+    # S8-P7.3: штраф за жаргон — после всех судей, blacklist офлайн-скорера.
+    penalized = penalize_jargon(judged, deck)
+    for parsed in judged:
+        for card in parsed["cards"]:
+            for criterion in CRITERIA:
+                values[criterion].append(float(card[criterion]))
+
     out = build_report(args.label, args.scenario, judges, values, len(card_ids))
     # S8-P7.1b: blacklist судьи и офлайн-скорера — один и тот же файл.
     out["blacklist_sha256"] = BLACKLIST_SHA256
+    out["jargon_penalty_cards"] = penalized
     (out_dir.parent / "summary.json").write_text(
         json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8"
     )

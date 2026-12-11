@@ -6,7 +6,10 @@
 /// карточках S6 (пожелание «Только формулы и определения»), не тратя деньги
 /// второй раз: `cards.json` — ровно те карточки, что принял P-путь.
 ///
-/// Отчёт `quality/s7_p6/gate_replay.json`:
+/// Отчёт по умолчанию — `quality/s7_p6/gate_replay.json`; метка снимка и путь
+/// отчёта задаются `--label` (по умолчанию `s5_p4_s6`) и `--out`:
+/// `fvm dart run tool/orch3/s6_gate_replay.dart --label s7_s6
+/// --out orchestration/orch3/quality/s8_p7/gate_replay.json`.
 /// * `strict` — гейт с `allowed {formulas, definitionsOnly}` (прод-путь, явный
 ///   оверрайд: роутер для этой фразы теряет «и определения»,
 ///   `intent_router.dart:341-367`);
@@ -26,20 +29,21 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:tezo/core/intent/content_type_gate.dart';
+import 'package:tezo/core/intent/content_type_gate_audit.dart';
 import 'package:tezo/core/intent/user_hard_constraints.dart';
 
 /// Корень снимков качества (от корня репозитория — cwd прогона).
 const String _qualityRoot = 'orchestration/orch3/quality';
 
-/// Метка прогона S6 и его сценарий.
-const String _s6Label = 's5_p4_s6';
-const String _s6Scenario = 'bio';
+/// Отчёт по умолчанию: `quality/s7_p6/gate_replay.json` (снимок S6).
+const String _defaultLabel = 's5_p4_s6';
+const String _defaultOut = 'orchestration/orch3/quality/s7_p6/gate_replay.json';
 
-/// Каталог отчёта P6.1 внутри [_qualityRoot].
-const String _outputDir = 's7_p6';
+/// Сценарий снимка (у S6/S7 — `bio`).
+const String _scenario = 'bio';
 
-/// Цель S6 по доле оставленных карточек (справочно, не гейт P6.1).
-const double _s6TargetCompliantAfter = 0.90;
+/// Цель по доле оставленных карточек (справочно, не гейт P7.3).
+const double _targetCompliantAfter = 0.90;
 
 /// Прод-путь S6: формулы **или** определения одним множеством allowed.
 const UserHardConstraints _strictConstraints = UserHardConstraints(
@@ -94,22 +98,28 @@ final class _ReplayCase {
 }
 
 /// Точка входа: strict, union, регресс S0–S2; пишет JSON-отчёт.
-void main() {
+///
+/// `--label <метка>` (по умолчанию `s5_p4_s6`) — каталог `quality/<метка>/bio`;
+/// `--out <путь>` (по умолчанию `quality/s7_p6/gate_replay.json`) — файл отчёта.
+void main(List<String> args) {
+  final Map<String, String> options = _options(args);
+  final String label = options['label'] ?? _defaultLabel;
   const ContentTypeGate gate = ContentTypeGate();
   final List<CardCandidate> cards = _loadCards(
-    '$_qualityRoot/$_s6Label/$_s6Scenario/cards.json',
+    '$_qualityRoot/$label/$_scenario/cards.json',
   );
   final Map<String, Object?> strict = _measureStrict(gate, cards);
   final Map<String, Object?> union = _measureUnion(gate, cards);
   final Map<String, Object?> regression = _runRegression(gate);
 
   final Map<String, Object?> report = <String, Object?>{
-    'label': '$_s6Label/$_s6Scenario',
+    'label': '$label/$_scenario',
+    'detector_version': kContentTypeGateDetectorVersion,
     'strict': strict,
     'union': union,
     'regression': regression,
   };
-  final File reportFile = File('$_qualityRoot/$_outputDir/gate_replay.json');
+  final File reportFile = File(options['out'] ?? _defaultOut);
   reportFile.parent.createSync(recursive: true);
   reportFile.writeAsStringSync(
     '${const JsonEncoder.withIndent('  ').convert(report)}\n',
@@ -121,13 +131,29 @@ void main() {
   stdout.writeln('Записано: ${reportFile.path}');
 }
 
+/// Разбирает `--label <метка>` и `--out <путь>`; неизвестный флаг — ошибка.
+Map<String, String> _options(List<String> args) {
+  final Map<String, String> options = <String, String>{};
+  for (int index = 0; index < args.length; index++) {
+    final String name = args[index];
+    if (name != '--label' && name != '--out') {
+      throw StateError('Неизвестный аргумент: $name');
+    }
+    if (index + 1 >= args.length) {
+      throw StateError('Нет значения после $name');
+    }
+    options[name.substring(2)] = args[++index];
+  }
+  return options;
+}
+
 /// Пишет числа strict-замера.
 void _printStrict(Map<String, Object?> strict) {
   stdout.writeln(
     'strict allowed={formulas,definitionsOnly}: total=${strict['total']} '
     'kept=${strict['kept']} rejected=${strict['rejected']} '
     'compliant_after=${_ratio(strict['compliant_after'])} '
-    'target=$_s6TargetCompliantAfter met=${strict['target_met']} '
+    'target=$_targetCompliantAfter met=${strict['target_met']} '
     'by_violation=${strict['by_violation']}',
   );
 }
@@ -174,8 +200,8 @@ Map<String, Object?> _measureStrict(
   return <String, Object?>{
     'allowed': <String>['formulas', 'definitionsOnly'],
     ...counts,
-    'target_compliant_after': _s6TargetCompliantAfter,
-    'target_met': ratio >= _s6TargetCompliantAfter,
+    'target_compliant_after': _targetCompliantAfter,
+    'target_met': ratio >= _targetCompliantAfter,
   };
 }
 

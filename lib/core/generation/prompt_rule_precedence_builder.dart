@@ -74,9 +74,25 @@ class PromptRulePrecedenceBuilder {
         ) &&
         constraints.forcedCardFormat != CardFormat.cloze) {
       hasRule = true;
+      final Set<ContentTypeConstraint> allowed =
+          constraints.allowedContentTypes;
+      // Определение упоминается, только если оно разрешено и не запрещено.
+      final bool definitions =
+          allowed.contains(ContentTypeConstraint.definitionsOnly) &&
+          !constraints.forbiddenContentTypes.contains(
+            ContentTypeConstraint.definitionsOnly,
+          );
+      // OR-набор: числа/даты из allowed не объявляются запрещёнными.
+      final List<String> banned = <String>[
+        if (!allowed.contains(ContentTypeConstraint.numbers)) 'числа',
+        if (!allowed.contains(ContentTypeConstraint.dates)) 'даты',
+        'единицы',
+        'процедуры',
+        'числовые примеры',
+      ];
       buffer.writeln(
-        '- ФОРМУЛЫ: в ответе разрешена только формула/закон/определение; '
-        'числа, даты, единицы, процедуры и числовые примеры в ответе '
+        '- ФОРМУЛЫ: в ответе разрешена только формула/закон'
+        '${definitions ? '/определение' : ''}; ${banned.join(', ')} в ответе '
         'запрещены, если они не являются частью самой формулы.',
       );
     }

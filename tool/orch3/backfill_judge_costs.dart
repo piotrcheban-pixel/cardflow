@@ -21,11 +21,13 @@
 /// `run_id = label|scenario|judge|ts`.
 ///
 /// Дедупликация — по **ключу содержимого**: `sha256` байтов
-/// `judge-*.out.json` плюс `label|scenario|judge`. Уже записанные ключи лежат
-/// в golden-файле `orchestration/orch3/judge_cost_keys.json`: 48 ключей по
-/// одному на существующую судейскую строку `live_cost.jsonl`, новые ключи
-/// дописываются после записи строк. Поэтому повторный прогон — 0 новых строк
-/// даже после `touch` артефактов: mtime меняется, содержимое — нет.
+/// `judge-*.out.json` (рабочее дерево, не git-блоб) плюс `label|scenario|judge`.
+/// Сверяются **два** источника: golden-файл `orchestration/orch3/judge_cost_keys.json`
+/// и сам ledger по ключу `label|scenario|judge|hash usage` (строка уже оплачена
+/// живым судьёй, даже если файл пере-судили и хэш содержимого сменился).
+/// Golden-файл перегенерируется из ТЕКУЩИХ файлов: устаревшие ключи уходят,
+/// дубликаты схлопываются. Поэтому повторный прогон — 0 новых строк даже после
+/// `touch` артефактов: mtime меняется, содержимое — нет.
 ///
 /// Тариф — единая шкала с генерацией (Пекин, UTC+8): пик пн–пт 09:00–12:00 и
 /// 14:00–18:00, иначе `off_peak` (выходные — `off_peak`). Цены ¥/1M — прайс
@@ -63,11 +65,14 @@ const String _goldenPath = 'orchestration/orch3/judge_cost_keys.json';
 /// Модель судейских скриптов по умолчанию (в out.json `s5_p4_s6/bio` её нет).
 const String _defaultJudgeModel = 'deepseek-chat';
 
-/// Цены off-peak ¥/1M: cache hit, cache miss, output (паритет с
-/// `lib/domain/generation/deepseek_pricing.dart`, `kDeepSeekFlashPriceTable`).
-const double _hitCny = 0.02;
-const double _missCny = 1.0;
-const double _outputCny = 4.0;
+/// Цены off-peak ¥/1M по модели: hit, miss, output, `price_basis`.
+///
+/// `deepseek-chat` — таблица «chat-assumed» (`orchestration/orch3/judge_ledger.py`);
+/// `deepseek-flash` — паритет с `kDeepSeekFlashPriceTable`.
+const Map<String, List<Object>> _priceTables = <String, List<Object>>{
+  'deepseek-chat': <Object>[0.04, 2.0, 8.0, 'chat-assumed'],
+  'deepseek-flash': <Object>[0.02, 1.0, 4.0, 'flash-table'],
+};
 
 /// Имя файла судьи: `judge-J1.out.json`.
 final RegExp _judgeFile = RegExp(r'^judge-(.+)\.out\.json$');
@@ -114,10 +119,12 @@ bool _run() {
 
   final File ledger = File(_ledgerPath);
   final File golden = File(_goldenPath);
-  final List<String> goldenKeys = _readKeys(golden);
-  final Set<String> knownKeys = <String>{...goldenKeys};
+  final Set<String> knownKeys = <String>{..._readKeys(golden)};
+  final Set<String> ledgerKeys = _ledgerJudgeKeys(ledger);
   final List<Map<String, Object?>> newRows = <Map<String, Object?>>[];
-  var skipped = 0;
+  final List<String> currentKeys = <String>[];
+  var skippedByKey = 0;
+  var skippedByLedger = 0;
   var missingUsage = 0;
   for (final _JudgeArtifact artifact in artifacts) {
     if (artifact.usage == null) {
@@ -129,11 +136,15 @@ bool _run() {
       continue;
     }
     final String key = _keyOf(artifact);
-    if (!knownKeys.add(key)) {
-      skipped++;
+    currentKeys.add(key);
+    if (knownKeys.contains(key)) {
+      skippedByKey++;
       continue;
     }
-    goldenKeys.add(key);
+    if (ledgerKeys.contains(_ledgerKeyOf(artifact))) {
+      skippedByLedger++;
+      continue;
+    }
     newRows.add(_rowOf(artifact));
   }
 
@@ -149,8 +160,10 @@ bool _run() {
       encoding: utf8,
       flush: true,
     );
-    _writeKeys(golden, goldenKeys);
   }
+  // Golden перегенерируется из текущих файлов рабочего дерева: устаревшие
+  // ключи уходят, дубликаты схлопываются.
+  _writeKeys(golden, currentKeys.toSet().toList()..sort());
 
   final List<Map<String, Object?>> after = _readLedger(ledger);
   final double judgeCny = _sumWhere(after, 'judge');
@@ -161,8 +174,9 @@ bool _run() {
   final int peak = newRows.length - offPeak;
   stdout.writeln(
     'Judge-ledger: артефактов ${artifacts.length}, новых строк '
-    '${newRows.length}, уже было (ключ) $skipped, без usage '
-    '$missingUsage; тарифы новых: off_peak $offPeak, peak $peak',
+    '${newRows.length}, уже было: golden $skippedByKey, ledger/usage '
+    '$skippedByLedger, без usage $missingUsage; тарифы новых: off_peak '
+    '$offPeak, peak $peak; golden-ключей ${currentKeys.length}',
   );
   stdout.writeln(
     'Судейские ¥${judgeCny.toStringAsFixed(6)}; ledger: строк ${after.length}, '
@@ -242,28 +256,51 @@ Map<String, Object?> _rowOf(_JudgeArtifact artifact) {
     'stage': 'judge',
     'tariff': tariff,
     'model': artifact.model,
+    'price_basis': _basisOf(artifact.model),
     'prompt_tokens': usage.prompt,
     'cache_hit': usage.hit,
     'cache_miss': usage.miss,
     'completion_tokens': usage.completion,
     'reasoning_tokens': usage.reasoning,
-    'cost_cny': _costCny(usage, tariff),
+    'cost_cny': _costCny(usage, tariff, artifact.model),
     'ok': true,
   };
 }
-
-/// `run_id` судейской строки: метка|сценарий|судья|момент вызова.
-///
-/// Служит совместимости с историческими строками; идемпотентность обеспечивает
-/// [_keyOf] (содержимое артефакта), а не этот `run_id`.
-String _runIdOf(_JudgeArtifact artifact) =>
-    '${artifact.label}|${artifact.scenario}|${artifact.judge}|'
-    '${artifact.timestamp.toUtc().toIso8601String()}';
 
 /// Ключ идемпотентности: `sha256` содержимого + label|scenario|judge.
 String _keyOf(_JudgeArtifact artifact) =>
     '${artifact.contentHash}|${artifact.label}|${artifact.scenario}|'
     '${artifact.judge}';
+
+/// Ключ уже оплаченного вызова: label|scenario|judge|hash usage.
+String _ledgerKeyOf(_JudgeArtifact artifact) =>
+    '${artifact.label}|${artifact.scenario}|${artifact.judge}|'
+    '${_usageDigest(artifact.usage!)}';
+
+/// Отпечаток usage — сверка с ledger без опоры на mtime/ts.
+String _usageDigest(_Usage usage) => sha256
+    .convert(
+      utf8.encode(
+        '${usage.prompt}|${usage.hit}|${usage.miss}|'
+        '${usage.completion}|${usage.reasoning}',
+      ),
+    )
+    .toString();
+
+/// Ключи уже записанных судейских строк ledger (`run_id` = label|scenario|judge|ts).
+Set<String> _ledgerJudgeKeys(File file) {
+  final Set<String> keys = <String>{};
+  for (final Map<String, Object?> row in _readLedger(file)) {
+    if (row['call_type'] != 'judge') continue;
+    final List<String> parts = (_stringOf(row['run_id']) ?? '').split('|');
+    if (parts.length < 3) continue;
+    keys.add(
+      '${parts[0]}|${parts[1]}|${parts[2]}|'
+      '${_usageDigest(_Usage(prompt: _intOf(row['prompt_tokens']), hit: _intOf(row['cache_hit']), miss: _intOf(row['cache_miss']), completion: _intOf(row['completion_tokens']), reasoning: _intOf(row['reasoning_tokens'])))}',
+    );
+  }
+  return keys;
+}
 
 /// Читает golden-ключи (JSON-массив строк); порядок и дубликаты сохраняются.
 List<String> _readKeys(File file) {
@@ -288,15 +325,29 @@ void _writeKeys(File file, List<String> keys) {
   );
 }
 
-/// Стоимость вызова в ¥ по тарифу (peak — ×2 ко всем категориям).
-double _costCny(_Usage usage, String tariff) {
+/// `run_id` судейской строки: метка|сценарий|судья|момент вызова.
+///
+/// Служит совместимости с историческими строками; идемпотентность обеспечивает
+/// [_keyOf] (содержимое артефакта), а не этот `run_id`.
+String _runIdOf(_JudgeArtifact artifact) =>
+    '${artifact.label}|${artifact.scenario}|${artifact.judge}|'
+    '${artifact.timestamp.toUtc().toIso8601String()}';
+
+/// Стоимость вызова в ¥ по прайсу модели (peak — ×2 ко всем категориям).
+double _costCny(_Usage usage, String tariff, String model) {
+  final List<Object> table =
+      _priceTables[model] ?? _priceTables[_defaultJudgeModel]!;
   final double factor = tariff == 'peak' ? 2 : 1;
   return factor *
-      (usage.hit * _hitCny +
-          usage.miss * _missCny +
-          usage.completion * _outputCny) /
+      (usage.hit * (table[0] as double) +
+          usage.miss * (table[1] as double) +
+          usage.completion * (table[2] as double)) /
       1000000;
 }
+
+/// `price_basis` модели: имя таблицы, по которой посчитана цена.
+String _basisOf(String model) =>
+    (_priceTables[model] ?? _priceTables[_defaultJudgeModel]!)[3] as String;
 
 /// Тариф по Пекину (UTC+8, без DST): пик пн–пт 09:00–12:00 и 14:00–18:00.
 String _tariffAt(DateTime instant) {

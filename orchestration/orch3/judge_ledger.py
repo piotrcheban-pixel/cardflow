@@ -24,15 +24,20 @@ content-hash golden-файлом `orchestration/orch3/judge_cost_keys.json`.
 unified with generation (Asia/Shanghai); Berlin-вариант отклонён — генерация уже Пекин.
 Окна генерации — `lib/domain/generation/deepseek_pricing.dart`.
 
-Цены ¥ за 1M токенов, off_peak: hit **0.02**, miss **1.00**, output **4.00**;
-peak — ×2. Это прайс `deepseek-flash` из
-`lib/domain/generation/deepseek_pricing.dart` (`kDeepSeekFlashPriceTable`);
-прежние 0.2 / 2.0 / 8.0 завышали судейские расходы в 10 раз. `completion_tokens`
-включает reasoning, отдельно он не суммируется.
+Цены ¥ за 1M токенов, off_peak — по таблице модели (`PRICE_TABLES`):
+`deepseek-chat` — hit **0.04**, miss **2.00**, output **8.00** (таблица помечена
+«chat-assumed»: опубликованного прайса chat в репозитории нет, строка несёт
+`price_basis="chat-assumed"`); `deepseek-flash` — hit **0.02**, miss **1.00**,
+output **4.00** — паритет с `kDeepSeekFlashPriceTable`
+(`lib/domain/generation/deepseek_pricing.dart`). peak — ×2.
+`completion_tokens` включает reasoning, отдельно он не суммируется.
+`python orchestration/orch3/judge_ledger.py --recalc` пересчитывает `cost_cny`
+и `price_basis` существующих судейских строк, не трогая токены.
 """
 from __future__ import annotations
 
 import json
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -50,11 +55,22 @@ SHANGHAI = ZoneInfo("Asia/Shanghai")
 #: Пиковые окна Пекина в минутах от полуночи: 09:00–12:00 и 14:00–18:00.
 PEAK_WINDOWS: tuple[tuple[int, int], ...] = ((9 * 60, 12 * 60), (14 * 60, 18 * 60))
 
-#: Цены off-peak ¥/1M: cache hit, cache miss, output (паритет с
-#: `lib/domain/generation/deepseek_pricing.dart`, `kDeepSeekFlashPriceTable`).
-OFF_PEAK_HIT_CNY = 0.02
-OFF_PEAK_MISS_CNY = 1.0
-OFF_PEAK_OUTPUT_CNY = 4.0
+#: Цены off-peak ¥/1M по модели: (cache hit, cache miss, output, price_basis).
+PRICE_TABLES: dict[str, tuple[float, float, float, str]] = {
+    # «chat-assumed»: отдельного опубликованного прайса deepseek-chat в
+    # репозитории нет; таблица задана брифом P7.3 (hit 0.04 / miss 2.0 / out 8.0).
+    "deepseek-chat": (0.04, 2.0, 8.0, "chat-assumed"),
+    # Паритет с `kDeepSeekFlashPriceTable` (lib/domain/generation/deepseek_pricing.dart).
+    "deepseek-flash": (0.02, 1.0, 4.0, "flash-table"),
+}
+
+#: Модель без своей таблицы считается по прайсу flash (поведение прежних версий).
+DEFAULT_MODEL = "deepseek-flash"
+
+
+def price_of(model: str) -> tuple[float, float, float, str]:
+    """Прайс модели: hit, miss, output ¥/1M off-peak и основание (`price_basis`)."""
+    return PRICE_TABLES.get(model, PRICE_TABLES[DEFAULT_MODEL])
 
 
 def peak_tariff(instant: datetime) -> str:
@@ -104,17 +120,19 @@ def usage_fields(usage: dict[str, Any] | None) -> dict[str, int]:
 
 
 def cost_cny(
-    *, cache_hit: int, cache_miss: int, completion_tokens: int, tariff: str
+    *,
+    cache_hit: int,
+    cache_miss: int,
+    completion_tokens: int,
+    tariff: str,
+    model: str = DEFAULT_MODEL,
 ) -> float:
-    """Цена вызова в ¥ по тарифу (peak — ×2 ко всем категориям)."""
+    """Цена вызова в ¥ по прайсу [model] (peak — ×2 ко всем категориям)."""
+    hit, miss, output, _basis = price_of(model)
     factor = 2.0 if tariff == "peak" else 1.0
     return (
         factor
-        * (
-            cache_hit * OFF_PEAK_HIT_CNY
-            + cache_miss * OFF_PEAK_MISS_CNY
-            + completion_tokens * OFF_PEAK_OUTPUT_CNY
-        )
+        * (cache_hit * hit + cache_miss * miss + completion_tokens * output)
         / 1_000_000
     )
 
@@ -149,6 +167,7 @@ def judge_row(
         "stage": "judge",
         "tariff": tariff,
         "model": model,
+        "price_basis": price_of(model)[3],
         "prompt_tokens": fields["prompt_tokens"],
         "cache_hit": fields["cache_hit"],
         "cache_miss": fields["cache_miss"],
@@ -159,6 +178,7 @@ def judge_row(
             cache_miss=fields["cache_miss"],
             completion_tokens=fields["completion_tokens"],
             tariff=tariff,
+            model=model,
         ),
         "ok": True,
     }
@@ -238,3 +258,50 @@ def _non_negative_int(value: Any) -> int:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return 0
     return max(0, int(value))
+
+
+def recalc_ledger(path: Path = LEDGER_PATH) -> tuple[int, float, float]:
+    """Пересчитывает `cost_cny`/`price_basis` судейских строк (токены не трогает).
+
+    Не-судейские строки остаются байт-в-байт: переписываются только строки
+    `call_type == "judge"` (компактный JSON, тот же порядок ключей).
+    Возвращает `(строк, было ¥, стало ¥)`.
+    """
+    lines = path.read_text(encoding="utf-8").splitlines()
+    rewritten: list[str] = []
+    count = 0
+    before = after = 0.0
+    for line in lines:
+        if not line.strip():
+            continue
+        row = json.loads(line)
+        if row.get("call_type") == "judge":
+            model = str(row.get("model") or DEFAULT_MODEL)
+            before += float(row.get("cost_cny") or 0.0)
+            row["cost_cny"] = cost_cny(
+                cache_hit=_non_negative_int(row.get("cache_hit")),
+                cache_miss=_non_negative_int(row.get("cache_miss")),
+                completion_tokens=_non_negative_int(row.get("completion_tokens")),
+                tariff=str(row.get("tariff") or "off_peak"),
+                model=model,
+            )
+            row["price_basis"] = price_of(model)[3]
+            after += row["cost_cny"]
+            count += 1
+            line = json.dumps(row, ensure_ascii=False, separators=(",", ":"))
+        rewritten.append(line)
+    path.write_text("\n".join(rewritten) + "\n", encoding="utf-8")
+    return count, before, after
+
+
+if __name__ == "__main__":
+    if "--recalc" not in sys.argv:
+        print("usage: judge_ledger.py --recalc", file=sys.stderr)
+        sys.exit(2)
+    sys.stdout.reconfigure(encoding="utf-8")
+    rows, old, new = recalc_ledger()
+    growth = new / old if old else 0.0
+    print(
+        f"judge rows recalculated: {rows}; judge ¥{old:.8f} -> ¥{new:.8f} "
+        f"(delta {new - old:+.8f} ¥, ×{growth:.3f})"
+    )
