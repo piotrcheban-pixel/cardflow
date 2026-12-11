@@ -57,3 +57,12 @@
 `feat(uice): eli5 blacklist and jargon penalty`, `fix(orch8): ledger hash keys ok:false tariff`,
 `test(orch8): eli5 jargon cases`, `docs(orch8): session report and decisions` — path-scoped, без `add .`;
 `decks_screen.dart`/`app_tokens.dart`/`targeted_coverage_repair.dart` не в коммите. `git log/status` — ниже.
+
+## 9. Поправки P7.3 (после QA, 18:10–18:25)
+
+1. **Цена судей:** chat-assumed 0.04/2/8 ¥/1M (deepseek-chat нет в domain-таблице — допущение, поле `price_basis`). Пересчёт 51 строки: судьи **¥1.9308**, всего **¥10.0190** (1559 строк), остаток до ¥12.5 — **¥2.48**. Прежние ¥0.9654/¥9.0536 были занижены вдвое.
+2. **Golden-ключи:** перегенерированы 33 из рабочего дерева (3 артефакта без usage), дедуп сверяет golden **и** ledger; два прогона — 0 новых. Старые 48/45 аннулированы.
+3. **Промпт-правило:** определения упоминаются только при `allowed∋definitionsOnly` и `forbidden∌definitionsOnly`; OR-наборы (dates/numbers) не объявляются запрещёнными; добавлен тест. `kContentTypeGateDetectorVersion = content-type-gate-v2`.
+4. **S11 penalty:** детерминированный штраф применён к сохранённым судейским оценкам (22 термина): **no_jargon 4.683**, correctness 5.0, overall 4.443, 9 карточек оштрафованы → `passed=true`. Живой пере-суд 3×20 не удался (2 сетевых timeout, записаны `ok:false`); результат penalty-версии — `summary_penalized.json`, не выдаётся за live.
+5. **Replay:** `--label`/`--out` добавлены; на `s7_s6` — **15/15 = 1.000** (post-gate снимок; карточки уже прошли гейт — это circular, generation-level S6 остаётся 10/15 = 66.7 % и D-050 без изменений). Регресс — 0 rejected.
+6. **Остаётся:** J2=J3 byte-identical в старом S11-паке; повторный live-суд на 3 различных судьях — при стабильной сети. `gate_replay` s7_p6 (S5-пак) помечен как historical.

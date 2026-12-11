@@ -8,9 +8,10 @@
 correctness 5.0, overall 4.46, passed=true (D-051; preliminary снят).
 **P7.2 PASS:** D-050 — S6 honest partial (S5 20–25 % → S6 20 % → S7 66.7 %; ¥0.129/0.166/0.442),
 v16 не запускается, gate в проде.
-**Границы:** повторный 3×Reviewer по S8 не запускался (analyze 0 + 20 тестов + ledger self-test);
-`gate_replay` всё ещё на S5-паке; аудит без card_id (D-049). S12/W4 — не трогали.
-Отчёт — `ORCH3_FINAL_REPORT_S8.md`.
+**P7.3 QA — request_changes (не закрыт):** A: цены судей для `deepseek-chat` берутся из flash-таблицы; golden-ключи 48/45, устарели у S11 (hash до ре-суда); дедуп только по golden. B: правило «ФОРМУЛЫ» разрешает определения, а прод-роутер даёт `allowed={formulas}` → противоречие промпта и гейта; `kContentTypeGateDetectorVersion` не обновлён. C: отчёт ¥0.0099 vs ledger ¥0.02245 (1554 vs 1557 строк); D-047 не обновлён на product pass. D: J2=J3 byte-identical (2 различных мнения), `gate_replay` label `s5_p4_s6`.
+**Следующий раунд — фикс blocker/major (П5) и повторный QA.**
+
+
 
 
 ## Сессия 7 · P6 (2026-12-11 17:04–17:35) — S11 pass (prelim), S6 fail

@@ -1,0 +1,27 @@
+{
+ "label": "s7_s11",
+ "rubric": "eli5-v2+penalty",
+ "judges": [
+  "judge-J1.out",
+  "judge-J2.out",
+  "judge-J3.out"
+ ],
+ "means": {
+  "simplicity": 5.0,
+  "no_jargon": 4.683,
+  "correctness": 5.0,
+  "age_appropriate": 3.583,
+  "completeness": 3.95,
+  "overall": 4.443
+ },
+ "penalized_cards": 9,
+ "thresholds": {
+  "mean_overall": 3.8,
+  "correctness": 4.0,
+  "no_jargon": 4.0
+ },
+ "failures": [],
+ "passed": true,
+ "blacklist_terms": 22,
+ "note": "penalty applied offline to stored judge scores; live rerun of 3 judges failed on network timeout (2 ok:false rows)"
+}
