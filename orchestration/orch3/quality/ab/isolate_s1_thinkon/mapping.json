@@ -1,0 +1,14 @@
+{
+  "label": "isolate_s1_thinkon",
+  "created": "2026-12-10T18:10:00+03:00",
+  "scenarios": {
+    "S1": {
+      "baseline": "orchestration/orch3/quality/baseline_now/bio/cards.json",
+      "candidate": "orchestration/orch3/quality/s2_think_on_s1b/bio/cards.json",
+      "material": "orchestration/genopt/materials/photosynthesis.txt",
+      "scope": "статья «Фотосинтез» (N=30)",
+      "gold": "orchestration/orch3/quality/gold_concepts/S1.json",
+      "judges": {"J1": {"D1": "baseline", "D2": "candidate"}, "J2": {"D1": "candidate", "D2": "baseline"}, "J3": {"D1": "baseline", "D2": "candidate"}}
+    }
+  }
+}

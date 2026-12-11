@@ -1,0 +1,737 @@
+{
+  "judge_id": "J2",
+  "scenario": "S1",
+  "decks": {
+    "D1": {
+      "cards": [
+        {
+          "card_id": "D1-01",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "История науки: имя/год; факт верный, но ценность зубрёжки."
+        },
+        {
+          "card_id": "D1-02",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Полностью покрывает S1-06: причина (несовместимость окисления воды и восстановления НАДФ+) и следствие."
+        },
+        {
+          "card_id": "D1-03",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 5,
+          "duplicate": 1,
+          "duplicate_of": "D1-02",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D1-02; добавляет числовые редокс-потенциалы."
+        },
+        {
+          "card_id": "D1-04",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Ретиналь у галобактерий — допустимый вариант S1-02; одна группа пигментов."
+        },
+        {
+          "card_id": "D1-05",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Экспериментальный факт (Хилл); не trivia, но в gold не входит."
+        },
+        {
+          "card_id": "D1-06",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S1-05 не покрыт: нет различения аноксигенного/оксигенного и групп организмов."
+        },
+        {
+          "card_id": "D1-07",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Только названия этапов; продукты световой стадии (АТФ/НАДФН) не проверяются."
+        },
+        {
+          "card_id": "D1-08",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S1-10 частично: только P700, без ферредоксина/НАДФН/пластоцианина."
+        },
+        {
+          "card_id": "D1-09",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Числовая деталь переноса энергии; ключевой концепт не проверяется."
+        },
+        {
+          "card_id": "D1-10",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Узкая числовая деталь (время/теплота)."
+        },
+        {
+          "card_id": "D1-11",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S1-09 частично: перекачка H+ без градиента и АТФ-синтазы."
+        },
+        {
+          "card_id": "D1-12",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Одно следствие S1-19 (кислород); нужного минимума из двух нет."
+        },
+        {
+          "card_id": "D1-13",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S1-08 частично: только потенциал P680."
+        },
+        {
+          "card_id": "D1-14",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S1-17 частично: только локализация пигментов, без структуры хлоропласта."
+        },
+        {
+          "card_id": "D1-15",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S1-03 частично: АТФ без CO2, но нет бактериородопсина-насоса."
+        },
+        {
+          "card_id": "D1-16",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 5,
+          "duplicate": 1,
+          "duplicate_of": "D1-02",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D1-02; тот же ответ с потенциалами."
+        },
+        {
+          "card_id": "D1-17",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S1-15 частично: 30 АТФ, но нет мезофилла/обкладки и ФЕП-карбоксилазы."
+        },
+        {
+          "card_id": "D1-18",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "История: имя/год; зубрёжка, не trivia."
+        },
+        {
+          "card_id": "D1-19",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S1-11 частично: результат без пути ферредоксин→PQ→b6f."
+        },
+        {
+          "card_id": "D1-20",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S1-05 частично: вода-донор без различения типов фотосинтеза."
+        },
+        {
+          "card_id": "D1-21",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Диапазон характерных времён; маргинальная деталь."
+        },
+        {
+          "card_id": "D1-22",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S1-08 частично: только P680, без Mn/воды/пластохинона."
+        },
+        {
+          "card_id": "D1-23",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S1-03 частично: насос+АТФ-синтаза, без светозависимости и АТФ без CO2."
+        },
+        {
+          "card_id": "D1-24",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 1,
+          "duplicate_of": "D1-03",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D1-03: те же значения редокс-потенциалов."
+        },
+        {
+          "card_id": "D1-25",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S1-08 не покрыт: нет P680/Mn; O2 не назван (как в резюме материала)."
+        },
+        {
+          "card_id": "D1-26",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S1-15 частично: экологическое обоснование без пространственного механизма C4."
+        },
+        {
+          "card_id": "D1-27",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S1-08 частично: стехиометрия O2 без P680/Mn/пластохинона."
+        },
+        {
+          "card_id": "D1-28",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 1,
+          "duplicate_of": "D1-13",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Точный дубль D1-13."
+        },
+        {
+          "card_id": "D1-29",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "История термина; зубрёжка, не trivia."
+        },
+        {
+          "card_id": "D1-30",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S1-03 частично: насос+свет, нет АТФ без CO2; S1-02 — одна группа."
+        }
+      ],
+      "coverage": {
+        "S1-01": [],
+        "S1-02": [
+          "D1-04"
+        ],
+        "S1-03": [],
+        "S1-04": [],
+        "S1-05": [],
+        "S1-06": [
+          "D1-02"
+        ],
+        "S1-07": [],
+        "S1-08": [],
+        "S1-09": [],
+        "S1-10": [],
+        "S1-11": [],
+        "S1-12": [],
+        "S1-13": [],
+        "S1-14": [],
+        "S1-15": [],
+        "S1-16": [],
+        "S1-17": [],
+        "S1-18": [],
+        "S1-19": [],
+        "S1-20": []
+      },
+      "deck_metrics": {
+        "covered_count": 2,
+        "duplicates": 4,
+        "trivia": 0
+      }
+    },
+    "D2": {
+      "cards": [
+        {
+          "card_id": "D2-01",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Полностью покрывает S1-06: причина (потенциалы) и следствие."
+        },
+        {
+          "card_id": "D2-02",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S1-16/S1-15 частично: только временное/пространственное разделение."
+        },
+        {
+          "card_id": "D2-03",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S1-05 частично: только аноксигенные группы, без различения по O2."
+        },
+        {
+          "card_id": "D2-04",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S1-17 частично: строма+мембраны, нет двойной мембраны/гран."
+        },
+        {
+          "card_id": "D2-05",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S1-03 частично: насос+градиент, нет АТФ-синтеза без CO2."
+        },
+        {
+          "card_id": "D2-06",
+          "correctness": 4,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Гипотеза материала подана как факт; узкая деталь."
+        },
+        {
+          "card_id": "D2-07",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S1-11 частично: результат без пути ферредоксин→PQ→b6f."
+        },
+        {
+          "card_id": "D2-08",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S1-09 частично: насос+градиент, нет АТФ-синтазы."
+        },
+        {
+          "card_id": "D2-09",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S1-08 не покрыт: нет P680/Mn; O2 не назван."
+        },
+        {
+          "card_id": "D2-10",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Только названия этапов; продукты световой стадии не проверяются."
+        },
+        {
+          "card_id": "D2-11",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S1-05 частично: вода-донор без различения типов."
+        },
+        {
+          "card_id": "D2-12",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 1,
+          "duplicate_of": "D2-10",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D2-10 (тот же ответ)."
+        },
+        {
+          "card_id": "D2-13",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S1-08 частично: P680+феофитин, без Mn/воды/O2/PQ."
+        },
+        {
+          "card_id": "D2-14",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "История науки; зубрёжка, не trivia."
+        },
+        {
+          "card_id": "D2-15",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S1-02 не покрыт: два пигмента без привязки к организмам."
+        },
+        {
+          "card_id": "D2-16",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "История открытия; зубрёжка, не trivia."
+        },
+        {
+          "card_id": "D2-17",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Cloze: ответ скрыт разметкой; узкая числовая деталь."
+        },
+        {
+          "card_id": "D2-18",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S1-03 частично: АТФ без CO2, нет бактериородопсина."
+        },
+        {
+          "card_id": "D2-19",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Cloze; малозначимая числовая деталь."
+        },
+        {
+          "card_id": "D2-20",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S1-12 частично: RuBisCO/карбоксилирование без стадий и веществ."
+        },
+        {
+          "card_id": "D2-21",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 1,
+          "duplicate_of": "D2-02",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D2-02: то же пространственное разделение C4."
+        },
+        {
+          "card_id": "D2-22",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "История науки; зубрёжка, не trivia."
+        },
+        {
+          "card_id": "D2-23",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S1-08 частично: только число квантов."
+        },
+        {
+          "card_id": "D2-24",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Числовая деталь переноса энергии."
+        },
+        {
+          "card_id": "D2-25",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Покрывает S1-01: преобразование энергии света в химические связи при участии пигментов."
+        },
+        {
+          "card_id": "D2-26",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Cloze; одно следствие S1-19, нужны минимум два."
+        },
+        {
+          "card_id": "D2-27",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S1-17 частично: только локализация пигментов."
+        },
+        {
+          "card_id": "D2-28",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 1,
+          "duplicate_of": "D2-08",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Точный дубль D2-08."
+        },
+        {
+          "card_id": "D2-29",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S1-12 частично: три стадии без RuBP/RuBisCO/ФГК/ФГА."
+        },
+        {
+          "card_id": "D2-30",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Доля хлорофилла в ССК; маргинальная деталь."
+        }
+      ],
+      "coverage": {
+        "S1-01": [
+          "D2-25"
+        ],
+        "S1-02": [],
+        "S1-03": [],
+        "S1-04": [],
+        "S1-05": [],
+        "S1-06": [
+          "D2-01"
+        ],
+        "S1-07": [],
+        "S1-08": [],
+        "S1-09": [],
+        "S1-10": [],
+        "S1-11": [],
+        "S1-12": [],
+        "S1-13": [],
+        "S1-14": [],
+        "S1-15": [],
+        "S1-16": [],
+        "S1-17": [],
+        "S1-18": [],
+        "S1-19": [],
+        "S1-20": []
+      },
+      "deck_metrics": {
+        "covered_count": 2,
+        "duplicates": 3,
+        "trivia": 0
+      }
+    }
+  },
+  "notes": "Строгая трактовка gold: концепт засчитан, только если ответ одной карточки содержит все элементы criteria. Колоды сильно фрагментированы: вне S1-01/S1-02/S1-06 почти все концепты закрыты лишь частично разными карточками (ближайшие: D2-05 и D2-08, D1-19, D1-25), поэтому covered_count низкий. Cloze D2 считались нормальными (ответ скрыт разметкой, answer_in_front=0). Trivia=0: история науки — не организационная информация. Дубли: D1 — 4, D2 — 3."
+}

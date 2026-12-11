@@ -1,0 +1,33 @@
+{
+  "session": "ORCH3-S5",
+  "started_at_local": "2026-12-11T07:20:00+03:00",
+  "head": "3b2c219d",
+  "commits_after_fbbae9c0": 16,
+  "dirty_total": 122,
+  "dirty_untracked": 122,
+  "dirty_modified": 0,
+  "decks_screen_modified": false,
+  "decks_screen_note": "правка владельца уже в коммите e085affe; alpha 1.2% в lib/ui/theme/app_tokens.dart:518 — не модифицировать",
+  "live_cost_cny_start": 7.6478,
+  "live_cost_generation_cny": 6.4508,
+  "judge_cost_cny_orch4": 0.6593,
+  "judge_cost_cny_orch5": 0.5377,
+  "stop_line_cny": 11.0,
+  "remaining_to_stop_cny": 3.3522,
+  "tariff_now": "off_peak",
+  "offpeak_window_local": "07:00-09:00 MSK, далее с 13:00 MSK",
+  "baseline_s4_source": "quality/s4_r0 (label s4_r0) — каталог quality/baseline_now_s4 в дереве ОТСУТСТВУЕТ",
+  "baseline_s4": {
+    "S0work5": { "cny": 0.2296, "calls": 35, "cache_hit_pct": 86.0 },
+    "bio": { "cny": 0.1639, "calls": 7, "cache_hit_pct": 84.8 },
+    "lab_all": { "cny": 0.2427, "calls": 72, "cache_hit_pct": 94.5 }
+  },
+  "w4_projection": { "S0work5_cny": 0.145, "first_card_sec": 20, "source": "orch5/W3-DECISION.md §5-6" },
+  "key_present_user_env": true,
+  "rules": {
+    "no_commits": true,
+    "forbidden_git": ["add .", "reset", "clean", "stash", "checkout --"],
+    "live_cap_cny": 11.0,
+    "orchestrator_writes_only": "orchestration/orch3/**"
+  }
+}

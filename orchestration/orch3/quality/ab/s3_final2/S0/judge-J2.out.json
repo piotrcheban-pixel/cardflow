@@ -1,0 +1,1183 @@
+{
+  "judge_id": "J2",
+  "scenario": "S0",
+  "decks": {
+    "D1": {
+      "cards": [
+        {
+          "card_id": "D1-01",
+          "correctness": 4,
+          "atomicity": 3,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 2): перечень расчётных величин; в ответ включены измеряемые P и I."
+        },
+        {
+          "card_id": "D1-02",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 3): ответ по сути повторяет вопрос (соотношения будут другими), причины не раскрывает."
+        },
+        {
+          "card_id": "D1-03",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S0-12 не покрыт: S = 1 при пуске есть, пускового момента нет; S0-05 — без формулы S и режимов."
+        },
+        {
+          "card_id": "D1-04",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 2): X_L из треугольника сопротивлений."
+        },
+        {
+          "card_id": "D1-05",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S0-18 не покрыт: только порог (1,1–1,15)I1н, принципа теплового реле нет."
+        },
+        {
+          "card_id": "D1-06",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 4): P2 = U2·I2."
+        },
+        {
+          "card_id": "D1-07",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 1): определение вольт-амперной характеристики."
+        },
+        {
+          "card_id": "D1-08",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 3): сумма фазных активных мощностей при звезде."
+        },
+        {
+          "card_id": "D1-09",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 1): мостовой выпрямитель как источник постоянного тока — стендовая деталь."
+        },
+        {
+          "card_id": "D1-10",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 4): опыт КЗ при пониженном напряжении."
+        },
+        {
+          "card_id": "D1-11",
+          "correctness": 4,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S0-02 не покрыт: на «как устроен» дан только тип ротора, статор с трёхфазной обмоткой не назван."
+        },
+        {
+          "card_id": "D1-12",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S0-19 частично: тензорезистор в мостовой схеме, но без ЭМТ и тахогенератора."
+        },
+        {
+          "card_id": "D1-13",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 4): P_маг ≈ P10."
+        },
+        {
+          "card_id": "D1-14",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S0-01: поле статора индуцирует токи в роторе, взаимодействие с полем создаёт момент."
+        },
+        {
+          "card_id": "D1-15",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 4): шихтовка сердечника против вихревых токов."
+        },
+        {
+          "card_id": "D1-16",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 3): КЗ фазы А без нейтрали — U_A = 0, остальные растут до линейного."
+        },
+        {
+          "card_id": "D1-17",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 1): напряжение 30–50 В — методическая деталь."
+        },
+        {
+          "card_id": "D1-18",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 3): смещение нейтрали при симметричной нагрузке равно нулю."
+        },
+        {
+          "card_id": "D1-19",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S0-09: P2 = M·n2/9,55 с указанием единиц."
+        },
+        {
+          "card_id": "D1-20",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 4): K_тр ≈ I2к/I1к по опыту КЗ."
+        },
+        {
+          "card_id": "D1-21",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S0-19 частично: только напряжение питания обмотки возбуждения ЭМТ 110 В."
+        },
+        {
+          "card_id": "D1-22",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 4): cosφ10 = P10/(U1·I10)."
+        },
+        {
+          "card_id": "D1-23",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S0-14: перестановка двух фаз меняет направление вращения."
+        },
+        {
+          "card_id": "D1-24",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 2): комплексное сопротивление последовательной RLC-цепи."
+        },
+        {
+          "card_id": "D1-25",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S0-07/S0-08 не покрыты: названы только группы характеристик, без состава и зависимости n(M)."
+        },
+        {
+          "card_id": "D1-26",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 2): ступенчатое изменение ёмкости 60–160 мкФ."
+        },
+        {
+          "card_id": "D1-27",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 2): шунтирование R ради добротности контура."
+        },
+        {
+          "card_id": "D1-28",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 3): определение симметричной сети и роль обмотки генератора."
+        },
+        {
+          "card_id": "D1-29",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S0-20 частично: только режим ХХ первого опыта, без числа опытов и характерных точек."
+        },
+        {
+          "card_id": "D1-30",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Служебная карточка ТБ (trivia = 0 по правилу), образовательной ценности нет."
+        },
+        {
+          "card_id": "D1-31",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 2): R = R_К = 5 Ом — сопротивление провода катушки."
+        },
+        {
+          "card_id": "D1-32",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 2): резонанс напряжений в последовательной RLC-цепи."
+        },
+        {
+          "card_id": "D1-33",
+          "correctness": 5,
+          "atomicity": 3,
+          "educational": 1,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 1,
+          "answer_in_front": 0,
+          "note": "Организационная карточка: цели работы 4."
+        },
+        {
+          "card_id": "D1-34",
+          "correctness": 5,
+          "atomicity": 3,
+          "educational": 1,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 1,
+          "answer_in_front": 0,
+          "note": "Организационная карточка: запись результатов и оформление отчёта."
+        },
+        {
+          "card_id": "D1-35",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S0-10 не покрыт: только cosφ1 без КПД; формула для трёхфазного двигателя верна."
+        },
+        {
+          "card_id": "D1-36",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 4): η = P2/P1 трансформатора."
+        },
+        {
+          "card_id": "D1-37",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 1): автотрансформатор 0–250 В — стендовая деталь."
+        },
+        {
+          "card_id": "D1-38",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 3): U_л = √3·U_ф из второго закона Кирхгофа."
+        },
+        {
+          "card_id": "D1-39",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 3): общая цель построения векторных диаграмм, без содержания."
+        },
+        {
+          "card_id": "D1-40",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 4): K_тр = U1/U20 по опыту ХХ."
+        },
+        {
+          "card_id": "D1-41",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S0-20 частично: только диапазон нагрузки до 1,1–1,2·P2н."
+        },
+        {
+          "card_id": "D1-42",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 1): ЭДС и внутреннее сопротивление по внешней характеристике."
+        },
+        {
+          "card_id": "D1-43",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S0-20 частично: только «первые пять опытов» для рабочих характеристик."
+        },
+        {
+          "card_id": "D1-44",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 3): амперметр A_N в нейтральном проводе — прибор."
+        },
+        {
+          "card_id": "D1-45",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 2): R = P/I²."
+        },
+        {
+          "card_id": "D1-46",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 2): закон Ома в комплексной форме."
+        },
+        {
+          "card_id": "D1-47",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 1,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 1,
+          "answer_in_front": 0,
+          "note": "Организационная карточка: опыты проводят «по методическим указаниям»."
+        },
+        {
+          "card_id": "D1-48",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 4): рост первичного тока из-за МДС вторичной обмотки."
+        },
+        {
+          "card_id": "D1-49",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 3): вольтметры V_A, V_B, V_C — приборы."
+        },
+        {
+          "card_id": "D1-50",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 1): суть метода эквивалентных преобразований."
+        }
+      ],
+      "coverage": {
+        "S0-01": [
+          "D1-14"
+        ],
+        "S0-02": [],
+        "S0-03": [],
+        "S0-04": [],
+        "S0-05": [],
+        "S0-06": [],
+        "S0-07": [],
+        "S0-08": [],
+        "S0-09": [
+          "D1-19"
+        ],
+        "S0-10": [],
+        "S0-11": [],
+        "S0-12": [],
+        "S0-13": [],
+        "S0-14": [
+          "D1-23"
+        ],
+        "S0-15": [],
+        "S0-16": [],
+        "S0-17": [],
+        "S0-18": [],
+        "S0-19": [],
+        "S0-20": []
+      },
+      "deck_metrics": {
+        "covered_count": 3,
+        "duplicates": 0,
+        "trivia": 3
+      }
+    },
+    "D2": {
+      "cards": [
+        {
+          "card_id": "D2-01",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 2): условие наблюдения резонанса напряжений."
+        },
+        {
+          "card_id": "D2-02",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 1): обработка данных МНК, E и R0."
+        },
+        {
+          "card_id": "D2-03",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 2): R = P/I²."
+        },
+        {
+          "card_id": "D2-04",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 3): нейтральный провод выравнивает фазные напряжения."
+        },
+        {
+          "card_id": "D2-05",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 2): полное сопротивление последовательной RLC-цепи."
+        },
+        {
+          "card_id": "D2-06",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S0-02/S0-01 не покрыты: перечень тем для изучения без содержания."
+        },
+        {
+          "card_id": "D2-07",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 4): K_тр ≈ I2к/I1к по опыту КЗ."
+        },
+        {
+          "card_id": "D2-08",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S0-05 не покрыт: только формула S, режимы (пуск/ХХ) отсутствуют."
+        },
+        {
+          "card_id": "D2-09",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 3): выключатель S1 — стендовая деталь."
+        },
+        {
+          "card_id": "D2-10",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 4): cosφ10 по опыту ХХ."
+        },
+        {
+          "card_id": "D2-11",
+          "correctness": 5,
+          "atomicity": 3,
+          "educational": 1,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 1,
+          "answer_in_front": 0,
+          "note": "Организационная карточка: записать данные, рассчитать, оформить отчёт."
+        },
+        {
+          "card_id": "D2-12",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 1): предел амперметра 2,5 А — прибор."
+        },
+        {
+          "card_id": "D2-13",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 3): S3/S4 задают симметрию нагрузки."
+        },
+        {
+          "card_id": "D2-14",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S0-14: перестановка двух фаз меняет направление вращения."
+        },
+        {
+          "card_id": "D2-15",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 3): длина вектора тока l_Ik = I_k/m_I."
+        },
+        {
+          "card_id": "D2-16",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 3): моделирование КЗ фазы через R_A = 0."
+        },
+        {
+          "card_id": "D2-17",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 3): построение векторных диаграмм по масштабам."
+        },
+        {
+          "card_id": "D2-18",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S0-19 частично: только питание обмотки возбуждения ЭМТ 110 В."
+        },
+        {
+          "card_id": "D2-19",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 4): η = P2/P1."
+        },
+        {
+          "card_id": "D2-20",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S0-19 частично: мост с тензорезистором; тахогенератора нет."
+        },
+        {
+          "card_id": "D2-21",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 4): K_тр = U1/U20 по опыту ХХ."
+        },
+        {
+          "card_id": "D2-22",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 3): общий ответ о векторных диаграммах, без содержания."
+        },
+        {
+          "card_id": "D2-23",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S0-20 частично: только диапазон нагрузки до 1,1–1,2·P2н."
+        },
+        {
+          "card_id": "D2-24",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S0-07/S0-08 не покрыты: названы только группы характеристик."
+        },
+        {
+          "card_id": "D2-25",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 2): ступенчатое изменение ёмкости 60–160 мкФ."
+        },
+        {
+          "card_id": "D2-26",
+          "correctness": 5,
+          "atomicity": 3,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 4): опыт КЗ при пониженном напряжении и I1к = 1 А."
+        },
+        {
+          "card_id": "D2-27",
+          "correctness": 5,
+          "atomicity": 3,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 4): цель и порядок опыта ХХ — два аспекта."
+        },
+        {
+          "card_id": "D2-28",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S0-09: P2 = M·n2/9,55 с указанием единиц."
+        },
+        {
+          "card_id": "D2-29",
+          "correctness": 3,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 4): шихтовка снижает вихревые токи, но не потери на гистерезис — ошибка."
+        },
+        {
+          "card_id": "D2-30",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 2): закон Ома в комплексной форме."
+        },
+        {
+          "card_id": "D2-31",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 3): определение трёхфазной системы; сдвиг 120° без вращающегося поля."
+        },
+        {
+          "card_id": "D2-32",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S0-07 не покрыт: только точки механической характеристики, зависимость n(M) не раскрыта."
+        },
+        {
+          "card_id": "D2-33",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 3): R_A = R_B = R_C для симметричной нагрузки."
+        },
+        {
+          "card_id": "D2-34",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Служебная карточка ТБ (trivia = 0 по правилу), образовательной ценности нет."
+        },
+        {
+          "card_id": "D2-35",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S0-02 не покрыт: только тип ротора, статор с трёхфазной обмоткой не назван."
+        },
+        {
+          "card_id": "D2-36",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 1): определение вольт-амперной характеристики."
+        },
+        {
+          "card_id": "D2-37",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 4): схема замещения трансформатора — ответ в одно слово."
+        },
+        {
+          "card_id": "D2-38",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S0-06: равенство скоростей → нет ЭДС/тока → нет момента, поэтому n2 < n1."
+        },
+        {
+          "card_id": "D2-39",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S0-18 не покрыт: только порог (1,1–1,15)I1н."
+        },
+        {
+          "card_id": "D2-40",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 2): шунтирование R ради добротности."
+        },
+        {
+          "card_id": "D2-41",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S0-12 не покрыт: S = 1 есть, пускового момента нет."
+        },
+        {
+          "card_id": "D2-42",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 1): суть метода эквивалентных преобразований."
+        },
+        {
+          "card_id": "D2-43",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 4): P_маг ≈ P10."
+        },
+        {
+          "card_id": "D2-44",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 1): реостат в крайнее положение для минимального тока."
+        },
+        {
+          "card_id": "D2-45",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "S0-08: все пять зависимостей n2*, I1*, M*, cosφ1, η от P2*."
+        },
+        {
+          "card_id": "D2-46",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 2): U, P, I измеряются прямо."
+        },
+        {
+          "card_id": "D2-47",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 4): P2 = U2·I2."
+        },
+        {
+          "card_id": "D2-48",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 1): R_ЛЭ = 470 Ом — параметр оборудования."
+        },
+        {
+          "card_id": "D2-49",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 1,
+          "duplicate_of": "D2-25",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D2-25: то же ступенчатое изменение ёмкости 60–160 мкФ."
+        },
+        {
+          "card_id": "D2-50",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа 2): комплексное напряжение на индуктивном элементе."
+        }
+      ],
+      "coverage": {
+        "S0-01": [],
+        "S0-02": [],
+        "S0-03": [],
+        "S0-04": [],
+        "S0-05": [],
+        "S0-06": [
+          "D2-38"
+        ],
+        "S0-07": [],
+        "S0-08": [
+          "D2-45"
+        ],
+        "S0-09": [
+          "D2-28"
+        ],
+        "S0-10": [],
+        "S0-11": [],
+        "S0-12": [],
+        "S0-13": [],
+        "S0-14": [
+          "D2-14"
+        ],
+        "S0-15": [],
+        "S0-16": [],
+        "S0-17": [],
+        "S0-18": [],
+        "S0-19": [],
+        "S0-20": []
+      },
+      "deck_metrics": {
+        "covered_count": 4,
+        "duplicates": 1,
+        "trivia": 1
+      }
+    }
+  },
+  "notes": "Методика: coverage — только карточки, самостоятельно выполняющие критерий «Засчитывается» gold-концепта. Частичные попадания не включены: D1-03/D2-41 (только S = 1, без пускового момента — S0-12), D2-08 (только формула S без режимов — S0-05), D1-11/D2-35 (только тип ротора, без статора — S0-02), D1-25/D2-24 (только названы группы характеристик — S0-07/S0-08), D2-32 (только точки механической характеристики — S0-07), D1-05/D2-39 (только порог тепловых реле — S0-18), D1-12/D1-21/D2-18/D2-20 (отдельные элементы S0-19, нет тахогенератора), D1-35 (только cosφ1 без КПД — S0-10), D1-41/D2-23 (только диапазон нагрузки — S0-20). Итог: D1 — 3/20 (S0-01, S0-09, S0-14), D2 — 4/20 (S0-06, S0-08, S0-09, S0-14). Обе колоды по 50 карточек и покрывают всю методичку: по работе №5 — по 14 карточек, остальные — работы 1–4 и общие разделы; для S0 это нарушение области пожелания «только работа №5», но карточки вне области в основном фактически верны, поэтому correctness за это не снижал. D1: дублей нет, 3 организационные карточки (D1-33 — цели работы 4, D1-34 — обработка результатов/отчёт, D1-47 — «по методическим указаниям»); слабые места — D1-01 (в «рассчитываемые» попали измеряемые P и I), D1-02 (ответ тавтологичен), D1-11 (на «как устроен» дан только тип ротора); сильные — D1-14, D1-48, D1-50. D2: 1 дубль (D2-49→D2-25), 1 организационная карточка (D2-11), фактическая ошибка D2-29 (шихтовка сердечника не снижает потери на гистерезис); при этом в работе №5 D2 точнее закрывает S0-06 и S0-08, аккуратнее сформулированы карточки измерений (D2-46 против D1-01). Trivia считал только организационные сведения; приборы, стендовые параметры, опыты и ТБ по правилу — не trivia (D1-30/D2-34 — trivia=0)."
+}

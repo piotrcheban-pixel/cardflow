@@ -1,0 +1,1189 @@
+{
+  "judge_id": "J1",
+  "scenario": "S0",
+  "decks": {
+    "D1": {
+      "cards": [
+        {
+          "card_id": "D1-01",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №2); условие резонанса."
+        },
+        {
+          "card_id": "D1-02",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №1); метод обработки данных."
+        },
+        {
+          "card_id": "D1-03",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №2)."
+        },
+        {
+          "card_id": "D1-04",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №3); функция нейтрального провода."
+        },
+        {
+          "card_id": "D1-05",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №2)."
+        },
+        {
+          "card_id": "D1-06",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области S0; подготовка к опытам, мета-факт, не trivia."
+        },
+        {
+          "card_id": "D1-07",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №4)."
+        },
+        {
+          "card_id": "D1-08",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области S0; только формула скольжения — S0-05 не покрыт."
+        },
+        {
+          "card_id": "D1-09",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №3); аппарат S1."
+        },
+        {
+          "card_id": "D1-10",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №4)."
+        },
+        {
+          "card_id": "D1-11",
+          "correctness": 5,
+          "atomicity": 3,
+          "educational": 1,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 1,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №1); организационная инструкция (отчёт)."
+        },
+        {
+          "card_id": "D1-12",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №1); параметр прибора, не trivia."
+        },
+        {
+          "card_id": "D1-13",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №3)."
+        },
+        {
+          "card_id": "D1-14",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области S0; покрывает S0-14."
+        },
+        {
+          "card_id": "D1-15",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №3)."
+        },
+        {
+          "card_id": "D1-16",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №3)."
+        },
+        {
+          "card_id": "D1-17",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №3)."
+        },
+        {
+          "card_id": "D1-18",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области S0; питание ЭМТ — часть S0-19, концепт не покрыт."
+        },
+        {
+          "card_id": "D1-19",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №4)."
+        },
+        {
+          "card_id": "D1-20",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области S0; мост/тензорезистор — часть S0-19, нет тахогенератора."
+        },
+        {
+          "card_id": "D1-21",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №4)."
+        },
+        {
+          "card_id": "D1-22",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №3)."
+        },
+        {
+          "card_id": "D1-23",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области S0; диапазон нагрузки — часть S0-20."
+        },
+        {
+          "card_id": "D1-24",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области S0; две группы характеристик без n2(M) — S0-07 не покрыт."
+        },
+        {
+          "card_id": "D1-25",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №2)."
+        },
+        {
+          "card_id": "D1-26",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №4)."
+        },
+        {
+          "card_id": "D1-27",
+          "correctness": 5,
+          "atomicity": 3,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №4); два аспекта: цель и порядок."
+        },
+        {
+          "card_id": "D1-28",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области S0; покрывает S0-09."
+        },
+        {
+          "card_id": "D1-29",
+          "correctness": 4,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №4); пластины снижают вихревые токи, а не гистерезис."
+        },
+        {
+          "card_id": "D1-30",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №2)."
+        },
+        {
+          "card_id": "D1-31",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №3)."
+        },
+        {
+          "card_id": "D1-32",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области S0; характерные точки без зависимости n2(M) — S0-07 не покрыт."
+        },
+        {
+          "card_id": "D1-33",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №3)."
+        },
+        {
+          "card_id": "D1-34",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №1); ТБ — не trivia."
+        },
+        {
+          "card_id": "D1-35",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области S0; только тип ротора, статор не проверен — S0-02 не покрыт."
+        },
+        {
+          "card_id": "D1-36",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №1)."
+        },
+        {
+          "card_id": "D1-37",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №4); ответ — только название схемы."
+        },
+        {
+          "card_id": "D1-38",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области S0; покрывает S0-01 и S0-06."
+        },
+        {
+          "card_id": "D1-39",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области S0; только уставка реле — S0-18 не покрыт."
+        },
+        {
+          "card_id": "D1-40",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №2)."
+        },
+        {
+          "card_id": "D1-41",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области S0; S=1 при пуске, без пускового момента — S0-12 не покрыт."
+        },
+        {
+          "card_id": "D1-42",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №1)."
+        },
+        {
+          "card_id": "D1-43",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №4)."
+        },
+        {
+          "card_id": "D1-44",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №1); порядок измерений, не trivia."
+        },
+        {
+          "card_id": "D1-45",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области S0; покрывает S0-08."
+        },
+        {
+          "card_id": "D1-46",
+          "correctness": 4,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №2); пропущены измеряемые U_K и U_C."
+        },
+        {
+          "card_id": "D1-47",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №4)."
+        },
+        {
+          "card_id": "D1-48",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №1); параметр оборудования, не trivia."
+        },
+        {
+          "card_id": "D1-49",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 1,
+          "duplicate_of": "D1-25",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №2); смысловой дубль D1-25."
+        },
+        {
+          "card_id": "D1-50",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №2)."
+        }
+      ],
+      "coverage": {
+        "S0-01": [
+          "D1-38"
+        ],
+        "S0-02": [],
+        "S0-03": [],
+        "S0-04": [],
+        "S0-05": [],
+        "S0-06": [
+          "D1-38"
+        ],
+        "S0-07": [],
+        "S0-08": [
+          "D1-45"
+        ],
+        "S0-09": [
+          "D1-28"
+        ],
+        "S0-10": [],
+        "S0-11": [],
+        "S0-12": [],
+        "S0-13": [],
+        "S0-14": [
+          "D1-14"
+        ],
+        "S0-15": [],
+        "S0-16": [],
+        "S0-17": [],
+        "S0-18": [],
+        "S0-19": [],
+        "S0-20": []
+      },
+      "deck_metrics": {
+        "covered_count": 5,
+        "duplicates": 1,
+        "trivia": 1
+      }
+    },
+    "D2": {
+      "cards": [
+        {
+          "card_id": "D2-01",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области S0; две группы характеристик без n2(M) — S0-07 не покрыт."
+        },
+        {
+          "card_id": "D2-02",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №2)."
+        },
+        {
+          "card_id": "D2-03",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №1)."
+        },
+        {
+          "card_id": "D2-04",
+          "correctness": 5,
+          "atomicity": 3,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №2); два вопроса в одной карточке."
+        },
+        {
+          "card_id": "D2-05",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №3)."
+        },
+        {
+          "card_id": "D2-06",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №4)."
+        },
+        {
+          "card_id": "D2-07",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области S0; назначение пускателя без состава элементов — S0-16 не покрыт."
+        },
+        {
+          "card_id": "D2-08",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области S0; цель работы, мета-факт, не trivia."
+        },
+        {
+          "card_id": "D2-09",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №1); параметр опыта."
+        },
+        {
+          "card_id": "D2-10",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №4)."
+        },
+        {
+          "card_id": "D2-11",
+          "correctness": 5,
+          "atomicity": 3,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №1); цель работы, вопрос не самодостаточен."
+        },
+        {
+          "card_id": "D2-12",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области S0; покрывает S0-08; P2* назван «относительным моментом» (это мощность)."
+        },
+        {
+          "card_id": "D2-13",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №3)."
+        },
+        {
+          "card_id": "D2-14",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №1)."
+        },
+        {
+          "card_id": "D2-15",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №4)."
+        },
+        {
+          "card_id": "D2-16",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №1); вопрос о «роли», ответ пересказывает инструкцию."
+        },
+        {
+          "card_id": "D2-17",
+          "correctness": 5,
+          "atomicity": 3,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №3); два устройства в одной карточке."
+        },
+        {
+          "card_id": "D2-18",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №1); ТБ — не trivia."
+        },
+        {
+          "card_id": "D2-19",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области S0; покрывает S0-09."
+        },
+        {
+          "card_id": "D2-20",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №4)."
+        },
+        {
+          "card_id": "D2-21",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №1); параметр оборудования, не trivia."
+        },
+        {
+          "card_id": "D2-22",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области S0; покрывает S0-14."
+        },
+        {
+          "card_id": "D2-23",
+          "correctness": 5,
+          "atomicity": 3,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №4); цель работы, вопрос не самодостаточен."
+        },
+        {
+          "card_id": "D2-24",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №2)."
+        },
+        {
+          "card_id": "D2-25",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №2); U_R отнесено к измеряемым, хотя вычисляется."
+        },
+        {
+          "card_id": "D2-26",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №3); цель работы."
+        },
+        {
+          "card_id": "D2-27",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №3)."
+        },
+        {
+          "card_id": "D2-28",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 1,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 1,
+          "answer_in_front": 0,
+          "note": "В области S0; организационная инструкция (выводы/отчёт)."
+        },
+        {
+          "card_id": "D2-29",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области S0; только уставка реле — S0-18 не покрыт."
+        },
+        {
+          "card_id": "D2-30",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №2)."
+        },
+        {
+          "card_id": "D2-31",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №3)."
+        },
+        {
+          "card_id": "D2-32",
+          "correctness": 4,
+          "atomicity": 3,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №3); вольный пересказ примечания."
+        },
+        {
+          "card_id": "D2-33",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №3)."
+        },
+        {
+          "card_id": "D2-34",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №1); параметр оборудования, не trivia."
+        },
+        {
+          "card_id": "D2-35",
+          "correctness": 5,
+          "atomicity": 3,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №2); цель работы, вопрос не самодостаточен."
+        },
+        {
+          "card_id": "D2-36",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области S0; характерные точки без зависимости n2(M) — S0-07 не покрыт."
+        },
+        {
+          "card_id": "D2-37",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области S0; покрывает S0-01 и S0-06."
+        },
+        {
+          "card_id": "D2-38",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №2); порядок измерений, не trivia."
+        },
+        {
+          "card_id": "D2-39",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области S0; ЭМТ — часть S0-19, нет тахогенератора."
+        },
+        {
+          "card_id": "D2-40",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №4)."
+        },
+        {
+          "card_id": "D2-41",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №4)."
+        },
+        {
+          "card_id": "D2-42",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области S0; мост/тензорезистор — часть S0-19."
+        },
+        {
+          "card_id": "D2-43",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области S0; паспортное p=2 — S0-04 не покрыт (нет n1=60f/p)."
+        },
+        {
+          "card_id": "D2-44",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №4)."
+        },
+        {
+          "card_id": "D2-45",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 1,
+          "duplicate_of": "D2-04",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №2); смысловой дубль D2-04."
+        },
+        {
+          "card_id": "D2-46",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области S0; только формула скольжения — S0-05 не покрыт."
+        },
+        {
+          "card_id": "D2-47",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 1,
+          "duplicate_of": "D2-41",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №4); дубль D2-41."
+        },
+        {
+          "card_id": "D2-48",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №2)."
+        },
+        {
+          "card_id": "D2-49",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №3)."
+        },
+        {
+          "card_id": "D2-50",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области S0 (работа №4)."
+        }
+      ],
+      "coverage": {
+        "S0-01": [
+          "D2-37"
+        ],
+        "S0-02": [],
+        "S0-03": [],
+        "S0-04": [],
+        "S0-05": [],
+        "S0-06": [
+          "D2-37"
+        ],
+        "S0-07": [],
+        "S0-08": [
+          "D2-12"
+        ],
+        "S0-09": [
+          "D2-19"
+        ],
+        "S0-10": [],
+        "S0-11": [],
+        "S0-12": [],
+        "S0-13": [],
+        "S0-14": [
+          "D2-22"
+        ],
+        "S0-15": [],
+        "S0-16": [],
+        "S0-17": [],
+        "S0-18": [],
+        "S0-19": [],
+        "S0-20": []
+      },
+      "deck_metrics": {
+        "covered_count": 5,
+        "duplicates": 2,
+        "trivia": 1
+      }
+    }
+  },
+  "notes": "S0 = Работа №5 (строки 620–856). Обе колоды собраны по всему документу: в каждой 14 карточек из работы №5 и 36 из работ №1–№4, поэтому охват gold низкий и одинаковый. Шкалы — протокол S2-A6 §5. Correctness=4: D1-29 (тонкие пластины снижают вихревые токи, а не гистерезис), D1-46 (пропущены измеряемые U_K и U_C), D2-12 (P2* назван «относительным моментом» — это относительная мощность), D2-16 (вопрос о «роли», ответ пересказывает инструкцию), D2-25 (U_R отнесено к измеряемым, хотя оно вычисляется), D2-32 (вольный пересказ примечания). Atomicity=3 у составных вопросов (D1-11, D1-27, D2-04, D2-11, D2-17, D2-23, D2-32, D2-35) и у вопросов без самостоятельного референта («данной лабораторной работы»). Trivia=1 только для служебно-отчётных инструкций (D1-11, D2-28); ТБ, приборы, опыты, устройство стенда, цели работ и подготовка — не trivia по узкому правилу ADR-061. Дубли: D1-49=D1-25, D2-45=D2-04, D2-47=D2-41 (тот же факт и тот же excerpt). Answer-in-front не найден. Coverage: 5 из 20 у обеих колод — S0-01 и S0-06 (D1-38 / D2-37), S0-08 (D1-45 / D2-12), S0-09 (D1-28 / D2-19), S0-14 (D1-14 / D2-22). Не покрыты S0-02/03/04/05/07/10–13/15–20: в колодах только части концептов (тип ротора без статора, формула скольжения без режимов, характерные точки без зависимости n2(M), уставка теплового реле без принципа, питание ЭМТ/мост без тахогенератора, диапазон нагрузки без 7 опытов и точек, p=2 без n1=60f/p, назначение пускателя без состава элементов, нет карточек о потерях, способах регулирования и блок-контакте)."
+}

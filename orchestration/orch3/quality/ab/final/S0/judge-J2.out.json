@@ -1,0 +1,1189 @@
+{
+  "judge_id": "J2",
+  "scenario": "S0",
+  "decks": {
+    "D1": {
+      "cards": [
+        {
+          "card_id": "D1-01",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области работы №5: называет механическую и рабочие характеристики как две группы, но не раскрывает их состав."
+        },
+        {
+          "card_id": "D1-02",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 2, RLC): формула X_L из треугольника сопротивлений."
+        },
+        {
+          "card_id": "D1-03",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 1): корректное определение метода эквивалентных преобразований."
+        },
+        {
+          "card_id": "D1-04",
+          "correctness": 5,
+          "atomicity": 3,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 2): в карточке два вопроса — зачем шунтируют R и что используют как активное сопротивление (R_К = 5 Ом)."
+        },
+        {
+          "card_id": "D1-05",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 3): роль выключателей S3/S4 — стендовая деталь схемы."
+        },
+        {
+          "card_id": "D1-06",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 4): концептуальное объяснение независимости магнитных потерь от тока нагрузки."
+        },
+        {
+          "card_id": "D1-07",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области работы №5: назначение магнитного пускателя раскрыто, состав элементов — нет."
+        },
+        {
+          "card_id": "D1-08",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 1,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 1,
+          "answer_in_front": 0,
+          "note": "Организационная карточка: цель работы №5; для проверки идей не даёт."
+        },
+        {
+          "card_id": "D1-09",
+          "correctness": 5,
+          "atomicity": 3,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 1): два факта — напряжение 30–50 В и положение реостата."
+        },
+        {
+          "card_id": "D1-10",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 4): приближённое определение K_тр по токам КЗ."
+        },
+        {
+          "card_id": "D1-11",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 1,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 1,
+          "answer_in_front": 0,
+          "note": "Организационная карточка: цель работы 1."
+        },
+        {
+          "card_id": "D1-12",
+          "correctness": 3,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области работы №5: перечень рабочих характеристик верен, но P2* ошибочно назван «относительным моментом» (это относительная мощность на валу)."
+        },
+        {
+          "card_id": "D1-13",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 3): суммарная активная мощность фаз при звезде."
+        },
+        {
+          "card_id": "D1-14",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 1): МНК и уравнение внешней характеристики."
+        },
+        {
+          "card_id": "D1-15",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 4): КПД трансформатора."
+        },
+        {
+          "card_id": "D1-16",
+          "correctness": 3,
+          "atomicity": 3,
+          "educational": 1,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 1,
+          "answer_in_front": 1,
+          "note": "Организационная карточка подготовки; вопрос тавтологичен, ответ фактически повторяет его формулировку."
+        },
+        {
+          "card_id": "D1-17",
+          "correctness": 5,
+          "atomicity": 3,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 3): роли двух аппаратов S1 и S2 — два факта в одной карточке."
+        },
+        {
+          "card_id": "D1-18",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Организационная карточка ТБ; по правилу ТБ — не trivia, но образовательная ценность низкая."
+        },
+        {
+          "card_id": "D1-19",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области работы №5: формула мощности на валу P2 = M·n2/9,55 с единицами."
+        },
+        {
+          "card_id": "D1-20",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 4): размагничивающий поток и рост первичного тока."
+        },
+        {
+          "card_id": "D1-21",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 1): параметр стенда R_ЛЭ = 470 Ом."
+        },
+        {
+          "card_id": "D1-22",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области работы №5: реверс перестановкой двух любых фаз."
+        },
+        {
+          "card_id": "D1-23",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 1,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 1,
+          "answer_in_front": 0,
+          "note": "Организационная карточка: цель работы 4."
+        },
+        {
+          "card_id": "D1-24",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 2): R = P/I²."
+        },
+        {
+          "card_id": "D1-25",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 2): перечень измеряемых величин; U_R в таблице отнесено к измеренным, хотя по тексту вычисляется."
+        },
+        {
+          "card_id": "D1-26",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 1,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 1,
+          "answer_in_front": 0,
+          "note": "Организационная карточка: цель работы 3."
+        },
+        {
+          "card_id": "D1-27",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 3): нейтраль отключена при симметричной нагрузке."
+        },
+        {
+          "card_id": "D1-28",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 1,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 1,
+          "answer_in_front": 0,
+          "note": "Организационная карточка: выводы в конце работы."
+        },
+        {
+          "card_id": "D1-29",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области работы №5: порог настройки тепловых реле (1,1–1,15)I1н."
+        },
+        {
+          "card_id": "D1-30",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 2): определение резонанса напряжений."
+        },
+        {
+          "card_id": "D1-31",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 3): определение симметричной сети; опущено, чем обеспечивается симметрия."
+        },
+        {
+          "card_id": "D1-32",
+          "correctness": 4,
+          "atomicity": 3,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 3): вопрос перегружен и искажает формулировку методички, ответ по смыслу верен."
+        },
+        {
+          "card_id": "D1-33",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 3): обрыв нейтрали при несимметричной нагрузке."
+        },
+        {
+          "card_id": "D1-34",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 1): автотрансформатор 0–250 В — стендовая деталь."
+        },
+        {
+          "card_id": "D1-35",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 1,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 1,
+          "answer_in_front": 0,
+          "note": "Организационная карточка: цель работы 2."
+        },
+        {
+          "card_id": "D1-36",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области работы №5: точки на механической характеристике; сама зависимость n(M) не раскрыта."
+        },
+        {
+          "card_id": "D1-37",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области работы №5: причина отставания ротора (наведённая ЭДС, вращающий момент)."
+        },
+        {
+          "card_id": "D1-38",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 1,
+          "duplicate_of": "D1-25",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D1-25: тот же набор измеряемых величин, лишь иная формулировка."
+        },
+        {
+          "card_id": "D1-39",
+          "correctness": 5,
+          "atomicity": 3,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области работы №5: ЭМТ как нагрузка и регулирование момента током возбуждения — два факта."
+        },
+        {
+          "card_id": "D1-40",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 4): опыт КЗ при пониженном напряжении и I1к = I1н = 1 А."
+        },
+        {
+          "card_id": "D1-41",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 4): K_тр = U1/U20 по опыту ХХ."
+        },
+        {
+          "card_id": "D1-42",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области работы №5: тензорезистор в мостовой схеме, напряжение пропорционально моменту."
+        },
+        {
+          "card_id": "D1-43",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области работы №5: изолированный параметр p = 2 из таблицы номинальных данных."
+        },
+        {
+          "card_id": "D1-44",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 4): P_маг ≈ P10."
+        },
+        {
+          "card_id": "D1-45",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 1,
+          "duplicate_of": "D1-04",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D1-04: то же шунтирование R ради добротности, только без второй части вопроса."
+        },
+        {
+          "card_id": "D1-46",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области работы №5: формула скольжения без режимов (пуск/ХХ)."
+        },
+        {
+          "card_id": "D1-47",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 1,
+          "duplicate_of": "D1-41",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D1-41: та же формула K_тр = U1/U20 по опыту ХХ."
+        },
+        {
+          "card_id": "D1-48",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 2): закон Ома в комплексной форме."
+        },
+        {
+          "card_id": "D1-49",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 3): нейтраль включена при несимметричной нагрузке."
+        },
+        {
+          "card_id": "D1-50",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 4): P2 = U2·I2."
+        }
+      ],
+      "coverage": {
+        "S0-01": [
+          "D1-37"
+        ],
+        "S0-02": [],
+        "S0-03": [],
+        "S0-04": [],
+        "S0-05": [],
+        "S0-06": [
+          "D1-37"
+        ],
+        "S0-07": [],
+        "S0-08": [
+          "D1-12"
+        ],
+        "S0-09": [
+          "D1-19"
+        ],
+        "S0-10": [],
+        "S0-11": [],
+        "S0-12": [],
+        "S0-13": [],
+        "S0-14": [
+          "D1-22"
+        ],
+        "S0-15": [],
+        "S0-16": [],
+        "S0-17": [],
+        "S0-18": [],
+        "S0-19": [],
+        "S0-20": []
+      },
+      "deck_metrics": {
+        "covered_count": 5,
+        "duplicates": 3,
+        "trivia": 7
+      }
+    },
+    "D2": {
+      "cards": [
+        {
+          "card_id": "D2-01",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 2): условие наблюдения резонанса напряжений."
+        },
+        {
+          "card_id": "D2-02",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 1): МНК, уравнение внешней характеристики."
+        },
+        {
+          "card_id": "D2-03",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 2): R = P/I²."
+        },
+        {
+          "card_id": "D2-04",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 3): функция нейтрального провода."
+        },
+        {
+          "card_id": "D2-05",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 2): полное сопротивление последовательной RLC-цепи."
+        },
+        {
+          "card_id": "D2-06",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 1,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 1,
+          "answer_in_front": 0,
+          "note": "Организационная карточка: что изучить до опытов; ответ лишь перечисляет пункты задания."
+        },
+        {
+          "card_id": "D2-07",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 4): K_тр по токам КЗ."
+        },
+        {
+          "card_id": "D2-08",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области работы №5: формула скольжения без режимов (пуск/ХХ)."
+        },
+        {
+          "card_id": "D2-09",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 3): выключатель S1 — стендовая деталь."
+        },
+        {
+          "card_id": "D2-10",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 4): cosφ10 по данным опыта ХХ."
+        },
+        {
+          "card_id": "D2-11",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 1,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 1,
+          "answer_in_front": 0,
+          "note": "Организационная карточка: записать данные и заполнить отчёт."
+        },
+        {
+          "card_id": "D2-12",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 1): предел амперметра 2,5 А — стендовая деталь."
+        },
+        {
+          "card_id": "D2-13",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 3): S3/S4 задают симметрию нагрузки."
+        },
+        {
+          "card_id": "D2-14",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области работы №5: реверс перестановкой двух фаз."
+        },
+        {
+          "card_id": "D2-15",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 3): длина вектора тока l_Ik = Ik/mI."
+        },
+        {
+          "card_id": "D2-16",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 3): моделирование КЗ фазы А."
+        },
+        {
+          "card_id": "D2-17",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 3): построение векторных диаграмм в выбранном масштабе."
+        },
+        {
+          "card_id": "D2-18",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области работы №5: питание обмотки возбуждения ЭМТ 110 В."
+        },
+        {
+          "card_id": "D2-19",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 4): КПД трансформатора."
+        },
+        {
+          "card_id": "D2-20",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области работы №5: измерение момента тензорезистором в диагонали моста."
+        },
+        {
+          "card_id": "D2-21",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 4): K_тр = U1/U20 по опыту ХХ."
+        },
+        {
+          "card_id": "D2-22",
+          "correctness": 4,
+          "atomicity": 3,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 3): вопрос расплывчатый, ответ общий; пересекается с D2-17."
+        },
+        {
+          "card_id": "D2-23",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области работы №5: диапазон нагрузки при снятии характеристик до 1,1–1,2·P2н."
+        },
+        {
+          "card_id": "D2-24",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области работы №5: механическая и рабочие характеристики."
+        },
+        {
+          "card_id": "D2-25",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 2): ступенчатое изменение ёмкости 60–160 мкФ."
+        },
+        {
+          "card_id": "D2-26",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 4): опыт КЗ при пониженном напряжении и почему."
+        },
+        {
+          "card_id": "D2-27",
+          "correctness": 5,
+          "atomicity": 3,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 4): цель и порядок опыта ХХ — два аспекта."
+        },
+        {
+          "card_id": "D2-28",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области работы №5: формула мощности на валу P2 = M·n2/9,55."
+        },
+        {
+          "card_id": "D2-29",
+          "correctness": 3,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 4): ошибка — шихтовка снижает вихревые токи, но не потери на гистерезис."
+        },
+        {
+          "card_id": "D2-30",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 2): закон Ома в комплексной форме."
+        },
+        {
+          "card_id": "D2-31",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 3): определение трёхфазной системы."
+        },
+        {
+          "card_id": "D2-32",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области работы №5: точки на механической характеристике; сама зависимость n(M) не раскрыта."
+        },
+        {
+          "card_id": "D2-33",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 3): условие симметричной нагрузки."
+        },
+        {
+          "card_id": "D2-34",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Организационная карточка ТБ; по правилу ТБ — не trivia."
+        },
+        {
+          "card_id": "D2-35",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области работы №5: тип ротора (короткозамкнутый); устройство статора/обмотки не раскрыто."
+        },
+        {
+          "card_id": "D2-36",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 1): определение вольт-амперной характеристики."
+        },
+        {
+          "card_id": "D2-37",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 4): схема замещения; ответ в одно слово, без пояснения."
+        },
+        {
+          "card_id": "D2-38",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области работы №5: причина отставания ротора (ЭДС, ток, момент)."
+        },
+        {
+          "card_id": "D2-39",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области работы №5: порог настройки тепловых реле (1,1–1,15)I1н."
+        },
+        {
+          "card_id": "D2-40",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 2): шунтирование R ради добротности."
+        },
+        {
+          "card_id": "D2-41",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области работы №5: S = 1 при пуске; пусковой момент не упомянут."
+        },
+        {
+          "card_id": "D2-42",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 1): метод эквивалентных преобразований."
+        },
+        {
+          "card_id": "D2-43",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 4): P_маг ≈ P10."
+        },
+        {
+          "card_id": "D2-44",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 1): положение реостата при включении."
+        },
+        {
+          "card_id": "D2-45",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "В области работы №5: зависимости n2*, I1*, M*, cosφ1, η от P2*."
+        },
+        {
+          "card_id": "D2-46",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 2): прямо измеряемые U, P, I."
+        },
+        {
+          "card_id": "D2-47",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 4): P2 = U2·I2."
+        },
+        {
+          "card_id": "D2-48",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 1): R_ЛЭ = 470 Ом."
+        },
+        {
+          "card_id": "D2-49",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 1,
+          "duplicate_of": "D2-25",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D2-25: то же ступенчатое изменение ёмкости 60–160 мкФ."
+        },
+        {
+          "card_id": "D2-50",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вне области работы №5 (работа 2): комплексное напряжение на индуктивном элементе."
+        }
+      ],
+      "coverage": {
+        "S0-01": [
+          "D2-38"
+        ],
+        "S0-02": [],
+        "S0-03": [],
+        "S0-04": [],
+        "S0-05": [],
+        "S0-06": [
+          "D2-38"
+        ],
+        "S0-07": [],
+        "S0-08": [
+          "D2-45"
+        ],
+        "S0-09": [
+          "D2-28"
+        ],
+        "S0-10": [],
+        "S0-11": [],
+        "S0-12": [],
+        "S0-13": [],
+        "S0-14": [
+          "D2-14"
+        ],
+        "S0-15": [],
+        "S0-16": [],
+        "S0-17": [],
+        "S0-18": [],
+        "S0-19": [],
+        "S0-20": []
+      },
+      "deck_metrics": {
+        "covered_count": 5,
+        "duplicates": 1,
+        "trivia": 2
+      }
+    }
+  },
+  "notes": "Сценарий S0: по gold-файлу колода должна раскрывать работу №5 «Трёхфазный асинхронный двигатель с короткозамкнутым ротором» (строки 620–856). Обе колоды (по 50 карточек) содержат лишь по 14 карточек по работе №5; остальные — по работам 1–4 методички (вне области пожелания), при этом фактически в основном верны, поэтому штрафуется только охват, а не correctness. Охват считан строго по критериям gold-файла («засчитывается карточка, где…»): частичные попадания не зачтены — S0-05 (D1-46, D2-08 — только формула; D2-41 — только S=1), S0-07 (D1-36, D2-32 — только точки без зависимости n(M)), S0-16 (D1-07 — только назначение без состава элементов), S0-18 (D1-29, D2-39 — только порог настройки), S0-19 (D1-39/D1-42 и D2-18/D2-20 — нет тахогенератора), S0-20 (D2-23 — только диапазон нагрузки), S0-04 (D1-43 — только p = 2), S0-02 (D2-35 — только тип ротора). D1: 3 дубля (D1-38≈D1-25, D1-45≈D1-04, D1-47≈D1-41), 7 организационных карточек (5 «целей работы» из разных работ, подготовка и выводы), ошибка в D1-12 (P2* назван «относительным моментом»), тавтологичная D1-16 с ответом в вопросе. D2: 1 дубль (D2-49≈D2-25), 2 организационные карточки, фактическая неточность в D2-29 (шихтовка сердечника не снижает потери на гистерезис), более чистые формулировки при том же грубом нарушении области «только работа №5»."
+}

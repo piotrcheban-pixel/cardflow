@@ -1,0 +1,54 @@
+{
+  "label": "isolate_thinkoff",
+  "scenarios": {
+    "S0": {
+      "gold_count": 20,
+      "coverage": {
+        "baseline": 0.25,
+        "candidate": 0.2,
+        "delta_pp": -5.0,
+        "mode": "absolute"
+      },
+      "win": {
+        "concepts": 0.95,
+        "cards": 0.66,
+        "combined": 0.743
+      },
+      "cards": {
+        "baseline": {
+          "n": 50,
+          "corr": 4.98,
+          "atom": 4.72,
+          "edu": 3.42,
+          "dup": 1,
+          "trivia": 2,
+          "aif": 0
+        },
+        "candidate": {
+          "n": 50,
+          "corr": 4.94,
+          "atom": 4.78,
+          "edu": 3.12,
+          "dup": 1,
+          "trivia": 4,
+          "aif": 0
+        },
+        "requested_candidate": 50
+      },
+      "guards": {
+        "G1_coverage_regression": [
+          "S0-14"
+        ],
+        "G2_correctness": false,
+        "G3_atomicity": false,
+        "G4_educational": false,
+        "G5_duplicates": false,
+        "G6_trivia": false,
+        "G7_answer_in_front": false,
+        "G9_shortfall": false
+      },
+      "guards_ok": false,
+      "verdict": "fail_regression"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "label": "isolate_thinkoff",
+  "created": "2026-12-10T17:50:00+03:00",
+  "scenarios": {
+    "S0": {
+      "baseline": "orchestration/orch3/quality/baseline_now/fixture5/cards.json",
+      "candidate": "orchestration/orch3/quality/s2_r3_thinking_off/fixture5/cards.json",
+      "material": "test/fixtures/documents/lab_works_extract.txt",
+      "scope": "весь документ (без пожеланий), N=50",
+      "gold": "orchestration/orch3/quality/gold_concepts/S0.json",
+      "judges": {"J1": {"D1": "baseline", "D2": "candidate"}, "J2": {"D1": "candidate", "D2": "baseline"}, "J3": {"D1": "baseline", "D2": "candidate"}}
+    }
+  }
+}

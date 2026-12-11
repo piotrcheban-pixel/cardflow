@@ -1,0 +1,752 @@
+{
+  "judge_id": "J3",
+  "scenario": "S2",
+  "model": "deepseek-chat",
+  "temperature": 0.0,
+  "seed": "S2|s5_w4_s2j|J3|a6-v1",
+  "pack_sha256": "13f6cf4c66f5a3d2624c2936ef519d8f5d6d4c89468212a74b6472747ec6d17b",
+  "latency_s": 11.5,
+  "usage": {
+    "prompt_tokens": 12781,
+    "completion_tokens": 4978,
+    "total_tokens": 17759,
+    "prompt_tokens_details": {
+      "cached_tokens": 4096
+    },
+    "prompt_cache_hit_tokens": 4096,
+    "prompt_cache_miss_tokens": 8685
+  },
+  "decks": {
+    "D1": {
+      "cards": [
+        {
+          "card_id": "D1-01",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Верно про КЗ фазы при отключённой нейтрали; узкий расчётный факт."
+        },
+        {
+          "card_id": "D1-02",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 1,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 1,
+          "answer_in_front": 0,
+          "note": "Организационная подготовка, не образовательный факт."
+        },
+        {
+          "card_id": "D1-03",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Связь R=R_К, добротность, резонансные кривые — верно."
+        },
+        {
+          "card_id": "D1-04",
+          "correctness": 3,
+          "atomicity": 3,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Расплывчатый вопрос и ответ; малозначимо."
+        },
+        {
+          "card_id": "D1-05",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Режим нагрузки — верно, но тривиально."
+        },
+        {
+          "card_id": "D1-06",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "R=P/I² верно."
+        },
+        {
+          "card_id": "D1-07",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Пониженное U1к, I1к=I1н — верно."
+        },
+        {
+          "card_id": "D1-08",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Методика обработки выбросов — верно, узко."
+        },
+        {
+          "card_id": "D1-09",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "K=U1/U20 верно."
+        },
+        {
+          "card_id": "D1-10",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Настройка тепловых реле — верно."
+        },
+        {
+          "card_id": "D1-11",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Расшифровка «хх» — малозначимо."
+        },
+        {
+          "card_id": "D1-12",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "P2=U2·I2 верно."
+        },
+        {
+          "card_id": "D1-13",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "K≈I2к/I1к верно."
+        },
+        {
+          "card_id": "D1-14",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Про выключатель S1 — деталь стенда."
+        },
+        {
+          "card_id": "D1-15",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "P2=Mn2/9,55 верно."
+        },
+        {
+          "card_id": "D1-16",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Реверс переключением двух фаз — верно."
+        },
+        {
+          "card_id": "D1-17",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Назначение трансформатора — верно, общо."
+        },
+        {
+          "card_id": "D1-18",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "МНК для внешней характеристики — верно, но без U=E−I·R0."
+        },
+        {
+          "card_id": "D1-19",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "0–250 В — деталь стенда."
+        },
+        {
+          "card_id": "D1-20",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Среднее фазных напряжений — верно."
+        },
+        {
+          "card_id": "D1-21",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 1,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 1,
+          "answer_in_front": 0,
+          "note": "Оформление титульного листа — организационное."
+        },
+        {
+          "card_id": "D1-22",
+          "correctness": 3,
+          "atomicity": 3,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Расплывчато про режимы опытов."
+        },
+        {
+          "card_id": "D1-23",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Закон Ома в комплексной форме — верно."
+        },
+        {
+          "card_id": "D1-24",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "110 В на ЭМТ — деталь стенда."
+        },
+        {
+          "card_id": "D1-25",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Определение резонанса по XL=XC — верно, узко."
+        },
+        {
+          "card_id": "D1-26",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Метод эквивалентных преобразований — верно, без оговорки о линейности."
+        },
+        {
+          "card_id": "D1-27",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Преимущество трёхфазной системы — верно."
+        },
+        {
+          "card_id": "D1-28",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Техника безопасности — законно, но малозначимо."
+        }
+      ],
+      "coverage": {
+        "S2-01": [],
+        "S2-02": [
+          "D1-18"
+        ],
+        "S2-03": [
+          "D1-26"
+        ],
+        "S2-04": [],
+        "S2-05": [
+          "D1-06"
+        ],
+        "S2-06": [
+          "D1-25"
+        ],
+        "S2-07": [],
+        "S2-08": [
+          "D1-03"
+        ],
+        "S2-09": [
+          "D1-27"
+        ],
+        "S2-10": [],
+        "S2-11": [],
+        "S2-12": [
+          "D1-17"
+        ],
+        "S2-13": [
+          "D1-09"
+        ],
+        "S2-14": [
+          "D1-07",
+          "D1-13"
+        ],
+        "S2-15": [
+          "D1-12"
+        ],
+        "S2-16": [],
+        "S2-17": [],
+        "S2-18": [
+          "D1-15"
+        ],
+        "S2-19": [
+          "D1-10"
+        ]
+      },
+      "deck_metrics": {
+        "covered_count": 13,
+        "duplicates": 0,
+        "trivia": 2
+      }
+    },
+    "D2": {
+      "cards": [
+        {
+          "card_id": "D2-01",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Условие резонанса XL=XC — верно."
+        },
+        {
+          "card_id": "D2-02",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Шунтирование R, добротность — верно."
+        },
+        {
+          "card_id": "D2-03",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Симметрия нагрузки — верно, просто."
+        },
+        {
+          "card_id": "D2-04",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Критическое скольжение — верно."
+        },
+        {
+          "card_id": "D2-05",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Резонансные кривые UL,UC,I,Z,cosφ=f(C) — верно."
+        },
+        {
+          "card_id": "D2-06",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Назначение трансформатора — верно, общо."
+        },
+        {
+          "card_id": "D2-07",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Рабочие характеристики от P2* — верно."
+        },
+        {
+          "card_id": "D2-08",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Масштабы осей — верно, методическое."
+        },
+        {
+          "card_id": "D2-09",
+          "correctness": 3,
+          "atomicity": 3,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Измеренные/вычисленные — общо, малозначимо."
+        },
+        {
+          "card_id": "D2-10",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "P2=U2·I2 верно."
+        },
+        {
+          "card_id": "D2-11",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "K≈I2к/I1к верно."
+        },
+        {
+          "card_id": "D2-12",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Обрыв нейтрали, перекос фаз — верно и ценно."
+        },
+        {
+          "card_id": "D2-13",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Тензорезистор для момента — деталь стенда, верно."
+        },
+        {
+          "card_id": "D2-14",
+          "correctness": 3,
+          "atomicity": 3,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Число векторных диаграмм — методическое."
+        },
+        {
+          "card_id": "D2-15",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Режим нагрузки — верно."
+        },
+        {
+          "card_id": "D2-16",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Среднее линейного напряжения — верно."
+        },
+        {
+          "card_id": "D2-17",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Автотрансформатор 0–250 В — деталь стенда."
+        },
+        {
+          "card_id": "D2-18",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Настройка тепловых реле — верно."
+        },
+        {
+          "card_id": "D2-19",
+          "correctness": 3,
+          "atomicity": 3,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Механическая и рабочие характеристики — общо."
+        },
+        {
+          "card_id": "D2-20",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Опыт КЗ при пониженном U1к — верно."
+        },
+        {
+          "card_id": "D2-21",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "RA,RB,RC через S1 — деталь стенда."
+        },
+        {
+          "card_id": "D2-22",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "P2=Mn2/9,55 верно."
+        },
+        {
+          "card_id": "D2-23",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "R=P/I² верно."
+        },
+        {
+          "card_id": "D2-24",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "МНК: E — свободный член, R0 — наклон — верно."
+        },
+        {
+          "card_id": "D2-25",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Техника безопасности — законно, малозначимо."
+        },
+        {
+          "card_id": "D2-26",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Лампа нелинейна, но в рабочем диапазоне почти линейна — верно."
+        },
+        {
+          "card_id": "D2-27",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Равносторонний треугольник линейных напряжений — верно."
+        },
+        {
+          "card_id": "D2-28",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "K=U1/U20 верно."
+        }
+      ],
+      "coverage": {
+        "S2-01": [
+          "D2-26"
+        ],
+        "S2-02": [
+          "D2-24"
+        ],
+        "S2-03": [],
+        "S2-04": [],
+        "S2-05": [
+          "D2-23"
+        ],
+        "S2-06": [
+          "D2-01"
+        ],
+        "S2-07": [],
+        "S2-08": [
+          "D2-02",
+          "D2-05"
+        ],
+        "S2-09": [],
+        "S2-10": [],
+        "S2-11": [
+          "D2-12"
+        ],
+        "S2-12": [
+          "D2-06"
+        ],
+        "S2-13": [
+          "D2-28"
+        ],
+        "S2-14": [
+          "D2-11",
+          "D2-20"
+        ],
+        "S2-15": [
+          "D2-10"
+        ],
+        "S2-16": [],
+        "S2-17": [
+          "D2-04"
+        ],
+        "S2-18": [
+          "D2-07",
+          "D2-22"
+        ],
+        "S2-19": [
+          "D2-18"
+        ]
+      },
+      "deck_metrics": {
+        "covered_count": 13,
+        "duplicates": 0,
+        "trivia": 0
+      }
+    }
+  },
+  "notes": "Обе колоды покрывают 13 из 19 концептов; непокрытыми остаются S2-04, S2-07, S2-09, S2-10, S2-16 (и S2-03 у D2). D1 содержит 2 организационные карточки (D1-02, D1-21)."
+}

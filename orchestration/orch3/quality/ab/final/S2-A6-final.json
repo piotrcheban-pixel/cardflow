@@ -1,0 +1,154 @@
+{
+  "label": "final",
+  "scenarios": {
+    "S0": {
+      "gold_count": 20,
+      "coverage": {
+        "baseline": 0.25,
+        "candidate": 0.25,
+        "delta_pp": 0.0,
+        "mode": "absolute"
+      },
+      "win": {
+        "concepts": 1.0,
+        "cards": 0.72,
+        "combined": 0.8
+      },
+      "cards": {
+        "baseline": {
+          "n": 50,
+          "corr": 4.94,
+          "atom": 4.48,
+          "edu": 3.14,
+          "dup": 1,
+          "trivia": 2,
+          "aif": 0
+        },
+        "candidate": {
+          "n": 50,
+          "corr": 4.92,
+          "atom": 4.2,
+          "edu": 2.98,
+          "dup": 3,
+          "trivia": 7,
+          "aif": 0
+        },
+        "requested_candidate": 50
+      },
+      "guards": {
+        "G1_coverage_regression": [],
+        "G2_correctness": false,
+        "G3_atomicity": false,
+        "G4_educational": false,
+        "G5_duplicates": false,
+        "G6_trivia": true,
+        "G7_answer_in_front": false,
+        "G9_shortfall": false
+      },
+      "guards_ok": false,
+      "verdict": "rework"
+    },
+    "S1": {
+      "gold_count": 20,
+      "coverage": {
+        "baseline": 0.55,
+        "candidate": 0.55,
+        "delta_pp": 0.0,
+        "mode": "absolute"
+      },
+      "win": {
+        "concepts": 0.85,
+        "cards": 0.533,
+        "combined": 0.66
+      },
+      "cards": {
+        "baseline": {
+          "n": 30,
+          "corr": 5,
+          "atom": 4.767,
+          "edu": 3.567,
+          "dup": 2,
+          "trivia": 0,
+          "aif": 0
+        },
+        "candidate": {
+          "n": 30,
+          "corr": 5,
+          "atom": 4.433,
+          "edu": 3.9,
+          "dup": 7,
+          "trivia": 0,
+          "aif": 0
+        },
+        "requested_candidate": 30
+      },
+      "guards": {
+        "G1_coverage_regression": [
+          "S1-01",
+          "S1-12",
+          "S1-15"
+        ],
+        "G2_correctness": false,
+        "G3_atomicity": true,
+        "G4_educational": false,
+        "G5_duplicates": true,
+        "G6_trivia": false,
+        "G7_answer_in_front": false,
+        "G9_shortfall": false
+      },
+      "guards_ok": false,
+      "verdict": "fail_regression"
+    },
+    "S2": {
+      "gold_count": 19,
+      "coverage": {
+        "baseline": 0.4737,
+        "candidate": 0.5263,
+        "delta_pp": 5.3,
+        "mode": "absolute"
+      },
+      "win": {
+        "concepts": 0.842,
+        "cards": 0.433,
+        "combined": 0.592
+      },
+      "cards": {
+        "baseline": {
+          "n": 28,
+          "corr": 4.857,
+          "atom": 4.607,
+          "edu": 2.857,
+          "dup": 0,
+          "trivia": 2,
+          "aif": 0
+        },
+        "candidate": {
+          "n": 30,
+          "corr": 4.733,
+          "atom": 4.467,
+          "edu": 2.6,
+          "dup": 0,
+          "trivia": 6,
+          "aif": 0
+        },
+        "requested_candidate": 30
+      },
+      "guards": {
+        "G1_coverage_regression": [
+          "S2-03",
+          "S2-05",
+          "S2-09"
+        ],
+        "G2_correctness": false,
+        "G3_atomicity": false,
+        "G4_educational": false,
+        "G5_duplicates": false,
+        "G6_trivia": true,
+        "G7_answer_in_front": false,
+        "G9_shortfall": false
+      },
+      "guards_ok": false,
+      "verdict": "fail_regression"
+    }
+  }
+}

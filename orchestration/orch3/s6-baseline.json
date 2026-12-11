@@ -1,0 +1,12 @@
+{
+  "judges_est_cny": 0.864,
+  "started_at": "2026-12-11T15:44:45.5751717+03:00",
+  "modified": 20,
+  "stop_line": 12.5,
+  "head": "3b2c219d793dcd819a051c189ec5b15cf403101c",
+  "live_gen_cny": 7.2453,
+  "total_est_cny": 9.37,
+  "hard_cap": 13.0,
+  "session": "ORCH3-S6",
+  "untracked": 186
+}

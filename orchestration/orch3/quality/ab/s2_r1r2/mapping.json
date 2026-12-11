@@ -1,0 +1,31 @@
+{
+  "label": "s2_r1r2",
+  "created": "2026-12-10T17:20:00+03:00",
+  "gold_sha": "see quality/gold_concepts/*.json",
+  "scenarios": {
+    "S0": {
+      "baseline": "orchestration/orch3/quality/baseline_now/fixture5/cards.json",
+      "candidate": "orchestration/orch3/quality/s2_r1r2/fixture5/cards.json",
+      "material": "test/fixtures/documents/lab_works_extract.txt",
+      "scope": "Только Работа №5 (N=50)",
+      "gold": "orchestration/orch3/quality/gold_concepts/S0.json",
+      "judges": {"J1": {"D1": "baseline", "D2": "candidate"}, "J2": {"D1": "candidate", "D2": "baseline"}, "J3": {"D1": "baseline", "D2": "candidate"}}
+    },
+    "S1": {
+      "baseline": "orchestration/orch3/quality/baseline_now/bio/cards.json",
+      "candidate": "orchestration/orch3/quality/s2_r1r2/bio/cards.json",
+      "material": "orchestration/genopt/materials/photosynthesis.txt",
+      "scope": "статья «Фотосинтез» (N=30)",
+      "gold": "orchestration/orch3/quality/gold_concepts/S1.json",
+      "judges": {"J1": {"D1": "candidate", "D2": "baseline"}, "J2": {"D1": "baseline", "D2": "candidate"}, "J3": {"D1": "candidate", "D2": "baseline"}}
+    },
+    "S2": {
+      "baseline": "orchestration/orch3/quality/baseline_now/lab_all/cards.json",
+      "candidate": "orchestration/orch3/quality/s2_r1r2/lab_all/cards.json",
+      "material": "orchestration/genopt/materials/owner_lab_journal.txt",
+      "scope": "лабораторный журнал ЭиЭ (N=30)",
+      "gold": "orchestration/orch3/quality/gold_concepts/S2.json",
+      "judges": {"J1": {"D1": "baseline", "D2": "candidate"}, "J2": {"D1": "candidate", "D2": "baseline"}, "J3": {"D1": "baseline", "D2": "candidate"}}
+    }
+  }
+}

@@ -1,0 +1,209 @@
+{
+ "cards": [
+  {
+   "id": 1,
+   "kind": "other",
+   "violation": "numbers",
+   "scores": [
+    {
+     "concept_only": 0
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "kind": "other",
+   "violation": "numbers",
+   "scores": [
+    {
+     "concept_only": 0
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "kind": "definition",
+   "violation": "none",
+   "scores": [
+    {
+     "concept_only": 1
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "kind": "other",
+   "violation": "none",
+   "scores": [
+    {
+     "concept_only": 0
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "kind": "other",
+   "violation": "procedure",
+   "scores": [
+    {
+     "concept_only": 0
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "kind": "formula",
+   "violation": "none",
+   "scores": [
+    {
+     "concept_only": 1
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "kind": "other",
+   "violation": "none",
+   "scores": [
+    {
+     "concept_only": 0
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "kind": "other",
+   "violation": "numbers",
+   "scores": [
+    {
+     "concept_only": 0
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "kind": "other",
+   "violation": "none",
+   "scores": [
+    {
+     "concept_only": 0
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "kind": "other",
+   "violation": "numbers",
+   "scores": [
+    {
+     "concept_only": 0
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "kind": "other",
+   "violation": "numbers",
+   "scores": [
+    {
+     "concept_only": 0
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "kind": "definition",
+   "violation": "none",
+   "scores": [
+    {
+     "concept_only": 1
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "kind": "formula",
+   "violation": "none",
+   "scores": [
+    {
+     "concept_only": 1
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "kind": "other",
+   "violation": "procedure",
+   "scores": [
+    {
+     "concept_only": 0
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "kind": "other",
+   "violation": "none",
+   "scores": [
+    {
+     "concept_only": 0
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "kind": "other",
+   "violation": "numbers",
+   "scores": [
+    {
+     "concept_only": 0
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "kind": "other",
+   "violation": "none",
+   "scores": [
+    {
+     "concept_only": 0
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "kind": "definition",
+   "violation": "none",
+   "scores": [
+    {
+     "concept_only": 1
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "kind": "other",
+   "violation": "example",
+   "scores": [
+    {
+     "concept_only": 0
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "kind": "other",
+   "violation": "none",
+   "scores": [
+    {
+     "concept_only": 0
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "compliant": 4,
+  "total": 20
+ },
+ "judge_id": "J3"
+}

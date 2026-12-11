@@ -1,0 +1,171 @@
+{
+ "cards": [
+  {
+   "id": 1,
+   "simplicity": 4,
+   "no_jargon": 3,
+   "correctness": 4,
+   "child_useful": 4,
+   "question_preserved": 5
+  },
+  {
+   "id": 2,
+   "simplicity": 4,
+   "no_jargon": 3,
+   "correctness": 5,
+   "child_useful": 4,
+   "question_preserved": 5
+  },
+  {
+   "id": 3,
+   "simplicity": 4,
+   "no_jargon": 4,
+   "correctness": 5,
+   "child_useful": 4,
+   "question_preserved": 5
+  },
+  {
+   "id": 4,
+   "simplicity": 3,
+   "no_jargon": 2,
+   "correctness": 5,
+   "child_useful": 3,
+   "question_preserved": 5
+  },
+  {
+   "id": 5,
+   "simplicity": 4,
+   "no_jargon": 3,
+   "correctness": 5,
+   "child_useful": 4,
+   "question_preserved": 5
+  },
+  {
+   "id": 6,
+   "simplicity": 2,
+   "no_jargon": 1,
+   "correctness": 5,
+   "child_useful": 2,
+   "question_preserved": 5
+  },
+  {
+   "id": 7,
+   "simplicity": 5,
+   "no_jargon": 5,
+   "correctness": 5,
+   "child_useful": 5,
+   "question_preserved": 5
+  },
+  {
+   "id": 8,
+   "simplicity": 3,
+   "no_jargon": 2,
+   "correctness": 5,
+   "child_useful": 3,
+   "question_preserved": 5
+  },
+  {
+   "id": 9,
+   "simplicity": 3,
+   "no_jargon": 2,
+   "correctness": 5,
+   "child_useful": 3,
+   "question_preserved": 5
+  },
+  {
+   "id": 10,
+   "simplicity": 4,
+   "no_jargon": 3,
+   "correctness": 5,
+   "child_useful": 4,
+   "question_preserved": 5
+  },
+  {
+   "id": 11,
+   "simplicity": 5,
+   "no_jargon": 5,
+   "correctness": 5,
+   "child_useful": 5,
+   "question_preserved": 5
+  },
+  {
+   "id": 12,
+   "simplicity": 4,
+   "no_jargon": 2,
+   "correctness": 5,
+   "child_useful": 3,
+   "question_preserved": 5
+  },
+  {
+   "id": 13,
+   "simplicity": 5,
+   "no_jargon": 5,
+   "correctness": 5,
+   "child_useful": 5,
+   "question_preserved": 5
+  },
+  {
+   "id": 14,
+   "simplicity": 4,
+   "no_jargon": 3,
+   "correctness": 5,
+   "child_useful": 4,
+   "question_preserved": 5
+  },
+  {
+   "id": 15,
+   "simplicity": 5,
+   "no_jargon": 4,
+   "correctness": 5,
+   "child_useful": 5,
+   "question_preserved": 5
+  },
+  {
+   "id": 16,
+   "simplicity": 3,
+   "no_jargon": 2,
+   "correctness": 5,
+   "child_useful": 3,
+   "question_preserved": 5
+  },
+  {
+   "id": 17,
+   "simplicity": 5,
+   "no_jargon": 5,
+   "correctness": 5,
+   "child_useful": 5,
+   "question_preserved": 5
+  },
+  {
+   "id": 18,
+   "simplicity": 4,
+   "no_jargon": 3,
+   "correctness": 5,
+   "child_useful": 4,
+   "question_preserved": 5
+  },
+  {
+   "id": 19,
+   "simplicity": 3,
+   "no_jargon": 2,
+   "correctness": 5,
+   "child_useful": 3,
+   "question_preserved": 5
+  },
+  {
+   "id": 20,
+   "simplicity": 5,
+   "no_jargon": 4,
+   "correctness": 5,
+   "child_useful": 5,
+   "question_preserved": 5
+  }
+ ],
+ "summary": {
+  "mean_simplicity": 3.95,
+  "mean_no_jargon": 3.1,
+  "mean_correctness": 4.95,
+  "mean_child_useful": 3.95
+ },
+ "judge_id": "J2"
+}

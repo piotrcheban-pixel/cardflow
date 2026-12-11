@@ -1,0 +1,150 @@
+{
+  "run_id": "S1-offline-c20-s11-smoke20-20261210T103956Z",
+  "ts": "2026-12-10T10:39:56.134770Z",
+  "scenario": "S1",
+  "scenario_path": "orchestration/genopt/materials/photosynthesis.txt",
+  "scenario_note": "статья «Фотосинтез», 62 482 Б",
+  "mode": "offline",
+  "cards_requested": 20,
+  "wishes": null,
+  "model": "deepseek-flash",
+  "prompt": "gen-ru-v13",
+  "prompt_requested": "gen-ru-v13",
+  "critic": "v2",
+  "concurrency": 3,
+  "seed": 11,
+  "currency": "CNY",
+  "price_table_version": "deepseek-cny-2026-12-10",
+  "tariffs_seen": [
+    "off_peak"
+  ],
+  "cache_hit_est": 0,
+  "cache_note": "prompt_cache_hit_tokens адаптер не читает (A2.0/G2) — hit=0, пометка cache:estimated; ОЦЕНКА (offline)",
+  "calls": 2,
+  "calls_by_type": {
+    "cards": 1,
+    "critic": 1
+  },
+  "tokens_in": 43646,
+  "tokens_out": 7813,
+  "cost_cny": 0.074898,
+  "wall_s": 0.591872,
+  "first_card_s": 0.200854,
+  "status": "done",
+  "accepted": 20,
+  "requested": 20,
+  "rounds": 1,
+  "waves_observed": {
+    "unit:20e028020cc2053b": 1
+  },
+  "waves_note": "rounds = report.passes = GenerationRoundResult.rounds; номер волны раунда наружу не выходит, waves_observed — число cards-запросов юнита",
+  "units": 1,
+  "unit_coverage": [
+    {
+      "unit_id": "unit:20e028020cc2053b",
+      "planned": 20,
+      "accepted": 20
+    }
+  ],
+  "acceptance_by_stage": {
+    "rejected_schema_or_structure": 0,
+    "trivia_dropped": 0,
+    "answer_in_front_dropped": 0,
+    "near_duplicate_dropped": 0,
+    "excerpt_not_in_unit_dropped": 0,
+    "cross_unit_leak": 0,
+    "critic_rejected": 0
+  },
+  "run_result": {
+    "tokens_used": 32356,
+    "report_requests": 1,
+    "report_passes": 1,
+    "report_invalid": 0,
+    "unfilled_slots": 0,
+    "shortfall_reasons": {}
+  },
+  "transport_vs_result_tokens": {
+    "transport_total": 51459,
+    "result_tokens_used": 32356,
+    "note": "G1: tokensByStage несёт только стадию generating; токены критика в результат не попадают — разница и есть цена критика (A2.0/G1)"
+  },
+  "unsupported": {
+    "trivia": "TriviaCardStage вшита в конвейер: lib/api/generation/acceptance/card_validator_stages.dart:94; lib/api/generation/generation_p_path.dart:528-532",
+    "near_dup": "NearDuplicateCardStage создаётся в P-пути: lib/api/generation/generation_p_path.dart:525-531",
+    "max_rounds": "статический maxRoundsFor(4…12) внутри цикла: lib/domain/generation/acceptance/round_loop.dart:302-306, :474",
+    "concurrency": "конкурентность юнитов не выведена в runner: lib/api/generation/generation_p_path.dart:1322-1330; lib/api/generation/unit_cards_generator.dart:46"
+  },
+  "audit_lines": [
+    "2026-12-10T13:39:56.244647 [run/info] P-путь: документов=1, вложений=0, пожелания=\"\"",
+    "2026-12-10T13:39:56.255793 [router/info] юнитов до выбора=1",
+    "2026-12-10T13:39:56.255793 [router/info] IntentResolver не вызывался: пожелания пустые; в план пойдут все юниты (1)",
+    "2026-12-10T13:39:56.261805 [plan/info] квоты: юнитов=1, заказ=20",
+    "2026-12-10T13:39:56.736139 [timing/info] ROUTER=7 ms",
+    "2026-12-10T13:39:56.736139 [timing/info] PLAN=5 ms",
+    "2026-12-10T13:39:56.736139 [timing/info] GENERATION=421 ms (сеть + приёмка)",
+    "2026-12-10T13:39:56.736139 [timing/info] CRITIC=9 ms",
+    "2026-12-10T13:39:56.736139 [timing/info] IMAGES=0 ms"
+  ],
+  "calls_detail": [
+    {
+      "run_id": "S1-offline-c20-s11-smoke20-20261210T103956Z",
+      "call_seq": 1,
+      "call_type": "cards",
+      "wave": 1,
+      "unit_id": "unit:20e028020cc2053b",
+      "input_tokens_est": 25656,
+      "image_parts": 0,
+      "image_bytes": 0,
+      "max_tokens": 16048,
+      "output_tokens": 6700,
+      "prefix_sha256_first_4k": "9b89301b3bcb1c7e4dfe1bb64285e062dee5f160579ecba50b2e96416e98203b",
+      "started_at": "2026-12-10T10:39:56.335624Z",
+      "latency_ms": 8,
+      "currency": "CNY",
+      "tariff": "off_peak",
+      "cost_cny": 0.052456,
+      "price_table_version": "deepseek-cny-2026-12-10",
+      "cache": "estimated",
+      "cache_hit_tokens_est": 0,
+      "request_tags": [
+        "materials",
+        "images",
+        "outline",
+        "wishes",
+        "task",
+        "cards",
+        "coverage"
+      ],
+      "response_kind": "cards",
+      "response_items": 20
+    },
+    {
+      "run_id": "S1-offline-c20-s11-smoke20-20261210T103956Z",
+      "call_seq": 2,
+      "call_type": "critic",
+      "wave": 1,
+      "unit_id": "unit:20e028020cc2053b",
+      "input_tokens_est": 17990,
+      "image_parts": 0,
+      "image_bytes": 0,
+      "max_tokens": 8192,
+      "output_tokens": 1113,
+      "prefix_sha256_first_4k": "b15b02b5e5161fd8258a1347b68976bb6eea759c2934a11db0b65ee2161c9791",
+      "started_at": "2026-12-10T10:39:56.498917Z",
+      "latency_ms": 2,
+      "currency": "CNY",
+      "tariff": "off_peak",
+      "cost_cny": 0.022442,
+      "price_table_version": "deepseek-cny-2026-12-10",
+      "cache": "estimated",
+      "cache_hit_tokens_est": 0,
+      "request_tags": [
+        "cards",
+        "coverage",
+        "unit"
+      ],
+      "response_kind": "critic_items",
+      "response_items": 20
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "label": "s3_v15",
+  "scenario": "bio",
+  "model": "deepseek-flash",
+  "patch": null,
+  "images_enabled": false,
+  "requested": 30,
+  "accepted": 30,
+  "status": "done",
+  "failure": null,
+  "started_at": "2026-12-10T18:28:43.792903Z",
+  "tariff": "off_peak",
+  "price_table_version": "deepseek-cny-2026-12-10",
+  "wall_ms": 33564,
+  "first_card_ms": 33265,
+  "llm_calls": 4,
+  "llm_errors": 0,
+  "prompt_tokens": 58821,
+  "cache_hit_tokens": 18688,
+  "cache_miss_tokens": 40133,
+  "completion_tokens": 10663,
+  "cache_hit_pct": 31.770966151544517,
+  "cost_cny": 0.08315876,
+  "cost_per_accepted_cny": 0.0027719586666666665,
+  "cost_usd": 0.024947628,
+  "cost_per_accepted_usd": 0.0008315875999999999,
+  "rounds": 1,
+  "critic_rejected": 0,
+  "critic_unreliable": false,
+  "rejected_cards": 0,
+  "trivia_dropped": 0,
+  "duplicates_removed": 0,
+  "answer_in_front_dropped": 0,
+  "cross_unit_leak": 0,
+  "shortfall": {},
+  "with_images": 0,
+  "units": [
+    {
+      "unit": "unit:20e028020cc2053b",
+      "planned": 30,
+      "accepted": 30,
+      "produced": 30
+    }
+  ],
+  "stages": {
+    "other": {
+      "calls": 2,
+      "errors": 0,
+      "prompt_tokens": 35714,
+      "cache_hit": 0,
+      "cache_miss": 35714,
+      "completion_tokens": 9145,
+      "reasoning_tokens": 3317,
+      "latency_ms_sum": 28339,
+      "latency_ms_max": 24811,
+      "cost_usd": 0.021688199999999998
+    },
+    "critic": {
+      "calls": 2,
+      "errors": 0,
+      "prompt_tokens": 23107,
+      "cache_hit": 18688,
+      "cache_miss": 4419,
+      "completion_tokens": 1518,
+      "reasoning_tokens": 0,
+      "latency_ms_sum": 4466,
+      "latency_ms_max": 3428,
+      "cost_usd": 0.003259428
+    }
+  }
+}

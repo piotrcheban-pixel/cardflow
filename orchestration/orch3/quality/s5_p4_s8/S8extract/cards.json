@@ -1,0 +1,38 @@
+[
+  {
+    "front": "Запиши закон сохранения энергии.",
+    "back": "E = mc^2.",
+    "type": "basic",
+    "unit": null,
+    "section": null,
+    "excerpt": "E = mc^2.",
+    "tags": [],
+    "images": 0,
+    "image_strategy": null,
+    "image_query": null
+  },
+  {
+    "front": "Запиши второй закон Ньютона.",
+    "back": "F = m * a.",
+    "type": "basic",
+    "unit": null,
+    "section": null,
+    "excerpt": "F = m * a.",
+    "tags": [],
+    "images": 0,
+    "image_strategy": null,
+    "image_query": null
+  },
+  {
+    "front": "Чему равна сила тяжести?",
+    "back": "P = m * g.",
+    "type": "basic",
+    "unit": null,
+    "section": null,
+    "excerpt": "P = m * g.",
+    "tags": [],
+    "images": 0,
+    "image_strategy": null,
+    "image_query": null
+  }
+]

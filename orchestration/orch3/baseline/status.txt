@@ -1,0 +1,142 @@
+ M journal/STATE.md
+ M lib/api/generation/acceptance/card_validator_stages.dart
+ M lib/api/generation/cards_part_generator.dart
+ M lib/api/generation/generation_p_path.dart
+ M lib/api/generation/generation_plan_builder.dart
+ M lib/api/images/image_search_service.dart
+ M lib/api/prompts/critic_prompt.dart
+ M lib/domain/generation/acceptance/critic_stage.dart
+ M lib/domain/generation/card_reason_code.dart
+ M lib/domain/generation/card_trivia.dart
+ M lib/domain/generation/images/image_stage.dart
+ M lib/domain/generation/images/image_stage_models.dart
+ M lib/domain/generation/plan/quota_planner.dart
+ M lib/domain/review/practice_queue.dart
+ M lib/domain/review/review_queue.dart
+ M lib/domain/session/session_builder.dart
+ M lib/domain/study/study_queue.dart
+ M lib/l10n/app_localizations.dart
+ M lib/l10n/app_localizations_ru.dart
+ M lib/l10n/app_ru.arb
+ M lib/ui/components/app_surfaces.dart
+ M lib/ui/decks/deck_filter_strip.dart
+ M lib/ui/decks/deck_showcase_card.dart
+ M lib/ui/decks/deck_study_summary.dart
+ M lib/ui/decks/decks_screen.dart
+ M lib/ui/decks/global_review.dart
+ M lib/ui/generation/generation_preview_screen.dart
+ M lib/ui/generation/generation_screen.dart
+ M lib/ui/generation/plan_warning_message.dart
+ M lib/ui/review/completion/session_completion_theme.dart
+ M lib/ui/review/feed/feed_chrome.dart
+ M lib/ui/review/practice_session_engine.dart
+ M lib/ui/review/practice_session_screen.dart
+ M lib/ui/review/review_session_engine.dart
+ M lib/ui/review/review_session_screen.dart
+ M lib/ui/session/session_constructor_screen.dart
+ M lib/ui/settings/about_links.dart
+ M lib/ui/state/app_providers.dart
+ M lib/ui/study/match_screen.dart
+ M lib/ui/study/multiple_choice_screen.dart
+ M lib/ui/study/study_session_controller.dart
+ M lib/ui/study/true_false_screen.dart
+ M lib/ui/study/typing_screen.dart
+ M lib/ui/theme/app_theme.dart
+ M lib/ui/theme/app_tokens.dart
+ M pubspec.yaml
+ M test/guards/background_palette_test.dart
+ M test/guards/contrast_test.dart
+ M test/guards/decks_contrast_test.dart
+ M test/helpers/pump_app.dart
+ M test/helpers/source_anchor_callers.dart
+ M test/integration/generation_p_path_critic_test.dart
+ M test/integration/generation_p_path_intent_test.dart
+ M test/integration/generation_p_path_shuffle_test.dart
+ M test/integration/generation_p_path_test.dart
+ M test/integration/generation_p_path_wiring_test.dart
+ M test/integration/generation_plan_production_resume_test.dart
+ M test/integration/source_anchor_resume_test.dart
+ M test/unit/api/generation/acceptance/card_validator_stages_test.dart
+ M test/unit/api/generation/critic_prompt_test.dart
+ M test/unit/domain/generation/card_trivia_test.dart
+ M test/unit/domain/generation/images/image_stage_test.dart
+ M test/unit/ui/review_session_engine_test.dart
+ M test/widget/decks/decks_filters_test.dart
+ M test/widget/decks/decks_polish_test.dart
+ M test/widget/decks/decks_r26_contract_test.dart
+ M test/widget/decks/decks_r27_contract_test.dart
+ M test/widget/generation/generation_preview_report_test.dart
+ M test/widget/generation/order_batches_7_20_test.dart
+ M test/widget/review/feed_adaptive_test.dart
+ M tool/redesign27/measure_badges_test.dart
+?? .dsh-color-audit.py
+?? .dsh-commit-msg-p-final-code.txt
+?? .dsh-commit-msg-p-final-docs.txt
+?? .dsh-commit-msg-p72-ci.txt
+?? .dsh-commit-msg-p72-docs.txt
+?? .dsh-commit-msg-p72.txt
+?? .dsh-commit-msg-release-docs.txt
+?? .dsh-commit-msg-release.txt
+?? .dsh-contrast.py
+?? .dsh-cost-live-final.py
+?? .dsh-cost-live.py
+?? .dsh-diag/
+?? .dsh-import-graph-sim.ps1
+?? .dsh-import-graph.ps1
+?? .dsh-make-assets.py
+?? .dsh-owner-db.py
+?? .dsh-owner-lab.pdf
+?? .dsh-owner-lab.txt
+?? .dsh-p6-ci-job-142796445228.bin
+?? .dsh-p6-ci-job-142796445314.bin
+?? .dsh-plot-cost-1m.py
+?? .dsh-plot-cost.py
+?? RUSTORE_PUBLISH_STATUS.md
+?? TEZO_FINAL_QUALITY_AND_RELEASE_REPORT.md
+?? docs/decisions/ADR-088-session-shuffle-new-session.md
+?? docs/decisions/ADR-089-card-quality-gates-and-image-net.md
+?? docs/decisions/ADR-090-generation-technical-ui.md
+?? docs/decisions/ADR-091-filter-chips-wrap.md
+?? docs/decisions/ADR-092-opaque-canvas-gradient.md
+?? docs/decisions/ADR-093-lightweight-quotas.md
+?? docs/prompts/critic-v2.txt
+?? lib/api/generation/acceptance/near_duplicate_stage.dart
+?? lib/api/generation/acceptance/trivia_stage.dart
+?? lib/domain/generation/images/image_identity.dart
+?? lib/domain/generation/images/image_identity_ledger.dart
+?? lib/domain/session/session_seed.dart
+?? lib/ui/generation/generation_technical_ui.dart
+?? orchestration/ORCH2_CAPABILITY_DISCOVERY.md
+?? orchestration/ORCH2_TASK_BOARD.md
+?? orchestration/audit/deepseek-cost-vs-input-1m.png
+?? orchestration/audit/deepseek-cost-vs-input.png
+?? orchestration/audit/deepseek-live-curve.jsonl
+?? orchestration/genopt/
+?? orchestration/orch3/
+?? orchestration/runtime/250-store-decks.png
+?? orchestration/runtime/251-store-modes.png
+?? orchestration/runtime/260-store-decks.png
+?? orchestration/runtime/261-dialog.png
+?? orchestration/runtime/262-deck.png
+?? orchestration/runtime/263-deckscreen.png
+?? orchestration/runtime/264-card-saved.png
+?? orchestration/runtime/265-store-deck-with-card.png
+?? orchestration/runtime/266-store-modes.png
+?? orchestration/runtime/267-modes-1920.png
+?? orchestration/runtime/268-store-feed.png
+?? orchestration/runtime/269-store-generation.png
+?? orchestration/runtime/270-after-back.png
+?? orchestration/runtime/271-store-generation.png
+?? orchestration/runtime/corrective/
+?? orchestration/runtime/final-pass/
+?? test/guards/theme_roles_test.dart
+?? test/helpers/distinct_questions.dart
+?? test/live/generation_bench_live_test.dart
+?? test/tmp/
+?? test/unit/api/generation/acceptance/near_duplicate_stage_test.dart
+?? test/unit/api/generation/plan_quotas_lightweight_test.dart
+?? test/unit/domain/generation/acceptance/round_loop_quality_gates_test.dart
+?? test/unit/domain/generation/images/image_identity_test.dart
+?? test/unit/domain/session/
+?? test/widget/decks/decks_due_counter_test.dart
+?? test/widget/decks/decks_filter_visibility_test.dart

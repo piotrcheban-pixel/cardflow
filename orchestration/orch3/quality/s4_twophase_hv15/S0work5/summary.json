@@ -1,0 +1,112 @@
+{
+  "label": "s4_twophase_hv15",
+  "scenario": "S0work5",
+  "model": "deepseek-flash",
+  "prompt_version": "v15",
+  "patch": null,
+  "images_enabled": false,
+  "requested": 50,
+  "accepted": 54,
+  "status": "done",
+  "failure": null,
+  "started_at": "2026-12-10T20:46:11.525339Z",
+  "tariff": "off_peak",
+  "price_table_version": "deepseek-cny-2026-12-10",
+  "wall_ms": 97803,
+  "first_card_ms": 58780,
+  "llm_calls": 21,
+  "llm_errors": 0,
+  "prompt_tokens": 146347,
+  "cache_hit_tokens": 131712,
+  "cache_miss_tokens": 14635,
+  "completion_tokens": 43586,
+  "cache_hit_pct": 89.99979500775554,
+  "cost_cny": 0.19161324,
+  "cost_per_accepted_cny": 0.003548393333333333,
+  "cost_usd": 0.057483971999999994,
+  "cost_per_accepted_usd": 0.001064518,
+  "rounds": 2,
+  "critic_rejected": 0,
+  "critic_unreliable": true,
+  "coverage_repair_targets": 6,
+  "coverage_repair_requests": 6,
+  "coverage_repair_accepted": 4,
+  "coverage_repair_dropped": 2,
+  "rejected_cards": 14,
+  "trivia_dropped": 0,
+  "duplicates_removed": 0,
+  "answer_in_front_dropped": 5,
+  "cross_unit_leak": 0,
+  "shortfall": {},
+  "with_images": 0,
+  "units": [
+    {
+      "unit": "unit:4d326cf31b8405a1",
+      "planned": 2,
+      "accepted": 2,
+      "produced": 3
+    },
+    {
+      "unit": "unit:5faab8b8e1a8f962",
+      "planned": 6,
+      "accepted": 6,
+      "produced": 6
+    },
+    {
+      "unit": "unit:2bad301cb912a659",
+      "planned": 5,
+      "accepted": 5,
+      "produced": 5
+    },
+    {
+      "unit": "unit:23422d1f2b4e7dd",
+      "planned": 13,
+      "accepted": 14,
+      "produced": 27
+    },
+    {
+      "unit": "unit:11bf1fd8d7c05add",
+      "planned": 8,
+      "accepted": 11,
+      "produced": 11
+    },
+    {
+      "unit": "unit:146a58d0952a8d13",
+      "planned": 6,
+      "accepted": 6,
+      "produced": 9
+    },
+    {
+      "unit": "unit:40591443d3b11a85",
+      "planned": 10,
+      "accepted": 10,
+      "produced": 10
+    }
+  ],
+  "stages": {
+    "generation": {
+      "calls": 18,
+      "errors": 0,
+      "prompt_tokens": 140849,
+      "cache_hit": 128128,
+      "cache_miss": 12721,
+      "completion_tokens": 43498,
+      "reasoning_tokens": 31033,
+      "latency_ms_sum": 184451,
+      "latency_ms_max": 31166,
+      "cost_usd": 0.056782667999999994
+    },
+    "critic": {
+      "calls": 3,
+      "errors": 0,
+      "prompt_tokens": 5498,
+      "cache_hit": 3584,
+      "cache_miss": 1914,
+      "completion_tokens": 88,
+      "reasoning_tokens": 0,
+      "latency_ms_sum": 1887,
+      "latency_ms_max": 715,
+      "cost_usd": 0.000701304
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "label": "s5_p4_s9",
+  "scenario": "bio",
+  "model": "deepseek-flash",
+  "prompt_version": "v13",
+  "patch": null,
+  "images_enabled": false,
+  "requested": 10,
+  "accepted": 10,
+  "status": "done",
+  "failure": null,
+  "expected_failure": true,
+  "audit_records": [
+    {
+      "run_id": "adhoc",
+      "request_sha": "e13a69e7b9c0f02e103ae6fc46e577b969e1156dd8ea43bb4f71d40fd9ee7bf7",
+      "source": "rules",
+      "confidence": 0.97,
+      "llm_called": false,
+      "tokens": 0,
+      "cost_cny": 0.0,
+      "reason_code": null
+    }
+  ],
+  "started_at": "2026-12-11T10:45:32.393094Z",
+  "tariff": "off_peak",
+  "price_table_version": "deepseek-cny-2026-12-10",
+  "wall_ms": 26402,
+  "first_card_ms": 26285,
+  "llm_calls": 2,
+  "llm_errors": 0,
+  "prompt_tokens": 21233,
+  "cache_hit_tokens": 19840,
+  "cache_miss_tokens": 1393,
+  "completion_tokens": 7478,
+  "cache_hit_pct": 93.43945744831159,
+  "cost_cny": 0.031701799999999995,
+  "cost_per_accepted_cny": 0.0031701799999999994,
+  "cost_usd": 0.00951054,
+  "cost_per_accepted_usd": 0.000951054,
+  "rounds": 1,
+  "critic_rejected": 0,
+  "critic_unreliable": false,
+  "coverage_repair_targets": 0,
+  "coverage_repair_requests": 0,
+  "coverage_repair_accepted": 0,
+  "coverage_repair_dropped": 0,
+  "rejected_cards": 0,
+  "trivia_dropped": 0,
+  "duplicates_removed": 0,
+  "answer_in_front_dropped": 0,
+  "cross_unit_leak": 0,
+  "shortfall": {},
+  "with_images": 0,
+  "units": [
+    {
+      "unit": "unit:20e028020cc2053b",
+      "planned": 10,
+      "accepted": 10,
+      "produced": 10
+    }
+  ],
+  "stages": {
+    "router": {
+      "calls": 1,
+      "errors": 0,
+      "prompt_tokens": 1036,
+      "cache_hit": 768,
+      "cache_miss": 268,
+      "completion_tokens": 42,
+      "reasoning_tokens": 0,
+      "latency_ms_sum": 681,
+      "latency_ms_max": 681,
+      "cost_usd": 0.00013540799999999997
+    },
+    "generation": {
+      "calls": 1,
+      "errors": 0,
+      "prompt_tokens": 20197,
+      "cache_hit": 19072,
+      "cache_miss": 1125,
+      "completion_tokens": 7436,
+      "reasoning_tokens": 5440,
+      "latency_ms_sum": 25251,
+      "latency_ms_max": 25251,
+      "cost_usd": 0.009375132
+    }
+  }
+}

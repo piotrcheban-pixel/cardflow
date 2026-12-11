@@ -1,0 +1,263 @@
+{
+  "label": "s2_r3_thinking_off",
+  "scenario": "fixture5",
+  "model": "deepseek-flash",
+  "patch": {
+    "*": {
+      "thinking": {
+        "type": "disabled"
+      }
+    }
+  },
+  "images_enabled": true,
+  "requested": 50,
+  "accepted": 50,
+  "status": "done",
+  "failure": null,
+  "started_at": "2026-12-10T13:19:49.942919Z",
+  "tariff": "off_peak",
+  "price_table_version": "deepseek-cny-2026-12-10",
+  "wall_ms": 123781,
+  "first_card_ms": 29115,
+  "llm_calls": 43,
+  "llm_errors": 0,
+  "prompt_tokens": 390722,
+  "cache_hit_tokens": 354304,
+  "cache_miss_tokens": 36418,
+  "completion_tokens": 16899,
+  "cache_hit_pct": 90.6793065146063,
+  "cost_cny": 0.11110007999999996,
+  "cost_per_accepted_cny": 0.0022220015999999993,
+  "cost_usd": 0.03333002400000001,
+  "cost_per_accepted_usd": 0.0006666004800000001,
+  "rounds": 4,
+  "critic_rejected": 0,
+  "critic_unreliable": true,
+  "rejected_cards": 13,
+  "trivia_dropped": 0,
+  "duplicates_removed": 0,
+  "answer_in_front_dropped": 5,
+  "cross_unit_leak": 0,
+  "shortfall": {},
+  "with_images": 31,
+  "units": [
+    {
+      "unit": "unit:528e7880548626d3",
+      "planned": 1,
+      "accepted": 1,
+      "produced": 1
+    },
+    {
+      "unit": "unit:53abb617d16a0254",
+      "planned": 2,
+      "accepted": 2,
+      "produced": 2
+    },
+    {
+      "unit": "unit:1839c996ac08e867",
+      "planned": 2,
+      "accepted": 2,
+      "produced": 2
+    },
+    {
+      "unit": "unit:38dfa684e6535565",
+      "planned": 1,
+      "accepted": 1,
+      "produced": 5
+    },
+    {
+      "unit": "unit:86b238dbef941ae",
+      "planned": 1,
+      "accepted": 1,
+      "produced": 1
+    },
+    {
+      "unit": "unit:253bf7fb2c5f2206",
+      "planned": 1,
+      "accepted": 1,
+      "produced": 1
+    },
+    {
+      "unit": "unit:6162abbcd4a935cf",
+      "planned": 1,
+      "accepted": 1,
+      "produced": 1
+    },
+    {
+      "unit": "unit:6e2ef62f3e10c5ec",
+      "planned": 3,
+      "accepted": 3,
+      "produced": 3
+    },
+    {
+      "unit": "unit:38370c150ebdb728",
+      "planned": 1,
+      "accepted": 1,
+      "produced": 1
+    },
+    {
+      "unit": "unit:3e6fada86e708f41",
+      "planned": 2,
+      "accepted": 2,
+      "produced": 2
+    },
+    {
+      "unit": "unit:3616f12970dd501d",
+      "planned": 2,
+      "accepted": 2,
+      "produced": 2
+    },
+    {
+      "unit": "unit:37b55e2e815a6018",
+      "planned": 1,
+      "accepted": 1,
+      "produced": 1
+    },
+    {
+      "unit": "unit:6a540de4e95940e5",
+      "planned": 2,
+      "accepted": 2,
+      "produced": 2
+    },
+    {
+      "unit": "unit:45866d89afbb2047",
+      "planned": 2,
+      "accepted": 2,
+      "produced": 4
+    },
+    {
+      "unit": "unit:24e083c9cd35ed4a",
+      "planned": 1,
+      "accepted": 1,
+      "produced": 8
+    },
+    {
+      "unit": "unit:7b7bb4ebdfeb0273",
+      "planned": 1,
+      "accepted": 1,
+      "produced": 1
+    },
+    {
+      "unit": "unit:6860fe651a8677c0",
+      "planned": 2,
+      "accepted": 2,
+      "produced": 2
+    },
+    {
+      "unit": "unit:127d3e8a21dbd5f9",
+      "planned": 1,
+      "accepted": 1,
+      "produced": 1
+    },
+    {
+      "unit": "unit:7e2d6b7eafb51ea",
+      "planned": 3,
+      "accepted": 3,
+      "produced": 3
+    },
+    {
+      "unit": "unit:3a43972ce7ec291c",
+      "planned": 1,
+      "accepted": 1,
+      "produced": 1
+    },
+    {
+      "unit": "unit:1b9cc22492d726dc",
+      "planned": 1,
+      "accepted": 1,
+      "produced": 1
+    },
+    {
+      "unit": "unit:7ac86d1c3be85a60",
+      "planned": 2,
+      "accepted": 2,
+      "produced": 2
+    },
+    {
+      "unit": "unit:555bfebf51ee7f6c",
+      "planned": 2,
+      "accepted": 2,
+      "produced": 3
+    },
+    {
+      "unit": "unit:100d41ace1b422e4",
+      "planned": 1,
+      "accepted": 1,
+      "produced": 1
+    },
+    {
+      "unit": "unit:5f6736071d2cd1f2",
+      "planned": 2,
+      "accepted": 2,
+      "produced": 2
+    },
+    {
+      "unit": "unit:1710641c495b2433",
+      "planned": 2,
+      "accepted": 2,
+      "produced": 3
+    },
+    {
+      "unit": "unit:4c00286c44cf26ff",
+      "planned": 3,
+      "accepted": 3,
+      "produced": 4
+    },
+    {
+      "unit": "unit:26beaed40be9597f",
+      "planned": 2,
+      "accepted": 2,
+      "produced": 2
+    },
+    {
+      "unit": "unit:1758d6e073c5bb8d",
+      "planned": 2,
+      "accepted": 2,
+      "produced": 5
+    },
+    {
+      "unit": "unit:0b0a9af21bc79f7",
+      "planned": 2,
+      "accepted": 2,
+      "produced": 2
+    }
+  ],
+  "stages": {
+    "generation": {
+      "calls": 39,
+      "errors": 0,
+      "prompt_tokens": 380565,
+      "cache_hit": 350848,
+      "cache_miss": 29717,
+      "completion_tokens": 14002,
+      "reasoning_tokens": 0,
+      "latency_ms_sum": 95826,
+      "latency_ms_max": 4872,
+      "cost_usd": 0.027822588000000006
+    },
+    "critic": {
+      "calls": 2,
+      "errors": 0,
+      "prompt_tokens": 3582,
+      "cache_hit": 1664,
+      "cache_miss": 1918,
+      "completion_tokens": 152,
+      "reasoning_tokens": 0,
+      "latency_ms_sum": 2633,
+      "latency_ms_max": 1349,
+      "cost_usd": 0.0007677839999999999
+    },
+    "image_classifier": {
+      "calls": 2,
+      "errors": 0,
+      "prompt_tokens": 6575,
+      "cache_hit": 1792,
+      "cache_miss": 4783,
+      "completion_tokens": 2745,
+      "reasoning_tokens": 0,
+      "latency_ms_sum": 10309,
+      "latency_ms_max": 7157,
+      "cost_usd": 0.004739652
+    }
+  }
+}

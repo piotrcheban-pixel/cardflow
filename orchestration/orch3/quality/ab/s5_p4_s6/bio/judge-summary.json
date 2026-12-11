@@ -1,0 +1,59 @@
+{
+ "summary": {
+  "label": "s5_p4_s6",
+  "scenario": "bio",
+  "rubric": "s6",
+  "judges": [
+   "J1",
+   "J2",
+   "J3"
+  ],
+  "compliant_median": 4,
+  "total": 20,
+  "share": 0.2
+ },
+ "ledger": [
+  {
+   "judge": "J1",
+   "usage": {
+    "prompt_tokens": 3141,
+    "completion_tokens": 498,
+    "total_tokens": 3639,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 3141
+   },
+   "latency_s": 1.8
+  },
+  {
+   "judge": "J2",
+   "usage": {
+    "prompt_tokens": 3141,
+    "completion_tokens": 498,
+    "total_tokens": 3639,
+    "prompt_tokens_details": {
+     "cached_tokens": 2944
+    },
+    "prompt_cache_hit_tokens": 2944,
+    "prompt_cache_miss_tokens": 197
+   },
+   "latency_s": 1.9
+  },
+  {
+   "judge": "J3",
+   "usage": {
+    "prompt_tokens": 3141,
+    "completion_tokens": 498,
+    "total_tokens": 3639,
+    "prompt_tokens_details": {
+     "cached_tokens": 2944
+    },
+    "prompt_cache_hit_tokens": 2944,
+    "prompt_cache_miss_tokens": 197
+   },
+   "latency_s": 1.8
+  }
+ ]
+}

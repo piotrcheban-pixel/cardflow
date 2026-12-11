@@ -1,0 +1,38 @@
+[
+  {
+    "ts": "2026-12-11T05:43:15.540840+00:00",
+    "label": "s5_w4_s1j",
+    "scenario": "S1",
+    "judge": "J2",
+    "model": "deepseek-chat",
+    "usage": {
+      "prompt_tokens": 14053,
+      "completion_tokens": 5137,
+      "total_tokens": 19190,
+      "prompt_tokens_details": {
+        "cached_tokens": 13824
+      },
+      "prompt_cache_hit_tokens": 13824,
+      "prompt_cache_miss_tokens": 229
+    },
+    "latency_s": 12.0
+  },
+  {
+    "ts": "2026-12-11T05:43:28.169446+00:00",
+    "label": "s5_w4_s1j",
+    "scenario": "S1",
+    "judge": "J3",
+    "model": "deepseek-chat",
+    "usage": {
+      "prompt_tokens": 14053,
+      "completion_tokens": 5310,
+      "total_tokens": 19363,
+      "prompt_tokens_details": {
+        "cached_tokens": 4224
+      },
+      "prompt_cache_hit_tokens": 4224,
+      "prompt_cache_miss_tokens": 9829
+    },
+    "latency_s": 12.6
+  }
+]

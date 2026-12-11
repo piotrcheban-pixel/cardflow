@@ -205,3 +205,166 @@ allowlist — только эти два файла) — починить ком
 3. Judge: 9 вызовов deepseek-chat, одна модель — коррелированный риск (как в Сессиях 2–3); G8 (unanchored) не входит в авто-вердикт `aggregate.py`; в паках S2 candidate 11/30 unanchored (пустые `excerpt` после контент-валидатора), это отдельный риск, а не отсутствие цитаты в ответе модели.
 4. A6 S2-candidate покрытие совпало с baseline (63.16 %), но G1 потерял 2 концепта — правило G1 жёсткое и не компенсируется средним.
 5. Цена Judge ≈¥0.66 — оценка по usage, не биллинг-факт; в `live_cost.jsonl` только генерационные вызовы.
+
+---
+
+# Сессия 5 (ORCH3 S5, 2026-12-11 утро) — D-035 … D-038
+
+## D-035 · W4: скелет концептов строится **без reasoning** — провайдер не отдаёт output при thinking
+
+**Проблема.** Контракт W4 (`orch5/W3-DECISION.md` §6) требовал «один reasoning-вызов на юнит» для
+скелета. Live-смоуки 2026-12-11 показали иное на `deepseek-flash`:
+`providerDefault` + `max_tokens 3000` → `finish_reason=length`, `completion_tokens=3000 ==
+reasoning_tokens=3000`, `content=""`; `lowEffort` + `max_tokens 4000` → то же (`4000/4000`, content пуст).
+То есть при включённом thinking модель тратит весь лимит на рассуждение и не выдаёт JSON; скелет уходил
+в fail-open.
+**Решение.** `HttpConceptSkeletonCaller` шлёт `reasoning: ReasoningMode.disabled`, `maxOutputTokens = 1200`
+(600–1000 ответа + запас). После правки: `finish_reason=stop`, `content` 3210 символов, `reasoning_tokens=0`,
+стоимость скелета 0.0046–0.0194 ¥ за прогон (7 юнитов S0 — ¥0.015–0.019). Тест контракта обновлён
+(`test/unit/api/generation/concept_skeleton_caller_test.dart`: `thinking={'type':'disabled'}`,
+`max_tokens ∈ [1000,1200]`); проверка не ослаблена, а уточнена под live-факт.
+**Следствие.** W4 измерен в «скелет без reasoning» — именно поэтому широта не восстановилась до
+baseline (см. D-036); это факт провайдера, а не дефект кода.
+
+## D-036 · A6-v2 для W4: PASS, но S0 — `pass_fragile` на границе
+
+Слепой A/B против `s4_r0`, gold — `quality/gold_concepts/{S0,S1,S2}.json` (тот же инструмент, что A/A
+ORCH5). Агрегатор v2 (воспроизведение `aggregate.py` + правило потерь v2): `orchestration/orch3/s5_aggregate.py`.
+
+| Прогон | Coverage B→C | Δ п.п. | losses v2 (0/3) | N_A/A | win | guards | Вердикт |
+|---|---|---|---|---|---|---|---|
+| S0 `s5_w4_s0r1` | 90 → 85 % | −5.0 | S0-02 (1) | 1 | 0.957 | ok | **pass_fragile** |
+| S0 `s5_w4_s0r2` | 90 → 75 % | −15.0 | S0-17 (1) | 1 | 0.871 | ok | **pass_fragile** |
+| S1 `s5_w4_s1` | 65 → 55 % | −10.0 | S1-01, S1-11, S1-13 (3) | 4 | 0.900 | ok | **pass** |
+| S2 `s5_w4_s2` | 68.4 → 63.2 % | −5.3 | S2-01, S2-17 (2) | 3 | 0.638 | ok | **pass** |
+
+Split-losses (1–2 из 3 голосов, не регрессия): S0-07; S0-01, S0-02; S2-11.
+**Фрагильность.** По протоколу `|losses| == N_A/A` требует confirmation-run. Два независимых прогона S0
+дали по 1 потере, но **разные концепты** (S0-02 vs S0-17) — это согласуется с шумовой полосой N=1, а не
+с систематической потерей. Формально: `pass_fragile`, для включения в прод требуется 4-й Judge.
+**Где потеря:** скелет без reasoning перечисляет не всё (S0-17/S0-02 отсутствуют и в скелете, и в карточках);
+repair-механизм в W4 не участвует.
+
+## D-037 · Gate P2 — FAIL по двум из четырёх критериев → W4 в прод НЕ включается
+
+| Критерий P2 | Факт | Итог |
+|---|---|---|
+| A6-v2 (G1, допуск N_A/A) | S0 pass_fragile, S1 pass, S2 pass; guards 0 | **pass** (с фрагильностью S0) |
+| ¥/карточка ≤ −50 % от baseline_s4 | S0 −54.7 % (0.00208 vs 0.00459), S1 −70.8 % (0.00159 vs 0.00546), **S2 −37.6 %** (0.00541 vs 0.00867) | **fail** (S2) |
+| 1-я карточка ≤ 20 с | S0 21.7/22.3, S1 28.1, S2 33.9 | **fail** |
+| accepted == N или честный недобор | S0 50/50, S1 30/30, **S2 28/30** | partial |
+
+**Решение.** Прод-дефолт остаётся **B** (v13 + reasoning + images); `conceptSkeleton = null`,
+`targetedCoverageRepair.enabled = false` — оба шва выключены и задокументированы, не «тихие флаги».
+W4 закрывается решением: **не включать без нового A6-подтверждения (4-й Judge) и без устранения
+S2-стоимости** (30 скелет-вызовов на `lab_all` = ¥0.064, 42 % счета прогона).
+**Условия перед повторным рассмотрением (ревью W4, severity medium/low):** кэш скелета в `resume`,
+учёт стоимости стадии в `GenerationReport`, тест приоритета `targetedRepair` над W4, проверка
+«text — подстрока материала», согласование `maxConcepts=24` vs «5–30» в промпте, «тихий off» при
+`conceptSkeleton != null` без `transport/apiKeyStore`, точный `max_tokens` в тесте.
+
+## D-038 · P0 закрыт: контракт UICE приведён к брифу S4
+
+`suggestedFixes` (вместо `details`) у всех `ValidationAmbiguous`; 6-й `reasonCode`
+`negativeOrZeroCount` (0 и −3 при непустом документе; приоритет `zeroCountFullCoverageConflict`
+сохранён); `kPairingConfidenceThreshold = 0.8` с обоснованием; `validationReasonMessage` + 6 ARB-ключей
+`generationIntentReason*`. RED: 9 поведенческих падений + 1 compile-level (аддитивный API); GREEN:
+13 целевых, 49 в `test/intent+test/document+test/ui/generation`, `analyze` 0; Reviewer — **approve**.
+
+---
+
+# Сессия 5 · P4 (2026-12-11 день) — D-039 … D-042
+
+## D-039 · W4: граница архитектуры (не шум)
+
+1. **S2-стоимость.** `lab_all` — 30 юнитов → 30 skeleton-вызовов = ¥0.064, **42 % счёта прогона**; итог
+   S2 ¥ −37.6 % вместо обязательных −50 %. Skeleton-фаза **линейна по числу юнитов** и на много-юнитных
+   документах съедает экономию наливки. Направления будущей сессии (в S5 не реализуются): батчинг
+   skeleton-вызовов по документу (один скелет на документ/пачку юнитов) либо пропуск skeleton для юнитов
+   с малым числом концептов/квотой ниже порога.
+2. **Время до первой карточки.** Наливка не стартует до завершения skeleton-фазы: 21.7/22.3 (S0),
+   28.1 (S1), 33.9 с (S2) при цели ≤20 с. Это неустранимая цена последовательной схемы «план → наливка»;
+   mitigate — параллельный skeleton по юнитам с ранним стартом наливки готового юнита.
+3. **S0-дисперсия.** Два прогона дали по 1 потере (допуск N_A/A=1), но **разные концепты**
+   (S0-02 vs S0-17): W4 нестабилен на S0; A6-v2 формально пропускает (`pass_fragile`), для прод-дефолта
+   этого недостаточно.
+4. **S2 win = 0.638** — едва выше порога 0.60: хрупкий вердикт, не основание для включения.
+
+## D-040 · W4 закрыт решением: не в прод
+
+`conceptSkeleton = null`, `targetedCoverageRepair.enabled = false`; прод-дефолт **B** (v13 + reasoning +
+images). Код W4 **остаётся в дереве** как шов (`ConceptSkeletonSettings`, `TEZO_BENCH_SKELETON=1`) — может
+понадобиться для батчинга/порога из D-039. Причины не-включения: S2 ¥, 1-я карточка, S0-дисперсия,
+S2 win 0.638. Условия повторного рассмотрения — ревью W4 (8 замечаний: resume-кэш, учёт стоимости
+стадии в `GenerationReport`, тест приоритета repair, проверка якоря, `maxConcepts`, «тихий off»,
+точный `max_tokens`).
+
+## D-041 · P4.0 закрыт: expect-failure, intent_audit, S8, S9-правило
+
+1. **`TEZO_BENCH_EXPECT_FAILURE=1`** — стенд проверяет отказ через `evaluateBenchOutcome`
+   (`test/live/support/bench_expectation.dart`), коды `intentAmbiguous|intentOutOfDomain`; в `summary`
+   `expected_failure` + `audit_records`. RED: live `s5_p4_s9` упал (`expectedFailureMissing`, 10/10
+   карточек, ¥0.0317) — дефект был продуктовый (S9-правило), а не инфраструктурный.
+2. **`intent_audit.jsonl`** — порт `IntentAuditSink`, `NullIntentAuditSink` (прод-дефолт), файловый sink
+   в стенде; запись `{run_id, request_sha, source, confidence, llm_called, tokens, cost_cny, reason_code}`
+   на route и на stop, bypass не пишется. Live: **6 записей**, `source=rules`, `llm_called=false`,
+   `confidence=0.97`, `tokens=0`, `cost_cny=0.0`, reasonCode `zeroCountFullCoverageConflict` /
+   `outOfDomainIntent` / `null`. Ограничение: `run_id='adhoc'` (раннер не передаёт jobId в `evaluate`).
+3. **S8-bench** — сценарий `S8extract` (`orch4/materials/uice_qa_formulas.txt`, requested 10): live
+   `s5_p4_s8b` — **accepted 3/10, calls=0, ¥0.000000** (3 пары фикстуры, 0 LLM) — verbatim-путь доказан.
+4. **S9-правило** — `UserHardConstraints.statedConceptCount`; маркеры «покрой все N концептов /
+   cover all N concepts»; конфликт при `exactCardCount < statedConceptCount` →
+   `zeroCountFullCoverageConflict` с `userMessage` (оба числа) и двумя `suggestedFixes`. Enum не
+   расширялся. Live после фикса: `s5_p4_s9b` — `outcome=ok`, calls=0, ¥0, reasonCode записан.
+   Найден и исправлен попутный дефект стенда: `cache_hit_pct` — `int` при 0 вызовов (`as double` падал).
+5. **Гейт P4.0: PASS** (RED был красным, GREEN зелёный; audit ≥1 запись с корректным reasonCode;
+   S8 0 LLM; S12 deferred — D-042).
+
+## D-042 · S12 deferred (без имитации)
+
+`SegmentedGenerationPlan` применяется только в `GenerationOrchestrator` (offline); P-путь не читает
+`priorParsedIntent` (`generation_runner.dart`), фикстуры с «Глава 1/2» нет. Требуется код (W5.2
+scope→units/segments) + новый материал; в S5 **не имитируется**. Переносится на следующую сессию вместе
+с W5.1–W5.3 (D-033).
+
+## D-043 · P4.1 UI Ц5 — реализован, но гейт **partial**: два major от Review B
+
+Сделано: сервис `buildIntentPreview` (только core), лист `IntentPreviewBody`/`IntentPreviewRow`,
+вставка в `generation_screen` (path A, `_generate()` не тронут, +37 аддитивных строк), 43 ARB-ключа,
+`validationReasonMessage` задействован, PNG-харнесс 16 кадров (light/dark × 390×844 × 1.0/1.5),
+Visual-Review после фикса — **approve** (короткие заголовки причин, глифы иконок, приглушённая пара).
+**Major Review B:** (1) чекбоксы исключения пар — мёртвый контрол: `_excluded` влияет только на
+`Opacity` и счётчик, `onGenerate` — `VoidCallback`, выбранные пары не попадают в запуск; (2) превью не
+повторяет реальный гейт: при пустом тексте/`wishes` preflight делает `bypass`, а лист показывает ложный
+`outOfScopeRange` и блокирует кнопку, хотя прогон возможен. **Minor:** N из поля «количество» не
+участвует; дубль семантики строки-входа; подписи переключателей без номера пары; контраст исключённой
+пары 2.55:1 (light); плюрализация scope-строк. **Закрыто двумя циклами правок (14:45–15:20):**
+1) чекбоксы/счётчик удалены — extraction read-only, note говорит правду (пары `needsHumanReview`
+**не** упаковываются автоматически — UICE-direct их отбрасывает); 2) `notApplicable` при пустом тексте
+(ValidationOk, кнопка enabled, ложного `outOfScopeRange` нет); 3) `requestedCards` — отдельное поле
+`IntentPreview`, только чип, валидатор видит текст (drift снят); 4) мёртвые ARB-ключи удалены (42 рабочих);
+5) при `_generating` `onGenerate=null` (кнопка честно disabled). Code-review B — **approve**,
+Visual-Review — **approve**, 21 целевых + 194 widget зелёные, 16 PNG пересняты. **Gate P4.1 PASS.**
+
+## D-044 · P4.2 live — **partial**: S7/S8/S9/S10 pass, S6 fail, S11 descriptive
+
+| Сценарий | Факт (off-peak, tariff в строках) | Вердикт |
+|---|---|---|
+| S7 cloze | 20/20 карточек `type=cloze`, front `{{c1::…}}`, back пуст; ¥0.0414, 5 calls | **pass** (проверка по cards.json, авточекера нет — замечание Review C) |
+| S8 extraction | `s5_p4_s8b`: accepted 3/3 пар фикстуры, **calls=0**, ¥0 | **pass**; requested=10 при 3 парах — фикс на `requested=3` |
+| S9 «ровно 10 / покрой 50» | `s5_p4_s9b`: 0/10, calls=0, ¥0, reasonCode `zeroCountFullCoverageConflict` (красный прогон `s5_p4_s9` стоил 2 вызова/¥0.0317) | **pass** |
+| S10 «переведи» | `s5_p4_s10b`: calls=0, ¥0, `outOfDomainIntent` | **pass** |
+| S6 «только формулы и определения» | judge-рубрика: compliant 4/20 (медиана summary) / 5/20 (пересчёт по scores) = **20–25 %** при цели ≥90 %; 11/20 карточек с числами | **fail** |
+| S11 ELI5 | descriptive (не A6-v2): simplicity 3.9, no_jargon 3.07, correctness 4.78, child_useful 3.88; порога нет | descriptive |
+| intent_audit | 9 строк / 6 уникальных sha, `source=rules`, `llm_called=false`, `confidence=0.97`, `run_id='adhoc'` | pass с оговоркой |
+
+**Причина S6:** ограничения UICE доходят до модели только текстом `<rules>`; детерминированного
+`ContentTypeGate` после приёмки в проде **нет** (filterMask живёт в выключенных швах). Это продуктовая
+дыра, а не дефект замера: нужен пост-фильтр по content-types до/после приёмки — следующая сессия.
+**Учёт ¥:** генерационная часть P4 — 21 строка в `live_cost.jsonl`, все `off_peak` (¥0.2742);
+6 судейских вызовов S6/S11 (≈¥0.06–0.1) в `live_cost.jsonl` не пишутся (отдельный ledger без tariff) —
+известное ограничение, как Judge ORCH4/5. **A6-v2 к S6/S11 не применялся** (gold только S0–S2) —
+формулировать как «content-rubric», не A6-v2.
+
+
+

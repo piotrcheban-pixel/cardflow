@@ -1,0 +1,785 @@
+{
+  "judge_id": "J1",
+  "scenario": "S1",
+  "decks": {
+    "D1": {
+      "cards": [
+        {
+          "card_id": "D1-01",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Причина двух фотосистем через редокс-потенциалы воды и НАДФ+; ключевой концепт, вопрос самодостаточен."
+        },
+        {
+          "card_id": "D1-02",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Сравнение CAM/C4 по типу разделения; без механизма (малат, ФЕП-карбоксилаза)."
+        },
+        {
+          "card_id": "D1-03",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Перечень групп аноксигенных фотосинтетиков; таксономический перечень."
+        },
+        {
+          "card_id": "D1-04",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Компартментализация световых и темновых реакций в хлоропласте."
+        },
+        {
+          "card_id": "D1-05",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Бактериородопсин как светозависимый протонный насос; без АТФ-синтазы и отказа от фиксации CO2."
+        },
+        {
+          "card_id": "D1-06",
+          "correctness": 4,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Частный факт о GSB1; в тексте это предположение авторов, подано как установленный факт."
+        },
+        {
+          "card_id": "D1-07",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Результат циклического пути: больше АТФ, нет НАДФН; сам маршрут не проверяется."
+        },
+        {
+          "card_id": "D1-08",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "b6f как протонный насос, создающий трансмембранный градиент."
+        },
+        {
+          "card_id": "D1-09",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Суммарный итог ФС II со стехиометрией; составной ответ."
+        },
+        {
+          "card_id": "D1-10",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Только названия этапов светозависимой стадии, без продуктов и связи с темновой."
+        },
+        {
+          "card_id": "D1-11",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вода как донор электронов; изолированный факт."
+        },
+        {
+          "card_id": "D1-12",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 1,
+          "duplicate_of": "D1-10",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дословный повтор D1-10."
+        },
+        {
+          "card_id": "D1-13",
+          "correctness": 5,
+          "atomicity": 3,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Два вопроса в одном: пигмент реакционного центра и первичный акцептор."
+        },
+        {
+          "card_id": "D1-14",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "История науки: открытие уже дано в вопросе, проверяется только имя."
+        },
+        {
+          "card_id": "D1-15",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Классификация по пигменту-антенне; без привязки пигментов к организмам."
+        },
+        {
+          "card_id": "D1-16",
+          "correctness": 5,
+          "atomicity": 3,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Кто и в каком организме обнаружил; историческая атрибуция из двух частей."
+        },
+        {
+          "card_id": "D1-17",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Числовая деталь о времени релаксации хлорофилла."
+        },
+        {
+          "card_id": "D1-18",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Отсутствие восстановительных эквивалентов объясняет невозможность фиксации CO2."
+        },
+        {
+          "card_id": "D1-19",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Изолированное число (19 порядков), слабая учебная ценность."
+        },
+        {
+          "card_id": "D1-20",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "RuBisCO и акцептор CO2; без стадий цикла и стехиометрии."
+        },
+        {
+          "card_id": "D1-21",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "C4: пространственное разделение без ФЕП-карбоксилазы и переноса малата."
+        },
+        {
+          "card_id": "D1-22",
+          "correctness": 5,
+          "atomicity": 3,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Историко-научная атрибуция: имя и основание."
+        },
+        {
+          "card_id": "D1-23",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "4 кванта на одну O2 — стехиометрия водоокисления."
+        },
+        {
+          "card_id": "D1-24",
+          "correctness": 5,
+          "atomicity": 3,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Время и расстояние переноса энергии; без механизма Фёрстера."
+        },
+        {
+          "card_id": "D1-25",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Определение фотосинтеза с пигментами и преобразованием энергии."
+        },
+        {
+          "card_id": "D1-26",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Числовая доля кислорода от водорослей; концептуально не связано."
+        },
+        {
+          "card_id": "D1-27",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Локализация пигментов на мембранах тилакоидов."
+        },
+        {
+          "card_id": "D1-28",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 1,
+          "duplicate_of": "D1-08",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D1-08 по функции b6f-комплекса."
+        },
+        {
+          "card_id": "D1-29",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Три стадии цикла Кальвина; без веществ и стехиометрии."
+        },
+        {
+          "card_id": "D1-30",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Числовая доля хлорофилла в светособирающих комплексах."
+        }
+      ],
+      "coverage": {
+        "S1-01": [
+          "D1-25"
+        ],
+        "S1-02": [],
+        "S1-03": [
+          "D1-05",
+          "D1-18"
+        ],
+        "S1-04": [],
+        "S1-05": [
+          "D1-03",
+          "D1-11"
+        ],
+        "S1-06": [
+          "D1-01"
+        ],
+        "S1-07": [],
+        "S1-08": [
+          "D1-09",
+          "D1-13",
+          "D1-23"
+        ],
+        "S1-09": [
+          "D1-08"
+        ],
+        "S1-10": [],
+        "S1-11": [
+          "D1-07"
+        ],
+        "S1-12": [
+          "D1-20",
+          "D1-29"
+        ],
+        "S1-13": [],
+        "S1-14": [],
+        "S1-15": [
+          "D1-02",
+          "D1-21"
+        ],
+        "S1-16": [
+          "D1-02"
+        ],
+        "S1-17": [
+          "D1-04",
+          "D1-27"
+        ],
+        "S1-18": [],
+        "S1-19": [],
+        "S1-20": []
+      },
+      "deck_metrics": {
+        "covered_count": 11,
+        "duplicates": 2,
+        "trivia": 0
+      }
+    },
+    "D2": {
+      "cards": [
+        {
+          "card_id": "D2-01",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "C4: разделение по клеткам мезофилла и обкладки; без ФЕП-карбоксилазы и малата."
+        },
+        {
+          "card_id": "D2-02",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Причина двух фотосистем через потенциалы + два кванта; полный ответ."
+        },
+        {
+          "card_id": "D2-03",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Циклический путь: ферредоксин → пластохинон → b6f, АТФ без НАДФН."
+        },
+        {
+          "card_id": "D2-04",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вода как донор электронов; односложный ответ."
+        },
+        {
+          "card_id": "D2-05",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Роль каротиноидов и фикобилинов — поглощение слабо поглощаемых длин волн."
+        },
+        {
+          "card_id": "D2-06",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Нет восстановительных эквивалентов → нет ассимиляции CO2."
+        },
+        {
+          "card_id": "D2-07",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "CAM: разделение во времени, малат в вакуолях, состояние устьиц."
+        },
+        {
+          "card_id": "D2-08",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Различение аноксигенного и оксигенного по выделению O2."
+        },
+        {
+          "card_id": "D2-09",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Классификация по пигменту-антенне; без привязки к организмам."
+        },
+        {
+          "card_id": "D2-10",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "4 кванта и 4 такта на одну молекулу O2."
+        },
+        {
+          "card_id": "D2-11",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Водоокисляющий комплекс с 4 ионами марганца заполняет вакансию P680."
+        },
+        {
+          "card_id": "D2-12",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 5,
+          "duplicate": 1,
+          "duplicate_of": "D2-02",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Практически дословный дубль D2-02."
+        },
+        {
+          "card_id": "D2-13",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Локализация световых реакций и фиксации CO2 в хлоропласте."
+        },
+        {
+          "card_id": "D2-14",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Суммарный результат работы ФС II со стехиометрией."
+        },
+        {
+          "card_id": "D2-15",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Механизм Фёрстера, время и расстояние переноса энергии."
+        },
+        {
+          "card_id": "D2-16",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Физиологическое определение без пигментов и O2 — критерий S1-01 не закрывает."
+        },
+        {
+          "card_id": "D2-17",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Состав реакционного центра ФС II (пигмент-белковый комплекс, П680)."
+        },
+        {
+          "card_id": "D2-18",
+          "correctness": 5,
+          "atomicity": 3,
+          "educational": 3,
+          "duplicate": 1,
+          "duplicate_of": "D2-02",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Тот же факт, что D2-02, в форме «сколько и почему»."
+        },
+        {
+          "card_id": "D2-19",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "b6f перекачивает протоны, создавая трансмембранный градиент."
+        },
+        {
+          "card_id": "D2-20",
+          "correctness": 5,
+          "atomicity": 3,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "RuBisCO и акцептор CO2 в первой стадии; вопрос из двух частей."
+        },
+        {
+          "card_id": "D2-21",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Три стадии цикла Кальвина; без веществ и стехиометрии."
+        },
+        {
+          "card_id": "D2-22",
+          "correctness": 5,
+          "atomicity": 3,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Условие единственного источника энергии — ретиналь; вопрос из двух частей."
+        },
+        {
+          "card_id": "D2-23",
+          "correctness": 5,
+          "atomicity": 3,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Потери 60 % и направление переноса; составной числовой вопрос."
+        },
+        {
+          "card_id": "D2-24",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Две части сопрягающей мембраны галобактерий."
+        },
+        {
+          "card_id": "D2-25",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Неорганические доноры электронов аноксигенного фотосинтеза."
+        },
+        {
+          "card_id": "D2-26",
+          "correctness": 5,
+          "atomicity": 3,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Состав водоокисляющего комплекса и число квантов; перекрывается с D2-10 и D2-11."
+        },
+        {
+          "card_id": "D2-27",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Только названия этапов светозависимой стадии."
+        },
+        {
+          "card_id": "D2-28",
+          "correctness": 5,
+          "atomicity": 3,
+          "educational": 3,
+          "duplicate": 1,
+          "duplicate_of": "D2-24",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Тот же факт о двух частях аппарата + «простейший, без ЭТЦ»."
+        },
+        {
+          "card_id": "D2-29",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 1,
+          "duplicate_of": "D2-23",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Направление переноса уже входит в D2-23; нового знания нет."
+        },
+        {
+          "card_id": "D2-30",
+          "correctness": 4,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 1,
+          "duplicate_of": "D2-02",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Ещё один вариант вопроса о двух фотосистемах; состояния потенциалов смешаны."
+        }
+      ],
+      "coverage": {
+        "S1-01": [],
+        "S1-02": [],
+        "S1-03": [
+          "D2-06",
+          "D2-24"
+        ],
+        "S1-04": [],
+        "S1-05": [
+          "D2-04",
+          "D2-08"
+        ],
+        "S1-06": [
+          "D2-02"
+        ],
+        "S1-07": [],
+        "S1-08": [
+          "D2-10",
+          "D2-11",
+          "D2-14",
+          "D2-17",
+          "D2-26"
+        ],
+        "S1-09": [
+          "D2-19"
+        ],
+        "S1-10": [],
+        "S1-11": [
+          "D2-03"
+        ],
+        "S1-12": [
+          "D2-20",
+          "D2-21"
+        ],
+        "S1-13": [],
+        "S1-14": [],
+        "S1-15": [
+          "D2-01"
+        ],
+        "S1-16": [
+          "D2-07"
+        ],
+        "S1-17": [
+          "D2-13"
+        ],
+        "S1-18": [],
+        "S1-19": [],
+        "S1-20": []
+      },
+      "deck_metrics": {
+        "covered_count": 10,
+        "duplicates": 5,
+        "trivia": 0
+      }
+    }
+  },
+  "notes": "Обе колоды по 30 карточек; trivia=0 (организационных сведений нет, история науки и числовые факты — не trivia, но низкая educational). D1: покрыто 11 gold-концептов, 2 дубля (D1-12≈D1-10, D1-28≈D1-08). Сильные механистические карточки (две фотосистемы, ФС II, b6f, цикл Кальвина, определение), но заметная доля малоценного: 3 историко-научные атрибуции (D1-14, D1-16, D1-22), 4 числовых факта (D1-19, D1-26, D1-30, D1-06), а также перекос в этапы и персоналии. D2: покрыто 10 gold-концептов, 5 дублей — четыре карточки об одном и том же (D2-02, D2-12, D2-18, D2-30), плюс D2-28≈D2-24 и D2-29⊂D2-23. Зато D2 чище по составу (нет истории науки и почти нет «пустых» чисел), глубже по механизмам (циклический путь с маршрутом, CAM с малатом и устьицами, C4 с клетками мезофилла/обкладки, ВОК с марганцем), но не имеет карточки канонического определения фотосинтеза (D2-16 — физиологическое определение без пигментов, поэтому S1-01 не закрыт). Общие пробелы обеих колод: S1-02 (пигменты и организмы), S1-04 (эффективность и восстановительные эквиваленты), S1-07 (продукты световой стадии АТФ/НАДФН), S1-10 (линейный путь ФС I, P700, ферредоксин, НАДФН), S1-13 (стехиометрия на глюкозу), S1-14 (фотодыхание), S1-18 (ДНК/70S хлоропласта), S1-19 (значение), S1-20 (эволюция). D1 даёт больше широты за счёт определений и групп организмов, D2 — больше глубины механизмов при худшей дедупликации."
+}

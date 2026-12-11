@@ -1,0 +1,19 @@
+{
+ "label": "s6_s11",
+ "rubric": "eli5-v2",
+ "means": {
+  "simplicity": 5.0,
+  "no_jargon": 3.467,
+  "correctness": 3.617,
+  "age_appropriate": 3.15,
+  "completeness": 3.467
+ },
+ "thresholds": {
+  "simplicity": 3.8,
+  "no_jargon": 4.0,
+  "correctness": 4.0,
+  "age_appropriate": 3.8,
+  "completeness": 3.8
+ },
+ "passed": false
+}

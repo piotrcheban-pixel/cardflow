@@ -1,0 +1,60 @@
+{
+ "summary": {
+  "label": "s5_p4_s11",
+  "scenario": "bio",
+  "rubric": "eli5",
+  "judges": [
+   "J1",
+   "J2",
+   "J3"
+  ],
+  "mean_simplicity": 3.9,
+  "mean_no_jargon": 3.07,
+  "mean_correctness": 4.78,
+  "mean_child_useful": 3.88
+ },
+ "ledger": [
+  {
+   "judge": "J1",
+   "usage": {
+    "prompt_tokens": 3062,
+    "completion_tokens": 1164,
+    "total_tokens": 4226,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 3062
+   },
+   "latency_s": 3.4
+  },
+  {
+   "judge": "J2",
+   "usage": {
+    "prompt_tokens": 3062,
+    "completion_tokens": 1164,
+    "total_tokens": 4226,
+    "prompt_tokens_details": {
+     "cached_tokens": 2816
+    },
+    "prompt_cache_hit_tokens": 2816,
+    "prompt_cache_miss_tokens": 246
+   },
+   "latency_s": 3.0
+  },
+  {
+   "judge": "J3",
+   "usage": {
+    "prompt_tokens": 3062,
+    "completion_tokens": 1164,
+    "total_tokens": 4226,
+    "prompt_tokens_details": {
+     "cached_tokens": 2816
+    },
+    "prompt_cache_hit_tokens": 2816,
+    "prompt_cache_miss_tokens": 246
+   },
+   "latency_s": 3.0
+  }
+ ]
+}

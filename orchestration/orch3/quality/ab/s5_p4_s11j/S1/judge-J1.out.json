@@ -1,0 +1,694 @@
+{
+  "judge_id": "J1",
+  "scenario": "S1",
+  "model": "deepseek-chat",
+  "temperature": 0.0,
+  "seed": "S1|s5_p4_s11j|J1|a6-v1",
+  "pack_sha256": "04795b0c52dc909ef6b12a85212fca1d55da3c64790468f1db8958392494e1fc",
+  "latency_s": 11.0,
+  "usage": {
+    "prompt_tokens": 12538,
+    "completion_tokens": 4681,
+    "total_tokens": 17219,
+    "prompt_tokens_details": {
+      "cached_tokens": 4224
+    },
+    "prompt_cache_hit_tokens": 4224,
+    "prompt_cache_miss_tokens": 8314
+  },
+  "decks": {
+    "D1": {
+      "cards": [
+        {
+          "card_id": "D1-01",
+          "correctness": 3,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Упрощение: НАДФ вместо НАДФН, глюкоза как прямой продукт; приемлемо, но неточно."
+        },
+        {
+          "card_id": "D1-02",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Верно, оксигенный фотосинтез и группы организмов."
+        },
+        {
+          "card_id": "D1-03",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Хлорофилл верно, но excerpt упоминает и другие пигменты; карточка проверяет только хлорофилл."
+        },
+        {
+          "card_id": "D1-04",
+          "correctness": 3,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 1,
+          "duplicate_of": "D1-01",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Смысловой дубль D1-01 (темновая стадия, CO2→глюкоза, АТФ/НАДФ)."
+        },
+        {
+          "card_id": "D1-05",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Кислород как продукт верно; формулировка про дыхание упрощена."
+        },
+        {
+          "card_id": "D1-06",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Хлоропласт — верно, но один факт-локализация."
+        },
+        {
+          "card_id": "D1-07",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Световая стадия и АТФ/НАДФН верно."
+        },
+        {
+          "card_id": "D1-08",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Тилакоиды/строма верно; два связанных факта."
+        },
+        {
+          "card_id": "D1-09",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Лист как орган — тривиально, но верно."
+        },
+        {
+          "card_id": "D1-10",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Аноксигенный без O2 верно, но без групп организмов."
+        },
+        {
+          "card_id": "D1-11",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "CAM — временное разделение верно."
+        },
+        {
+          "card_id": "D1-12",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Бесхлорофилльный — только АТФ, без CO2, верно."
+        },
+        {
+          "card_id": "D1-13",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Определение фотосинтеза верно."
+        },
+        {
+          "card_id": "D1-14",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Три стадии цикла Кальвина названы, но без ключевых веществ."
+        },
+        {
+          "card_id": "D1-15",
+          "correctness": 4,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 1,
+          "duplicate_of": "D1-05",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D1-05 (кислород при фотосинтезе)."
+        },
+        {
+          "card_id": "D1-16",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Классификация хлорофильный/бесхлорофильный верно."
+        },
+        {
+          "card_id": "D1-17",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "6 CO2, 18 АТФ, 12 НАДФН верно."
+        },
+        {
+          "card_id": "D1-18",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "АТФ и НАДФ(Н) верно; НАДФ вместо НАДФН."
+        },
+        {
+          "card_id": "D1-19",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "4 кванта, 2 H2O → O2 верно."
+        },
+        {
+          "card_id": "D1-20",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "C4 — пространственное разделение верно, без механизма."
+        }
+      ],
+      "coverage": {
+        "S1-01": [
+          "D1-13"
+        ],
+        "S1-02": [
+          "D1-03"
+        ],
+        "S1-03": [
+          "D1-12"
+        ],
+        "S1-04": [],
+        "S1-05": [
+          "D1-02",
+          "D1-10"
+        ],
+        "S1-06": [],
+        "S1-07": [
+          "D1-07",
+          "D1-18"
+        ],
+        "S1-08": [
+          "D1-19"
+        ],
+        "S1-09": [],
+        "S1-10": [],
+        "S1-11": [],
+        "S1-12": [
+          "D1-14"
+        ],
+        "S1-13": [
+          "D1-17"
+        ],
+        "S1-14": [],
+        "S1-15": [
+          "D1-20"
+        ],
+        "S1-16": [
+          "D1-11"
+        ],
+        "S1-17": [
+          "D1-06",
+          "D1-08"
+        ],
+        "S1-18": [],
+        "S1-19": [
+          "D1-05"
+        ],
+        "S1-20": []
+      },
+      "deck_metrics": {
+        "covered_count": 13,
+        "duplicates": 2,
+        "trivia": 0
+      }
+    },
+    "D2": {
+      "cards": [
+        {
+          "card_id": "D2-01",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "30 АТФ при C4 верно."
+        },
+        {
+          "card_id": "D2-02",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Исторический факт (Майер) верен, узкая ценность."
+        },
+        {
+          "card_id": "D2-03",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Причина отсутствия ассимиляции CO2 — нет восстановителей, верно."
+        },
+        {
+          "card_id": "D2-04",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": ">90% хлорофилла в ССК верно, узкий факт."
+        },
+        {
+          "card_id": "D2-05",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Пигменты на мембранах тилакоидов верно."
+        },
+        {
+          "card_id": "D2-06",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Историческая деталь о выделении хлорофиллов, малозначима."
+        },
+        {
+          "card_id": "D2-07",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Доноры электронов аноксигенного фотосинтеза верно."
+        },
+        {
+          "card_id": "D2-08",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Узкий факт о GSB1, верен."
+        },
+        {
+          "card_id": "D2-09",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Определение фотосинтеза верно."
+        },
+        {
+          "card_id": "D2-10",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Разброс времён — маргинальная деталь."
+        },
+        {
+          "card_id": "D2-11",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Ретиналь как антенна верно; определение бесхлорофильного неполное."
+        },
+        {
+          "card_id": "D2-12",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Вода как донор электронов верно."
+        },
+        {
+          "card_id": "D2-13",
+          "correctness": 4,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "90% кислорода от водорослей — факт из материала, узкий."
+        },
+        {
+          "card_id": "D2-14",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 2,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Диапазон объёмов — маргинальная деталь."
+        },
+        {
+          "card_id": "D2-15",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Внутренняя конверсия хлорофилла верна, узкий факт."
+        },
+        {
+          "card_id": "D2-16",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "ФЕП-карбоксилаза в мезофилле верно."
+        },
+        {
+          "card_id": "D2-17",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Опыт Хилла верен, исторический."
+        },
+        {
+          "card_id": "D2-18",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Итог работы ФС II верно."
+        },
+        {
+          "card_id": "D2-19",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "b6f перекачивает 4 H+ верно."
+        },
+        {
+          "card_id": "D2-20",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Механизм Фёрстера верен, узкий."
+        },
+        {
+          "card_id": "D2-21",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Причина двух фотосистем верна."
+        },
+        {
+          "card_id": "D2-22",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 1,
+          "duplicate_of": "D2-21",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D2-21 (та же причина двух фотосистем)."
+        },
+        {
+          "card_id": "D2-23",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "4 кванта на O2 верно."
+        },
+        {
+          "card_id": "D2-24",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 1,
+          "duplicate_of": "D2-01",
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Дубль D2-01 (30 vs 18 АТФ при C4)."
+        },
+        {
+          "card_id": "D2-25",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "П680 и его потенциал верно."
+        },
+        {
+          "card_id": "D2-26",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Циклический транспорт у аноксигенных — только АТФ, верно."
+        },
+        {
+          "card_id": "D2-27",
+          "correctness": 5,
+          "atomicity": 4,
+          "educational": 5,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Бактериородопсин как протонный насос верно."
+        },
+        {
+          "card_id": "D2-28",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 4,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "18 АТФ, 12 НАДФН, 6 CO2 верно."
+        },
+        {
+          "card_id": "D2-29",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Открытие бактериородопсина верно, исторический."
+        },
+        {
+          "card_id": "D2-30",
+          "correctness": 5,
+          "atomicity": 5,
+          "educational": 3,
+          "duplicate": 0,
+          "duplicate_of": null,
+          "trivia": 0,
+          "answer_in_front": 0,
+          "note": "Фотофизический и фотохимический этапы верно."
+        }
+      ],
+      "coverage": {
+        "S1-01": [
+          "D2-09"
+        ],
+        "S1-02": [
+          "D2-11"
+        ],
+        "S1-03": [
+          "D2-03",
+          "D2-27"
+        ],
+        "S1-04": [
+          "D2-03"
+        ],
+        "S1-05": [
+          "D2-12"
+        ],
+        "S1-06": [
+          "D2-21"
+        ],
+        "S1-07": [
+          "D2-30"
+        ],
+        "S1-08": [
+          "D2-18",
+          "D2-23"
+        ],
+        "S1-09": [
+          "D2-19"
+        ],
+        "S1-10": [],
+        "S1-11": [
+          "D2-26"
+        ],
+        "S1-12": [
+          "D2-28"
+        ],
+        "S1-13": [
+          "D2-28"
+        ],
+        "S1-14": [],
+        "S1-15": [
+          "D2-16"
+        ],
+        "S1-16": [],
+        "S1-17": [
+          "D2-05"
+        ],
+        "S1-18": [],
+        "S1-19": [
+          "D2-13"
+        ],
+        "S1-20": []
+      },
+      "deck_metrics": {
+        "covered_count": 15,
+        "duplicates": 2,
+        "trivia": 0
+      }
+    },
+    "notes": "D1 — упрощённый, местами неточный (НАДФ вместо НАДФН), много дублей по кислороду/темновой стадии; D2 — точнее и глубже, но с историческими и узкими деталями и двумя дублями."
+  },
+  "notes": ""
+}

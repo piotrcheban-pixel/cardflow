@@ -1,0 +1,257 @@
+{
+  "label": "s2_r1r2",
+  "scenario": "fixture5",
+  "model": "deepseek-flash",
+  "patch": null,
+  "images_enabled": true,
+  "requested": 50,
+  "accepted": 50,
+  "status": "done",
+  "failure": null,
+  "started_at": "2026-12-10T14:10:15.717001Z",
+  "tariff": "off_peak",
+  "price_table_version": "deepseek-cny-2026-12-10",
+  "wall_ms": 102677,
+  "first_card_ms": 17778,
+  "llm_calls": 14,
+  "llm_errors": 0,
+  "prompt_tokens": 89850,
+  "cache_hit_tokens": 42112,
+  "cache_miss_tokens": 47738,
+  "completion_tokens": 15952,
+  "cache_hit_pct": 46.8692264885921,
+  "cost_cny": 0.11238824,
+  "cost_per_accepted_cny": 0.0022477648,
+  "cost_usd": 0.033716472000000004,
+  "cost_per_accepted_usd": 0.0006743294400000001,
+  "rounds": 3,
+  "critic_rejected": 0,
+  "critic_unreliable": true,
+  "rejected_cards": 12,
+  "trivia_dropped": 0,
+  "duplicates_removed": 0,
+  "answer_in_front_dropped": 5,
+  "cross_unit_leak": 0,
+  "shortfall": {},
+  "with_images": 31,
+  "units": [
+    {
+      "unit": "unit:528e7880548626d3",
+      "planned": 1,
+      "accepted": 1,
+      "produced": 2
+    },
+    {
+      "unit": "unit:53abb617d16a0254",
+      "planned": 2,
+      "accepted": 2,
+      "produced": 3
+    },
+    {
+      "unit": "unit:1839c996ac08e867",
+      "planned": 2,
+      "accepted": 2,
+      "produced": 3
+    },
+    {
+      "unit": "unit:38dfa684e6535565",
+      "planned": 1,
+      "accepted": 1,
+      "produced": 1
+    },
+    {
+      "unit": "unit:86b238dbef941ae",
+      "planned": 1,
+      "accepted": 1,
+      "produced": 1
+    },
+    {
+      "unit": "unit:253bf7fb2c5f2206",
+      "planned": 1,
+      "accepted": 1,
+      "produced": 1
+    },
+    {
+      "unit": "unit:6162abbcd4a935cf",
+      "planned": 1,
+      "accepted": 1,
+      "produced": 1
+    },
+    {
+      "unit": "unit:6e2ef62f3e10c5ec",
+      "planned": 3,
+      "accepted": 3,
+      "produced": 3
+    },
+    {
+      "unit": "unit:38370c150ebdb728",
+      "planned": 1,
+      "accepted": 1,
+      "produced": 1
+    },
+    {
+      "unit": "unit:3e6fada86e708f41",
+      "planned": 2,
+      "accepted": 2,
+      "produced": 3
+    },
+    {
+      "unit": "unit:3616f12970dd501d",
+      "planned": 2,
+      "accepted": 2,
+      "produced": 2
+    },
+    {
+      "unit": "unit:37b55e2e815a6018",
+      "planned": 1,
+      "accepted": 1,
+      "produced": 1
+    },
+    {
+      "unit": "unit:6a540de4e95940e5",
+      "planned": 2,
+      "accepted": 2,
+      "produced": 5
+    },
+    {
+      "unit": "unit:45866d89afbb2047",
+      "planned": 2,
+      "accepted": 2,
+      "produced": 7
+    },
+    {
+      "unit": "unit:24e083c9cd35ed4a",
+      "planned": 1,
+      "accepted": 1,
+      "produced": 1
+    },
+    {
+      "unit": "unit:7b7bb4ebdfeb0273",
+      "planned": 1,
+      "accepted": 1,
+      "produced": 1
+    },
+    {
+      "unit": "unit:6860fe651a8677c0",
+      "planned": 2,
+      "accepted": 2,
+      "produced": 2
+    },
+    {
+      "unit": "unit:127d3e8a21dbd5f9",
+      "planned": 1,
+      "accepted": 1,
+      "produced": 2
+    },
+    {
+      "unit": "unit:7e2d6b7eafb51ea",
+      "planned": 3,
+      "accepted": 3,
+      "produced": 3
+    },
+    {
+      "unit": "unit:3a43972ce7ec291c",
+      "planned": 1,
+      "accepted": 1,
+      "produced": 1
+    },
+    {
+      "unit": "unit:1b9cc22492d726dc",
+      "planned": 1,
+      "accepted": 1,
+      "produced": 1
+    },
+    {
+      "unit": "unit:7ac86d1c3be85a60",
+      "planned": 2,
+      "accepted": 2,
+      "produced": 2
+    },
+    {
+      "unit": "unit:555bfebf51ee7f6c",
+      "planned": 2,
+      "accepted": 2,
+      "produced": 3
+    },
+    {
+      "unit": "unit:100d41ace1b422e4",
+      "planned": 1,
+      "accepted": 1,
+      "produced": 1
+    },
+    {
+      "unit": "unit:5f6736071d2cd1f2",
+      "planned": 2,
+      "accepted": 2,
+      "produced": 2
+    },
+    {
+      "unit": "unit:1710641c495b2433",
+      "planned": 2,
+      "accepted": 2,
+      "produced": 2
+    },
+    {
+      "unit": "unit:4c00286c44cf26ff",
+      "planned": 3,
+      "accepted": 3,
+      "produced": 3
+    },
+    {
+      "unit": "unit:26beaed40be9597f",
+      "planned": 2,
+      "accepted": 2,
+      "produced": 2
+    },
+    {
+      "unit": "unit:1758d6e073c5bb8d",
+      "planned": 2,
+      "accepted": 2,
+      "produced": 2
+    },
+    {
+      "unit": "unit:0b0a9af21bc79f7",
+      "planned": 2,
+      "accepted": 2,
+      "produced": 5
+    }
+  ],
+  "stages": {
+    "generation": {
+      "calls": 10,
+      "errors": 0,
+      "prompt_tokens": 78899,
+      "cache_hit": 37120,
+      "cache_miss": 41779,
+      "completion_tokens": 13029,
+      "reasoning_tokens": 0,
+      "latency_ms_sum": 52620,
+      "latency_ms_max": 6822,
+      "cost_usd": 0.02839122
+    },
+    "critic": {
+      "calls": 2,
+      "errors": 0,
+      "prompt_tokens": 4192,
+      "cache_hit": 3200,
+      "cache_miss": 992,
+      "completion_tokens": 190,
+      "reasoning_tokens": 0,
+      "latency_ms_sum": 2607,
+      "latency_ms_max": 1316,
+      "cost_usd": 0.0005448
+    },
+    "image_classifier": {
+      "calls": 2,
+      "errors": 0,
+      "prompt_tokens": 6759,
+      "cache_hit": 1792,
+      "cache_miss": 4967,
+      "completion_tokens": 2733,
+      "reasoning_tokens": 0,
+      "latency_ms_sum": 11265,
+      "latency_ms_max": 7010,
+      "cost_usd": 0.004780451999999999
+    }
+  }
+}

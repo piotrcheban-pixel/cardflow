@@ -1,0 +1,9 @@
+{
+  "cards_scored": 60,
+  "mean_partial": 3.908333333333333,
+  "passed_partial": false,
+  "missing": [
+    "completeness"
+  ],
+  "note": "Пересчёт S11 по сохранённым оценкам S5-P4.2 (3 судьи × 20 карточек = 60 оценок). Рубрика S5 не содержала completeness, поэтому он отсутствует (-1) и не входит в mean_partial: среднее по simplicity, no_jargon, correctness и child_useful→age_appropriate. passed_partial проверяет только доступные критерии; полная приёмка пяти критериев — после P5.4."
+}

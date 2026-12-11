@@ -1,0 +1,11 @@
+{"run_id":"adhoc","request_sha":"e13a69e7b9c0f02e103ae6fc46e577b969e1156dd8ea43bb4f71d40fd9ee7bf7","source":"rules","confidence":0.97,"llm_called":false,"tokens":0,"cost_cny":0.0,"reason_code":null}
+{"run_id":"adhoc","request_sha":"143c3fbea8d64e851a25b2cc1025b8d8a0fbd2ac3bc517ca2c5a13b3d13eb333","source":"rules","confidence":0.97,"llm_called":false,"tokens":0,"cost_cny":0.0,"reason_code":"outOfDomainIntent"}
+{"run_id":"adhoc","request_sha":"f8f003cf94fc1fbe34e54798699cb104e4f014d002b206455271fa9a9cd0afc8","source":"rules","confidence":0.97,"llm_called":false,"tokens":0,"cost_cny":0.0,"reason_code":null}
+{"run_id":"adhoc","request_sha":"e13a69e7b9c0f02e103ae6fc46e577b969e1156dd8ea43bb4f71d40fd9ee7bf7","source":"rules","confidence":0.97,"llm_called":false,"tokens":0,"cost_cny":0.0,"reason_code":"zeroCountFullCoverageConflict"}
+{"run_id":"adhoc","request_sha":"143c3fbea8d64e851a25b2cc1025b8d8a0fbd2ac3bc517ca2c5a13b3d13eb333","source":"rules","confidence":0.97,"llm_called":false,"tokens":0,"cost_cny":0.0,"reason_code":"outOfDomainIntent"}
+{"run_id":"adhoc","request_sha":"f8f003cf94fc1fbe34e54798699cb104e4f014d002b206455271fa9a9cd0afc8","source":"rules","confidence":0.97,"llm_called":false,"tokens":0,"cost_cny":0.0,"reason_code":null}
+{"run_id":"adhoc","request_sha":"93b4833dceac5ad3e5262ebba63ba592de6c2fc931c4576a506440d8ccb7aef5","source":"rules","confidence":0.97,"llm_called":false,"tokens":0,"cost_cny":0.0,"reason_code":null}
+{"run_id":"adhoc","request_sha":"11f3afc22af886a10ff478bf60b8ca0d7e5a5c9d741bd2900feb4a457a873c33","source":"rules","confidence":0.97,"llm_called":false,"tokens":0,"cost_cny":0.0,"reason_code":null}
+{"run_id":"adhoc","request_sha":"b927fd3d580e9f71119a8f115329a4c9ea92fd3f6db75941159aae637f854f44","source":"rules","confidence":0.97,"llm_called":false,"tokens":0,"cost_cny":0.0,"reason_code":null}
+{"run_id":"bench-bio","request_sha":"93b4833dceac5ad3e5262ebba63ba592de6c2fc931c4576a506440d8ccb7aef5","source":"rules","confidence":0.97,"llm_called":false,"tokens":0,"cost_cny":0.0,"reason_code":null}
+{"run_id":"bench-bio","request_sha":"b927fd3d580e9f71119a8f115329a4c9ea92fd3f6db75941159aae637f854f44","source":"rules","confidence":0.97,"llm_called":false,"tokens":0,"cost_cny":0.0,"reason_code":null}

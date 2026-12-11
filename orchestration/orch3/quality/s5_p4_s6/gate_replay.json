@@ -1,0 +1,9 @@
+{
+  "total": 20,
+  "kept": 2,
+  "rejected": 18,
+  "compliant_after": 0.1,
+  "by_violation": {
+    "definitionsOnly": 18
+  }
+}
