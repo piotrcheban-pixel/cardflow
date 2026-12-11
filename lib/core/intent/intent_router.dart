@@ -523,6 +523,25 @@ class IntentRouter {
       intent.audit.add('coverage:full');
     }
 
+    // --- Названное число концептов («покрой все 50 концептов») -------------
+    //
+    // Число при маркере покрытия — не число карточек: оно нужно валидатору,
+    // чтобы доказать конфликт «ровно N карточек при M названных концептах».
+    // Фраза без числа («покрой все концепты») числа не даёт — остаётся null.
+    final RegExpMatch? statedConceptsMatch = RegExp(
+      r'(?:покрой(?:те)?|покрыть|охвати(?:те)?|cover(?:ing)?)\s+'
+      r'(?:все|всё|весь|all|полностью|fully|entirely)\s+'
+      r'(\d{1,3})',
+      caseSensitive: false,
+    ).firstMatch(normalized);
+    if (statedConceptsMatch != null &&
+        !_conceptCountTailIsScope(
+          normalized.substring(statedConceptsMatch.end),
+        )) {
+      intent.statedConceptCount = int.parse(statedConceptsMatch.group(1)!);
+      intent.audit.add('coverage:concepts=${intent.statedConceptCount}');
+    }
+
     // --- Область документа ------------------------------------------------
     final RegExpMatch? ignoreFirst =
         RegExp(
@@ -623,6 +642,7 @@ class IntentRouter {
         intent.forbidden.isNotEmpty ||
         intent.format != null ||
         intent.exactCardCount != null ||
+        intent.statedConceptCount != null ||
         intent.countBound != null ||
         intent.excludeSegments.isNotEmpty ||
         intent.includeSegments.isNotEmpty ||
@@ -734,6 +754,15 @@ class IntentRouter {
     return SegmentedGenerationPlan(assignments);
   }
 
+  /// Не про концепты ли хвост после числа («покрой все 3 раздела» — область,
+  /// а не названное число концептов).
+  bool _conceptCountTailIsScope(String tail) {
+    return RegExp(
+      r'^\s*(?:раздел|глав|част|работ|страниц|карточ|deck|section|chapter|page)',
+      caseSensitive: false,
+    ).hasMatch(tail);
+  }
+
   int _ordinalNumber(String stem) {
     const Map<String, int> ordinals = <String, int>{
       'перв': 1,
@@ -781,6 +810,7 @@ final class _ParsedIntent {
   final Set<int> excludeSegments = <int>{};
   final List<String> headingQueries = <String>[];
   int? exactCardCount;
+  int? statedConceptCount;
   CountBound? countBound;
   LanguagePolicy language = LanguagePolicy.keepOriginal;
   PedagogicalStyle style = PedagogicalStyle.neutral;
@@ -803,6 +833,7 @@ final class _ParsedIntent {
       headingQueries: List<String>.unmodifiable(headingQueries),
     ),
     exactCardCount: exactCardCount,
+    statedConceptCount: statedConceptCount,
     countBound: countBound,
     languagePolicy: language,
     pedagogicalStyle: style,

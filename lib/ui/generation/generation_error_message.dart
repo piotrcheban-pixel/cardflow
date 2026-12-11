@@ -6,6 +6,7 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:tezo/core/intent/ambiguity_conflict_validator.dart';
 import 'package:tezo/domain/generation/generation_error.dart';
 import 'package:tezo/domain/generation/storage_failure.dart';
 import 'package:tezo/l10n/app_localizations.dart';
@@ -62,8 +63,7 @@ String generationErrorCodeMessage(
       l10n.generationErrorStorageUnavailable,
     GenerationErrorCode.wishesScopeNotFound =>
       l10n.generationErrorWishesScopeNotFound,
-    GenerationErrorCode.intentAmbiguous =>
-      l10n.generationErrorIntentAmbiguous,
+    GenerationErrorCode.intentAmbiguous => l10n.generationErrorIntentAmbiguous,
     GenerationErrorCode.intentOutOfDomain =>
       l10n.generationErrorIntentOutOfDomain,
     GenerationErrorCode.scanScopeUnsupported =>
@@ -71,6 +71,30 @@ String generationErrorCodeMessage(
     GenerationErrorCode.wishesAmbiguous => l10n.generationErrorWishesAmbiguous,
     GenerationErrorCode.extractionNotFound =>
       l10n.generationErrorExtractionNotFound,
+  };
+}
+
+/// Строка ARB «Что я понял» для причины остановки UICE.
+///
+/// P4 показывает короткий русский текст причины рядом с
+/// `ValidationAmbiguous.suggestedFixes`; машинное имя кода в UI не попадает.
+String validationReasonMessage(
+  AppLocalizations l10n,
+  ValidationReasonCode code,
+) {
+  return switch (code) {
+    ValidationReasonCode.contradictoryFormat =>
+      l10n.generationIntentReasonContradictoryFormat,
+    ValidationReasonCode.zeroCountFullCoverageConflict =>
+      l10n.generationIntentReasonZeroCountFullCoverageConflict,
+    ValidationReasonCode.negativeOrZeroCount =>
+      l10n.generationIntentReasonNegativeOrZeroCount,
+    ValidationReasonCode.outOfScopeRange =>
+      l10n.generationIntentReasonOutOfScopeRange,
+    ValidationReasonCode.outOfDomainIntent =>
+      l10n.generationIntentReasonOutOfDomainIntent,
+    ValidationReasonCode.selfContradictoryConstraints =>
+      l10n.generationIntentReasonSelfContradictoryConstraints,
   };
 }
 

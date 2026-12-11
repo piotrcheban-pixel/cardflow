@@ -374,6 +374,10 @@ class GenerationOrchestrator {
       const ValidationAmbiguous outOfDomain = ValidationAmbiguous(
         reasonCode: ValidationReasonCode.outOfDomainIntent,
         userMessage: 'Запрос не про создание карточек.',
+        suggestedFixes: <String>[
+          'Опишите, какие карточки нужны: тема, формат и раздел документа.',
+          'Перевод, конспект и переписывание — не генерация карточек.',
+        ],
       );
       log('stop:outOfDomain llm_calls=0');
       return UiceRejected(

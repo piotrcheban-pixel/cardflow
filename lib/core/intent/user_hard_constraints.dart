@@ -244,6 +244,7 @@ final class UserHardConstraints {
     this.forcedCardFormat,
     this.scope = const DocumentScope(),
     this.exactCardCount,
+    this.statedConceptCount,
     this.countBound,
     this.languagePolicy = LanguagePolicy.keepOriginal,
     this.pedagogicalStyle = PedagogicalStyle.neutral,
@@ -270,6 +271,10 @@ final class UserHardConstraints {
 
   /// Ровно столько карточек; `null` — не требовать точное число.
   final int? exactCardCount;
+
+  /// Сколько концептов пользователь назвал сам («покрой все M концептов»);
+  /// `null` — число концептов не названо (конфликт «ровно N» недоказуем).
+  final int? statedConceptCount;
 
   /// Диапазон числа карточек; `null` — диапазон не задан.
   final CountBound? countBound;
@@ -364,6 +369,7 @@ final class UserHardConstraints {
     CardFormat? forcedCardFormat,
     DocumentScope? scope,
     int? exactCardCount,
+    int? statedConceptCount,
     CountBound? countBound,
     LanguagePolicy? languagePolicy,
     PedagogicalStyle? pedagogicalStyle,
@@ -372,6 +378,7 @@ final class UserHardConstraints {
     ExtractionPattern? extractionPattern,
     List<String>? rawDirectives,
     bool clearExactCardCount = false,
+    bool clearStatedConceptCount = false,
     bool clearCountBound = false,
     bool clearForcedCardFormat = false,
   }) {
@@ -386,6 +393,9 @@ final class UserHardConstraints {
       exactCardCount: clearExactCardCount
           ? null
           : exactCardCount ?? this.exactCardCount,
+      statedConceptCount: clearStatedConceptCount
+          ? null
+          : statedConceptCount ?? this.statedConceptCount,
       countBound: clearCountBound ? null : countBound ?? this.countBound,
       languagePolicy: languagePolicy ?? this.languagePolicy,
       pedagogicalStyle: pedagogicalStyle ?? this.pedagogicalStyle,
@@ -425,6 +435,7 @@ final class UserHardConstraints {
         ],
       ),
       exactCardCount: other.exactCardCount ?? exactCardCount,
+      statedConceptCount: other.statedConceptCount ?? statedConceptCount,
       countBound: other.countBound ?? countBound,
       languagePolicy: other.languagePolicy,
       pedagogicalStyle: other.pedagogicalStyle,
@@ -452,6 +463,7 @@ final class UserHardConstraints {
     'forced_card_format': forcedCardFormat?.name,
     'scope': scope.toJson(),
     'exact_card_count': exactCardCount,
+    'stated_concept_count': statedConceptCount,
     'count_bound': countBound?.toJson(),
     'language_policy': languagePolicy.name,
     'pedagogical_style': pedagogicalStyle.name,
@@ -465,5 +477,7 @@ final class UserHardConstraints {
   String toString() =>
       'UserHardConstraints(allowed: $allowedContentTypes, '
       'forbidden: $forbiddenContentTypes, format: ${forcedCardFormat?.name}, '
-      'scope: $scope, exact: $exactCardCount, style: ${pedagogicalStyle.name})';
+      'scope: $scope, exact: $exactCardCount, '
+      'stated_concepts: $statedConceptCount, '
+      'style: ${pedagogicalStyle.name})';
 }

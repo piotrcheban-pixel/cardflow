@@ -7,13 +7,22 @@
 /// * дословное извлечение/таблица/код → детерминированные карточки без LLM;
 /// * обычный запрос с явными ограничениями → `<rules>`-блок и [FilterMask] в
 ///   P-путь; без явных маркеров запрос идёт байт-в-байт как раньше.
+///
+/// Каждое решение (успешный route и остановка) пишется в [IntentAuditSink]
+/// (S5-P4.0): production-дефолт `NullIntentAuditSink` ничего не делает, стенд
+/// подключает файловый sink. Bypass не пишется — это не решение UICE.
 library;
+
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
 
 import 'package:tezo/core/document/document_structure_analyzer.dart';
 import 'package:tezo/core/generation/generation_orchestrator.dart';
 import 'package:tezo/core/generation/prompt_rule_precedence_builder.dart';
 import 'package:tezo/core/intent/ambiguity_conflict_validator.dart';
 import 'package:tezo/core/intent/filter_mask.dart';
+import 'package:tezo/core/intent/intent_audit.dart';
 import 'package:tezo/core/intent/intent_parse_result.dart';
 import 'package:tezo/core/intent/intent_router.dart';
 import 'package:tezo/domain/cards/card.dart';
@@ -77,6 +86,7 @@ class UicePreflight {
     this.validator = const AmbiguityConflictValidator(),
     this.analyzer = const DocumentStructureAnalyzer(),
     this.promptBuilder = const PromptRulePrecedenceBuilder(),
+    this.auditSink = const NullIntentAuditSink(),
   });
 
   /// Роутер (локальные правила; LLM-классификатор не включён — экономия).
@@ -91,8 +101,16 @@ class UicePreflight {
   /// Построитель `<rules>`.
   final PromptRulePrecedenceBuilder promptBuilder;
 
+  /// Приёмник аудита решений (production — [NullIntentAuditSink]).
+  final IntentAuditSink auditSink;
+
   /// Оценивает запрос.
-  Future<UicePreflightDecision> evaluate(GenerationRunRequest request) async {
+  ///
+  /// [runId] попадает в запись аудита; без него — `adhoc`.
+  Future<UicePreflightDecision> evaluate(
+    GenerationRunRequest request, {
+    String? runId,
+  }) async {
     final String wishes = request.wishes?.trim() ?? '';
     final String rawText = <String>[
       for (final document in request.documents)
@@ -101,6 +119,10 @@ class UicePreflight {
     if (wishes.isEmpty || rawText.isEmpty) {
       return const UicePreflightDecision.bypass();
     }
+    // sha256 пользовательского запроса (пожеланий): материал в ключ не входит,
+    // одинаковые пожелания на разных документах дают один request_sha.
+    final String requestSha = sha256.convert(utf8.encode(wishes)).toString();
+    final String auditRunId = runId ?? 'adhoc';
     final DocumentStructureReport document = analyzer.analyze(rawText);
     final IntentParseResult routed = await router.routeWithLlm(
       wishes,
@@ -119,6 +141,12 @@ class UicePreflight {
     );
     final IntentParseResult parsed = routed.copyWith(validation: validation);
     if (validation is ValidationAmbiguous) {
+      _recordAudit(
+        runId: auditRunId,
+        requestSha: requestSha,
+        confidence: parsed.confidence,
+        reasonCode: validation.reasonCode.name,
+      );
       return UicePreflightDecision(
         parsed: parsed,
         rejected: validation,
@@ -126,11 +154,21 @@ class UicePreflight {
       );
     }
     if (!parsed.isGenerationRequest) {
+      _recordAudit(
+        runId: auditRunId,
+        requestSha: requestSha,
+        confidence: parsed.confidence,
+        reasonCode: ValidationReasonCode.outOfDomainIntent.name,
+      );
       return UicePreflightDecision(
         parsed: parsed,
         rejected: const ValidationAmbiguous(
           reasonCode: ValidationReasonCode.outOfDomainIntent,
           userMessage: 'Запрос не про создание карточек.',
+          suggestedFixes: <String>[
+            'Опишите, какие карточки нужны: тема, формат и раздел документа.',
+            'Перевод, конспект и переписывание — не генерация карточек.',
+          ],
         ),
         audit: parsed.auditTrail,
       );
@@ -151,6 +189,12 @@ class UicePreflight {
         ),
       );
       if (outcome is UiceRejected) {
+        _recordAudit(
+          runId: auditRunId,
+          requestSha: requestSha,
+          confidence: parsed.confidence,
+          reasonCode: outcome.validation.reasonCode.name,
+        );
         return UicePreflightDecision(
           parsed: parsed,
           rejected: outcome.validation,
@@ -174,6 +218,11 @@ class UicePreflight {
                 : request.documents.first.fileName,
           ),
       ];
+      _recordAudit(
+        runId: auditRunId,
+        requestSha: requestSha,
+        confidence: parsed.confidence,
+      );
       return UicePreflightDecision(
         parsed: parsed,
         directCards: cards,
@@ -191,11 +240,40 @@ class UicePreflight {
       '',
       includeBaseTemplate: false,
     );
+    _recordAudit(
+      runId: auditRunId,
+      requestSha: requestSha,
+      confidence: parsed.confidence,
+    );
     return UicePreflightDecision(
       parsed: parsed,
       rulesBlock: rules,
       filterMask: parsed.filterMask,
       audit: parsed.auditTrail,
+    );
+  }
+
+  /// Пишет решение UICE в [auditSink].
+  ///
+  /// LLM-классификатор в preflight не включён, поэтому `source: 'rules'`,
+  /// `llmCalled: false` и нулевой расход; [reasonCode] — только у остановки.
+  void _recordAudit({
+    required String runId,
+    required String requestSha,
+    required double confidence,
+    String? reasonCode,
+  }) {
+    auditSink.record(
+      IntentAuditRecord(
+        runId: runId,
+        requestSha: requestSha,
+        source: 'rules',
+        confidence: confidence,
+        llmCalled: false,
+        tokens: 0,
+        costCny: 0,
+        reasonCode: reasonCode,
+      ),
     );
   }
 }
