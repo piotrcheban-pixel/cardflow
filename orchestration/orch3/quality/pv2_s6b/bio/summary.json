@@ -1,0 +1,167 @@
+{
+  "label": "pv2_s6b",
+  "scenario": "bio",
+  "model": "deepseek-flash",
+  "prompt_version": "v13",
+  "patch": null,
+  "images_enabled": false,
+  "requested": 10,
+  "accepted": 0,
+  "status": "partial",
+  "failure": null,
+  "expected_failure": false,
+  "audit_records": [
+    {
+      "run_id": "bench-bio-pv2_s6b-1797009067461686",
+      "request_sha": "e716412263fe1328ed25382d6f766e725b78ddec1c839506043553af8e25916d",
+      "source": "rules",
+      "confidence": 0.97,
+      "llm_called": false,
+      "tokens": 0,
+      "cost_cny": 0.0,
+      "reason_code": null
+    }
+  ],
+  "audit_run_ids": [
+    "bench-bio-pv2_s6b-1797009067461686"
+  ],
+  "audit_run_id_ok": true,
+  "content_type_gate_audit_records": [
+    {
+      "run_id": "bench-bio-pv2_s6b-1797009067461686",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v2"
+    },
+    {
+      "run_id": "bench-bio-pv2_s6b-1797009067461686",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v2"
+    },
+    {
+      "run_id": "bench-bio-pv2_s6b-1797009067461686",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v2"
+    },
+    {
+      "run_id": "bench-bio-pv2_s6b-1797009067461686",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v2"
+    },
+    {
+      "run_id": "bench-bio-pv2_s6b-1797009067461686",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v2"
+    },
+    {
+      "run_id": "bench-bio-pv2_s6b-1797009067461686",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v2"
+    },
+    {
+      "run_id": "bench-bio-pv2_s6b-1797009067461686",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v2"
+    },
+    {
+      "run_id": "bench-bio-pv2_s6b-1797009067461686",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v2"
+    },
+    {
+      "run_id": "bench-bio-pv2_s6b-1797009067461686",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v2"
+    },
+    {
+      "run_id": "bench-bio-pv2_s6b-1797009067461686",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v2"
+    }
+  ],
+  "started_at": "2026-12-11T17:11:07.460181Z",
+  "tariff": "off_peak",
+  "price_table_version": "deepseek-cny-2026-12-10",
+  "wall_ms": 71432,
+  "first_card_ms": null,
+  "llm_calls": 4,
+  "llm_errors": 0,
+  "prompt_tokens": 64239,
+  "cache_hit_tokens": 61824,
+  "cache_miss_tokens": 2415,
+  "completion_tokens": 17918,
+  "cache_hit_pct": 96.2406015037594,
+  "cost_cny": 0.07532348,
+  "cost_per_accepted_cny": null,
+  "cost_usd": 0.022597043999999997,
+  "cost_per_accepted_usd": null,
+  "rounds": 1,
+  "critic_rejected": 0,
+  "critic_unreliable": false,
+  "coverage_repair_targets": 0,
+  "coverage_repair_requests": 0,
+  "coverage_repair_accepted": 0,
+  "coverage_repair_dropped": 0,
+  "rejected_cards": 12,
+  "trivia_dropped": 0,
+  "duplicates_removed": 0,
+  "answer_in_front_dropped": 2,
+  "cross_unit_leak": 0,
+  "shortfall": {
+    "validationRejects": 10
+  },
+  "with_images": 0,
+  "units": [
+    {
+      "unit": "unit:20e028020cc2053b",
+      "planned": 10,
+      "accepted": 0,
+      "produced": 12
+    }
+  ],
+  "stages": {
+    "router": {
+      "calls": 1,
+      "errors": 0,
+      "prompt_tokens": 1637,
+      "cache_hit": 1408,
+      "cache_miss": 229,
+      "completion_tokens": 35,
+      "reasoning_tokens": 0,
+      "latency_ms_sum": 1414,
+      "latency_ms_max": 1414,
+      "cost_usd": 0.00011914799999999999
+    },
+    "generation": {
+      "calls": 3,
+      "errors": 0,
+      "prompt_tokens": 62602,
+      "cache_hit": 60416,
+      "cache_miss": 2186,
+      "completion_tokens": 17883,
+      "reasoning_tokens": 15339,
+      "latency_ms_sum": 69566,
+      "latency_ms_max": 31768,
+      "cost_usd": 0.022477895999999997
+    }
+  }
+}

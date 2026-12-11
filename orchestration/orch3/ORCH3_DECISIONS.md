@@ -455,3 +455,23 @@ blacklist неполон, у трёх судей S6-рубрики совпад�
 
 
 
+
+## D-054 · Пост-ORCH3: миграция промптов Claude (2026-12-11)
+
+`intent-router-v2`, `critic-v4`, `image-stage-v2` приняты по офлайн+live критериям.
+`PromptRulePrecedenceBuilder` Claude **отклонён и откачен**: production UICE собирает
+`<rules>` с `includeBaseTemplate=false`, поэтому блок НАПОМИНАНИЕ не доставлялся;
+после временной доставки S6 всё равно дал 0/10 accepted и числа в `back`
+(`E0 = +0,82 В`, `6 CO2/12 НАДФН/18 АТФ`, `C6H12O6`), тогда как исторический baseline
+старого билдера — 15/20 accepted. Полный разбор и бюджет —
+`orchestration/PROMPT_UPGRADE_DECISIONS.md`.
+
+## D-055 · PromptRulePrecedenceBuilder Claude v2 принят (2026-12-11, сессия 6)
+
+S6 «только формулы» (`pv3_s6`, bio, N=10, off-peak): **accepted 10/10**,
+rejected 0, gate 0, calls 4, **¥0.078085**. В `<rules>` реального запроса —
+примеры ХОРОШО/ПЛОХО и капс-напоминание; `back` — чистые формулы со
+структурными индексами (`$CO_2$`, `$H_2O$`, `$C_6H_{12}O_6$`), без единиц.
+Решение владельца: accepted > 0 — оставить; оставлен в production.
+Первая версия (D-054) остаётся отклонённой. Полный разбор —
+`orchestration/PROMPT_UPGRADE_DECISIONS.md` D-PROMPT-05.

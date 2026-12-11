@@ -1,5 +1,39 @@
 # STATE — текущее состояние CardFlow
 
+**2026-12-11 (builder Claude v2: S6 10/10 — принят в production):**
+Вторая версия `PromptRulePrecedenceBuilder` (сессия 6) установлена вместо
+откаченной первой. Ключевые изменения: примеры ХОРОШО/ПЛОХО (`F=ma` против
+`F=5 Н`), структурные цифры (`^2`, `_0`, `1/2`) разрешены, единицы
+(В, А, Н, Дж, К, моль) и химические реакции запрещены, капс-напоминание
+в конце, ELI5 в formula mode не добавляет пояснения в `back`.
+Интеграционная правка: напоминание вынесено из-под
+`if (!includeBaseTemplate) return`, иначе production `<rules>` его не получал.
+Артефакты: `build/prompt_rule_precedence_builder.claude_v2.dart` (версия
+владельца байт-в-байт), `...claude_v2.installed.dart` (production-копия),
+`build/pv3_s6_rules.txt`. Офлайн — **60 тестов** зелёные; `flutter analyze` —
+0 issues; полный набор — **5642 passed, 10 skipped, 0 failed** (exit 0, 8:02;
+лог `.dsh-prompt-upgrade-builder-v2-full.log`). Live S6 `pv3_s6`:
+**10/10 accepted**, rejected 0, gate 0, ¥0.078085, 4 вызова; `back` — чистые
+формулы со структурными индексами, без единиц. Остаточное наблюдение:
+4 формульных факта повторяются разными вопросами, `duplicates_removed=0`,
+отдельного вызова critic в прогоне нет. Решения: D-PROMPT-05 в
+`orchestration/PROMPT_UPGRADE_DECISIONS.md`, D-055 в
+`orchestration/orch3/ORCH3_DECISIONS.md`. Первая версия билдера остаётся
+отклонённой (D-PROMPT-04/D-054). Коммитов/push нет.
+
+**2026-12-11 (миграция промптов Claude: router/critic/image-stage приняты, билдер откачен):**
+Пост-ORCH3. `intent-router-v2`, `critic-v4`, `image-stage-v2` заменены по одному
+с офлайн- и live-проверками; `PromptRulePrecedenceBuilder` Claude **отклонён и
+откачен** (S6 0/10 accepted, числа в `back`, блок НАПОМИНАНИЕ не доставлялся
+при `includeBaseTemplate=false`; исторический baseline старого билдера — 15/20).
+Решение и бюджет — `orchestration/PROMPT_UPGRADE_DECISIONS.md` (D-PROMPT-01…04;
+в `orchestration/orch3/ORCH3_DECISIONS.md` добавлен указатель D-054). Live:
+S1 ¥0.031724, S6 ¥0.110351 + ¥0.075323, микропробы ≈¥0.004 — всего ≈¥0.221
+из ¥0.5. Офлайн: целевые 162 теста; `flutter analyze` — 0 issues; полный
+`--exclude-tags golden,live` — **5638 passed, 10 skipped, 0 failed** (exit 0,
+лог `.dsh-prompt-upgrade-full-test2.log`). Коммитов/push нет; рабочее дерево
+владельца не перезаписывалось, кроме перечисленных файлов.
+
 **2026-12-07 (RM-20 · D-16…D-19: комментарии согласованы; RM-20 закрыт):**
 RM-20 выполнен как этап только комментариев. HEAD `c00a46b` не менялся;
 коммитов/push нет; runtime-код, тесты, SQL, `SPEC.md`, ADR, `AGENTS.md` и
