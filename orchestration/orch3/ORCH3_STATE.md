@@ -1,5 +1,17 @@
 # ORCH3_STATE — активное состояние
 
+## Сессия 9 (ФИНАЛ) — 2026-12-11 18:49–19:10 — ORCH3 закрыт (D-053)
+
+**Бюджет:** ledger **¥10.0535** (остаток до ¥12.5 — ¥2.45); фактический ≈**¥10.72 ± 0.1**
+(**Known ledger gaps:** ORCH4-judge ≈¥0.66 отдельным ledger; 3 старых S11-вызова без usage до P7.0).
+**P8.1:** ping 200; 3 судьи с разными порядками/prompt (3 различных выхода): **no_jargon 3.55**,
+correctness 5.0, overall 4.203 → **FAIL**, D-051 отозван; порог не снижен; перенос в новую сессию.
+**P8.2:** `quality/s9_p8/generation_quality.json` — post-gate 66.67 %, rejected 65/80 = 81.25 %,
+pre-gate/lost_compliant = null (не сохраняются) → circularity снята цифрами.
+**P8.3:** known gaps задокументированы. **P8.4:** 3×Reviewer + Auditor (см. отчёт).
+Отчёт: `ORCH3_FINAL_REPORT_S9.md`; closure: D-053. S12/W4/v16 — в новую сессию.
+
+
 ## Сессия 8 · P7 (2026-12-11 17:36–18:00) — S11 product pass, S6 honest partial
 
 **Бюджет:** ¥9.0536 из ¥12.5; остаток ¥3.4464 (до ¥13 — ¥3.9464). Live S8: ¥0.0224 (ре-суд S11).
