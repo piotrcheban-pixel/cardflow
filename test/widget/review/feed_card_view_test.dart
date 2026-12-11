@@ -213,7 +213,7 @@ void main() {
     expect(find.textContaining(l10n.feedFirstSwipeHint), findsOneWidget);
   });
 
-  testWidgets('длинный текст: лист, без вложенной прокрутки', (
+  testWidgets('длинный текст: прокрутка внутри карточки и лист «целиком»', (
     WidgetTester tester,
   ) async {
     final String longFront = List<String>.filled(
@@ -245,13 +245,31 @@ void main() {
           ),
         );
     expect(scrolls, isNotEmpty);
-    for (final SingleChildScrollView scroll in scrolls) {
-      expect(
-        scroll.physics,
-        isA<NeverScrollableScrollPhysics>(),
-        reason: 'в карточке не должно быть пользовательской прокрутки',
-      );
-    }
+    // Контракт ленты изменился (итерация «Длинные вопросы в ленте»): длинный
+    // вопрос читается на месте — область текста прокручивается, а полоса
+    // прокрутки показывает, что текст продолжается. Отдельный лист остаётся
+    // дополнительной возможностью, а не единственным способом прочитать текст.
+    expect(
+      scrolls.any(
+        (SingleChildScrollView scroll) =>
+            scroll.physics is! NeverScrollableScrollPhysics,
+      ),
+      isTrue,
+      reason: 'длинный текст должен прокручиваться внутри карточки',
+    );
+    // `Scrollbar` присутствует всегда (даже при коротком тексте) — значимо
+    // именно то, что при переполнении ползунок постоянный и виден.
+    final Iterable<Scrollbar> bars = tester.widgetList<Scrollbar>(
+      find.descendant(
+        of: find.byType(FeedCardView),
+        matching: find.byType(Scrollbar),
+      ),
+    );
+    expect(
+      bars.any((Scrollbar bar) => bar.thumbVisibility ?? false),
+      isTrue,
+      reason: 'полоса прокрутки показывает, что вопрос продолжается',
+    );
 
     await tester.tap(readFull);
     await tester.pumpAndSettle();

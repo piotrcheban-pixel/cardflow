@@ -23,8 +23,10 @@ import 'package:tezo/ui/theme/app_tokens.dart';
 /// ответа не «доезжает» после середины анимации (Q5).
 ///
 /// Тап по любой части карточки (включая изображение) раскрывает/скрывает
-/// ответ (Q1). Отдельная кнопка 44 × 44 открывает зум; длинный текст — только
-/// в читаемом листе, без вложенного скролла.
+/// ответ (Q1). Отдельная кнопка 44 × 44 открывает зум. Длинный текст читается
+/// **на месте**: `FeedTextBlock` прокручивается, ползунок показывает, что текст
+/// продолжается, а докрученный до края жест листает ленту (ADR-097). Лист
+/// «Читать целиком» остаётся дополнительным способом.
 class FeedCardView extends StatefulWidget {
   /// Создаёт карточку ленты.
   const FeedCardView({
@@ -40,6 +42,7 @@ class FeedCardView extends StatefulWidget {
     this.position = 1,
     this.total = 1,
     this.showSwipeHint = false,
+    this.onNavigate,
     super.key,
   });
 
@@ -78,6 +81,13 @@ class FeedCardView extends StatefulWidget {
 
   /// Показывать ли подсказку о свайпе (первая карточка сессии, Q4).
   final bool showSwipeHint;
+
+  /// Переход к соседней карточке ленты: `1` — следующая, `-1` — предыдущая.
+  ///
+  /// Длинный вопрос прокручивается внутри карточки. Когда текст уже докручен
+  /// до края, продолжение жеста листает ленту, а не «залипает» в тексте.
+  /// `null` — карточка вне ленты: прокрутка остаётся локальной.
+  final ValueChanged<int>? onNavigate;
 
   @override
   State<FeedCardView> createState() => _FeedCardViewState();
@@ -180,6 +190,7 @@ class _FeedCardViewState extends State<FeedCardView>
       onRetryMedia: widget.onRetryMedia,
       onTap: widget.onTap,
       onOpenFullText: () => _openFullText(context, isAnswer: false),
+      onNavigate: widget.onNavigate,
       position: widget.position,
       total: widget.total,
       showSwipeHint: widget.showSwipeHint,
@@ -196,6 +207,7 @@ class _FeedCardViewState extends State<FeedCardView>
       onRetryMedia: widget.onRetryMedia,
       onTap: widget.onTap,
       onOpenFullText: () => _openFullText(context, isAnswer: true),
+      onNavigate: widget.onNavigate,
       position: widget.position,
       total: widget.total,
       showSwipeHint: false,
@@ -320,6 +332,7 @@ class _FeedFaceContent extends StatefulWidget {
     required this.onRetryMedia,
     required this.onTap,
     required this.onOpenFullText,
+    this.onNavigate,
     required this.position,
     required this.total,
     required this.showSwipeHint,
@@ -336,6 +349,10 @@ class _FeedFaceContent extends StatefulWidget {
   final VoidCallback? onRetryMedia;
   final VoidCallback onTap;
   final Future<void> Function() onOpenFullText;
+
+  /// Жест дошёл до края текста — листаем ленту.
+  final ValueChanged<int>? onNavigate;
+
   final int position;
   final int total;
   final bool showSwipeHint;
@@ -435,6 +452,10 @@ class _FeedFaceContentState extends State<_FeedFaceContent> {
                 '${widget.front.hashCode}-${widget.back.hashCode}',
               ),
               fadeColor: background,
+              onScrollBeyond: widget.onNavigate,
+              decorationKeyPrefix: widget.isAnswer
+                  ? 'feed-answer'
+                  : 'feed-question',
               onOverflowChanged: (bool value) {
                 if (value != _overflow && mounted) {
                   setState(() => _overflow = value);
@@ -554,6 +575,10 @@ class _FeedFaceContentState extends State<_FeedFaceContent> {
                       '${widget.front.hashCode}-${widget.back.hashCode}',
                     ),
                     fadeColor: background,
+                    onScrollBeyond: widget.onNavigate,
+                    decorationKeyPrefix: widget.isAnswer
+                        ? 'feed-answer'
+                        : 'feed-question',
                     onOverflowChanged: (bool value) {
                       if (value != _overflow && mounted) {
                         setState(() => _overflow = value);
@@ -640,6 +665,10 @@ class _FeedFaceContentState extends State<_FeedFaceContent> {
                         '${widget.front.hashCode}-${widget.back.hashCode}',
                       ),
                       fadeColor: background,
+                      onScrollBeyond: widget.onNavigate,
+                      decorationKeyPrefix: widget.isAnswer
+                          ? 'feed-answer'
+                          : 'feed-question',
                       onOverflowChanged: (bool value) {
                         if (value != _overflow && mounted) {
                           setState(() => _overflow = value);
@@ -708,11 +737,30 @@ class _FeedFaceContentState extends State<_FeedFaceContent> {
 }
 
 /// Текст с программной прокруткой и градиентом; жесты остаются у ленты.
+///
+/// Итерация «Длинные вопросы в ленте»: раньше блок был **непрокручиваемым**
+/// (`NeverScrollableScrollPhysics`) — длинный вопрос обрывался градиентом, и
+/// прочитать его можно было только в отдельном листе «Читать целиком». Это
+/// расходилось с «Классикой», где текст стороны прокручивается на месте
+/// (`_CardBody` в `session_card.dart`). Здесь та же архитектура, адаптированная
+/// к вертикальной ленте:
+///
+/// * короткий текст статичен (без полосы прокрутки и пустых областей) — свайп
+///   по нему листает ленту как раньше;
+/// * длинный текст прокручивается внутри карточки: у края постоянный ползунок
+///   и мягкий градиент — видно, что текст продолжается;
+/// * жест, начатый на тексте, принадлежит тексту (вложенная прокрутка выигрывает
+///   арену); когда текст докручен до края, продолжение жеста листает ленту через
+///   [onScrollBeyond] — пользователь не «застревает» в длинном вопросе;
+/// * ширина колонки текста постоянна ([FeedTheme.textScrollGutter] резервируется
+///   всегда), поэтому появление ползунка не сдвигает строки.
 class FeedTextBlock extends StatefulWidget {
   const FeedTextBlock({
     required this.child,
     required this.fadeColor,
     this.onOverflowChanged,
+    this.onScrollBeyond,
+    this.decorationKeyPrefix,
     super.key,
   });
 
@@ -720,26 +768,76 @@ class FeedTextBlock extends StatefulWidget {
   final Color fadeColor;
   final ValueChanged<bool>? onOverflowChanged;
 
+  /// Жест/колесо продолжены за край текста: `1` — вперёд, `-1` — назад.
+  final ValueChanged<int>? onScrollBeyond;
+
+  /// Префикс ключей прокрутки и градиентов (`<prefix>-scroll`).
+  final String? decorationKeyPrefix;
+
   @override
   State<FeedTextBlock> createState() => _FeedTextBlockState();
 }
+
+/// Порог жеста за краем текста, после которого листается лента.
+const double _kScrollBeyondExtent = 28;
 
 class _FeedTextBlockState extends State<FeedTextBlock> {
   final ScrollController _controller = ScrollController();
   bool _overflow = false;
   bool _scheduled = false;
+  bool _atTop = true;
+  bool _atEnd = true;
+  double _overscroll = 0;
+  bool _beyondFired = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(_onScroll);
+  }
 
   @override
   void dispose() {
+    _controller.removeListener(_onScroll);
     _controller.dispose();
     super.dispose();
   }
 
+  ValueKey<String>? _keyOf(String suffix) {
+    final String? prefix = widget.decorationKeyPrefix;
+    return prefix == null ? null : ValueKey<String>('$prefix-$suffix');
+  }
+
+  void _onScroll() {
+    if (!mounted || !_controller.hasClients) return;
+    final ScrollPosition position = _controller.position;
+    final bool atTop = position.pixels <= 4;
+    final bool atEnd =
+        position.pixels >= position.maxScrollExtent - 4 ||
+        position.maxScrollExtent <= 0;
+    if (atTop != _atTop || atEnd != _atEnd) {
+      setState(() {
+        _atTop = atTop;
+        _atEnd = atEnd;
+      });
+    }
+  }
+
   void _check() {
     if (!mounted || !_controller.hasClients) return;
-    final bool overflow = _controller.position.maxScrollExtent > 1;
-    if (overflow == _overflow) return;
-    setState(() => _overflow = overflow);
+    final ScrollPosition position = _controller.position;
+    final bool overflow = position.maxScrollExtent > 1;
+    final bool atTop = position.pixels <= 4;
+    final bool atEnd =
+        position.pixels >= position.maxScrollExtent - 4 ||
+        position.maxScrollExtent <= 0;
+    if (overflow != _overflow || atTop != _atTop || atEnd != _atEnd) {
+      setState(() {
+        _overflow = overflow;
+        _atTop = atTop;
+        _atEnd = atEnd;
+      });
+    }
     widget.onOverflowChanged?.call(overflow);
   }
 
@@ -752,34 +850,115 @@ class _FeedTextBlockState extends State<FeedTextBlock> {
     });
   }
 
+  /// Жест/колесо за краем текста: копим перебег и один раз листаем ленту.
+  ///
+  /// `ClampingScrollPhysics` превращает попытку прокрутить дальше в
+  /// `OverscrollNotification`, поэтому сам перехват прокрутке не мешает.
+  bool _onScrollNotification(ScrollNotification notification) {
+    final ValueChanged<int>? beyond = widget.onScrollBeyond;
+    if (beyond == null) return false;
+    if (notification is ScrollStartNotification) {
+      _overscroll = 0;
+      _beyondFired = false;
+    } else if (notification is OverscrollNotification) {
+      // Инерционный доезд до края (fling без drag) ленту не листает: иначе
+      // одно размашистое движение по тексту уводило бы на следующую карточку.
+      if (notification.dragDetails == null && notification.velocity != 0) {
+        return false;
+      }
+      if (_beyondFired) return false;
+      if (_overscroll != 0 &&
+          _overscroll.sign != notification.overscroll.sign) {
+        _overscroll = 0;
+      }
+      _overscroll += notification.overscroll;
+      if (_overscroll.abs() < _kScrollBeyondExtent) return false;
+      _beyondFired = true;
+      beyond(_overscroll > 0 ? 1 : -1);
+      _overscroll = 0;
+    } else if (notification is ScrollEndNotification) {
+      _overscroll = 0;
+      _beyondFired = false;
+    }
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
     _schedule();
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
+        final double fadeHeight = math.min(
+          FeedTheme.textFadeMaxHeight,
+          constraints.maxHeight * 0.25,
+        );
         return Stack(
           children: <Widget>[
             Positioned.fill(
-              child: SingleChildScrollView(
-                controller: _controller,
-                physics: const NeverScrollableScrollPhysics(),
-                child: widget.child,
+              child: Padding(
+                // Резерв под ползунок постоянен: ширина текста не меняется,
+                // когда он появляется (никакого layout shift).
+                padding: const EdgeInsetsDirectional.only(
+                  end: FeedTheme.textScrollGutter,
+                ),
+                child: Scrollbar(
+                  controller: _controller,
+                  thumbVisibility: _overflow,
+                  thickness: 3,
+                  radius: const Radius.circular(2),
+                  child: NotificationListener<ScrollNotification>(
+                    onNotification: _onScrollNotification,
+                    child: SingleChildScrollView(
+                      key: _keyOf('scroll'),
+                      controller: _controller,
+                      // Короткий текст не перехватывает жест: свайп по карточке
+                      // остаётся свайпом ленты. Длинный прокручивается сам.
+                      physics: _overflow
+                          ? const ClampingScrollPhysics()
+                          : const NeverScrollableScrollPhysics(),
+                      child: widget.child,
+                    ),
+                  ),
+                ),
               ),
             ),
-            if (_overflow)
+            if (_overflow && !_atEnd)
               Positioned(
                 left: 0,
-                right: 0,
+                right: FeedTheme.textScrollGutter,
                 bottom: 0,
                 child: IgnorePointer(
                   child: Container(
+                    key: _keyOf('fade-bottom'),
                     // Градиент обрезки не больше четверти области текста:
                     // прежние 64 px забеливали почти весь остаток вопроса.
-                    height: math.min(48, constraints.maxHeight * 0.25),
+                    height: fadeHeight,
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
+                        colors: <Color>[
+                          widget.fadeColor.withValues(alpha: 0),
+                          widget.fadeColor,
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            if (_overflow && !_atTop)
+              Positioned(
+                left: 0,
+                right: FeedTheme.textScrollGutter,
+                top: 0,
+                child: IgnorePointer(
+                  child: Container(
+                    key: _keyOf('fade-top'),
+                    height: math.min(FeedTheme.textFadeMaxHeight * 0.6, 28),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.bottomCenter,
+                        end: Alignment.topCenter,
                         colors: <Color>[
                           widget.fadeColor.withValues(alpha: 0),
                           widget.fadeColor,

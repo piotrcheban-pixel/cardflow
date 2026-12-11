@@ -431,6 +431,10 @@ class _FeedSessionScreenState extends ConsumerState<FeedSessionScreen>
                                     index == 0 &&
                                     state.poolSize > 1,
                                 onTap: () => _toggleRevealAt(index),
+                                // Длинный вопрос прокручивается в карточке;
+                                // докрученный до края жест листает ленту.
+                                onNavigate: (int delta) =>
+                                    unawaited(_goTo(index + delta)),
                               ),
                             ),
                           );

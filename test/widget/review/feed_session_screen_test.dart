@@ -588,6 +588,66 @@ void main() {
     expect(counter(tester), '01 / 03');
   });
 
+  // ADR-097: связка `FeedTextBlock.onScrollBeyond → FeedCardView.onNavigate →
+  // FeedSessionScreen._goTo` — докрученный до края длинный вопрос листает
+  // ленту. Без покрытия экрана ошибка в передаче индекса/колбэка не видна.
+  testWidgets('докрученный до края длинный вопрос листает ленту', (
+    WidgetTester tester,
+  ) async {
+    final String longFront = List<String>.filled(
+      20,
+      'Объясните, почему при последовательном соединении проводников сила тока '
+      'одинакова на всех участках цепи.',
+    ).join(' ');
+    final List<Card> longCards = <Card>[
+      makeCard(
+        id: 'long-1',
+        deckId: 'deck-1',
+        front: longFront,
+        back: 'Ответ 1',
+        createdAt: DateTime.utc(2026, 11, 14, 10, 0),
+      ),
+      makeCard(
+        id: 'short-2',
+        deckId: 'deck-1',
+        front: 'Короткий вопрос',
+        back: 'Ответ 2',
+        createdAt: DateTime.utc(2026, 11, 14, 10, 1),
+      ),
+    ];
+    await pumpFeed(
+      tester,
+      cards: longCards,
+      seed: 3,
+      size: const Size(390, 844),
+    );
+
+    // Докручиваем текст программно (жест по центру может попасть в текст и
+    // прокручивать именно его — что и требуется), затем продолжаем жест.
+    final Finder scrollable = find
+        .descendant(
+          of: find.byType(FeedCardView),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    final ScrollableState state = tester.state<ScrollableState>(scrollable);
+    state.position.jumpTo(state.position.maxScrollExtent);
+    await tester.pumpAndSettle();
+
+    await tester.dragFrom(
+      tester.getCenter(find.byType(FeedCardView).first),
+      const Offset(0, -200),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Короткий вопрос'),
+      findsOneWidget,
+      reason: 'продолжение жеста за краем текста листает ленту',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('изменение размера окна не ломает ленту', (
     WidgetTester tester,
   ) async {

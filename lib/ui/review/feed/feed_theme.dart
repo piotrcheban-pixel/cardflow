@@ -32,6 +32,15 @@ abstract final class FeedTheme {
   /// Минимальная цель нажатия.
   static const double minTouchTarget = 44;
 
+  /// Резерв под полосу прокрутки текста в карточке.
+  ///
+  /// Резервируется **всегда** (и для короткого текста): ширина колонки текста
+  /// постоянна, поэтому появление/исчезновение ползунка не сдвигает строки.
+  static const double textScrollGutter = 10;
+
+  /// Максимальная высота градиента обрезки текста.
+  static const double textFadeMaxHeight = 48;
+
   /// Ширина карточки для окна [windowWidth].
   static double cardWidthFor(double windowWidth) {
     if (windowWidth <= 0 || !windowWidth.isFinite) return 320;
@@ -198,7 +207,13 @@ abstract final class FeedTheme {
     required bool isAnswer,
   }) {
     final double safeHeight = height.isFinite && height > 0 ? height : 640;
-    final double textWidth = math.max(80, width - cardPadding * 2);
+    // Ширина колонки текста — с учётом постоянного резерва под полосу
+    // прокрутки (`FeedTextBlock`): измерение и фактическая вёрстка должны
+    // совпадать, иначе оценка «сколько строк помещается» завышается.
+    final double textWidth = math.max(
+      80,
+      width - cardPadding * 2 - textScrollGutter,
+    );
     final double scale = textScale(context);
     final TextStyle style = isAnswer
         ? imageAnswer(context)
