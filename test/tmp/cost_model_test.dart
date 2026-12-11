@@ -11,9 +11,9 @@ import 'package:tezo/domain/generation/images/image_stage_models.dart';
 void main() {
   // Константы из аудита (проверены по коду).
   const int sysChars = 27929; // gen-ru-v13
-  const int criticSysChars = 4340; // critic-v2
-  const int classifierSysChars = 2927; // image-stage-v1
-  const int routerSysChars = 2502; // intent router
+  const int criticSysChars = 5972; // critic-v4
+  const int classifierSysChars = 4901; // image-stage-v2
+  const int routerSysChars = 4372; // intent-router-v2
   const double charsPerToken = 2.5;
   const int coverageChars = 2400; // ≈1 200 токен-экв.
   const double cardCharsInCritic = 450;

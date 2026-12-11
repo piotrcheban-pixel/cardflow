@@ -5,10 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tezo/api/prompts/image_stage_prompt.dart';
 import 'package:tezo/domain/generation/images/image_stage_models.dart';
 
-/// P8.1: промпт `image-stage-v1` — три стратегии вместо `image_required`.
+/// P8.1: промпт `image-stage-v2` — три стратегии и безопасная анатомия.
 void main() {
   test('версия закреплена, текст не содержит шаблонных подстановок', () {
-    expect(imageStagePromptVersion, 'image-stage-v1');
+    expect(imageStagePromptVersion, 'image-stage-v2');
     expect(imageStageSystemPrompt.trim(), isNotEmpty);
     expect(imageStageSystemPrompt, isNot(contains(r'${')));
     expect(imageStageSystemPrompt, contains('concrete'));
@@ -17,13 +17,62 @@ void main() {
     expect(imageStageSystemPrompt, isNot(contains('image_needed')));
   });
 
-  test('константа совпадает с docs/prompts/image-stage-v1.txt байт в байт', () {
-    final File file = File('docs/prompts/image-stage-v1.txt');
+  test('константа совпадает с docs/prompts/image-stage-v2.txt байт в байт', () {
+    final File file = File('docs/prompts/image-stage-v2.txt');
     expect(file.existsSync(), isTrue, reason: 'Копия промпта потеряна');
     expect(
       imageStageSystemPrompt,
       file.readAsStringSync(),
       reason: 'Промпт в коде должен быть дословной копией файла',
+    );
+  });
+
+  test('предыдущая версия image-stage-v1 сохранена', () {
+    final File previous = File('docs/prompts/image-stage-v1.txt');
+    expect(previous.existsSync(), isTrue);
+    expect(previous.lengthSync(), greaterThan(0));
+  });
+
+  test(
+    'v2: предмет → стратегия → запрос → причина, cloze и LaTeX читаются',
+    () {
+      for (final String marker in <String>[
+        'ШАГ 1. О ЧЁМ КАРТОЧКА',
+        'ШАГ 2. СТРАТЕГИЯ',
+        'ШАГ 3. ЗАПРОС',
+        'ШАГ 4. ПРИЧИНА',
+        '{{c1::…}}',
+        'back может быть пустым',
+        'ПЛОХО → ХОРОШО',
+        'повтор query другой карточки этой партии',
+      ]) {
+        expect(imageStageSystemPrompt, contains(marker), reason: marker);
+      }
+    },
+  );
+
+  test('v2: анатомия/медицина — diagram или illustration, не photo', () {
+    // Требование владельца: анатомия не должна просить реальное фото.
+    expect(
+      imageStageSystemPrompt,
+      contains(
+        'Для анатомии, медицины и болезней выбирай diagram или illustration, '
+        'а не photo',
+      ),
+    );
+    expect(
+      imageStageSystemPrompt,
+      contains('не составляй запросы, которые могут вернуть пугающие'),
+    );
+    expect(
+      imageStageSystemPrompt,
+      contains('kind: photo — реальный объект на фото; diagram — схема'),
+    );
+    expect(
+      imageStageSystemPrompt,
+      contains(
+        'Если стратегия none: query = null, fallback_query = null, kind = "photo"',
+      ),
     );
   });
 

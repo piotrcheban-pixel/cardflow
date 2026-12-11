@@ -1,7 +1,7 @@
 /// HTTP-реализация LLM-роутера пожеланий (ADR-072).
 ///
 /// Один короткий запрос к тому же провайдеру/аккаунту, что и генерация:
-/// системный промпт `intent-router-v1`, строгая JSON-схема, `temperature: 0`.
+/// системный промпт `intent-router-v2`, строгая JSON-схема, `temperature: 0`.
 /// Запрос собирается существующим `buildRequest` адаптера и отправляется
 /// существующим `GenerationTransport` (таймауты, отмена, редактирование логов).
 ///
@@ -295,7 +295,7 @@ class HttpIntentResolver implements IntentResolver {
     if (!schema.validate(decoded).isValid) {
       throw const GenerationException(
         GenerationErrorCode.invalidResponse,
-        details: 'Ответ роутера не по схеме intent-router-v1',
+        details: 'Ответ роутера не по схеме $intentRouterPromptVersion',
       );
     }
     final Map<String, Object?> root = decoded! as Map<String, Object?>;

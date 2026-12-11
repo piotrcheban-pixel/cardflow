@@ -536,7 +536,7 @@ final generationPPathProvider = Provider<GenerationPPathRunner>((ref) {
   final ApiKeyStore keyStore = ref.watch(apiKeyStoreProvider);
   final GenerationAuditLog audit = ref.watch(generationAuditLogProvider);
   // P8: стадия изображений после приёмки. Классификатор — отдельный LLM-вызов
-  // `image-stage-v1`; классификация батчей и поиск идут параллельно.
+  // `image-stage-v2`; классификация батчей и поиск идут параллельно.
   final ImageStage imageStage = ImageStage(
     classifier: HttpImageStrategyClassifier(
       transport: transport,

@@ -46,7 +46,7 @@ const String conceptSkeletonSystemPrompt = r'''РОЛЬ
 
 /// Схема ответа скелета: объект с единственным массивом `concepts`.
 ///
-/// Strict-требования (как у `image-stage-v1`): `additionalProperties: false` на
+/// Strict-требования (как у `image-stage-v2`): `additionalProperties: false` на
 /// объекте и на элементе, все ключи элемента обязательны, `kind` — enum
 /// wire-имён [TargetKind] (`definition`, `formula`, `numeric`,
 /// `classification`, `relation`, `procedure`).

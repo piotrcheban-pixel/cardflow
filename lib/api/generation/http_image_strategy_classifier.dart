@@ -1,7 +1,7 @@
 /// HTTP-реализация классификатора стратегии иллюстрации (P8.1).
 ///
 /// Отдельный LLM-вызов **до** поиска картинок, после приёмки карточек: промпт
-/// `image-stage-v1`, схема `imageStageResponseSchema`. Запрос строится тем же
+/// `image-stage-v2`, схема `imageStageResponseSchema`. Запрос строится тем же
 /// `buildRequest` адаптера и отправляется существующим [GenerationTransport]
 /// (таймауты, отмена, редактирование логов); ответ нормализуется
 /// [ProviderResponseNormalizer] и проверяется по схеме. Промпт карточек и
@@ -181,7 +181,7 @@ class HttpImageStrategyClassifier implements ImageStrategyClassifier {
     if (!schema.validate(decoded).isValid) {
       throw const GenerationException(
         GenerationErrorCode.invalidResponse,
-        details: 'Ответ классификатора не по схеме image-stage-v1',
+        details: 'Ответ классификатора не по схеме $imageStagePromptVersion',
       );
     }
     final Map<String, Object?> root = decoded! as Map<String, Object?>;

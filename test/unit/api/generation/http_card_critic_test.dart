@@ -41,7 +41,7 @@ CriticBatchRequest requestOf() => const CriticBatchRequest(
   coverageBlock: '<element kind="definition">…</element>',
 );
 
-/// Компактный ответ `critic-v3`: только отклонённые карточки.
+/// Компактный ответ `critic-v4`: только отклонённые карточки.
 String rejectedJson(
   List<Map<String, Object?>> rejected, {
   bool withRejected = true,

@@ -1,7 +1,7 @@
 /// HTTP-реализация семантического критика P6 (ADR-067/ADR-072).
 ///
 /// Один батч-запрос на порцию `CriticStage`: фрагменты текста юнита (окна
-/// вокруг цитат), `<coverage>` и карточки. Промпт `critic-v3`, строгая
+/// вокруг цитат), `<coverage>` и карточки. Промпт `critic-v4`, строгая
 /// JSON-схема rejected-only, `temperature: 0`, рассуждение выключено. Запрос
 /// отправляется тем же `GenerationTransport`, что и генерация, и тем же
 /// аккаунтом/ключом.
@@ -190,7 +190,7 @@ class HttpCardCritic implements CardCritic {
         const GenerationException(GenerationErrorCode.invalidResponse);
   }
 
-  /// Разбирает компактный rejected-only ответ `critic-v3`.
+  /// Разбирает компактный rejected-only ответ `critic-v4`.
   ///
   /// Семантика (S3-A3):
   /// * карточка без item в `rejected` **принята** — успешные в ответ не входят;

@@ -35,7 +35,7 @@ class ImageStage {
     DateTime Function()? now,
   }) : now = now ?? DateTime.now;
 
-  /// Классификатор стратегии (production — LLM-вызов `image-stage-v1`).
+  /// Классификатор стратегии (production — LLM-вызов `image-stage-v2`).
   final ImageStrategyClassifier classifier;
 
   /// Поиск иллюстрации (существующая цепочка провайдеров).
