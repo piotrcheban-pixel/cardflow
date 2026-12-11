@@ -208,26 +208,34 @@ class ImageStage {
     }
     jobs.sort((_ImageJob a, _ImageJob b) => a.index.compareTo(b.index));
 
-    // 4. Поиск: параллельно, с суммарным бюджетом времени.
+    // 4. Поиск: параллельно, с бюджетом времени стадии.
+    //
+    // Итерация «Длинные вопросы, изображения и LaTeX»: раньше бюджет считался
+    // **суммой** длительностей поисков всех карточек. При конкурентности 3 это
+    // тратило бюджет втрое быстрее реального времени: на прогоне 50 карточек
+    // (~5 с на карточку) 180 с исчерпывались после первых 12–15 карточек, и
+    // остальные получали `budgetExhausted` — «почти все карточки без картинки».
+    // Теперь бюджет — дедлайн стадии по стенным часам: каждый поиск получает
+    // отдельный бюджет внутри `CardImageFinder`, а общий срок ограничивает
+    // момент **начала** нового поиска. Поиск, начатый до дедлайна, дорабатывает.
     final int workers = math.max(
       1,
       math.min(math.max(1, policy.searchConcurrency), jobs.length),
     );
     var nextJob = 0;
-    Duration spent = Duration.zero;
     final bool searchEnabled =
         policy.searchBudget > Duration.zero && jobs.isNotEmpty;
+    final DateTime searchDeadline = now().add(policy.searchBudget);
 
     Future<void> worker() async {
       while (true) {
         if (nextJob >= jobs.length) return;
         final _ImageJob job = jobs[nextJob++];
         final GeneratedCard card = updated[job.index];
-        if (!searchEnabled || spent >= policy.searchBudget) {
+        if (!searchEnabled || !now().isBefore(searchDeadline)) {
           entries[job.index] = _failed(job, ImageStageReason.budgetExhausted);
           continue;
         }
-        final DateTime startedAt = now();
         GeneratedCardImage? found;
         ImageStageReason reason = ImageStageReason.notFound;
         var duplicate = false;
@@ -267,8 +275,6 @@ class ImageStage {
         } on Object {
           reason = ImageStageReason.searchFailed;
           found = null;
-        } finally {
-          spent += now().difference(startedAt);
         }
         if (found == null) {
           entries[job.index] = _failed(

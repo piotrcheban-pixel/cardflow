@@ -127,14 +127,66 @@ void main() {
     expect(candidates.single.width, 1024);
   });
 
-  test('SVG/PDF пропускаются: принимаем только JPEG/PNG', () async {
+  test('SVG без растрового превью пропускается', () async {
     final adapter = FakeHttpAdapter(
-      (_) => jsonResponse(pagesPayload(mime: 'image/svg+xml')),
+      (_) => jsonResponse(pagesPayload(mime: 'image/svg+xml', thumburl: null)),
     );
     expect(
       await providerWith(adapter).search(
         const ImageProviderQuery(
           query: 'схема',
+          kind: GeneratedCardImageKind.diagram,
+        ),
+      ),
+      isEmpty,
+    );
+  });
+
+  // Итерация «Длинные вопросы, изображения и LaTeX»: технические схемы на
+  // Commons почти всегда SVG. Провайдер просит у API растровое превью
+  // (`iiurlwidth`), и `thumburl` для SVG — готовый PNG, который приложение
+  // умеет показывать. Прежний белый список MIME (`jpeg/png`) отбрасывал такие
+  // файлы ещё до скачивания: на запрос `moment force about axis diagram`
+  // Commons отдавал 3 PDF + 2 SVG → 0 кандидатов, и карточка оставалась без
+  // картинки, хотя растровые превью существовали.
+  test('SVG с растровым thumburl принимается как PNG-кандидат', () async {
+    final adapter = FakeHttpAdapter(
+      (_) => jsonResponse(
+        pagesPayload(
+          mime: 'image/svg+xml',
+          thumburl: 'https://upload.wikimedia.org/thumb/a.svg/960px-a.svg.png',
+          url: 'https://upload.wikimedia.org/a.svg',
+        ),
+      ),
+    );
+    final candidates = await providerWith(adapter).search(
+      const ImageProviderQuery(
+        query: 'shear force diagram',
+        kind: GeneratedCardImageKind.diagram,
+      ),
+    );
+    expect(candidates, hasLength(1));
+    expect(
+      candidates.single.url,
+      contains('960px-a.svg.png'),
+      reason: 'скачивается растровое превью, а не SVG-оригинал',
+    );
+  });
+
+  test('PDF пропускается: растрового содержимого нет', () async {
+    final adapter = FakeHttpAdapter(
+      (_) => jsonResponse(
+        pagesPayload(
+          mime: 'application/pdf',
+          thumburl: 'https://upload.wikimedia.org/thumb/a.pdf/page1.png',
+          url: 'https://upload.wikimedia.org/a.pdf',
+        ),
+      ),
+    );
+    expect(
+      await providerWith(adapter).search(
+        const ImageProviderQuery(
+          query: 'справочник',
           kind: GeneratedCardImageKind.diagram,
         ),
       ),

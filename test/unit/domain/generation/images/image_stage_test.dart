@@ -273,6 +273,55 @@ void main() {
     expect(outcome.report.withImage, 2);
   });
 
+  // Итерация «Длинные вопросы, изображения и LaTeX»: бюджет считался суммой
+  // длительностей поисков, поэтому при конкурентности 3 (production) он
+  // тратился втрое быстрее стенных часов, и на большом заказе карточки
+  // оставались без картинки с причиной `budgetExhausted`. Бюджет — дедлайн
+  // стадии: поиски, начатые до него, дорабатывают.
+  //
+  // Детерминированно: инжектированные часы двигаются на 50 мс **один раз за
+  // волну** из трёх параллельных поисков (три поиска = 50 мс стенных часов,
+  // а не 150 мс «суммы»). Вторая волна начинается на 50 мс — до дедлайна 90 мс.
+  test('бюджет — дедлайн стадии, а не сумма длительностей поисков', () async {
+    DateTime clock = DateTime.utc(2026, 12, 2);
+    var completed = 0;
+    final _TrackingFinder finder = _TrackingFinder(
+      onFind: (String query) {
+        completed++;
+        if (completed % 3 == 0) {
+          clock = clock.add(const Duration(milliseconds: 50));
+        }
+      },
+      found: <String, GeneratedCardImage?>{
+        for (var index = 0; index < 6; index++) 'q$index': image('q$index'),
+      },
+    );
+    final ImageStageOutcome outcome = await ImageStage(
+      classifier: _FakeClassifier(
+        (List<ImageClassifyCard> batch) => <ImageStrategyDecision>[
+          for (final ImageClassifyCard classify in batch)
+            decision(ImageStrategy.concrete, 'q${classify.key}'),
+        ],
+      ),
+      finder: finder,
+      verifier: _FakeVerifier(),
+      store: _FakeStore(),
+      policy: const ImageStagePolicy(
+        searchConcurrency: 3,
+        searchBudget: Duration(milliseconds: 90),
+      ),
+      now: () => clock,
+    ).run(cards(6), runId: 'run-7', account: account);
+
+    expect(finder.queries, hasLength(6));
+    expect(outcome.report.withImage, 6);
+    expect(
+      outcome.report.reasons[ImageStageReason.budgetExhausted] ?? 0,
+      0,
+      reason: 'ни одна карточка не должна терять картинку из-за двойного счёта',
+    );
+  });
+
   test('конкурентность поиска не превышает политику', () async {
     final _TrackingFinder finder = _TrackingFinder(
       delay: const Duration(milliseconds: 5),

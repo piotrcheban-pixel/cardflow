@@ -43,7 +43,21 @@ class WikimediaImageProvider implements ImageProvider {
   final Duration timeout;
 
   /// MIME-типы, которые принимаем (в Commons много PDF/DJVU/SVG).
-  static const Set<String> _allowedMime = <String>{'image/jpeg', 'image/png'};
+  ///
+  /// SVG принимается **только** при наличии растрового `thumburl`: API с
+  /// `iiurlwidth` отдаёт для векторных схем готовый PNG (`…960px-a.svg.png`),
+  /// и именно он скачивается. Без превью SVG бесполезен — `Image.memory` его
+  /// не декодирует. PDF/DJVU/TIFF не принимаются: растрового содержимого у
+  /// карточки не будет.
+  static const Set<String> _allowedMime = <String>{
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+    'image/svg+xml',
+  };
+
+  /// MIME, для которых нужен именно растровый `thumburl`.
+  static const Set<String> _requiresThumbMime = <String>{'image/svg+xml'};
 
   @override
   String get name => 'wikimedia';
@@ -111,7 +125,13 @@ class WikimediaImageProvider implements ImageProvider {
       if (first is! Map) continue;
       final String? mime = asString(first['mime']);
       if (mime == null || !_allowedMime.contains(mime.toLowerCase())) continue;
-      final String? url = asString(first['thumburl']) ?? asString(first['url']);
+      final String? thumb = asString(first['thumburl']);
+      // Векторный оригинал без растрового превью карточке не годится.
+      if (_requiresThumbMime.contains(mime.toLowerCase()) &&
+          (thumb == null || thumb.trim().isEmpty)) {
+        continue;
+      }
+      final String? url = thumb ?? asString(first['url']);
       if (url == null) continue;
       final String? title = asString(raw['title']);
       final Object? metadata = first['extmetadata'];
