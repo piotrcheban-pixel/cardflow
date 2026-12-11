@@ -1,0 +1,190 @@
+"""Единый ledger судейских вызовов (S6-P5.3).
+
+Зачем. Судьи S5 писали usage только в свои артефакты (`judge_ledger.json`,
+`judge-summary.json`), а сквозной `orchestration/orch3/live_cost.jsonl` видел
+только генерацию: фактический расход приходилось складывать вручную в отчётах.
+Здесь — одна точка записи строки судьи в тот же ledger, чтобы сумма считалась
+одной командой, а не собиралась по пяти файлам.
+
+Форма строки совпадает со стендом (`test/live/generation_bench_live_test.dart`):
+`ts, run_id, scenario, stage, tariff, model, prompt_tokens, cache_hit,
+cache_miss, completion_tokens, reasoning_tokens, cost_cny, ok`; судейские поля —
+`call_type: "judge"`, `agent_role: "Judge"`, `stage: "judge"`. `run_id` судьи —
+`"<label>|<scenario>|<judge>"`; он же ключ дедупликации исторического бэкфилла
+(`tool/orch3/backfill_judge_costs.dart`): одна строка на один судейский вызов.
+
+Тариф — по **Берлину** (`Europe/Berlin`): пик пн–пт 02:00–05:00 и 07:00–11:00,
+иначе `off_peak`; выходные — `off_peak`. Это те же окна, что пик DeepSeek по
+Пекину (09–12 и 14–18 UTC+8), только в часовом поясе отчёта.
+
+Цены ¥ за 1M токенов, off_peak: hit 0.2, miss 2.0, output 8.0; peak — ×2.
+`completion_tokens` включает reasoning, отдельно он не суммируется (как в
+`lib/domain/generation/deepseek_pricing.dart`).
+"""
+from __future__ import annotations
+
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+from zoneinfo import ZoneInfo
+
+#: Корень репозитория (`orchestration/orch3/judge_ledger.py` → 3 уровня вверх).
+ROOT = Path(__file__).resolve().parents[2]
+
+#: Сквозной журнал всех платных вызовов.
+LEDGER_PATH = ROOT / "orchestration/orch3/live_cost.jsonl"
+
+#: Часовой пояс тарифа отчёта.
+BERLIN = ZoneInfo("Europe/Berlin")
+
+#: Пиковые окна Берлина в минутах от полуночи: 02:00–05:00 и 07:00–11:00.
+PEAK_WINDOWS: tuple[tuple[int, int], ...] = ((2 * 60, 5 * 60), (7 * 60, 11 * 60))
+
+#: Цены off-peak ¥/1M: cache hit, cache miss, output.
+OFF_PEAK_HIT_CNY = 0.2
+OFF_PEAK_MISS_CNY = 2.0
+OFF_PEAK_OUTPUT_CNY = 8.0
+
+
+def berlin_tariff(instant: datetime) -> str:
+    """Тариф по Берлину: ``peak`` в пиковые окна будней, иначе ``off_peak``."""
+    if instant.tzinfo is None:
+        instant = instant.replace(tzinfo=timezone.utc)
+    local = instant.astimezone(BERLIN)
+    if local.weekday() > 4:  # суббота/воскресенье
+        return "off_peak"
+    minutes = local.hour * 60 + local.minute
+    for start, end in PEAK_WINDOWS:
+        if start <= minutes < end:
+            return "peak"
+    return "off_peak"
+
+
+def usage_fields(usage: dict[str, Any] | None) -> dict[str, int]:
+    """Токены из `usage` ответа DeepSeek (недостающее — 0, не «пусто»).
+
+    Сплит входа берётся из `prompt_cache_hit_tokens`/`prompt_cache_miss_tokens`;
+    если их нет — из `prompt_tokens_details.cached_tokens` и разности с
+    `prompt_tokens`. Reasoning — из `completion_tokens_details.reasoning_tokens`;
+    `completion_tokens` уже включает его.
+    """
+    payload = usage or {}
+    prompt = _non_negative_int(payload.get("prompt_tokens"))
+    hit = payload.get("prompt_cache_hit_tokens")
+    if hit is None:
+        details = payload.get("prompt_tokens_details")
+        if isinstance(details, dict):
+            hit = details.get("cached_tokens")
+    hit = min(_non_negative_int(hit), prompt)
+    miss = payload.get("prompt_cache_miss_tokens")
+    miss = prompt - hit if miss is None else _non_negative_int(miss)
+    completion = _non_negative_int(payload.get("completion_tokens"))
+    completion_details = payload.get("completion_tokens_details")
+    reasoning = 0
+    if isinstance(completion_details, dict):
+        reasoning = _non_negative_int(completion_details.get("reasoning_tokens"))
+    return {
+        "prompt_tokens": prompt,
+        "cache_hit": hit,
+        "cache_miss": miss,
+        "completion_tokens": completion,
+        "reasoning_tokens": reasoning,
+    }
+
+
+def cost_cny(
+    *, cache_hit: int, cache_miss: int, completion_tokens: int, tariff: str
+) -> float:
+    """Цена вызова в ¥ по тарифу (peak — ×2 ко всем категориям)."""
+    factor = 2.0 if tariff == "peak" else 1.0
+    return (
+        factor
+        * (
+            cache_hit * OFF_PEAK_HIT_CNY
+            + cache_miss * OFF_PEAK_MISS_CNY
+            + completion_tokens * OFF_PEAK_OUTPUT_CNY
+        )
+        / 1_000_000
+    )
+
+
+def judge_row(
+    *,
+    label: str,
+    scenario: str,
+    judge: str,
+    model: str,
+    usage: dict[str, Any] | None,
+    ts: datetime | None = None,
+) -> dict[str, Any]:
+    """Строка ledger для одного успешного судейского вызова."""
+    moment = ts or datetime.now(timezone.utc)
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    moment = moment.astimezone(timezone.utc)
+    fields = usage_fields(usage)
+    tariff = berlin_tariff(moment)
+    return {
+        "ts": moment.isoformat().replace("+00:00", "Z"),
+        "run_id": f"{label}|{scenario}|{judge}",
+        "call_type": "judge",
+        "agent_role": "Judge",
+        "scenario": scenario,
+        "stage": "judge",
+        "tariff": tariff,
+        "model": model,
+        "prompt_tokens": fields["prompt_tokens"],
+        "cache_hit": fields["cache_hit"],
+        "cache_miss": fields["cache_miss"],
+        "completion_tokens": fields["completion_tokens"],
+        "reasoning_tokens": fields["reasoning_tokens"],
+        "cost_cny": cost_cny(
+            cache_hit=fields["cache_hit"],
+            cache_miss=fields["cache_miss"],
+            completion_tokens=fields["completion_tokens"],
+            tariff=tariff,
+        ),
+        "ok": True,
+    }
+
+
+def append_rows(path: Path, rows: list[dict[str, Any]]) -> None:
+    """Дописывает строки в JSONL (append, UTF-8, компактный JSON)."""
+    if not rows:
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as handle:
+        for row in rows:
+            handle.write(json.dumps(row, ensure_ascii=False, separators=(",", ":")))
+            handle.write("\n")
+
+
+def write_judge_call(
+    *,
+    label: str,
+    scenario: str,
+    judge: str,
+    model: str,
+    usage: dict[str, Any] | None,
+    ts: datetime | None = None,
+    path: Path = LEDGER_PATH,
+) -> dict[str, Any]:
+    """Считает и сразу пишет строку судьи в ledger; возвращает её."""
+    row = judge_row(
+        label=label,
+        scenario=scenario,
+        judge=judge,
+        model=model,
+        usage=usage,
+        ts=ts,
+    )
+    append_rows(path, [row])
+    return row
+
+
+def _non_negative_int(value: Any) -> int:
+    """Неотрицательное целое из JSON-значения (иначе 0)."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return 0
+    return max(0, int(value))

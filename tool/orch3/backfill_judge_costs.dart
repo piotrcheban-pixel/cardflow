@@ -1,0 +1,504 @@
+/// S6-P5.3 · Бэкфилл исторических судейских расходов в общий ledger.
+///
+/// Зачем. Судейские вызовы S5 (A6-протокол `s5_w4_*` и контент-рубрики
+/// `s5_p4_*`) сохранили `usage` только в своих артефактах
+/// (`quality/ab/<label>/judge_ledger.json`, `.../judge-summary.json`,
+/// `judge-*.out.json`), а сквозной `orchestration/orch3/live_cost.jsonl`
+/// содержит только генерацию. Скрипт читает снятые артефакты (сети нет,
+/// live-вызовов нет), считает стоимость каждого судейского вызова и дописывает
+/// недостающие строки в общий ledger — так фактический расход считается одной
+/// суммой, а не собирается вручную в отчётах.
+///
+/// Формат строки — как у новых судей (`orchestration/orch3/judge_ledger.py`) и
+/// стенда: `ts`, `run_id`, `call_type`, `agent_role`, `scenario`, `stage`,
+/// `tariff`, `model`, `prompt_tokens`, `cache_hit`, `cache_miss`,
+/// `completion_tokens`, `reasoning_tokens`, `cost_cny`, `ok`, где
+/// `run_id = label|scenario|judge`.
+///
+/// Дедупликация — по `run_id`: он уже содержит судью, поэтому повторный запуск
+/// скрипта не создаёт дублей (`run_id+judge` — тот же ключ). Существующая
+/// judge-строка с тем же `run_id` пропускается.
+///
+/// Тариф — по Берлину: пик пн–пт 02:00–05:00 и 07:00–11:00, иначе `off_peak`
+/// (выходные — `off_peak`). Цены ¥/1M: hit 0.2, miss 2.0, output 8.0 off-peak,
+/// peak — ×2.
+///
+/// Источник `ts`: `judge_ledger.json`, если строка судьи там есть (у
+/// `s5_p4_s6/bio` и `s5_p4_s11/bio` ledger'а нет — там `judge-summary.json`,
+/// поэтому берётся время файла `judge-*.out.json`, единственный сохранившийся
+/// след вызова). `model` — из out.json/ledger, иначе `deepseek-chat` (модель
+/// обоих судейских скриптов).
+///
+/// Запуск из корня репозитория:
+/// `fvm dart run tool/orch3/backfill_judge_costs.dart`.
+library;
+
+import 'dart:convert';
+import 'dart:io';
+
+/// Корень артефактов качества (пути — от корня репозитория, cwd прогона).
+const String _abRoot = 'orchestration/orch3/quality/ab';
+
+/// Сквозной журнал платных вызовов.
+const String _ledgerPath = 'orchestration/orch3/live_cost.jsonl';
+
+/// Модель судейских скриптов по умолчанию (в out.json `s5_p4_s6/bio` её нет).
+const String _defaultJudgeModel = 'deepseek-chat';
+
+/// Цены off-peak ¥/1M: cache hit, cache miss, output.
+const double _hitCny = 0.2;
+const double _missCny = 2.0;
+const double _outputCny = 8.0;
+
+/// Имя файла судьи: `judge-J1.out.json`.
+final RegExp _judgeFile = RegExp(r'^judge-(.+)\.out\.json$');
+
+/// Точка входа: ошибки входа/файлов — явный ненулевой код, не «тихий» ноль.
+void main() {
+  try {
+    final bool ok = _run();
+    exitCode = ok ? 0 : 1;
+  } on Object catch (error) {
+    stderr.writeln('Бэкфилл судейских расходов не выполнен: $error');
+    exitCode = 2;
+  }
+}
+
+/// Читает артефакты, дописывает недостающие строки и печатает итог.
+bool _run() {
+  final Directory root = Directory(_abRoot);
+  if (!root.existsSync()) {
+    throw StateError('нет каталога артефактов: $_abRoot');
+  }
+  final List<String> labels =
+      root
+          .listSync()
+          .whereType<Directory>()
+          .map(_fileName)
+          .where(
+            (String name) =>
+                name.startsWith('s5_w4_') || name.startsWith('s5_p4_'),
+          )
+          .toList()
+        ..sort();
+  final List<_JudgeArtifact> artifacts = <_JudgeArtifact>[];
+  for (final String label in labels) {
+    artifacts.addAll(_artifactsOf(Directory('$_abRoot/$label'), label));
+  }
+  if (artifacts.isEmpty) {
+    throw StateError(
+      'нет судейских артефактов s5_w4_*/s5_p4_* в $_abRoot/judge-*.out.json',
+    );
+  }
+
+  final File ledger = File(_ledgerPath);
+  final Set<String> knownRunIds = <String>{
+    for (final Map<String, Object?> row in _readLedger(ledger))
+      if (row['call_type'] == 'judge') _stringOf(row['run_id']) ?? '',
+  };
+  final List<Map<String, Object?>> newRows = <Map<String, Object?>>[];
+  var skipped = 0;
+  var missingUsage = 0;
+  for (final _JudgeArtifact artifact in artifacts) {
+    if (artifact.usage == null) {
+      missingUsage++;
+      stderr.writeln(
+        '  без usage: ${artifact.label}/${artifact.scenario}/'
+        'judge-${artifact.judge}.out.json',
+      );
+      continue;
+    }
+    if (!knownRunIds.add(artifact.runId)) {
+      skipped++;
+      continue;
+    }
+    newRows.add(_rowOf(artifact));
+  }
+
+  if (newRows.isNotEmpty) {
+    final StringBuffer buffer = StringBuffer();
+    for (final Map<String, Object?> row in newRows) {
+      buffer.writeln(jsonEncode(row));
+    }
+    ledger.parent.createSync(recursive: true);
+    ledger.writeAsStringSync(
+      buffer.toString(),
+      mode: FileMode.append,
+      encoding: utf8,
+      flush: true,
+    );
+  }
+
+  final List<Map<String, Object?>> after = _readLedger(ledger);
+  final double judgeCny = _sumWhere(after, 'judge');
+  final double totalCny = _sumAll(after);
+  final int offPeak = newRows
+      .where((Map<String, Object?> row) => row['tariff'] == 'off_peak')
+      .length;
+  final int peak = newRows.length - offPeak;
+  stdout.writeln(
+    'Judge-ledger: артефактов ${artifacts.length}, новых строк '
+    '${newRows.length}, уже было (run_id+judge) $skipped, без usage '
+    '$missingUsage; тарифы новых: off_peak $offPeak, peak $peak',
+  );
+  stdout.writeln(
+    'Судейские ¥${judgeCny.toStringAsFixed(6)}; ledger: строк ${after.length}, '
+    'генерация ¥${(totalCny - judgeCny).toStringAsFixed(6)}, '
+    'всего ¥${totalCny.toStringAsFixed(6)}',
+  );
+  return true;
+}
+
+/// Собирает артефакты судей одной метки: все `judge-*.out.json` по сценариям.
+List<_JudgeArtifact> _artifactsOf(Directory labelDir, String label) {
+  final Map<String, Map<String, Object?>> ledgerByJudge = _ledgerByJudge(
+    File('${labelDir.path}/judge_ledger.json'),
+  );
+  final List<_JudgeArtifact> artifacts = <_JudgeArtifact>[];
+  final List<Directory> scenarios =
+      labelDir.listSync().whereType<Directory>().toList()..sort(
+        (Directory a, Directory b) => _fileName(a).compareTo(_fileName(b)),
+      );
+  for (final Directory scenarioDir in scenarios) {
+    final Map<String, Map<String, Object?>> summaryByJudge = _summaryByJudge(
+      File('${scenarioDir.path}/judge-summary.json'),
+    );
+    final List<File> files =
+        scenarioDir
+            .listSync()
+            .whereType<File>()
+            .where((File file) => _judgeFile.hasMatch(_fileName(file)))
+            .toList()
+          ..sort((File a, File b) => _fileName(a).compareTo(_fileName(b)));
+    for (final File file in files) {
+      final Map<String, Object?> out = _readObject(file);
+      final String? declaredJudge = _stringOf(out['judge_id']);
+      final String judge =
+          declaredJudge ?? _judgeFile.firstMatch(_fileName(file))!.group(1)!;
+      final Map<String, Object?>? ledgerRow = ledgerByJudge[judge];
+      final Map<String, Object?>? summaryRow = summaryByJudge[judge];
+      final Map<String, Object?>? usage =
+          _asObject(out['usage']) ??
+          _asObject(ledgerRow?['usage']) ??
+          _asObject(summaryRow?['usage']);
+      final String scenario =
+          _stringOf(out['scenario']) ?? _fileName(scenarioDir);
+      final String model =
+          _stringOf(out['model']) ??
+          _stringOf(ledgerRow?['model']) ??
+          _defaultJudgeModel;
+      final DateTime timestamp =
+          _parseTimestamp(ledgerRow?['ts']) ?? file.statSync().modified.toUtc();
+      artifacts.add(
+        _JudgeArtifact(
+          label: label,
+          scenario: scenario,
+          judge: judge,
+          model: model,
+          timestamp: timestamp,
+          usage: usage == null ? null : _Usage.fromJson(usage),
+        ),
+      );
+    }
+  }
+  return artifacts;
+}
+
+/// Строка ledger для одного судейского артефакта.
+Map<String, Object?> _rowOf(_JudgeArtifact artifact) {
+  final _Usage usage = artifact.usage!;
+  final String tariff = _tariffAt(artifact.timestamp);
+  return <String, Object?>{
+    'ts': artifact.timestamp.toUtc().toIso8601String(),
+    'run_id': artifact.runId,
+    'call_type': 'judge',
+    'agent_role': 'Judge',
+    'scenario': artifact.scenario,
+    'stage': 'judge',
+    'tariff': tariff,
+    'model': artifact.model,
+    'prompt_tokens': usage.prompt,
+    'cache_hit': usage.hit,
+    'cache_miss': usage.miss,
+    'completion_tokens': usage.completion,
+    'reasoning_tokens': usage.reasoning,
+    'cost_cny': _costCny(usage, tariff),
+    'ok': true,
+  };
+}
+
+/// Стоимость вызова в ¥ по тарифу (peak — ×2 ко всем категориям).
+double _costCny(_Usage usage, String tariff) {
+  final double factor = tariff == 'peak' ? 2 : 1;
+  return factor *
+      (usage.hit * _hitCny +
+          usage.miss * _missCny +
+          usage.completion * _outputCny) /
+      1000000;
+}
+
+/// Тариф по Берлину: пик пн–пт 02:00–05:00 и 07:00–11:00, иначе `off_peak`.
+String _tariffAt(DateTime instant) {
+  final DateTime berlin = _berlinWallClock(instant.toUtc());
+  if (berlin.weekday > DateTime.friday) return 'off_peak';
+  final int minutes = berlin.hour * 60 + berlin.minute;
+  final bool peak =
+      (minutes >= 120 && minutes < 300) || (minutes >= 420 && minutes < 660);
+  return peak ? 'peak' : 'off_peak';
+}
+
+/// Настенное время Берлина для момента UTC (правило ЕС о переходе на летнее).
+DateTime _berlinWallClock(DateTime utc) {
+  final DateTime summerStart = _lastSundayUtc(
+    utc.year,
+    3,
+  ).add(const Duration(hours: 1));
+  final DateTime summerEnd = _lastSundayUtc(
+    utc.year,
+    10,
+  ).add(const Duration(hours: 1));
+  final bool summer = !utc.isBefore(summerStart) && utc.isBefore(summerEnd);
+  return utc.add(Duration(hours: summer ? 2 : 1));
+}
+
+/// Последнее воскресенье месяца (00:00 UTC).
+DateTime _lastSundayUtc(int year, int month) {
+  final DateTime lastDay = DateTime.utc(
+    year,
+    month + 1,
+    1,
+  ).subtract(const Duration(days: 1));
+  return lastDay.subtract(
+    Duration(days: (lastDay.weekday - DateTime.sunday) % 7),
+  );
+}
+
+/// Строки `judge_ledger.json` по имени судьи (файла может не быть).
+Map<String, Map<String, Object?>> _ledgerByJudge(File file) {
+  if (!file.existsSync()) return const <String, Map<String, Object?>>{};
+  final Object? decoded = _decode(file);
+  if (decoded is! List<Object?>) {
+    throw StateError('ожидался JSON-массив: ${file.path}');
+  }
+  final Map<String, Map<String, Object?>> byJudge =
+      <String, Map<String, Object?>>{};
+  for (final Object? item in decoded) {
+    final Map<String, Object?>? row = _asObject(item);
+    final String? judge = _stringOf(row?['judge']);
+    if (row != null && judge != null) byJudge[judge] = row;
+  }
+  return byJudge;
+}
+
+/// Строки `ledger` из `judge-summary.json` по имени судьи.
+Map<String, Map<String, Object?>> _summaryByJudge(File file) {
+  if (!file.existsSync()) return const <String, Map<String, Object?>>{};
+  final Map<String, Object?>? summary = _asObject(_decode(file));
+  final Object? ledger = summary?['ledger'];
+  if (ledger is! List<Object?>) return const <String, Map<String, Object?>>{};
+  final Map<String, Map<String, Object?>> byJudge =
+      <String, Map<String, Object?>>{};
+  for (final Object? item in ledger) {
+    final Map<String, Object?>? row = _asObject(item);
+    final String? judge = _stringOf(row?['judge']);
+    if (row != null && judge != null) byJudge[judge] = row;
+  }
+  return byJudge;
+}
+
+/// Читает JSONL-ledger; битая строка — явная ошибка, а не пропуск.
+List<Map<String, Object?>> _readLedger(File file) {
+  if (!file.existsSync()) return <Map<String, Object?>>[];
+  final List<Map<String, Object?>> rows = <Map<String, Object?>>[];
+  int lineNumber = 0;
+  for (final String line in file.readAsLinesSync()) {
+    lineNumber++;
+    final String trimmed = line.trim();
+    if (trimmed.isEmpty) continue;
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(trimmed);
+    } on FormatException catch (error) {
+      throw StateError(
+        'битая строка $lineNumber в ${file.path}: ${error.message}',
+      );
+    }
+    final Map<String, Object?>? row = _asObject(decoded);
+    if (row == null) {
+      throw StateError('строка $lineNumber в ${file.path} — не JSON-объект');
+    }
+    rows.add(row);
+  }
+  return rows;
+}
+
+/// Читает JSON-объект файла (ошибка разбора — явная).
+Map<String, Object?> _readObject(File file) {
+  final Map<String, Object?>? value = _asObject(_decode(file));
+  if (value == null) throw StateError('ожидался JSON-объект: ${file.path}');
+  return value;
+}
+
+/// Разбирает JSON файла; ошибка разбора — явная с путём.
+Object? _decode(File file) {
+  try {
+    return jsonDecode(file.readAsStringSync());
+  } on FormatException catch (error) {
+    throw StateError('некорректный JSON ${file.path}: ${error.message}');
+  }
+}
+
+/// Сумма `cost_cny` строк определённого `call_type`.
+double _sumWhere(List<Map<String, Object?>> rows, String callType) {
+  var sum = 0.0;
+  for (final Map<String, Object?> row in rows) {
+    if (row['call_type'] == callType) sum += _doubleOf(row['cost_cny']);
+  }
+  return sum;
+}
+
+/// Сумма `cost_cny` всех строк.
+double _sumAll(List<Map<String, Object?>> rows) {
+  var sum = 0.0;
+  for (final Map<String, Object?> row in rows) {
+    sum += _doubleOf(row['cost_cny']);
+  }
+  return sum;
+}
+
+/// Объект из `jsonDecode` либо `null` (ключи приводятся к строке).
+Map<String, Object?>? _asObject(Object? value) {
+  if (value is Map<String, Object?>) return value;
+  if (value is! Map) return null;
+  final Map<String, Object?> result = <String, Object?>{};
+  value.forEach((Object? key, Object? item) {
+    if (key is String) result[key] = item;
+  });
+  return result;
+}
+
+/// Непустая строка либо `null`.
+String? _stringOf(Object? value) {
+  if (value is! String) return null;
+  final String trimmed = value.trim();
+  return trimmed.isEmpty ? null : trimmed;
+}
+
+/// Неотрицательное целое из JSON-значения (иначе 0).
+int _intOf(Object? value) {
+  if (value is int) return value < 0 ? 0 : value;
+  if (value is num) {
+    final int parsed = value.toInt();
+    return parsed < 0 ? 0 : parsed;
+  }
+  return 0;
+}
+
+/// Конечное неотрицательное число из JSON-значения (иначе 0).
+double _doubleOf(Object? value) {
+  if (value is num && value.isFinite) {
+    final double parsed = value.toDouble();
+    return parsed < 0 ? 0 : parsed;
+  }
+  return 0;
+}
+
+/// Время из строки ISO-8601 (UTC) либо `null`.
+DateTime? _parseTimestamp(Object? value) {
+  final String? raw = _stringOf(value);
+  if (raw == null) return null;
+  return DateTime.tryParse(raw)?.toUtc();
+}
+
+/// Имя файла/каталога без пути (у каталога URI оканчивается `/`).
+String _fileName(FileSystemEntity entity) {
+  final List<String> segments = entity.uri.pathSegments
+      .where((String segment) => segment.isNotEmpty)
+      .toList();
+  return segments.isEmpty ? '' : segments.last;
+}
+
+/// Разобранный `usage` ответа судьи.
+final class _Usage {
+  /// Создаёт разбор.
+  const _Usage({
+    required this.prompt,
+    required this.hit,
+    required this.miss,
+    required this.completion,
+    required this.reasoning,
+  });
+
+  /// Разбирает `usage` DeepSeek: сплит входа и reasoning с фолбэками.
+  factory _Usage.fromJson(Map<String, Object?> json) {
+    final int prompt = _intOf(json['prompt_tokens']);
+    final int? declaredHit = json['prompt_cache_hit_tokens'] == null
+        ? null
+        : _intOf(json['prompt_cache_hit_tokens']);
+    final int? cached = json['prompt_tokens_details'] == null
+        ? null
+        : _intOf(_asObject(json['prompt_tokens_details'])?['cached_tokens']);
+    final int hit = (declaredHit ?? cached ?? 0).clamp(0, prompt).toInt();
+    final int miss = json['prompt_cache_miss_tokens'] == null
+        ? prompt - hit
+        : _intOf(json['prompt_cache_miss_tokens']);
+    return _Usage(
+      prompt: prompt,
+      hit: hit,
+      miss: miss,
+      completion: _intOf(json['completion_tokens']),
+      reasoning: _intOf(
+        _asObject(json['completion_tokens_details'])?['reasoning_tokens'],
+      ),
+    );
+  }
+
+  /// Всего входных токенов.
+  final int prompt;
+
+  /// Входные токены из кэша провайдера.
+  final int hit;
+
+  /// Входные токены вне кэша.
+  final int miss;
+
+  /// Токены ответа (включая reasoning).
+  final int completion;
+
+  /// Токены рассуждения (подмножество [completion]).
+  final int reasoning;
+}
+
+/// Один судейский артефакт до записи в ledger.
+final class _JudgeArtifact {
+  /// Создаёт артефакт.
+  const _JudgeArtifact({
+    required this.label,
+    required this.scenario,
+    required this.judge,
+    required this.model,
+    required this.timestamp,
+    required this.usage,
+  });
+
+  /// Метка прогона (`s5_w4_s0a`, `s5_p4_s6`, …).
+  final String label;
+
+  /// Сценарий (`S0`, `S1`, `S2`, `bio`).
+  final String scenario;
+
+  /// Идентификатор судьи (`J1`…`J3`).
+  final String judge;
+
+  /// Модель судьи.
+  final String model;
+
+  /// Момент вызова (ledger, иначе время файла out.json).
+  final DateTime timestamp;
+
+  /// Разобранный `usage`; `null` — расход неизвестен (строка не пишется).
+  final _Usage? usage;
+
+  /// Ключ дедупликации и `run_id` ledger: метка|сценарий|судья.
+  String get runId => '$label|$scenario|$judge';
+}

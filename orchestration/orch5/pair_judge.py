@@ -6,6 +6,9 @@ Usage:
 
 Roles: "baseline" = baseline label, "candidate" = candidate label.
 Secrets: DEEPSEEK_API_KEY from environment; never printed.
+Ledger (S6-P5.3): каждый успешный вызов дописывает строку судьи в
+`orchestration/orch3/live_cost.jsonl` (`call_type: "judge"`, tariff по Берлину,
+цена в `cost_cny`), помимо локального `judge_ledger.json`.
 """
 from __future__ import annotations
 
@@ -23,6 +26,12 @@ from pathlib import Path
 ORCH4 = Path(__file__).resolve().parents[1] / "orch4"
 sys.path.insert(0, str(ORCH4))
 import a6_judge as a6  # noqa: E402
+
+# S6-P5.3: каждый успешный судейский вызов пишется в общий ledger расходов
+# (`orchestration/orch3/live_cost.jsonl`), а не только в `judge_ledger.json`.
+ORCH3 = Path(__file__).resolve().parents[1] / "orch3"
+sys.path.insert(0, str(ORCH3))
+import judge_ledger  # noqa: E402
 
 
 def call_deepseek(system: str, user: str, api_key: str, timeout: int = 600):
@@ -182,7 +191,19 @@ def main() -> int:
                         "latency_s": round(latency, 1),
                     }
                 )
-                print(f"  out {judge_id}: ok ({latency:.1f}s)", flush=True)
+                cost_row = judge_ledger.write_judge_call(
+                    label=args.label,
+                    scenario=scenario,
+                    judge=judge_id,
+                    model=a6.MODEL,
+                    usage=response.get("usage"),
+                )
+                print(
+                    f"  out {judge_id}: ok ({latency:.1f}s) "
+                    f"tariff={cost_row['tariff']} "
+                    f"cost=¥{cost_row['cost_cny']:.6f}",
+                    flush=True,
+                )
                 last_error = None
                 break
             except Exception as exc:  # noqa: BLE001
