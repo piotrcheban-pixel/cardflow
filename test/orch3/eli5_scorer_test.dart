@@ -201,6 +201,49 @@ void main() {
     });
   });
 
+  group('blacklist: jargonPenalty', () {
+    final Set<String> blacklist = loadBlacklist(
+      'tool/orch3/eval/eli5_blacklist.txt',
+    );
+
+    test('loadBlacklist читает файл и нормализует термины', () {
+      expect(blacklist.length, greaterThanOrEqualTo(15));
+      expect(blacklist, containsAll(<String>['атф', 'кдж/моль', 'хлоропласт']));
+    });
+
+    test('АТФ без пояснения ограничивает оценку четырьмя', () {
+      expect(jargonPenalty('АТФ даёт клетке энергию.', blacklist, 5), 4);
+      expect(jargonPenalty('АТФ — запас энергии.', blacklist, 3), 3);
+    });
+
+    test('АТФ с пояснением в скобках не штрафуется', () {
+      expect(
+        jargonPenalty(
+          'АТФ (аденозинтрифосфат) — это запас энергии.',
+          blacklist,
+          5,
+        ),
+        5,
+      );
+      expect(
+        jargonPenalty('энергия реакции 30 кДж/моль (теплота).', blacklist, 5),
+        5,
+      );
+    });
+
+    test('кДж/моль без пояснения — штраф', () {
+      expect(jargonPenalty('энергия связи 30 кДж/моль', blacklist, 5), 4);
+    });
+
+    test('хлоропласт без пояснения — штраф, чистый текст — нет', () {
+      expect(jargonPenalty('хлоропласт ловит свет', blacklist, 5), 4);
+      expect(
+        jargonPenalty('растение ловит свет и делает еду', blacklist, 5),
+        5,
+      );
+    });
+  });
+
   group('eli5_rubric.md', () {
     final String rubric = _readRubric();
 
