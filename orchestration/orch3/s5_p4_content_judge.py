@@ -6,7 +6,7 @@ Usage:
 
 Пишет orchestration/orch3/quality/ab/<label>/<scenario>/judge-<J>.out.json и summary.
 S6-P5.3: каждый успешный вызов также пишется строкой судьи в общий ledger
-`orchestration/orch3/live_cost.jsonl` (`call_type: "judge"`, tariff по Берлину).
+`orchestration/orch3/live_cost.jsonl` (`call_type: "judge"`, tariff по Пекину).
 """
 import argparse
 import json
@@ -96,9 +96,11 @@ def main():
     for j in [x.strip() for x in args.judges.split(",") if x.strip()]:
         last = None
         for attempt in range(2):
+            usage = None
             try:
                 t0 = time.time()
                 resp = call(RUBRICS[args.rubric], user, key)
+                usage = resp.get("usage")
                 content = resp["choices"][0]["message"]["content"]
                 parsed = json.loads(content)
                 parsed["judge_id"] = j
@@ -125,6 +127,15 @@ def main():
             except Exception as exc:  # noqa: BLE001
                 last = exc
                 print(f"{j}: error {exc}", file=sys.stderr)
+                # S8-P7.0: неудачная попытка — отдельная строка ok:false.
+                judge_ledger.write_ok_false(
+                    label=args.label,
+                    scenario=args.scenario,
+                    judge=j,
+                    model=MODEL,
+                    usage=usage,
+                    error=exc,
+                )
                 time.sleep(3)
         if last is not None:
             print(f"{j}: failed", file=sys.stderr)

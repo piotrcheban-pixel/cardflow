@@ -7,7 +7,7 @@ Usage:
 Roles: "baseline" = baseline label, "candidate" = candidate label.
 Secrets: DEEPSEEK_API_KEY from environment; never printed.
 Ledger (S6-P5.3): каждый успешный вызов дописывает строку судьи в
-`orchestration/orch3/live_cost.jsonl` (`call_type: "judge"`, tariff по Берлину,
+`orchestration/orch3/live_cost.jsonl` (`call_type: "judge"`, tariff по Пекину,
 цена в `cost_cny`), помимо локального `judge_ledger.json`.
 """
 from __future__ import annotations
@@ -152,9 +152,11 @@ def main() -> int:
     for judge_id, (user, pack_text) in todo.items():
         last_error = None
         for attempt in range(2):
+            usage = None
             try:
                 started = time.time()
                 response = call_deepseek(a6.SYSTEM_PROMPT, user, api_key)
+                usage = response.get("usage")
                 latency = time.time() - started
                 parsed = a6.parse_judge_json(response["choices"][0]["message"]["content"])
                 parsed.setdefault("judge_id", judge_id)
@@ -209,6 +211,15 @@ def main() -> int:
             except Exception as exc:  # noqa: BLE001
                 last_error = exc
                 print(f"  out {judge_id}: error {exc}", file=sys.stderr, flush=True)
+                # S8-P7.0: неудачная попытка — отдельная строка ok:false.
+                judge_ledger.write_ok_false(
+                    label=args.label,
+                    scenario=scenario,
+                    judge=judge_id,
+                    model=a6.MODEL,
+                    usage=usage,
+                    error=exc,
+                )
                 time.sleep(3)
         if last_error is not None:
             failures.append(judge_id)

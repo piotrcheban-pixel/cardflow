@@ -18,16 +18,20 @@
 /// стенда: `ts`, `run_id`, `call_type`, `agent_role`, `scenario`, `stage`,
 /// `tariff`, `model`, `prompt_tokens`, `cache_hit`, `cache_miss`,
 /// `completion_tokens`, `reasoning_tokens`, `cost_cny`, `ok`, где
-/// `run_id = label|scenario|judge|ts`. Момент вызова делает ключ уникальным:
-/// повторный вызов того же судьи — отдельная судейская строка.
+/// `run_id = label|scenario|judge|ts`.
 ///
-/// Дедупликация — по `run_id`: одна строка на один судейский вызов, поэтому
-/// повторный запуск скрипта не создаёт дублей (второй прогон — 0 новых).
+/// Дедупликация — по **ключу содержимого**: `sha256` байтов
+/// `judge-*.out.json` плюс `label|scenario|judge`. Уже записанные ключи лежат
+/// в golden-файле `orchestration/orch3/judge_cost_keys.json`: 48 ключей по
+/// одному на существующую судейскую строку `live_cost.jsonl`, новые ключи
+/// дописываются после записи строк. Поэтому повторный прогон — 0 новых строк
+/// даже после `touch` артефактов: mtime меняется, содержимое — нет.
 ///
-/// Тариф — по Берлину: пик пн–пт 02:00–05:00 и 07:00–11:00, иначе `off_peak`
-/// (выходные — `off_peak`). Цены ¥/1M — прайс `deepseek-flash` из
-/// `lib/domain/generation/deepseek_pricing.dart` (`kDeepSeekFlashPriceTable`):
-/// off-peak hit 0.02, miss 1.00, output 4.00; peak — ×2.
+/// Тариф — единая шкала с генерацией (Пекин, UTC+8): пик пн–пт 09:00–12:00 и
+/// 14:00–18:00, иначе `off_peak` (выходные — `off_peak`). Цены ¥/1M — прайс
+/// `deepseek-flash` из `lib/domain/generation/deepseek_pricing.dart`
+/// (`kDeepSeekFlashPriceTable`): off-peak hit 0.02, miss 1.00, output 4.00;
+/// peak — ×2.
 ///
 /// Источник `ts`: `judge_ledger.json`, если строка судьи там есть (у
 /// `s5_p4_s6/bio` и `s5_p4_s11/bio` ledger'а нет — там `judge-summary.json`,
@@ -45,11 +49,16 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
+
 /// Корень артефактов качества (пути — от корня репозитория, cwd прогона).
 const String _abRoot = 'orchestration/orch3/quality/ab';
 
 /// Сквозной журнал платных вызовов.
 const String _ledgerPath = 'orchestration/orch3/live_cost.jsonl';
+
+/// Golden-файл уже записанных ключей содержимого (идемпотентность).
+const String _goldenPath = 'orchestration/orch3/judge_cost_keys.json';
 
 /// Модель судейских скриптов по умолчанию (в out.json `s5_p4_s6/bio` её нет).
 const String _defaultJudgeModel = 'deepseek-chat';
@@ -104,10 +113,9 @@ bool _run() {
   }
 
   final File ledger = File(_ledgerPath);
-  final Set<String> knownRunIds = <String>{
-    for (final Map<String, Object?> row in _readLedger(ledger))
-      if (row['call_type'] == 'judge') _stringOf(row['run_id']) ?? '',
-  };
+  final File golden = File(_goldenPath);
+  final List<String> goldenKeys = _readKeys(golden);
+  final Set<String> knownKeys = <String>{...goldenKeys};
   final List<Map<String, Object?>> newRows = <Map<String, Object?>>[];
   var skipped = 0;
   var missingUsage = 0;
@@ -120,10 +128,12 @@ bool _run() {
       );
       continue;
     }
-    if (!knownRunIds.add(_runIdOf(artifact))) {
+    final String key = _keyOf(artifact);
+    if (!knownKeys.add(key)) {
       skipped++;
       continue;
     }
+    goldenKeys.add(key);
     newRows.add(_rowOf(artifact));
   }
 
@@ -139,6 +149,7 @@ bool _run() {
       encoding: utf8,
       flush: true,
     );
+    _writeKeys(golden, goldenKeys);
   }
 
   final List<Map<String, Object?>> after = _readLedger(ledger);
@@ -150,7 +161,7 @@ bool _run() {
   final int peak = newRows.length - offPeak;
   stdout.writeln(
     'Judge-ledger: артефактов ${artifacts.length}, новых строк '
-    '${newRows.length}, уже было (run_id) $skipped, без usage '
+    '${newRows.length}, уже было (ключ) $skipped, без usage '
     '$missingUsage; тарифы новых: off_peak $offPeak, peak $peak',
   );
   stdout.writeln(
@@ -208,6 +219,7 @@ List<_JudgeArtifact> _artifactsOf(Directory labelDir, String label) {
           judge: judge,
           model: model,
           timestamp: timestamp,
+          contentHash: sha256.convert(file.readAsBytesSync()).toString(),
           usage: usage == null ? null : _Usage.fromJson(usage),
         ),
       );
@@ -242,11 +254,39 @@ Map<String, Object?> _rowOf(_JudgeArtifact artifact) {
 
 /// `run_id` судейской строки: метка|сценарий|судья|момент вызова.
 ///
-/// Момент вызова делает ключ уникальным: повторный вызов того же судьи —
-/// отдельная строка ledger, а не переиспользование прежней.
+/// Служит совместимости с историческими строками; идемпотентность обеспечивает
+/// [_keyOf] (содержимое артефакта), а не этот `run_id`.
 String _runIdOf(_JudgeArtifact artifact) =>
     '${artifact.label}|${artifact.scenario}|${artifact.judge}|'
     '${artifact.timestamp.toUtc().toIso8601String()}';
+
+/// Ключ идемпотентности: `sha256` содержимого + label|scenario|judge.
+String _keyOf(_JudgeArtifact artifact) =>
+    '${artifact.contentHash}|${artifact.label}|${artifact.scenario}|'
+    '${artifact.judge}';
+
+/// Читает golden-ключи (JSON-массив строк); порядок и дубликаты сохраняются.
+List<String> _readKeys(File file) {
+  if (!file.existsSync()) return <String>[];
+  final Object? decoded = _decode(file);
+  if (decoded is! List<Object?>) {
+    throw StateError('ожидался JSON-массив ключей: ${file.path}');
+  }
+  return <String>[
+    for (final Object? item in decoded)
+      if (item is String && item.trim().isNotEmpty) item.trim(),
+  ];
+}
+
+/// Перезаписывает golden-файл ключей (UTF-8, читаемый JSON).
+void _writeKeys(File file, List<String> keys) {
+  file.parent.createSync(recursive: true);
+  file.writeAsStringSync(
+    '${const JsonEncoder.withIndent('  ').convert(keys)}\n',
+    encoding: utf8,
+    flush: true,
+  );
+}
 
 /// Стоимость вызова в ¥ по тарифу (peak — ×2 ко всем категориям).
 double _costCny(_Usage usage, String tariff) {
@@ -258,40 +298,14 @@ double _costCny(_Usage usage, String tariff) {
       1000000;
 }
 
-/// Тариф по Берлину: пик пн–пт 02:00–05:00 и 07:00–11:00, иначе `off_peak`.
+/// Тариф по Пекину (UTC+8, без DST): пик пн–пт 09:00–12:00 и 14:00–18:00.
 String _tariffAt(DateTime instant) {
-  final DateTime berlin = _berlinWallClock(instant.toUtc());
-  if (berlin.weekday > DateTime.friday) return 'off_peak';
-  final int minutes = berlin.hour * 60 + berlin.minute;
+  final DateTime beijing = instant.toUtc().add(const Duration(hours: 8));
+  if (beijing.weekday > DateTime.friday) return 'off_peak';
+  final int minutes = beijing.hour * 60 + beijing.minute;
   final bool peak =
-      (minutes >= 120 && minutes < 300) || (minutes >= 420 && minutes < 660);
+      (minutes >= 540 && minutes < 720) || (minutes >= 840 && minutes < 1080);
   return peak ? 'peak' : 'off_peak';
-}
-
-/// Настенное время Берлина для момента UTC (правило ЕС о переходе на летнее).
-DateTime _berlinWallClock(DateTime utc) {
-  final DateTime summerStart = _lastSundayUtc(
-    utc.year,
-    3,
-  ).add(const Duration(hours: 1));
-  final DateTime summerEnd = _lastSundayUtc(
-    utc.year,
-    10,
-  ).add(const Duration(hours: 1));
-  final bool summer = !utc.isBefore(summerStart) && utc.isBefore(summerEnd);
-  return utc.add(Duration(hours: summer ? 2 : 1));
-}
-
-/// Последнее воскресенье месяца (00:00 UTC).
-DateTime _lastSundayUtc(int year, int month) {
-  final DateTime lastDay = DateTime.utc(
-    year,
-    month + 1,
-    1,
-  ).subtract(const Duration(days: 1));
-  return lastDay.subtract(
-    Duration(days: (lastDay.weekday - DateTime.sunday) % 7),
-  );
 }
 
 /// Строки `judge_ledger.json` по имени судьи (файла может не быть).
@@ -499,6 +513,7 @@ final class _JudgeArtifact {
     required this.judge,
     required this.model,
     required this.timestamp,
+    required this.contentHash,
     required this.usage,
   });
 
@@ -516,6 +531,9 @@ final class _JudgeArtifact {
 
   /// Момент вызова (ledger, иначе время файла out.json).
   final DateTime timestamp;
+
+  /// SHA-256 байтов `judge-*.out.json` — основа ключа идемпотентности.
+  final String contentHash;
 
   /// Разобранный `usage`; `null` — расход неизвестен (строка не пишется).
   final _Usage? usage;

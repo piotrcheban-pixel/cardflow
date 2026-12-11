@@ -13,14 +13,16 @@ cache_miss, completion_tokens, reasoning_tokens, cost_cny, ok`; судейски
 `"<label>|<scenario>|<judge>|<ts>"`, где `<ts>` — момент вызова из поля `ts`
 (ISO-8601 UTC): повторный вызов того же судьи получает новый `run_id`, а не
 переиспользует строку прежнего прогона. `run_id` — ключ дедупликации
-исторического бэкфилла (`tool/orch3/backfill_judge_costs.dart`): одна строка на
-один судейский вызов. Строка пишется **один раз после успеха и вне retry** —
-неудачная попытка в ledger не попадает.
+исторического бэкфилла (`tool/orch3/backfill_judge_costs.dart`) вместе с
+content-hash golden-файлом `orchestration/orch3/judge_cost_keys.json`.
+Строка успешного вызова пишется **один раз после успеха и вне retry**;
+неудачная попытка пишется отдельной строкой через `write_ok_false`
+(`ok: false`, одна строка на попытку).
 
-Тариф — по **Берлину** (`Europe/Berlin`): пик пн–пт 02:00–05:00 и 07:00–11:00,
-иначе `off_peak`; выходные — `off_peak`. В зимнее время это те же окна, что пик
-DeepSeek по Пекину (09:00–12:00 и 14:00–18:00 UTC+8); окна фиксированы по
-Берлину и переходом на летнее время не сдвигаются.
+Тариф — единая шкала с генерацией (**Пекин**, `Asia/Shanghai`): пик пн–пт
+09:00–12:00 и 14:00–18:00, иначе `off_peak`; выходные — `off_peak`.
+unified with generation (Asia/Shanghai); Berlin-вариант отклонён — генерация уже Пекин.
+Окна генерации — `lib/domain/generation/deepseek_pricing.dart`.
 
 Цены ¥ за 1M токенов, off_peak: hit **0.02**, miss **1.00**, output **4.00**;
 peak — ×2. Это прайс `deepseek-flash` из
@@ -42,11 +44,11 @@ ROOT = Path(__file__).resolve().parents[2]
 #: Сквозной журнал всех платных вызовов.
 LEDGER_PATH = ROOT / "orchestration/orch3/live_cost.jsonl"
 
-#: Часовой пояс тарифа отчёта.
-BERLIN = ZoneInfo("Europe/Berlin")
+#: Часовой пояс тарифа отчёта: Пекин (единая шкала с генерацией).
+SHANGHAI = ZoneInfo("Asia/Shanghai")
 
-#: Пиковые окна Берлина в минутах от полуночи: 02:00–05:00 и 07:00–11:00.
-PEAK_WINDOWS: tuple[tuple[int, int], ...] = ((2 * 60, 5 * 60), (7 * 60, 11 * 60))
+#: Пиковые окна Пекина в минутах от полуночи: 09:00–12:00 и 14:00–18:00.
+PEAK_WINDOWS: tuple[tuple[int, int], ...] = ((9 * 60, 12 * 60), (14 * 60, 18 * 60))
 
 #: Цены off-peak ¥/1M: cache hit, cache miss, output (паритет с
 #: `lib/domain/generation/deepseek_pricing.dart`, `kDeepSeekFlashPriceTable`).
@@ -55,11 +57,11 @@ OFF_PEAK_MISS_CNY = 1.0
 OFF_PEAK_OUTPUT_CNY = 4.0
 
 
-def berlin_tariff(instant: datetime) -> str:
-    """Тариф по Берлину: ``peak`` в пиковые окна будней, иначе ``off_peak``."""
+def peak_tariff(instant: datetime) -> str:
+    """Тариф по Пекину: ``peak`` в пиковые окна будней, иначе ``off_peak``."""
     if instant.tzinfo is None:
         instant = instant.replace(tzinfo=timezone.utc)
-    local = instant.astimezone(BERLIN)
+    local = instant.astimezone(SHANGHAI)
     if local.weekday() > 4:  # суббота/воскресенье
         return "off_peak"
     minutes = local.hour * 60 + local.minute
@@ -126,7 +128,7 @@ def judge_row(
     usage: dict[str, Any] | None,
     ts: datetime | None = None,
 ) -> dict[str, Any]:
-    """Строка ledger для одного успешного судейского вызова.
+    """Строка ledger для одного судейского вызова (успех: `ok: true`).
 
     `run_id` включает момент вызова (`<label>|<scenario>|<judge>|<ts>`), поэтому
     строка уникальна даже при повторном вызове того же судьи.
@@ -137,7 +139,7 @@ def judge_row(
     moment = moment.astimezone(timezone.utc)
     stamp = moment.isoformat().replace("+00:00", "Z")
     fields = usage_fields(usage)
-    tariff = berlin_tariff(moment)
+    tariff = peak_tariff(moment)
     return {
         "ts": stamp,
         "run_id": f"{label}|{scenario}|{judge}|{stamp}",
@@ -185,8 +187,8 @@ def write_judge_call(
 ) -> dict[str, Any]:
     """Считает и сразу пишет строку судьи в ledger; возвращает её.
 
-    Вызывается **один раз после успешного ответа** судьи (вне retry): строка
-    неудачной попытки в ledger не попадает.
+    Вызывается **один раз после успешного ответа** судьи (вне retry);
+    неудачные попытки пишет `write_ok_false` — отдельными строками.
     """
     row = judge_row(
         label=label,
@@ -196,6 +198,37 @@ def write_judge_call(
         usage=usage,
         ts=ts,
     )
+    append_rows(path, [row])
+    return row
+
+
+def write_ok_false(
+    *,
+    label: str,
+    scenario: str,
+    judge: str,
+    model: str,
+    usage: dict[str, Any] | None = None,
+    error: Any = None,
+    ts: datetime | None = None,
+    path: Path = LEDGER_PATH,
+) -> dict[str, Any]:
+    """Строка неудачной попытки судьи (`ok: false`) — одна строка на попытку.
+
+    Токены и ¥ считаются по `usage`, если провайдер его вернул, иначе нули;
+    `error` — короткий текст исключения (без секретов и тел запросов).
+    """
+    row = judge_row(
+        label=label,
+        scenario=scenario,
+        judge=judge,
+        model=model,
+        usage=usage,
+        ts=ts,
+    )
+    row["ok"] = False
+    if error is not None:
+        row["error"] = str(error)[:300]
     append_rows(path, [row])
     return row
 
