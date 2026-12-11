@@ -10,6 +10,12 @@ Usage: python orchestration/orch3/s6_eli5_judge.py --label s6_s11 --scenario bio
   `id`, `front`, `back` и `excerpt` (фрагмент источника карточки); `front` и
   `back` не обрезаются, судья видит карточку целиком.
 
+Порядок карточек у каждого судьи свой: `seeded_deck` (seed = sha256 соли и id
+судьи, `random.Random`) и служебная метка judge/seed/order_sha256 в конце
+промпта — три промпта не совпадают байт в байт. В `summary.json` пишутся
+`prompt_sha256`, `card_order_sha256`, `order_seeds` и `prompt_unique`/
+`card_order_unique`; штраф жаргона ищет карточку по id (порядок у судей разный).
+
 Ответ валидируется до записи артефакта: ровно одна запись на карточку, `id`
 совпадают с входными, все пять критериев — целые числа 1–5. Нарушение — один
 повторный вызов, затем fail (exit 1). Неудачная попытка пишется строкой
@@ -35,6 +41,7 @@ import hashlib
 import json
 import os
 import pathlib
+import random
 import re
 import statistics
 import sys
@@ -80,6 +87,10 @@ DIAGNOSTIC = ("simplicity", "age_appropriate", "completeness")
 #: Попыток на судью: первый ответ плюс один повтор при нарушении контракта.
 MAX_ATTEMPTS = 2
 
+#: Порядок судей и соль seed-а перестановки карточек (у каждого судьи свой).
+JUDGES = ("J1", "J2", "J3")
+ORDER_SEED_SALT = "eli5-card-order-v1"
+
 #: Термины blacklist (нижний регистр, без BOM и `#`-комментариев) — вход штрафа.
 BLACKLIST_TERMS = frozenset(
     line.replace("\ufeff", "").strip().lower()
@@ -117,11 +128,16 @@ def jargon_penalty(text, judge_score):
 
 
 def penalize_jargon(judgments, deck):
-    """Применяет штраф к `no_jargon` всех оценок; возвращает число штрафов."""
+    """Применяет штраф к `no_jargon` всех оценок; возвращает число штрафов.
+
+    Источник ищется по карте `id → карточка`: порядок колоды у каждого судьи
+    свой (seed перестановки), индекс позиции был бы неверным.
+    """
+    by_id = {card["id"]: card for card in deck}
     penalized = 0
     for parsed in judgments:
         for card in parsed["cards"]:
-            source = deck[card["id"] - 1]
+            source = by_id[card["id"]]
             before = card["no_jargon"]
             card["no_jargon"] = jargon_penalty(
                 f"{source['front']} {source['back']}", before
@@ -170,8 +186,24 @@ def deck_of(cards):
     ]
 
 
-def build_user_prompt(material, deck, blacklist=BLACKLIST):
-    """Промпт судьи: рубрика + blacklist + ПОЛНЫЙ источник + карточки."""
+def seeded_deck(deck, judge):
+    """Копия колоды в порядке seed-а судьи и сам seed (id сохраняются)."""
+    digest = hashlib.sha256(f"{ORDER_SEED_SALT}:{judge}".encode()).digest()
+    seed = int.from_bytes(digest[:8], "big")
+    copy = [dict(card) for card in deck]
+    random.Random(seed).shuffle(copy)
+    return copy, seed
+
+
+def card_order_sha256(deck):
+    """SHA-256 порядка карточек: список id в порядке показа."""
+    return hashlib.sha256(
+        json.dumps([card["id"] for card in deck]).encode("utf-8")
+    ).hexdigest()
+
+
+def build_user_prompt(material, deck, judge, seed, blacklist=BLACKLIST):
+    """Промпт судьи + служебная метка judge/seed/order_sha256 (уникальная)."""
     terms = "\n".join(
         f"* {line.strip()}" for line in blacklist.splitlines() if line.strip()
     )
@@ -184,6 +216,8 @@ def build_user_prompt(material, deck, blacklist=BLACKLIST):
         + material
         + "\n\nКАРТОЧКИ:\n"
         + json.dumps(deck, ensure_ascii=False)
+        + f"\n\nСлужебная метка (не оценивай): judge={judge} seed={seed} "
+        f"order_sha256={card_order_sha256(deck)}"
     )
 
 
@@ -335,7 +369,6 @@ def main():
     deck = deck_of(cards)
     card_ids = {item["id"] for item in deck}
     material = MATERIAL_PATH.read_text(encoding="utf-8")
-    user = build_user_prompt(material, deck)
 
     out_dir = (
         ROOT
@@ -348,7 +381,20 @@ def main():
     values = {criterion: [] for criterion in CRITERIA}
     judges = []
     judged = []
-    for judge in ("J1", "J2", "J3"):
+    prompts = {}
+    orders = {}
+    seeds = {}
+    for judge in JUDGES:
+        # S9-P8.1: у каждого судьи свой порядок карточек и уникальная метка.
+        judge_deck, seed = seeded_deck(deck, judge)
+        user = build_user_prompt(material, judge_deck, judge, seed)
+        prompts[judge] = hashlib.sha256(user.encode("utf-8")).hexdigest()
+        orders[judge] = card_order_sha256(judge_deck)
+        seeds[judge] = seed
+        print(
+            f"{judge}: order_sha256={orders[judge][:12]} "
+            f"prompt_sha256={prompts[judge][:12]}"
+        )
         result = judge_once(
             key, user, judge, card_ids, args.label, args.scenario
         )
@@ -384,6 +430,12 @@ def main():
     # S8-P7.1b: blacklist судьи и офлайн-скорера — один и тот же файл.
     out["blacklist_sha256"] = BLACKLIST_SHA256
     out["jargon_penalty_cards"] = penalized
+    # S9-P8.1: три разных промпта и порядка — проверяемо по хэшам.
+    out["order_seeds"] = seeds
+    out["prompt_sha256"] = prompts
+    out["card_order_sha256"] = orders
+    out["prompt_unique"] = len(set(prompts.values())) == len(prompts)
+    out["card_order_unique"] = len(set(orders.values())) == len(orders)
     (out_dir.parent / "summary.json").write_text(
         json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8"
     )

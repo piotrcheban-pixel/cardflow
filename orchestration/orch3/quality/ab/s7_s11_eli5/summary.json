@@ -10,11 +10,11 @@
  ],
  "means": {
   "simplicity": 5.0,
-  "no_jargon": 4.767,
+  "no_jargon": 3.55,
   "correctness": 5.0,
-  "age_appropriate": 3.583,
-  "completeness": 3.95,
-  "overall": 4.46
+  "age_appropriate": 3.467,
+  "completeness": 4.0,
+  "overall": 4.203
  },
  "thresholds": {
   "mean_overall": 3.8,
@@ -26,7 +26,27 @@
   "age_appropriate",
   "completeness"
  ],
- "failures": [],
- "passed": true,
- "blacklist_sha256": "ca0dcd7324943639d19264b60af2833f8368fef16d62d5961270324ceb0e45c0"
+ "failures": [
+  "below_no_jargon"
+ ],
+ "passed": false,
+ "blacklist_sha256": "ca0dcd7324943639d19264b60af2833f8368fef16d62d5961270324ceb0e45c0",
+ "jargon_penalty_cards": 3,
+ "order_seeds": {
+  "J1": 11841213003728825094,
+  "J2": 4043184727965789045,
+  "J3": 12696221246281360028
+ },
+ "prompt_sha256": {
+  "J1": "5af4bdcfae2a2110b5370e849ebdcbf36842b41a782e537be2cca05a87443b68",
+  "J2": "09a092e2fa22741de5bac7cc6ab2ff7f3f918b7ac3ab9a776ad4362454c3a788",
+  "J3": "5fc62b6bb98a5f02cd6b7347d54c1c5a585c82b149f6c9355fafc7e5dd92cb7b"
+ },
+ "card_order_sha256": {
+  "J1": "b8c5429a74559a309665a65469aefe1b0eff80eae484c0c789b30b9fd23fbccc",
+  "J2": "98b6f0499df79031ea62de0def7f69fb80d4d2307eee2cf2b7a70331104caa97",
+  "J3": "d98052da6e80b1cbdf219fcafe23e5b0724b5f15b3add92a719044281a347b90"
+ },
+ "prompt_unique": true,
+ "card_order_unique": true
 }

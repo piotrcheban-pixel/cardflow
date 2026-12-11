@@ -23,5 +23,7 @@
  "failures": [],
  "passed": true,
  "blacklist_terms": 22,
- "note": "penalty applied offline to stored judge scores; live rerun of 3 judges failed on network timeout (2 ok:false rows)"
+ "note": "penalty applied offline to stored judge scores; live rerun of 3 judges failed on network timeout (2 ok:false rows)",
+ "revoked": true,
+ "revoked_by": "S9 P8.1 live 3-distinct judges no_jargon 3.55"
 }

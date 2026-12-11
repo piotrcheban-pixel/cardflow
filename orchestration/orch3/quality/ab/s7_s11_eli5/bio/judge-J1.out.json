@@ -1,7 +1,7 @@
 {
  "cards": [
   {
-   "id": 1,
+   "id": 8,
    "simplicity": 5,
    "no_jargon": 5,
    "correctness": 5,
@@ -9,12 +9,20 @@
    "completeness": 4
   },
   {
-   "id": 2,
+   "id": 20,
+   "simplicity": 5,
+   "no_jargon": 1,
+   "correctness": 5,
+   "age_appropriate": 3,
+   "completeness": 4
+  },
+  {
+   "id": 12,
    "simplicity": 5,
    "no_jargon": 5,
    "correctness": 5,
-   "age_appropriate": 3,
-   "completeness": 3
+   "age_appropriate": 4,
+   "completeness": 4
   },
   {
    "id": 3,
@@ -25,15 +33,7 @@
    "completeness": 4
   },
   {
-   "id": 4,
-   "simplicity": 5,
-   "no_jargon": 5,
-   "correctness": 5,
-   "age_appropriate": 5,
-   "completeness": 4
-  },
-  {
-   "id": 5,
+   "id": 14,
    "simplicity": 5,
    "no_jargon": 5,
    "correctness": 5,
@@ -41,11 +41,35 @@
    "completeness": 4
   },
   {
-   "id": 6,
+   "id": 11,
    "simplicity": 5,
    "no_jargon": 5,
    "correctness": 5,
-   "age_appropriate": 4,
+   "age_appropriate": 3,
+   "completeness": 4
+  },
+  {
+   "id": 9,
+   "simplicity": 5,
+   "no_jargon": 1,
+   "correctness": 5,
+   "age_appropriate": 3,
+   "completeness": 4
+  },
+  {
+   "id": 15,
+   "simplicity": 5,
+   "no_jargon": 5,
+   "correctness": 5,
+   "age_appropriate": 3,
+   "completeness": 4
+  },
+  {
+   "id": 4,
+   "simplicity": 5,
+   "no_jargon": 1,
+   "correctness": 5,
+   "age_appropriate": 5,
    "completeness": 4
   },
   {
@@ -57,15 +81,31 @@
    "completeness": 4
   },
   {
-   "id": 8,
+   "id": 17,
    "simplicity": 5,
-   "no_jargon": 5,
+   "no_jargon": 1,
    "correctness": 5,
    "age_appropriate": 3,
    "completeness": 4
   },
   {
-   "id": 9,
+   "id": 2,
+   "simplicity": 5,
+   "no_jargon": 5,
+   "correctness": 5,
+   "age_appropriate": 3,
+   "completeness": 3
+  },
+  {
+   "id": 6,
+   "simplicity": 5,
+   "no_jargon": 1,
+   "correctness": 5,
+   "age_appropriate": 4,
+   "completeness": 4
+  },
+  {
+   "id": 19,
    "simplicity": 5,
    "no_jargon": 5,
    "correctness": 5,
@@ -81,7 +121,7 @@
    "completeness": 4
   },
   {
-   "id": 11,
+   "id": 5,
    "simplicity": 5,
    "no_jargon": 5,
    "correctness": 5,
@@ -89,49 +129,9 @@
    "completeness": 4
   },
   {
-   "id": 12,
+   "id": 1,
    "simplicity": 5,
-   "no_jargon": 5,
-   "correctness": 5,
-   "age_appropriate": 4,
-   "completeness": 4
-  },
-  {
-   "id": 13,
-   "simplicity": 5,
-   "no_jargon": 5,
-   "correctness": 5,
-   "age_appropriate": 3,
-   "completeness": 4
-  },
-  {
-   "id": 14,
-   "simplicity": 5,
-   "no_jargon": 5,
-   "correctness": 5,
-   "age_appropriate": 3,
-   "completeness": 4
-  },
-  {
-   "id": 15,
-   "simplicity": 5,
-   "no_jargon": 5,
-   "correctness": 5,
-   "age_appropriate": 3,
-   "completeness": 4
-  },
-  {
-   "id": 16,
-   "simplicity": 5,
-   "no_jargon": 5,
-   "correctness": 5,
-   "age_appropriate": 3,
-   "completeness": 4
-  },
-  {
-   "id": 17,
-   "simplicity": 5,
-   "no_jargon": 5,
+   "no_jargon": 1,
    "correctness": 5,
    "age_appropriate": 4,
    "completeness": 4
@@ -145,17 +145,17 @@
    "completeness": 4
   },
   {
-   "id": 19,
+   "id": 13,
    "simplicity": 5,
-   "no_jargon": 5,
+   "no_jargon": 1,
    "correctness": 5,
    "age_appropriate": 3,
    "completeness": 4
   },
   {
-   "id": 20,
+   "id": 16,
    "simplicity": 5,
-   "no_jargon": 5,
+   "no_jargon": 1,
    "correctness": 5,
    "age_appropriate": 3,
    "completeness": 4
@@ -163,11 +163,11 @@
  ],
  "summary": {
   "mean_simplicity": 5.0,
-  "mean_no_jargon": 5.0,
+  "mean_no_jargon": 3.6,
   "mean_correctness": 5.0,
   "mean_age_appropriate": 3.6,
-  "mean_completeness": 4.0,
-  "mean_overall": 4.52,
+  "mean_completeness": 3.95,
+  "mean_overall": 4.23,
   "passed": false
  }
 }
