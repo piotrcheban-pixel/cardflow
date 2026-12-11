@@ -13,6 +13,17 @@ import 'package:tezo/core/intent/user_hard_constraints.dart';
 
 import 'uice_fakes.dart';
 
+/// Индекс строки-заголовка секции; `-1` — секции нет.
+///
+/// Нельзя искать подстроку: в шапке промпта перечислены имена всех секций,
+/// поэтому `indexOf('[PEDAGOGICAL STYLE]')` находил бы шапку, а не секцию.
+int _sectionIndex(String prompt, String title) =>
+    prompt.split('\n').indexWhere((String line) => line.trim() == title);
+
+/// Индекс первой строки, содержащей [marker]; `-1` — нет.
+int _lineIndexOf(String prompt, String marker) =>
+    prompt.split('\n').indexWhere((String line) => line.contains(marker));
+
 List<ConceptRef> _gold() => const <ConceptRef>[
   ConceptRef(
     id: 'g-def',
@@ -170,15 +181,15 @@ void main() {
         GenerationMode.directExtractionMatching,
         base,
       );
-      final int hard = prompt.indexOf('[HARD CONSTRAINT]');
-      final int extraction = prompt.indexOf('[EXTRACTION RULES]');
-      final int style = prompt.indexOf('[PEDAGOGICAL STYLE]');
-      final int baseIndex = prompt.indexOf('[BASE TEMPLATE]');
+      final int hard = _sectionIndex(prompt, '[HARD CONSTRAINT]');
+      final int extraction = _sectionIndex(prompt, '[EXTRACTION RULES]');
+      final int style = _sectionIndex(prompt, '[PEDAGOGICAL STYLE]');
+      final int baseIndex = _sectionIndex(prompt, '[BASE TEMPLATE]');
       expect(hard, greaterThanOrEqualTo(0));
       expect(extraction, greaterThan(hard));
       expect(style, greaterThan(extraction));
       expect(baseIndex, greaterThan(style));
-      expect(prompt.indexOf(base), greaterThan(baseIndex));
+      expect(_lineIndexOf(prompt, base), greaterThan(baseIndex));
     });
 
     test('запрет чисел явно отменяет числовые эвристики TEZO', () {
@@ -192,7 +203,7 @@ void main() {
         base,
       );
       expect(prompt, contains('UICE OVERRIDE'));
-      expect(prompt, contains('числовые детали'));
+      expect(prompt, contains('числовые факты'));
       expect(prompt, contains('ЗАПРЕЩЕНО'));
     });
 
@@ -227,7 +238,7 @@ void main() {
         base,
       );
       expect(prompt, contains('ОБЛАСТЬ ДОКУМЕНТА'));
-      expect(prompt, contains('сегменты [3]'));
+      expect(prompt, contains('сегменты: 3'));
       expect(prompt, contains('МЕТА-ВОПРОСЫ РАЗРЕШЕНЫ'));
     });
 
@@ -241,7 +252,7 @@ void main() {
         base,
       );
       expect(prompt, contains('как пятилетнему'));
-      expect(prompt, contains('сохраняй язык материала'));
+      expect(prompt, contains('пиши на языке материала'));
     });
 
     test('eli5 добавляет ПРАВИЛО ЖАРГОНА с термином списка', () {
@@ -275,7 +286,7 @@ void main() {
       expect(prompt, isNot(contains('ПРАВИЛО ЖАРГОНА')));
     });
 
-    test('allowed={formulas} добавляет ФОРМУЛЫ и «только формула»', () {
+    test('allowed={formulas} требует чистый back и объясняет фильтр', () {
       final String prompt = builder.build(
         const UserHardConstraints(
           allowedContentTypes: <ContentTypeConstraint>{
@@ -286,7 +297,12 @@ void main() {
         base,
       );
       expect(prompt, contains('ФОРМУЛЫ'));
-      expect(prompt, contains('только формула'));
+      expect(
+        prompt,
+        contains('back карточки с формулой — ТОЛЬКО математическое выражение'),
+      );
+      expect(prompt, contains('автоматическим фильтром'));
+      expect(prompt, contains('фильтр отклонит'));
     });
 
     test('комбинация: определения и OR-наборы в правиле ФОРМУЛЫ', () {
@@ -303,7 +319,7 @@ void main() {
         ),
       );
       expect(withDefinitions, contains('определение'));
-      expect(withDefinitions, contains('числа'));
+      expect(withDefinitions, contains('единицы измерения'));
       // определения в forbidden — в правиле их нет;
       final String definitionsForbidden = ruleOf(
         const UserHardConstraints(
@@ -343,7 +359,7 @@ void main() {
         base,
       );
       expect(prompt, isNot(contains('ФОРМУЛЫ')));
-      expect(prompt, isNot(contains('только формула')));
+      expect(prompt, isNot(contains('ТОЛЬКО математическое выражение')));
     });
 
     test('порядок секций стабилен: ФОРМУЛЫ в hard, жаргон в style', () {
@@ -357,15 +373,112 @@ void main() {
         GenerationMode.eli5,
         base,
       );
-      final int hard = prompt.indexOf('[HARD CONSTRAINT]');
-      final int formulas = prompt.indexOf('ФОРМУЛЫ');
-      final int style = prompt.indexOf('[PEDAGOGICAL STYLE]');
-      final int jargon = prompt.indexOf('ПРАВИЛО ЖАРГОНА');
-      final int baseIndex = prompt.indexOf('[BASE TEMPLATE]');
+      final int hard = _sectionIndex(prompt, '[HARD CONSTRAINT]');
+      final int formulas = _lineIndexOf(prompt, 'ФОРМУЛЫ');
+      final int style = _sectionIndex(prompt, '[PEDAGOGICAL STYLE]');
+      final int jargon = _lineIndexOf(prompt, 'ПРАВИЛО ЖАРГОНА');
+      final int baseIndex = _sectionIndex(prompt, '[BASE TEMPLATE]');
       expect(formulas, greaterThan(hard));
       expect(style, greaterThan(formulas));
       expect(jargon, greaterThan(style));
       expect(jargon, lessThan(baseIndex));
+    });
+
+    test('ФОРМУЛЫ: примеры ХОРОШО/ПЛОХО и структурные цифры', () {
+      final String prompt = builder.build(
+        const UserHardConstraints(
+          allowedContentTypes: <ContentTypeConstraint>{
+            ContentTypeConstraint.formulas,
+          },
+        ),
+        GenerationMode.standardQA,
+        base,
+      );
+      expect(prompt, contains(r'ХОРОШО: back «$F = ma$»'));
+      expect(prompt, contains(r'ХОРОШО: back «$E_k = \frac{mv^2}{2}$»'));
+      expect(prompt, contains(r'ПЛОХО: back «$F = 5\ \text{Н}$»'));
+      expect(prompt, contains(r'ПЛОХО: back «$E^0 = +0{,}82\ \text{В}$»'));
+      expect(prompt, contains('химическая реакция с коэффициентами'));
+      expect(
+        prompt,
+        contains('степень, индекс, числовой коэффициент (^2, _0, 1/2)'),
+      );
+      expect(prompt, contains('единицы измерения (В, А, Н, Дж, К, моль)'));
+    });
+
+    test('formula mode + ELI5: стиль не добавляет пояснения в back', () {
+      final String prompt = builder.build(
+        const UserHardConstraints(
+          allowedContentTypes: <ContentTypeConstraint>{
+            ContentTypeConstraint.formulas,
+          },
+          pedagogicalStyle: PedagogicalStyle.eli5,
+        ),
+        GenerationMode.eli5,
+        base,
+      );
+      expect(prompt, contains('Стиль меняет только front и hint.'));
+      expect(
+        prompt,
+        contains(
+          'back карточки с формулой — всегда одна чистая формула без слов, '
+          'чисел и единиц',
+        ),
+      );
+      // Жаргон по-прежнему объясняется — но только во front/hint.
+      expect(prompt, contains('ПРАВИЛО ЖАРГОНА'));
+    });
+
+    test('НАПОМИНАНИЕ доставляется в <rules> и содержит капс-формулу', () {
+      final String rules = builder.build(
+        const UserHardConstraints(
+          allowedContentTypes: <ContentTypeConstraint>{
+            ContentTypeConstraint.formulas,
+          },
+        ),
+        GenerationMode.standardQA,
+        base,
+        includeBaseTemplate: false,
+      );
+      expect(_sectionIndex(rules, '[BASE TEMPLATE]'), -1);
+      final int reminder = _sectionIndex(
+        rules,
+        '[HARD CONSTRAINT · НАПОМИНАНИЕ]',
+      );
+      expect(reminder, greaterThan(0));
+      expect(rules, contains('СТОП. ЕЩЁ РАЗ ПРОВЕРЬ BACK КАЖДОЙ КАРТОЧКИ'));
+      expect(rules, contains('ЧИСЕЛ-ЗНАЧЕНИЙ, ЕДИНИЦ (В, А, МОЛЬ)'));
+      expect(rules, contains('ЛУЧШЕ 3 ЧИСТЫЕ ФОРМУЛЫ, ЧЕМ 10 С ЧИСЛАМИ.'));
+      // В полном промпте напоминание — после базового шаблона.
+      final String full = builder.build(
+        const UserHardConstraints(
+          allowedContentTypes: <ContentTypeConstraint>{
+            ContentTypeConstraint.formulas,
+          },
+        ),
+        GenerationMode.standardQA,
+        base,
+      );
+      expect(
+        _sectionIndex(full, '[HARD CONSTRAINT · НАПОМИНАНИЕ]'),
+        greaterThan(_sectionIndex(full, '[BASE TEMPLATE]')),
+      );
+    });
+
+    test('cloze + формулы: правило чистого back не применяется', () {
+      final String prompt = builder.build(
+        const UserHardConstraints(
+          allowedContentTypes: <ContentTypeConstraint>{
+            ContentTypeConstraint.formulas,
+          },
+          forcedCardFormat: CardFormat.cloze,
+        ),
+        GenerationMode.clozeOnly,
+        base,
+      );
+      expect(prompt, contains('card_type "cloze"'));
+      expect(prompt, isNot(contains('ТОЛЬКО математическое выражение')));
+      expect(prompt, isNot(contains('- ФОРМУЛЫ:')));
     });
   });
 }

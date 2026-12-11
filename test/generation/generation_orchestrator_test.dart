@@ -140,7 +140,8 @@ void main() {
       final GenerationInvocation invocation = generation.invocations.first;
       expect(invocation.constraints.forcedCardFormat, CardFormat.cloze);
       expect(invocation.mode, GenerationMode.clozeOnly);
-      expect(invocation.prompt, contains('cloze (пропуск'));
+      expect(invocation.prompt, contains('card_type "cloze"'));
+      expect(invocation.prompt, contains('{{c1::…}}'));
     });
 
     test(
@@ -275,7 +276,7 @@ void main() {
         invocation.constraints.languagePolicy,
         LanguagePolicy.keepOriginal,
       );
-      expect(invocation.prompt, contains('сохраняй язык материала'));
+      expect(invocation.prompt, contains('пиши на языке материала'));
     });
   });
 

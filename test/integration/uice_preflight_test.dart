@@ -50,9 +50,7 @@ GenerationRunRequest _request(String text, String wishes) {
         format: DocumentFormat.txt,
         fileName: 'doc.txt',
         text: text,
-        sections: <ParsedSection>[
-          ParsedSection(start: 0, end: text.length),
-        ],
+        sections: <ParsedSection>[ParsedSection(start: 0, end: text.length)],
       ),
     ],
     account: testProviderAccount(modelId: 'deepseek-flash'),
@@ -74,14 +72,16 @@ void main() {
     expect(decision.directCards, isNull);
   });
 
-  test('обычный запрос без маркеров: bypass, поведение TEZO не меняется',
-      () async {
-    final UicePreflightDecision decision = await preflight.evaluate(
-      _request(_article, 'Сделай хорошие карточки для повторения'),
-    );
-    expect(decision.bypass, isTrue);
-    expect(decision.rejected, isNull);
-  });
+  test(
+    'обычный запрос без маркеров: bypass, поведение TEZO не меняется',
+    () async {
+      final UicePreflightDecision decision = await preflight.evaluate(
+        _request(_article, 'Сделай хорошие карточки для повторения'),
+      );
+      expect(decision.bypass, isTrue);
+      expect(decision.rejected, isNull);
+    },
+  );
 
   test('«карточки без слов»: остановка до LLM', () async {
     final UicePreflightDecision decision = await preflight.evaluate(
@@ -89,10 +89,7 @@ void main() {
     );
     expect(decision.rejected, isNotNull);
     expect(decision.directCards, isNull);
-    expect(
-      decision.rejected!.reasonCode.name,
-      'contradictoryFormat',
-    );
+    expect(decision.rejected!.reasonCode.name, 'contradictoryFormat');
   });
 
   test('«переведи документ»: остановка до LLM с OUT_OF_DOMAIN', () async {
@@ -124,7 +121,11 @@ void main() {
     expect(decision.rulesBlock, isNotNull);
     expect(decision.rulesBlock, contains('[HARD CONSTRAINT]'));
     expect(decision.rulesBlock, contains('РАЗРЕШЕНО ТОЛЬКО'));
-    expect(decision.rulesBlock, isNot(contains('[BASE TEMPLATE]')));
+    expect(
+      decision.rulesBlock!.split('\n'),
+      isNot(contains('[BASE TEMPLATE]')),
+      reason: 'базовый шаблон в <rules> не вставляется',
+    );
     expect(
       decision.filterMask.excludedFromGoldPlan,
       contains(ConceptType.definition),
@@ -135,7 +136,10 @@ void main() {
     final UicePreflightDecision decision = await preflight.evaluate(
       _request(_article, 'Сделай ровно 15 карточек'),
     );
-    expect(decision.rulesBlock, contains('РОВНО 15'));
+    expect(
+      decision.rulesBlock,
+      contains('ЧИСЛО КАРТОЧЕК: пользователь просит 15'),
+    );
   });
 
   test('глава 99: остановка OUT_OF_SCOPE до LLM', () async {
