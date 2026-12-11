@@ -1,9 +1,10 @@
 /// S6-P5.2 · Скорер ELI5-рубрики (`tool/orch3/eval/eli5_rubric.md`).
 ///
-/// Чистый Dart: ни Flutter, ни сети, ни файлов — только арифметика порогов.
-/// Используется офлайн-пересчётом S11 (`eli5_recompute.dart`) и будущим live
-/// судьёй P5.4: контракт тот же, что у рубрики, поэтому оценка карточки — это
-/// просто пять чисел.
+/// Чистый Dart: ни Flutter, ни сети — арифметика порогов и чтение одного
+/// файла blacklist ([loadBlacklist]); больше файлов нет.
+/// Используется офлайн-пересчётом S11 (`eli5_recompute.dart`) и live судьёй
+/// P5.4: контракт тот же, что у рубрики, поэтому оценка карточки — это просто
+/// пять чисел.
 ///
 /// Семантика оценок: целые 1–5; значение меньше 1 ([kEli5MissingValue], то есть
 /// -1) означает «критерий отсутствует». Такое значение не входит в средние и
@@ -15,6 +16,8 @@
 /// порядке [kEli5Criteria], затем `below_mean`, `below_correctness`,
 /// `below_no_jargon`. Пороги включительные (`>=`).
 library;
+
+import 'dart:io';
 
 /// Порог среднего по пяти критериям (включительно, `>=`).
 const double kEli5MeanThreshold = 3.8;
@@ -36,6 +39,70 @@ const List<String> kEli5Criteria = <String>[
   'age_appropriate',
   'completeness',
 ];
+
+/// Маркеры аналогии/примера, снимающие штраф [jargonPenalty].
+const List<String> _analogyMarkers = <String>[
+  'как ',
+  'похож',
+  'словно',
+  'представь',
+  'например',
+  'вроде',
+];
+
+/// Загружает blacklist ELI5 (`tool/orch3/eval/eli5_blacklist.txt`).
+///
+/// Один термин на строку; пустые строки и `#`-комментарии пропускаются,
+/// термин нормализуется в нижний регистр. Набор неизменяем и передаётся в
+/// [jargonPenalty].
+Set<String> loadBlacklist(String path) {
+  final Set<String> terms = <String>{};
+  for (final String raw in File(path).readAsLinesSync()) {
+    final String term = raw.replaceFirst('\uFEFF', '').trim().toLowerCase();
+    if (term.isEmpty || term.startsWith('#')) {
+      continue;
+    }
+    terms.add(term);
+  }
+  return Set<String>.unmodifiable(terms);
+}
+
+/// Штраф за термин из [blacklist], употреблённый без пояснения.
+///
+/// Если в тексте есть термин и нет пояснения (скобок с расшифровкой, оборота
+/// «— это» или аналогии), оценка ограничивается четырьмя: `min(judgeScore, 4)`.
+/// Пояснение в той же карточке снимает штраф; чистый текст возвращает оценку
+/// без изменений.
+int jargonPenalty(String text, Set<String> blacklist, int judgeScore) {
+  final String lower = text.toLowerCase();
+  final bool explained = _hasExplanation(lower);
+  for (final String raw in blacklist) {
+    final String term = raw.trim().toLowerCase();
+    if (term.isEmpty || !lower.contains(term)) {
+      continue;
+    }
+    return explained || judgeScore < 4 ? judgeScore : 4;
+  }
+  return judgeScore;
+}
+
+/// Пояснение термина: скобки с текстом, оборот «— это» или маркер аналогии.
+bool _hasExplanation(String text) {
+  if (RegExp(r'\([^)]{2,}\)').hasMatch(text)) {
+    return true;
+  }
+  if (text.contains('— это') ||
+      text.contains('– это') ||
+      text.contains(' - это')) {
+    return true;
+  }
+  for (final String marker in _analogyMarkers) {
+    if (text.contains(marker)) {
+      return true;
+    }
+  }
+  return false;
+}
 
 /// Оценки одной карточки по пяти критериям ELI5 (1–5; -1 — отсутствует).
 final class Eli5CardScore {
