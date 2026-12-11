@@ -43,36 +43,15 @@ const Map<String, String> _bad = <String, String>{
 /// S1/50 (`photosynthesis.txt`, 1 юнит) — основная матрица.
 const List<_Case> _s1 = <_Case>[
   _Case('a31bad', _bad),
-  _Case('a31trivoff', <String, String>{
-    ..._bad,
-    'CB_TRIVIA': 'off',
-  }),
-  _Case('a31ndoff', <String, String>{
-    ..._bad,
-    'CB_NEARDUP': 'off',
-  }),
+  _Case('a31trivoff', <String, String>{..._bad, 'CB_TRIVIA': 'off'}),
+  _Case('a31ndoff', <String, String>{..._bad, 'CB_NEARDUP': 'off'}),
   _Case('a31r1', <String, String>{'CB_MAX_ROUNDS': '1'}),
   _Case('a31r2', <String, String>{'CB_MAX_ROUNDS': '2'}),
-  _Case('a31badr1', <String, String>{
-    ..._bad,
-    'CB_MAX_ROUNDS': '1',
-  }),
-  _Case('a31badr2', <String, String>{
-    ..._bad,
-    'CB_MAX_ROUNDS': '2',
-  }),
-  _Case('a31badtop20', <String, String>{
-    ..._bad,
-    'CB_TOP_UP': '20',
-  }),
-  _Case('a31redoff', <String, String>{
-    ..._bad,
-    'CB_REDISTRIBUTE': '0',
-  }),
-  _Case('a31badgen1', <String, String>{
-    ..._bad,
-    'CB_GEN_CALLS': '1',
-  }),
+  _Case('a31badr1', <String, String>{..._bad, 'CB_MAX_ROUNDS': '1'}),
+  _Case('a31badr2', <String, String>{..._bad, 'CB_MAX_ROUNDS': '2'}),
+  _Case('a31badtop20', <String, String>{..._bad, 'CB_TOP_UP': '20'}),
+  _Case('a31redoff', <String, String>{..._bad, 'CB_REDISTRIBUTE': '0'}),
+  _Case('a31badgen1', <String, String>{..._bad, 'CB_GEN_CALLS': '1'}),
   _Case('a31critoff', <String, String>{'CB_CRITIC': 'off'}),
   _Case('a31conc1', <String, String>{'CB_CONCURRENCY': '1'}),
   _Case('a31conc8', <String, String>{'CB_CONCURRENCY': '8'}),
@@ -102,10 +81,7 @@ const List<_Case> _s2 = <_Case>[
 /// S0/50 (методичка, 37 юнитов, `<wishes>` пусты — как в COST_BASELINE).
 const List<_Case> _s0 = <_Case>[
   _Case('a31s0base', <String, String>{'CB_WISHES': ''}),
-  _Case('a31s0critoff', <String, String>{
-    'CB_CRITIC': 'off',
-    'CB_WISHES': '',
-  }),
+  _Case('a31s0critoff', <String, String>{'CB_CRITIC': 'off', 'CB_WISHES': ''}),
   _Case('a31s0r1', <String, String>{'CB_MAX_ROUNDS': '1', 'CB_WISHES': ''}),
 ];
 

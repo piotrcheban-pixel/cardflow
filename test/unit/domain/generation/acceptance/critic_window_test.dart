@@ -131,33 +131,41 @@ void main() {
     expect(windowText.toLowerCase(), contains('отношение разности частот'));
   });
 
-  test('ненайденная цитата: окна нет, но критик получает полный текст (S3-A3 fix)', () {
-    final String text = '${_filler('ааа', 500)}$_quoteA${_filler('ббб', 500)}';
+  test(
+    'ненайденная цитата: окна нет, но критик получает полный текст (S3-A3 fix)',
+    () {
+      final String text =
+          '${_filler('ааа', 500)}$_quoteA${_filler('ббб', 500)}';
 
-    final List<CriticTextWindow> windows = criticTextWindows(
-      text,
-      _cards(<(String, String)>[
-        ('c0', _quoteA),
-        ('c1', 'Этого текста в юните нет совсем, но цитата длинная.'),
-      ]),
-    );
+      final List<CriticTextWindow> windows = criticTextWindows(
+        text,
+        _cards(<(String, String)>[
+          ('c0', _quoteA),
+          ('c1', 'Этого текста в юните нет совсем, но цитата длинная.'),
+        ]),
+      );
 
-    expect(windows, hasLength(1));
-    expect(windows.single.cardIds, <String>['c0']);
+      expect(windows, hasLength(1));
+      expect(windows.single.cardIds, <String>['c0']);
 
-    final String content = buildCriticWindowText(
-      text,
-      _cards(<(String, String)>[
-        ('c0', _quoteA),
-        ('c1', 'Этого текста в юните нет совсем, но цитата длинная.'),
-      ]),
-    );
-    expect(content, contains('cards="c0"'));
-    // S3-A3 fix (review): карточка без найденного окна не остаётся без
-    // материала — иначе критик ставит notFromSource без фрагмента.
-    expect(content, contains('cards="c1"'));
-    expect(content, contains('ааа'), reason: 'фолбэк — текст юнита, не цитата');
-  });
+      final String content = buildCriticWindowText(
+        text,
+        _cards(<(String, String)>[
+          ('c0', _quoteA),
+          ('c1', 'Этого текста в юните нет совсем, но цитата длинная.'),
+        ]),
+      );
+      expect(content, contains('cards="c0"'));
+      // S3-A3 fix (review): карточка без найденного окна не остаётся без
+      // материала — иначе критик ставит notFromSource без фрагмента.
+      expect(content, contains('cards="c1"'));
+      expect(
+        content,
+        contains('ааа'),
+        reason: 'фолбэк — текст юнита, не цитата',
+      );
+    },
+  );
 
   test('ни одна цитата не найдена: фрагмент-заглушка из начала текста', () {
     final String text = '${_filler('ааа', 5000)}$_quoteA';

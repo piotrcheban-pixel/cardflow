@@ -166,11 +166,9 @@ void main() {
           CardPayloadSink? sink,
         ) => echoCards(request, call, sink),
       );
-      final UnitCardsGenerator generator = generatorOf(
-        caller,
-        <String, Unit>{'unit:1': unitOf('unit:1', unitText1)},
-        includeAlreadyCreated: false,
-      );
+      final UnitCardsGenerator generator = generatorOf(caller, <String, Unit>{
+        'unit:1': unitOf('unit:1', unitText1),
+      }, includeAlreadyCreated: false);
 
       await generator.generate(
         wave(1, RoundRequestKind.initial, <String, int>{'unit:1': 30}),

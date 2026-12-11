@@ -87,10 +87,7 @@ void main() {
     await tester.pumpWidget(
       RepaintBoundary(
         key: key,
-        child: appWithAppRouter(
-          overrides: overrides(),
-          initialLocation: route,
-        ),
+        child: appWithAppRouter(overrides: overrides(), initialLocation: route),
       ),
     );
     for (var frame = 0; frame < 20; frame++) {
@@ -109,8 +106,10 @@ void main() {
         Offset.zero & render.size,
       );
       if (rect.left < -0.5 || rect.right > size.width + 0.5) {
-        offenders.add('OUT "$text" ${rect.left.toStringAsFixed(1)}..'
-            '${rect.right.toStringAsFixed(1)}');
+        offenders.add(
+          'OUT "$text" ${rect.left.toStringAsFixed(1)}..'
+          '${rect.right.toStringAsFixed(1)}',
+        );
         continue;
       }
       RenderObject? parent = render.parent;
@@ -128,10 +127,12 @@ void main() {
             );
             if (!clip.inflate(1).contains(rect.topLeft) ||
                 !clip.inflate(1).contains(rect.bottomRight)) {
-              offenders.add('CLIP "$text" ${rect.left.toStringAsFixed(1)}..'
-                  '${rect.right.toStringAsFixed(1)} / '
-                  'clip ${clip.left.toStringAsFixed(1)}..'
-                  '${clip.right.toStringAsFixed(1)}');
+              offenders.add(
+                'CLIP "$text" ${rect.left.toStringAsFixed(1)}..'
+                '${rect.right.toStringAsFixed(1)} / '
+                'clip ${clip.left.toStringAsFixed(1)}..'
+                '${clip.right.toStringAsFixed(1)}',
+              );
             }
             break;
           }
@@ -151,10 +152,8 @@ void main() {
       data = await image.toByteData(format: ui.ImageByteFormat.png);
     });
     out.createSync(recursive: true);
-    File('${out.path}/$name.png').writeAsBytesSync(
-      data!.buffer.asUint8List(),
-      flush: true,
-    );
+    File('${out.path}/$name.png')
+        .writeAsBytesSync(data!.buffer.asUint8List(), flush: true);
   }
 
   testWidgets('extreme counters', (WidgetTester tester) async {
@@ -196,9 +195,8 @@ void main() {
         scale: 1,
       );
     }
-    File('${out.path}/offenders.json').writeAsStringSync(
-      const JsonEncoder.withIndent(' ').convert(report),
-    );
+    File('${out.path}/offenders.json')
+        .writeAsStringSync(const JsonEncoder.withIndent(' ').convert(report));
     // ignore: avoid_print
     print('OFFENDERS_JSON ${out.path}/offenders.json');
     for (final Map<String, Object?> item in report) {

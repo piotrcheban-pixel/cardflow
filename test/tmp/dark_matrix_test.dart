@@ -106,10 +106,7 @@ void main() {
     await tester.pumpWidget(
       RepaintBoundary(
         key: key,
-        child: appWithAppRouter(
-          overrides: overrides(),
-          initialLocation: route,
-        ),
+        child: appWithAppRouter(overrides: overrides(), initialLocation: route),
       ),
     );
     for (var frame = 0; frame < 24; frame++) {
