@@ -669,3 +669,9 @@ image-частями с подписью каталога; карточка во
 |---|---|---|---|---|
 | L306 | `path_provider_android` зафиксирован на 2.2.23 через `dependency_overrides`: версии 2.3.x используют JNI и роняют release APK на старте (`JNI is not initialized`, SIGSEGV) | JNI-инициализация dartPluginClass происходит до `main()` в release (воспроизведено на эмуляторе Android 17; ADR-085) | та же функциональность на platform channels; APK запускается и сохраняет данные | upstream > 2.3.1 с корректной JNI-инициализацией + повторный release-запуск |
 | L307 | Release APK подписан **debug-ключом** (`android/app/build.gradle.kts`, release.signingConfig = debug): запускается и проверен на устройстве, но **не пригоден для публикации** в магазинах | у владельца нет release keystore в репозитории/сессии; TODO в Gradle оставлен намеренно | внутренний RC и runtime-проверки возможны | release keystore владельца (или Play App Signing) + подпись и повторная проверка APK |
+
+## CI: macOS-раннер (2026-12-11, финальный прогон 1.0.10+12)
+
+| # | Ограничение | Причина | Компенсация | Снятие |
+|---|---|---|---|---|
+| L308 | macOS-джобы CI (`test (macos-latest)`, `build macos`, `build ios`) отменены **до назначения раннера**: run [`48845354739`](https://github.com/piotrcheban-pixel/cardflow/actions/runs/48845354739), старт 18:15:52 UTC, отмена 18:30:53 UTC, `runner_name` пуст. Остальные джобы (format+analyze, test ubuntu/windows, build linux/windows/android) — **success**; общий `conclusion=failure` только из-за отменённых macOS-джобов | GitHub Actions не выделил macOS-раннер (внешняя инфраструктура; код не при чём) | локально: полный Windows-прогон **5642 passed / 10 skipped / 0 failed**, coverage **90.6%** (порог 80%), analyze 0; Linux/Windows CI и все сборки, кроме macOS, зелёные | повторный запуск CI при доступности macOS-раннера |

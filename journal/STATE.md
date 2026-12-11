@@ -1,5 +1,23 @@
 # STATE — текущее состояние CardFlow
 
+**2026-12-11 (финальный релиз 1.0.10+12: APK собран, CI — macOS внешний блокер):**
+Финальная сборка после промптов Claude. Полный Windows-прогон:
+**5642 passed, 10 skipped, 0 failed** (9:18); coverage **90.6%** (порог 80%);
+`flutter analyze` — 0 issues. APK: `build/app/outputs/flutter-apk/app-release.apk`,
+**110 183 917 B**, SHA-256 `C8F602F6697F938FAF043FF3ED734E5B46494A0A83AA7A715CCA11507435DDC9`,
+package `ru.example.cardflow`, versionCode **12**, versionName **1.0.10**, minSdk 24,
+targetSdk 36, label TEZO; подпись — **Android Debug** (L307, не для магазина).
+В проде: `intent-router-v2`, `critic-v4`, `image-stage-v2`,
+`PromptRulePrecedenceBuilder` v2; база — `gen-ru-v13`. Live-бюджет обеих фаз —
+ledger **¥0.2955** + микропробы ≈¥0.004 (**≈¥0.299** из ¥0.5).
+Push `3b61c438` (5 коммитов: промпты, builder v2, decisions/evidence, версия,
+форматирование). CI run
+[`48845354739`](https://github.com/piotrcheban-pixel/cardflow/actions/runs/48845354739):
+`format+analyze`, `test ubuntu`, `test windows`, `build linux/windows/android` —
+**success**; `test macos`, `build macos`, `build ios` — **cancelled до назначения
+раннера** (внешний блокер, L308). Не коммитились `.dsh-*` (диагностика/личный PDF)
+и сторонние неотслеживаемые отчёты прошлых сессий.
+
 **2026-12-11 (builder Claude v2: S6 10/10 — принят в production):**
 Вторая версия `PromptRulePrecedenceBuilder` (сессия 6) установлена вместо
 откаченной первой. Ключевые изменения: примеры ХОРОШО/ПЛОХО (`F=ma` против
