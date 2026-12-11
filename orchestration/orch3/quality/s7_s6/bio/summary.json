@@ -1,0 +1,564 @@
+{
+  "label": "s7_s6",
+  "scenario": "bio",
+  "model": "deepseek-flash",
+  "prompt_version": "v13",
+  "patch": null,
+  "images_enabled": false,
+  "requested": 20,
+  "accepted": 15,
+  "status": "partial",
+  "failure": null,
+  "expected_failure": false,
+  "audit_records": [
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "request_sha": "93b4833dceac5ad3e5262ebba63ba592de6c2fc931c4576a506440d8ccb7aef5",
+      "source": "rules",
+      "confidence": 0.97,
+      "llm_called": false,
+      "tokens": 0,
+      "cost_cny": 0.0,
+      "reason_code": null
+    }
+  ],
+  "audit_run_ids": [
+    "bench-bio-s7_s6-1796998305291725"
+  ],
+  "audit_run_id_ok": true,
+  "content_type_gate_audit_records": [
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    },
+    {
+      "run_id": "bench-bio-s7_s6-1796998305291725",
+      "card_id": null,
+      "violated": "formulas",
+      "evidence": "formulas: карточка не прошла ни один разрешённый детектор содержимого",
+      "detector_version": "content-type-gate-v1"
+    }
+  ],
+  "started_at": "2026-12-11T14:11:45.290715Z",
+  "tariff": "off_peak",
+  "price_table_version": "deepseek-cny-2026-12-10",
+  "wall_ms": 358962,
+  "first_card_ms": 79199,
+  "llm_calls": 15,
+  "llm_errors": 0,
+  "prompt_tokens": 200426,
+  "cache_hit_tokens": 186752,
+  "cache_miss_tokens": 13674,
+  "completion_tokens": 106111,
+  "cache_hit_pct": 93.17753185714429,
+  "cost_cny": 0.44185304,
+  "cost_per_accepted_cny": 0.029456869333333333,
+  "cost_usd": 0.132555912,
+  "cost_per_accepted_usd": 0.0088370608,
+  "rounds": 4,
+  "critic_rejected": 0,
+  "critic_unreliable": false,
+  "coverage_repair_targets": 0,
+  "coverage_repair_requests": 0,
+  "coverage_repair_accepted": 0,
+  "coverage_repair_dropped": 0,
+  "rejected_cards": 68,
+  "trivia_dropped": 0,
+  "duplicates_removed": 1,
+  "answer_in_front_dropped": 2,
+  "cross_unit_leak": 0,
+  "shortfall": {
+    "validationRejects": 5
+  },
+  "with_images": 0,
+  "units": [
+    {
+      "unit": "unit:20e028020cc2053b",
+      "planned": 20,
+      "accepted": 15,
+      "produced": 83
+    }
+  ],
+  "stages": {
+    "router": {
+      "calls": 1,
+      "errors": 0,
+      "prompt_tokens": 1024,
+      "cache_hit": 768,
+      "cache_miss": 256,
+      "completion_tokens": 39,
+      "reasoning_tokens": 0,
+      "latency_ms_sum": 1076,
+      "latency_ms_max": 1076,
+      "cost_usd": 0.000128208
+    },
+    "generation": {
+      "calls": 9,
+      "errors": 0,
+      "prompt_tokens": 184343,
+      "cache_hit": 180608,
+      "cache_miss": 3735,
+      "completion_tokens": 106042,
+      "reasoning_tokens": 91462,
+      "latency_ms_sum": 352522,
+      "latency_ms_max": 62858,
+      "cost_usd": 0.12945454799999997
+    },
+    "critic": {
+      "calls": 5,
+      "errors": 0,
+      "prompt_tokens": 15059,
+      "cache_hit": 5376,
+      "cache_miss": 9683,
+      "completion_tokens": 30,
+      "reasoning_tokens": 0,
+      "latency_ms_sum": 4204,
+      "latency_ms_max": 1040,
+      "cost_usd": 0.0029731560000000002
+    }
+  }
+}

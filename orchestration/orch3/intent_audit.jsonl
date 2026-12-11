@@ -9,3 +9,5 @@
 {"run_id":"adhoc","request_sha":"b927fd3d580e9f71119a8f115329a4c9ea92fd3f6db75941159aae637f854f44","source":"rules","confidence":0.97,"llm_called":false,"tokens":0,"cost_cny":0.0,"reason_code":null}
 {"run_id":"bench-bio","request_sha":"93b4833dceac5ad3e5262ebba63ba592de6c2fc931c4576a506440d8ccb7aef5","source":"rules","confidence":0.97,"llm_called":false,"tokens":0,"cost_cny":0.0,"reason_code":null}
 {"run_id":"bench-bio","request_sha":"b927fd3d580e9f71119a8f115329a4c9ea92fd3f6db75941159aae637f854f44","source":"rules","confidence":0.97,"llm_called":false,"tokens":0,"cost_cny":0.0,"reason_code":null}
+{"run_id":"bench-bio-s7_s6-1796998305291725","request_sha":"93b4833dceac5ad3e5262ebba63ba592de6c2fc931c4576a506440d8ccb7aef5","source":"rules","confidence":0.97,"llm_called":false,"tokens":0,"cost_cny":0.0,"reason_code":null}
+{"run_id":"bench-bio-s7_s11-1796998670408608","request_sha":"b927fd3d580e9f71119a8f115329a4c9ea92fd3f6db75941159aae637f854f44","source":"rules","confidence":0.97,"llm_called":false,"tokens":0,"cost_cny":0.0,"reason_code":null}

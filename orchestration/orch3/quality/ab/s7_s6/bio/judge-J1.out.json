@@ -1,0 +1,159 @@
+{
+ "cards": [
+  {
+   "id": 1,
+   "kind": "formula",
+   "violation": "none",
+   "scores": [
+    {
+     "concept_only": 1
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "kind": "other",
+   "violation": "numbers",
+   "scores": [
+    {
+     "concept_only": 0
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "kind": "definition",
+   "violation": "none",
+   "scores": [
+    {
+     "concept_only": 1
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "kind": "formula",
+   "violation": "none",
+   "scores": [
+    {
+     "concept_only": 1
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "kind": "definition",
+   "violation": "none",
+   "scores": [
+    {
+     "concept_only": 1
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "kind": "formula",
+   "violation": "none",
+   "scores": [
+    {
+     "concept_only": 1
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "kind": "formula",
+   "violation": "none",
+   "scores": [
+    {
+     "concept_only": 1
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "kind": "formula",
+   "violation": "none",
+   "scores": [
+    {
+     "concept_only": 1
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "kind": "other",
+   "violation": "procedure",
+   "scores": [
+    {
+     "concept_only": 0
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "kind": "other",
+   "violation": "procedure",
+   "scores": [
+    {
+     "concept_only": 0
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "kind": "formula",
+   "violation": "none",
+   "scores": [
+    {
+     "concept_only": 1
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "kind": "formula",
+   "violation": "none",
+   "scores": [
+    {
+     "concept_only": 1
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "kind": "formula",
+   "violation": "none",
+   "scores": [
+    {
+     "concept_only": 1
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "kind": "definition",
+   "violation": "none",
+   "scores": [
+    {
+     "concept_only": 1
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "kind": "other",
+   "violation": "example",
+   "scores": [
+    {
+     "concept_only": 0
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "compliant": 10,
+  "total": 15
+ },
+ "judge_id": "J1"
+}

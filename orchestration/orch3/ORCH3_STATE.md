@@ -1,5 +1,16 @@
 # ORCH3_STATE — активное состояние
 
+## Сессия 7 · P6 (2026-12-11 17:04–17:35) — S11 pass (prelim), S6 fail
+
+**Бюджет:** ¥9.0312 из ¥12.5 (hard cap ¥13); остаток ¥3.4688. S7-прирост ¥0.5632.
+**P6.0** `db128eee` (2 теста). **P6.1** definitionsOnly = «или» в allowed: replay strict=union **0.55**,
+регресс 0 rejected (D-045). **P6.2/P6.5** правила в `<rules>`: ELI5-жаргон и «чистая формула».
+**P6.4 live:** S11 no_jargon 5.0 / overall 4.53 → pass по порогу, но QA: 5.0 завышен (D-047) → preliminary;
+S6 content-Judge 10/15 = 0.667 (по cards 0.733), ¥0.4419 → **fail** (D-046).
+**QA:** gate approve; ELI5/ledger request_changes (D-049). Отчёт — `ORCH3_FINAL_REPORT_S7.md`.
+S12 — deferred (D-048); W4 не трогали.
+
+
 ## Сессия 6 · P5 (2026-12-11 15:44) — старт
 
 **Стоп-линия S6: ¥12.5, hard cap ¥13.** Стартовый баланс (оценка до P5.3): генерация **¥7.2453**,

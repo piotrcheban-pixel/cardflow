@@ -1,0 +1,31 @@
+{
+ "label": "s7_s11",
+ "scenario": "bio",
+ "rubric": "eli5-v2",
+ "cards": 20,
+ "judges": [
+  "J1",
+  "J2",
+  "J3"
+ ],
+ "means": {
+  "simplicity": 5.0,
+  "no_jargon": 5.0,
+  "correctness": 5.0,
+  "age_appropriate": 3.65,
+  "completeness": 4.0,
+  "overall": 4.53
+ },
+ "thresholds": {
+  "mean_overall": 3.8,
+  "correctness": 4.0,
+  "no_jargon": 4.0
+ },
+ "diagnostic": [
+  "simplicity",
+  "age_appropriate",
+  "completeness"
+ ],
+ "failures": [],
+ "passed": true
+}

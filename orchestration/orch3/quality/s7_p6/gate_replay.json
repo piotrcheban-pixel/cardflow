@@ -1,0 +1,96 @@
+{
+  "label": "s5_p4_s6/bio",
+  "strict": {
+    "allowed": [
+      "formulas",
+      "definitionsOnly"
+    ],
+    "total": 20,
+    "kept": 11,
+    "rejected": 9,
+    "compliant_after": 0.55,
+    "by_violation": {
+      "formulas": 9
+    },
+    "target_compliant_after": 0.9,
+    "target_met": false
+  },
+  "union": {
+    "formulas": {
+      "total": 20,
+      "kept": 9,
+      "rejected": 11,
+      "compliant_after": 0.45,
+      "by_violation": {
+        "formulas": 11
+      }
+    },
+    "definitions": {
+      "total": 20,
+      "kept": 2,
+      "rejected": 18,
+      "compliant_after": 0.1,
+      "by_violation": {
+        "definitionsOnly": 18
+      }
+    },
+    "overlap": 0,
+    "union_kept": 11,
+    "union_compliant_after": 0.55,
+    "strict_equals_union": true
+  },
+  "regression": {
+    "ok": true,
+    "cases": [
+      {
+        "id": "s4_r0/S0work5",
+        "total": 50,
+        "kept": 50,
+        "rejected": 0,
+        "ok": true
+      },
+      {
+        "id": "s4_r0/bio",
+        "total": 30,
+        "kept": 30,
+        "rejected": 0,
+        "ok": true
+      },
+      {
+        "id": "s4_r0/lab_all",
+        "total": 28,
+        "kept": 28,
+        "rejected": 0,
+        "ok": true
+      },
+      {
+        "id": "s5_w4_s0r1/S0work5",
+        "total": 50,
+        "kept": 50,
+        "rejected": 0,
+        "ok": true
+      },
+      {
+        "id": "s5_w4_s0r2/S0work5",
+        "total": 50,
+        "kept": 50,
+        "rejected": 0,
+        "ok": true
+      },
+      {
+        "id": "s5_w4_s1/bio",
+        "total": 30,
+        "kept": 30,
+        "rejected": 0,
+        "ok": true
+      },
+      {
+        "id": "s5_w4_s2/lab_all",
+        "total": 28,
+        "kept": 28,
+        "rejected": 0,
+        "ok": true
+      }
+    ]
+  }
+}
