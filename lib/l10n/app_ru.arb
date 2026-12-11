@@ -4989,6 +4989,18 @@
   "@matchExitMessage": {"description": "Пояснение диалога выхода из «Подбора пар»."},
   "generationPreviewRemoveShort": "Удалить",
   "@generationPreviewRemoveShort": {"description": "Короткая подпись действия «убрать изображение» в превью (аудит 2.0, P2-20)."},
+  "generationPreviewFaceTitle": "Как будет в карточке",
+  "@generationPreviewFaceTitle": {
+    "description": "Заголовок блока предпросмотра: рендер сторон так, как их покажет режим обучения (LaTeX, cloze, Markdown-разметка полей)."
+  },
+  "generationPreviewFaceHint": "Формулы и разметка показаны так же, как при изучении.",
+  "@generationPreviewFaceHint": {
+    "description": "Пояснение к блоку «Как будет в карточке»: предпросмотр использует тот же рендерер, что и режимы обучения."
+  },
+  "generationPreviewMathBroken": "Формула не разобрана — показана как текст",
+  "@generationPreviewMathBroken": {
+    "description": "Пометка в предпросмотре, если LaTeX-формула карточки не разбирается (сломанная или неполная формула)."
+  },
   "generationPreviewReplaceShort": "Заменить",
   "@generationPreviewReplaceShort": {"description": "Короткая подпись действия «заменить изображение» в превью."},
   "generationPreviewImageNumber": "Изображение {index}",

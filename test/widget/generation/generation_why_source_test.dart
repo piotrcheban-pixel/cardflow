@@ -278,7 +278,15 @@ void main() {
       find.byKey(const ValueKey<String>('generation-preview-checkbox-0')),
     );
     expect(checkbox.value, isTrue, reason: 'карточка осталась выбранной');
-    expect(find.text('Что такое трёхфазная цепь?'), findsOneWidget);
+    // Текст карточки виден дважды: в редакторе стороны и в блоке «Как будет в
+    // карточке» — проверяем само значение поля ввода.
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('generation-preview-front-0')),
+        matching: find.text('Что такое трёхфазная цепь?'),
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 }

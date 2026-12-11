@@ -7,15 +7,19 @@
 /// заменить до импорта (Д3). Все сообщения — из ARB.
 library;
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'dart:async';
+import 'dart:typed_data';
 
-import 'package:tezo/domain/cards/card.dart' show CardType;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart' hide Card;
+
+import 'package:tezo/domain/cards/card.dart';
 import 'package:tezo/domain/cards/card_draft.dart';
 import 'package:tezo/domain/generation/card_reason_code.dart';
 import 'package:tezo/domain/generation/generated_card.dart';
 import 'package:tezo/domain/cards/media_metadata.dart';
 import 'package:tezo/domain/generation/generated_card_image.dart';
+import 'package:tezo/domain/generation/generated_card_preview.dart';
 import 'package:tezo/domain/generation/generation_attachment.dart';
 import 'package:tezo/domain/generation/generation_card_store.dart';
 import 'package:tezo/domain/generation/generation_error.dart';
@@ -33,7 +37,9 @@ import 'package:tezo/domain/generation/document_gateway.dart'
 import 'package:tezo/l10n/app_localizations.dart';
 import 'package:tezo/api/generation/generation_plan_entry.dart';
 import 'package:tezo/domain/generation/wishes_scope.dart';
+import 'package:tezo/ui/cards/content/card_content_view.dart';
 import 'package:tezo/ui/cards/content/card_image_view.dart';
+import 'package:tezo/ui/cards/content/latex_text.dart';
 import 'package:tezo/ui/components/app_dialogs.dart';
 import 'package:tezo/ui/components/app_surfaces.dart';
 import 'package:tezo/ui/decks/deck_actions.dart' show showAppMessage;
@@ -42,6 +48,7 @@ import 'package:tezo/ui/generation/generation_diagnostics_screen.dart';
 import 'package:tezo/ui/generation/generation_failure_message.dart';
 import 'package:tezo/ui/generation/generation_result_summary.dart';
 import 'package:tezo/ui/generation/generation_technical_ui.dart';
+import 'package:tezo/ui/generation/preview_image_bytes.dart';
 import 'package:tezo/ui/state/app_providers.dart';
 import 'package:tezo/ui/theme/app_tokens.dart';
 
@@ -1422,6 +1429,11 @@ class _PreviewCardTile extends StatelessWidget {
             // P4 (ADR-090): имена машинных правил приёмки — диагностика. В
             // пользовательском виде остаются только дефекты карточки, которые
             // он может исправить сам.
+            const SizedBox(height: 8),
+            // «Как будет в карточке»: единственный способ проверить до импорта,
+            // что формулы LaTeX и разметка читаются так же, как в обучении.
+            // Рендер — тем же `CardContentView`, что и режимы изучения.
+            _PreviewFacePanel(card: card, index: index),
             if (showDiagnosticMarks &&
                 card.original.gateReasons.isNotEmpty) ...<Widget>[
               const SizedBox(height: 8),
@@ -1462,6 +1474,328 @@ class _PreviewCardTile extends StatelessWidget {
 
   static OutlineInputBorder get _fieldBorder =>
       OutlineInputBorder(borderRadius: BorderRadius.circular(12));
+}
+
+/// «Как будет в карточке» — рендер сторон так, как их покажет обучение.
+///
+/// Дефект (итерация «Длинные вопросы, изображения и LaTeX»): предпросмотр
+/// генерации показывал стороны **только** как plain-text `TextField`, поэтому
+/// `$E=mc^2$`, `\frac{a}{b}`, `\[…\]` и cloze-разметка выглядели в предпросмотре
+/// не так, как в карточке: пользователь проверял перед импортом одно, а получал
+/// другое. Здесь стороны рендерятся **тем же** путём, что и режимы изучения —
+/// [CardContentView] (LaTeX, cloze, `\text{…}` с кириллицей), только без
+/// изображений: картинки предпросмотра показываются отдельными секциями выше и
+/// управляются своими действиями.
+///
+/// Блок живой: правка в полях «Вопрос»/«Ответ» сразу отражается здесь, поэтому
+/// «что вижу, то и импортирую» проверяется без сохранения.
+class _PreviewFacePanel extends StatelessWidget {
+  const _PreviewFacePanel({required this.card, required this.index});
+
+  final _EditableCard card;
+  final int index;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ThemeData theme = Theme.of(context);
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: card.front,
+      builder: (BuildContext context, TextEditingValue frontValue, _) {
+        return ValueListenableBuilder<TextEditingValue>(
+          valueListenable: card.back,
+          builder: (BuildContext context, TextEditingValue backValue, _) {
+            final String front = frontValue.text.trim();
+            final String back = backValue.text.trim();
+            if (front.isEmpty && back.isEmpty) return const SizedBox.shrink();
+            final Card preview = generatedCardForPreview(
+              card.original,
+              cardId: 'preview-$index',
+              front: front,
+              back: back,
+            );
+            final bool frontBroken = hasBrokenLatex(front);
+            final bool backBroken = hasBrokenLatex(back);
+            final bool brokenLatex = frontBroken || backBroken;
+            return AppPanel(
+              key: ValueKey<String>('generation-preview-face-$index'),
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              radius: AppRadii.input,
+              color: theme.colorScheme.surfaceContainerLow,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(
+                          l10n.generationPreviewFaceTitle,
+                          style: theme.textTheme.labelLarge,
+                        ),
+                      ),
+                      if (brokenLatex)
+                        Icon(
+                          Icons.warning_amber_rounded,
+                          size: 18,
+                          key: ValueKey<String>(
+                            'generation-preview-face-math-broken-$index',
+                          ),
+                          color: theme.colorScheme.error,
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.xxs),
+                  Text(
+                    brokenLatex
+                        ? l10n.generationPreviewMathBroken
+                        : l10n.generationPreviewFaceHint,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: brokenLatex
+                          ? theme.colorScheme.error
+                          : theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  if (front.isNotEmpty)
+                    _face(
+                      context,
+                      label: l10n.reviewQuestionLabel,
+                      broken: frontBroken,
+                      brokenKey: ValueKey<String>(
+                        'generation-preview-face-broken-front-$index',
+                      ),
+                      key: ValueKey<String>(
+                        'generation-preview-face-front-$index',
+                      ),
+                      child: CardContentView(
+                        card: preview,
+                        side: front,
+                        revealed: false,
+                        showAllFormulas: true,
+                        showMedia: false,
+                        faceKey: ValueKey<String>(
+                          'generation-preview-face-front-text-$index',
+                        ),
+                        questionStyle: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          height: 1.35,
+                        ),
+                      ),
+                    ),
+                  if (back.isNotEmpty)
+                    _face(
+                      context,
+                      label: l10n.reviewAnswerLabel,
+                      broken: backBroken,
+                      brokenKey: ValueKey<String>(
+                        'generation-preview-face-broken-back-$index',
+                      ),
+                      key: ValueKey<String>(
+                        'generation-preview-face-back-$index',
+                      ),
+                      child: CardContentView(
+                        card: preview,
+                        side: back,
+                        revealed: true,
+                        showAllFormulas: true,
+                        showMedia: false,
+                        faceKey: ValueKey<String>(
+                          'generation-preview-face-back-text-$index',
+                        ),
+                        answerStyle: theme.textTheme.bodyMedium?.copyWith(
+                          height: 1.5,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _face(
+    BuildContext context, {
+    required String label,
+    required bool broken,
+    required Key brokenKey,
+    required Key key,
+    required Widget child,
+  }) {
+    final ThemeData theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.xxs),
+      child: Column(
+        key: key,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  label.toUpperCase(),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+              ),
+              if (broken)
+                Icon(
+                  Icons.warning_amber_rounded,
+                  size: 14,
+                  key: brokenKey,
+                  color: theme.colorScheme.error,
+                ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+/// Изображение карточки в предпросмотре генерации.
+///
+/// Источник байтов зависит от происхождения карточки:
+/// * свежий прогон — `GeneratedCardImage.bytes` уже в памяти (`Image.memory`
+///   через общий [CardImageView]);
+/// * черновик/восстановленная карточка (P7, `card_drafts` v2) — в модели только
+///   **путь** файла `image-staging/…`, поэтому байты дочитываются из
+///   `MediaStore` тем же путём, что и при импорте (`DriftGenerationCardStore`).
+///   До этой итерации такое изображение показывалось как «не удалось загрузить»,
+///   хотя файл лежал на диске, — «почти все изображения не отображаются» в
+///   предпросмотре после продолжения прогона/перезапуска.
+///
+/// Никаких подмен: нет ни байтов, ни пути или файл не читается — нейтральное
+/// состояние ошибки с повтором, а не «случайная» картинка.
+class _PreviewCardImage extends ConsumerStatefulWidget {
+  const _PreviewCardImage({required this.image, super.key});
+
+  final GeneratedCardImage image;
+
+  @override
+  ConsumerState<_PreviewCardImage> createState() => _PreviewCardImageState();
+}
+
+class _PreviewCardImageState extends ConsumerState<_PreviewCardImage> {
+  Uint8List? _resolved;
+  bool _loading = false;
+  bool _failed = false;
+
+  /// Поколение запроса: старый путь не перезаписывает состояние нового слота.
+  int _request = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_needsFile) {
+      unawaited(_load());
+    }
+  }
+
+  @override
+  void didUpdateWidget(_PreviewCardImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.image.localPath != widget.image.localPath ||
+        oldWidget.image.bytes.isEmpty != widget.image.bytes.isEmpty) {
+      _resolved = null;
+      _failed = false;
+      _request++;
+      if (_needsFile) unawaited(_load());
+    }
+  }
+
+  bool get _needsFile =>
+      widget.image.bytes.isEmpty &&
+      (widget.image.localPath?.isNotEmpty ?? false);
+
+  Future<void> _load({bool force = false}) async {
+    final String? path = widget.image.localPath;
+    if (path == null || path.isEmpty) return;
+    final PreviewImageBytes cache = ref.read(previewImageBytesProvider);
+    if (force) cache.evict(path);
+    final int request = ++_request;
+    setState(() {
+      _loading = true;
+      _failed = false;
+    });
+    final Uint8List? bytes = await cache.load(path);
+    // Ответ старого пути не должен применяться к новому слоту (замена/удаление
+    // картинки во время загрузки), иначе в предпросмотре останется чужая
+    // картинка без состояния ошибки.
+    if (!mounted || request != _request) return;
+    setState(() {
+      _loading = false;
+      _resolved = bytes;
+      _failed = bytes == null;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final GeneratedCardImage image = widget.image;
+    final MediaMetadata metadata = MediaMetadata(
+      provider: image.provider,
+      sourceUrl: image.sourceUrl,
+      author: image.author,
+      license: image.license,
+      query: image.query,
+      fallbackQuery: image.fallbackQuery,
+      kind: image.kind,
+    );
+    final Uint8List bytes = image.bytes.isNotEmpty
+        ? image.bytes
+        : (_resolved ?? Uint8List(0));
+    if (_needsFile && _loading && bytes.isEmpty) {
+      return const _PreviewImageSkeleton();
+    }
+    if (_needsFile && _failed && bytes.isEmpty) {
+      // Файл staging не найден (удалён/перенесён): честная ошибка с повтором.
+      // `CardImageView` с пустыми байтами — единое нейтральное состояние.
+      return CardImageView(
+        bytes: Uint8List(0),
+        kind: image.kind,
+        metadata: metadata,
+        maxHeight: 140,
+        onRetry: () => unawaited(_load(force: true)),
+      );
+    }
+    return CardImageView(
+      bytes: bytes,
+      kind: image.kind,
+      metadata: metadata,
+      maxHeight: 140,
+      onRetry: _needsFile ? () => unawaited(_load(force: true)) : null,
+    );
+  }
+}
+
+/// Скелетон загрузки изображения из файла (аккуратный loading state).
+class _PreviewImageSkeleton extends StatelessWidget {
+  const _PreviewImageSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return SizedBox(
+      key: const ValueKey<String>('generation-preview-image-loading'),
+      height: 140,
+      child: Center(
+        child: SizedBox(
+          width: 24,
+          height: 24,
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Изображения одной стороны карточки в предпросмотре (7.19).
@@ -1575,24 +1909,11 @@ class _PreviewSide extends StatelessWidget {
                     ),
                   ],
                 ),
-                KeyedSubtree(
+                _PreviewCardImage(
                   key: ValueKey<String>(
                     'generation-preview-$prefix-image-$cardIndex-$imageIndex',
                   ),
-                  child: CardImageView(
-                    bytes: images[imageIndex].bytes,
-                    kind: images[imageIndex].kind,
-                    maxHeight: 140,
-                    metadata: MediaMetadata(
-                      provider: images[imageIndex].provider,
-                      sourceUrl: images[imageIndex].sourceUrl,
-                      author: images[imageIndex].author,
-                      license: images[imageIndex].license,
-                      query: images[imageIndex].query,
-                      fallbackQuery: images[imageIndex].fallbackQuery,
-                      kind: images[imageIndex].kind,
-                    ),
-                  ),
+                  image: images[imageIndex],
                 ),
               ],
             ),

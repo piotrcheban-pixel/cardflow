@@ -4166,6 +4166,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get generationPreviewRemoveShort => 'Удалить';
 
   @override
+  String get generationPreviewFaceTitle => 'Как будет в карточке';
+
+  @override
+  String get generationPreviewFaceHint =>
+      'Формулы и разметка показаны так же, как при изучении.';
+
+  @override
+  String get generationPreviewMathBroken =>
+      'Формула не разобрана — показана как текст';
+
+  @override
   String get generationPreviewReplaceShort => 'Заменить';
 
   @override

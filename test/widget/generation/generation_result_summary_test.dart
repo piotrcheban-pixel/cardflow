@@ -175,9 +175,31 @@ void main() {
       .first;
 
   /// Прокручивает список к элементу [finder] (для длинного списка карточек).
+  ///
+  /// Позиция ставится программно: карточка предпросмотра — форма, и жест по
+  /// центру вьюпорта платформа отдаёт полю ввода, а не списку.
   Future<void> scrollTo(WidgetTester tester, Finder finder) async {
-    await tester.scrollUntilVisible(finder, 300, scrollable: listScrollable());
-    await tester.pumpAndSettle();
+    final Finder scrollable = listScrollable();
+    if (scrollable.evaluate().isEmpty) {
+      await tester.pumpAndSettle();
+      return;
+    }
+    final ScrollableState state = tester.state<ScrollableState>(scrollable);
+    var guard = 0;
+    while (finder.evaluate().isEmpty && guard < 80) {
+      final double target = (state.position.pixels + 300).clamp(
+        state.position.minScrollExtent,
+        state.position.maxScrollExtent,
+      );
+      if (target == state.position.pixels) break;
+      state.position.jumpTo(target);
+      await tester.pumpAndSettle();
+      guard++;
+    }
+    if (finder.evaluate().isNotEmpty) {
+      await Scrollable.ensureVisible(tester.element(finder.first));
+      await tester.pumpAndSettle();
+    }
   }
 
   Finder summaryText() =>

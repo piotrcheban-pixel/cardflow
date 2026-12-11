@@ -6651,6 +6651,24 @@ abstract class AppLocalizations {
   /// **'Удалить'**
   String get generationPreviewRemoveShort;
 
+  /// Заголовок блока предпросмотра: рендер сторон так, как их покажет режим обучения (LaTeX, cloze, Markdown-разметка полей).
+  ///
+  /// In ru, this message translates to:
+  /// **'Как будет в карточке'**
+  String get generationPreviewFaceTitle;
+
+  /// Пояснение к блоку «Как будет в карточке»: предпросмотр использует тот же рендерер, что и режимы обучения.
+  ///
+  /// In ru, this message translates to:
+  /// **'Формулы и разметка показаны так же, как при изучении.'**
+  String get generationPreviewFaceHint;
+
+  /// Пометка в предпросмотре, если LaTeX-формула карточки не разбирается (сломанная или неполная формула).
+  ///
+  /// In ru, this message translates to:
+  /// **'Формула не разобрана — показана как текст'**
+  String get generationPreviewMathBroken;
+
   /// Короткая подпись действия «заменить изображение» в превью.
   ///
   /// In ru, this message translates to:

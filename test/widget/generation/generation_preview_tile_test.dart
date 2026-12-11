@@ -8,6 +8,7 @@
 library;
 
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/rendering.dart' show RenderParagraph;
@@ -110,17 +111,32 @@ void main() {
     final Finder tile = find.byKey(
       ValueKey<String>('generation-preview-card-$index'),
     );
-    await tester.scrollUntilVisible(
-      tile,
-      240,
-      scrollable: find
-          .descendant(
-            of: find.byKey(const ValueKey<String>('generation-preview-list')),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
-    await tester.pumpAndSettle();
+    // Прокрутка списка — программная, а нежестом по центру вьюпорта:
+    // карточка предпросмотра состоит из полей ввода, и жест, начатый на
+    // многострочном `TextField`, платформа отдаёт выделению текста, а не
+    // списку (штатное поведение Flutter). Интент теста — «карточка видна»,
+    // поэтому позиция списка ставится напрямую.
+    final Finder scrollable = find
+        .descendant(
+          of: find.byKey(const ValueKey<String>('generation-preview-list')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    final ScrollableState state = tester.state<ScrollableState>(scrollable);
+    var guard = 0;
+    while (tile.evaluate().isEmpty &&
+        guard < 40 &&
+        state.position.pixels < state.position.maxScrollExtent) {
+      state.position.jumpTo(
+        math.min(state.position.maxScrollExtent, state.position.pixels + 240),
+      );
+      await tester.pumpAndSettle();
+      guard++;
+    }
+    if (tile.evaluate().isNotEmpty) {
+      await Scrollable.ensureVisible(tester.element(tile));
+      await tester.pumpAndSettle();
+    }
   }
 
   GeneratedCard basicCard({

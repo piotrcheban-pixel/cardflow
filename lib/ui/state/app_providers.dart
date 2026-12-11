@@ -87,6 +87,7 @@ import 'package:tezo/domain/transfer/archive_codec.dart';
 import 'package:tezo/domain/transfer/deck_transfer_service.dart';
 import 'package:tezo/domain/transfer/file_gateway.dart';
 import 'package:tezo/ui/settings/external_link_launcher.dart';
+import 'package:tezo/ui/generation/preview_image_bytes.dart';
 
 /// Адаптеры провайдеров для сервиса генерации (SPEC A8.2, ADR-013).
 ///
@@ -211,6 +212,17 @@ final deckArchiveCodecProvider = Provider<DeckArchiveCodec>((ref) {
 /// Хранилище медиа; в `main.dart` переопределяется каталогом приложения.
 final mediaStoreProvider = Provider<MediaStore>((ref) {
   throw UnimplementedError('mediaStoreProvider должен быть переопределён');
+});
+
+/// Байты изображений предпросмотра генерации по относительному пути.
+///
+/// Черновик/восстановленная карточка хранит путь (`image-staging/…`), а не
+/// байты (ADR-069). Предпросмотр дочитывает файл через тот же `MediaStore`,
+/// что и импорт, и кэширует результат: повторное открытие предпросмотра не
+/// читает файлы заново.
+final previewImageBytesProvider = Provider<PreviewImageBytes>((ref) {
+  final MediaStore store = ref.watch(mediaStoreProvider);
+  return PreviewImageBytes(store.readMedia);
 });
 
 /// Сервис импорта/экспорта колод.

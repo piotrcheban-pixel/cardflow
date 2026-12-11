@@ -162,6 +162,38 @@ void main() {
     matching: matching,
   );
 
+  /// Доводит ленивый список предпросмотра до карточки [index].
+  ///
+  /// Карточка предпросмотра — форма с многострочными полями и блоком «Как будет
+  /// в карточке»; на телефоне вторая карточка уже не попадает в первый экран,
+  /// а `ListView` строит элементы лениво. Позиция ставится программно: жест по
+  /// центру вьюпорта платформа отдаёт полю ввода, а не списку.
+  Future<void> scrollToCard(WidgetTester tester, int index) async {
+    final Finder tile = find.byKey(
+      ValueKey<String>('generation-preview-card-$index'),
+    );
+    if (tile.evaluate().isNotEmpty) return;
+    final Finder scrollable = find
+        .descendant(
+          of: find.byKey(const ValueKey<String>('generation-preview-list')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    if (scrollable.evaluate().isEmpty) return;
+    final ScrollableState state = tester.state<ScrollableState>(scrollable);
+    var guard = 0;
+    while (tile.evaluate().isEmpty && guard < 60) {
+      final double target = (state.position.pixels + 240).clamp(
+        state.position.minScrollExtent,
+        state.position.maxScrollExtent,
+      );
+      if (target == state.position.pixels) break;
+      state.position.jumpTo(target);
+      await tester.pumpAndSettle();
+      guard++;
+    }
+  }
+
   // --- P3-03 --------------------------------------------------------------
 
   testWidgets('P3-03: H1 экрана генерации не обрезается на 320/360 при 150 %', (
@@ -377,6 +409,7 @@ void main() {
       findsNothing,
       reason: 'у карточки с проверенной цитатой пометки быть не должно',
     );
+    await scrollToCard(tester, 1);
     expect(
       inCard(
         1,

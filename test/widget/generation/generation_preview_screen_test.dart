@@ -38,18 +38,69 @@ void main() {
   /// Аудит 2.0 (P2-20): карточка предпросмотра стала выше (чекбокс «Выбрать»,
   /// бейдж типа, подписи действий у изображений) — часть содержимого ушла за
   /// сгиб, а `ListView` строит элементы лениво.
-  Future<void> scrollTo(WidgetTester tester, Finder finder) async {
-    await tester.scrollUntilVisible(
-      finder,
-      240,
-      scrollable: find
-          .descendant(
-            of: find.byKey(const ValueKey<String>('generation-preview-list')),
-            matching: find.byType(Scrollable),
-          )
-          .first,
+  ///
+  /// Позиция списка ставится программно: карточка предпросмотра — форма с
+  /// многострочными `TextField`, и жест, начатый на поле (в центре вьюпорта),
+  /// платформа отдаёт полю, а не списку. Тест проверяет доступность содержимого,
+  /// а не механику жеста, поэтому прокрутка не зависит от того, что оказалось
+  /// в центре.
+  Future<void> scrollTo(
+    WidgetTester tester,
+    Finder finder, {
+    double delta = 240,
+  }) async {
+    final Finder scrollable = find
+        .descendant(
+          of: find.byKey(const ValueKey<String>('generation-preview-list')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    if (scrollable.evaluate().isEmpty) {
+      await tester.pumpAndSettle();
+      return;
+    }
+    final ScrollableState state = tester.state<ScrollableState>(scrollable);
+    var guard = 0;
+    while (finder.evaluate().isEmpty && guard < 60) {
+      final double target = (state.position.pixels + delta).clamp(
+        state.position.minScrollExtent,
+        state.position.maxScrollExtent,
+      );
+      if (target == state.position.pixels) break;
+      state.position.jumpTo(target);
+      await tester.pumpAndSettle();
+      guard++;
+    }
+    if (finder.evaluate().isEmpty) {
+      // Ленивый список строит последние элементы на самом краю — доводим до
+      // него и проверяем ещё раз.
+      state.position.jumpTo(
+        delta >= 0
+            ? state.position.maxScrollExtent
+            : state.position.minScrollExtent,
+      );
+      await tester.pumpAndSettle();
+    }
+    if (finder.evaluate().isNotEmpty) {
+      await Scrollable.ensureVisible(tester.element(finder.first));
+      await tester.pumpAndSettle();
+    }
+  }
+
+  /// Текст в поле «Вопрос»/«Ответ» карточки [index].
+  ///
+  /// После появления блока «Как будет в карточке» текст карточки встречается
+  /// в дереве дважды — в редакторе и в рендере стороны. Проверки значения
+  /// адресуют именно поле ввода.
+  Finder fieldValue(int index, String text, {bool answer = false}) {
+    return find.descendant(
+      of: find.byKey(
+        ValueKey<String>(
+          'generation-preview-${answer ? 'back' : 'front'}-$index',
+        ),
+      ),
+      matching: find.text(text),
     );
-    await tester.pumpAndSettle();
   }
 
   GenerationChunk chunkOf(int index, String text) {
@@ -199,7 +250,7 @@ void main() {
     await pumpPreview(tester, resultWith(duplicatesRemoved: 2, tokensUsed: 42));
     final l10n = l10nOf(tester);
     expect(find.text(l10n.generationPreviewTitle), findsOneWidget);
-    expect(find.text('Первый вопрос'), findsOneWidget);
+    expect(fieldValue(0, 'Первый вопрос'), findsOneWidget);
     // Сводка и счётчик выбора — в заголовке списка (пока он на экране).
     expect(find.text(l10n.generationPreviewSelected(2, 2)), findsOneWidget);
     expect(find.text(l10n.generationDuplicatesRemoved(2)), findsOneWidget);
@@ -213,36 +264,28 @@ void main() {
       findsOneWidget,
     );
     // Второй карточки может не быть в первом экране — прокручиваем список.
-    await tester.scrollUntilVisible(
-      find.text('Второй вопрос'),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('Второй вопрос'), findsOneWidget);
+    await scrollTo(tester, fieldValue(1, 'Второй вопрос'));
+    expect(fieldValue(1, 'Второй вопрос'), findsOneWidget);
   });
 
   testWidgets('снятие чекбокса: счётчик и импорт только выбранных', (
     tester,
   ) async {
     await pumpPreview(tester, resultWith());
-    await tester.scrollUntilVisible(
+    await scrollTo(
+      tester,
       find.byKey(const ValueKey<String>('generation-preview-checkbox-1')),
-      300,
-      scrollable: find.byType(Scrollable).first,
     );
-    // Прокручиваем ещё немного: карточка не должна оказаться под нижней панелью.
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -120));
-    await tester.pumpAndSettle();
     await tester.tap(
       find.byKey(const ValueKey<String>('generation-preview-checkbox-1')),
     );
     await tester.pump();
     final l10n = l10nOf(tester);
     // Счётчик выбора — в заголовке списка; после прокрутки возвращаемся к нему.
-    await tester.scrollUntilVisible(
+    await scrollTo(
+      tester,
       find.text(l10n.generationPreviewSelected(1, 2)),
-      -300,
-      scrollable: find.byType(Scrollable).first,
+      delta: -240,
     );
     expect(find.text(l10n.generationPreviewSelected(1, 2)), findsOneWidget);
 
@@ -369,8 +412,8 @@ void main() {
 
     expect(runner.retryCalls, 1);
     expect(runner.lastPrevious, first);
-    await scrollTo(tester, find.text('Третий вопрос'));
-    expect(find.text('Третий вопрос'), findsOneWidget);
+    await scrollTo(tester, fieldValue(1, 'Третий вопрос'));
+    expect(fieldValue(1, 'Третий вопрос'), findsOneWidget);
     expect(find.text(l10n.generationFailuresTitle), findsNothing);
   });
 
@@ -539,11 +582,7 @@ void main() {
     final Finder downloaded = find.byKey(
       const ValueKey<String>('generation-preview-question-image-1-0'),
     );
-    await tester.scrollUntilVisible(
-      downloaded,
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await scrollTo(tester, downloaded);
     expect(
       downloaded,
       findsOneWidget,
