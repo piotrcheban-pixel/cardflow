@@ -1,5 +1,70 @@
 # STATE — текущее состояние CardFlow
 
+**2026-12-11/12 (ADR-097: длинные вопросы в Ленте, изображения и LaTeX в
+предпросмотре генерации):**
+Три дефекта диагностированы пробами и данными production-БД, исправлены на
+уровне архитектуры:
+
+1. **Лента.** `FeedTextBlock` строился с `NeverScrollableScrollPhysics` —
+   длинный вопрос читался только в листе «Читать целиком». Теперь текст
+   прокручивается на месте (архитектура `_CardBody` из «Классики»): постоянный
+   `Scrollbar` при переполнении, градиенты у кромок, `NeverScrollable` для
+   короткого текста (свайп по карточке листает ленту как раньше), передача жеста
+   за край в `onNavigate → _goTo`, постоянный резерв `textScrollGutter` (нет
+   layout shift), сброс позиции для новой карточки/ответа. `mediaGeometry`
+   измеряет текст с тем же резервом.
+2. **Изображения.** Причина «почти все не отображаются» — две: (а) черновик/P7
+   хранит **путь**, а не байты, и предпросмотр показывал ошибку загрузки;
+   теперь `localPath` дочитывается через `MediaStore` (`PreviewImageBytes`,
+   FIFO 24, loading/error/retry, защита от гонки ответов) — тем же каналом, что
+   импорт; (б) массовое отсутствие в свежих прогонах: Commons-схемы почти все
+   SVG (принимаем при растровом `thumburl`), порог релевантности `0.34` был
+   строже трети (`1/3 = 0,3333 < 0,34` → теперь ровно `1/3`), бюджет стадии
+   считался суммой длительностей и при конкурентности 3 тратился втрое быстрее
+   (теперь дедлайн по стенным часам).
+3. **LaTeX.** Предпросмотр не имел рендерера вовсе (только plain-text
+   `TextField`) — добавлен блок «Как будет в карточке» на **общем**
+   `CardContentView` (`generatedCardForPreview`, живой рендер). `\text{кириллица}`
+   верхнего уровня рисуется обычным `Text` (`splitLatexFormulaText`), формула
+   только из текста — текстом; разбор ограничен верхним уровнем формулы, иначе
+   производственные `U_{\text{ф}}`/`\frac{A_{\text{ок}}}{…}` распадались на
+   невалидные куски (блокер, найденный независимым аудитом и исправленный до
+   релиза). `hasBrokenLatex` помечает **сломанную сторону**; битая формула не
+   ломает карточку.
+
+Новые тесты: `feed_text_scroll_test` (11), `latex_formula_parts_test` (14),
+`latex_broken_test` (2), `generation_preview_math_test` (12),
+`generation_preview_image_local_path_test` (8) + дополнения
+(`image_relevance_test` +4, `wikimedia_image_provider_test` +3,
+`image_stage_test` +1, `feed_session_screen_test` +1) — 56 проверок. Целевой
+набор — **2366 passed**; полный офлайн-прогон — **5700 passed, 19 skipped, 0 failed** (13:24); `analyze`
+0 issues; `dart format` 0 changed. Независимый аудит (4 read-only аудитора)
+нашёл 1 блокер и 6 значимых замечаний — все исправлены и покрыты тестами.
+Отчёт: `TEZO_FEED_PREVIEW_RENDERING_FIX_REPORT.md`, решение —
+`docs/decisions/ADR-097-feed-long-text-and-preview-rendering.md`, ограничения —
+L309–L312.
+
+**Фиксация и релиз.** `git.exe` исчезал с машины в середине работы (FVM падал
+с `✗ Git is not installed`), поэтому ворота выполнялись закреплённым SDK
+напрямую (`fvm\versions\3.47.9\bin\flutter.bat`); к концу сессии установка git
+завершилась (2.56.1) — изменения зафиксированы **7 коммитами** и отправлены:
+push `94d877aa..fc89e733` (`fc89e733` — `chore(audit): пробы диагностики и
+визуальной проверки итерации`), CI run
+[`48888481555`](https://github.com/piotrcheban-pixel/cardflow/actions/runs/48888481555)
+— **9/9 success** (format+analyze, test ubuntu/windows/macos, build
+linux/windows/android/ios/macos; macOS-раннер на этот раз доступен).
+Release APK (JDK найден в `C:\Program Files\Android\openjdk\jdk-21.0.8`,
+JAVA_HOME задан для сборки):
+`build/app/outputs/flutter-apk/app-release.apk`, **110 282 293 B** (105,2 MiB),
+SHA-256 `BDE212346BE429D2292226B1E9B31CBF232373C77CCF25E3AAB03A6A02B76AE9`,
+package `ru.example.cardflow`, 1.0.10+12, minSdk 24, targetSdk 36, подпись
+**Android Debug** (L307). Установлен на эмулятор (AVD `tezo`, API 37) поверх
+удалённой старой сборки, запущен: процесс жив, `topResumedActivity =
+ru.example.cardflow/ru.example.tezo.MainActivity`, в logcat нет
+`FATAL EXCEPTION`; экран «Мои колоды» отрисован. Финальное рабочее дерево:
+изменённых файлов нет, только сторонние untracked (`*.dsh-*`, отчёты и
+`orchestration/ORCH2_*` прошлых сессий).
+
 **2026-12-11 (финальный релиз 1.0.10+12: APK собран, CI — macOS внешний блокер):**
 Финальная сборка после промптов Claude. Полный Windows-прогон:
 **5642 passed, 10 skipped, 0 failed** (9:18); coverage **90.6%** (порог 80%);

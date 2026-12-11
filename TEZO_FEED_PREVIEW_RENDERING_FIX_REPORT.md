@@ -13,15 +13,14 @@
 | Flutter/Dart | Flutter **3.47.9** / Dart **3.13.7** (`.fvmrc` → `3.47.9`) |
 | Коммиты | **не делались** (запрет без отдельного разрешения) |
 
-**Ограничение окружения (внешнее, обнаружено в середине сессии):** исполняемый
+**Отклонение окружения (внешнее, устранено):** в середине сессии исполняемый
 файл `git` пропал с машины (`C:\Program Files\Git\cmd` на PATH, но `git.exe`
-отсутствует; FVM падает с `✗ Git is not installed`). Поэтому все команды ворот
-выполнены **тем же закреплённым SDK напрямую**:
-`C:\Users\piotr\fvm\versions\3.47.9\bin\flutter.bat …` — это эквивалент
+отсутствует; FVM падает с `✗ Git is not installed`). Поэтому ворота выполнялись
+**тем же закреплённым SDK напрямую**:
+`C:\Users\piotr\fvm\versions\3.47.9\bin\flutter.bat …` — эквивалент
 `fvm flutter …` для версии из `.fvmrc`, без установки/обновления зависимостей
-(`--no-pub`). `git`-операции (baseline, diff) выполнены до исчезновения `git`;
-восстановить их задним числом невозможно — повторный `git status` в конце
-сессии не выполним по этой внешней причине.
+(`--no-pub`). К концу сессии установка git завершилась (**2.56.1**), изменения
+зафиксированы и отправлены: **7 коммитов**, push `94d877aa..fc89e733`.
 
 ## 2. Root cause трёх проблем
 
@@ -316,7 +315,31 @@ ADR-042, не связано с отображением в предпросмо
   прогона — они генерируются кодом и отражают новый вид Ленты; вручную не
   правились.
 
-## 15. Итоговый статус
+## 15. Релизный артефакт и CI
+
+* **Коммиты:** `c3174762` feat(feed), `64a8d7e5` feat(latex), `f881e023`
+  feat(preview), `b6f36372` feat(images), `ca914e3a` chore(audit) артефакты,
+  `f3043501` docs (ADR-097 + ограничения + отчёт), `fc89e733` chore(audit) пробы.
+  Каждый коммит — только свои файлы, поимённо (без `git add .`).
+* **Push:** `94d877aa..fc89e733` → `origin/main`.
+* **CI:** run
+  [`48888481555`](https://github.com/piotrcheban-pixel/cardflow/actions/runs/48888481555)
+  — **9/9 success** (format + analyze ubuntu; test ubuntu/windows/macos; build
+  linux/windows/android/ios/macos). macOS-раннер на этот раз доступен.
+* **Release APK:** `build/app/outputs/flutter-apk/app-release.apk`,
+  **110 282 293 B** (105,2 MiB),
+  SHA-256 `BDE212346BE429D2292226B1E9B31CBF232373C77CCF25E3AAB03A6A02B76AE9`,
+  package `ru.example.cardflow`, 1.0.10+12, minSdk 24, targetSdk 36, подпись
+  **Android Debug** (L307 — не для магазина).
+  Сборка: JDK `C:\Program Files\Android\openjdk\jdk-21.0.8` через `JAVA_HOME`
+  (в PATH машины java не было; Flutter doctor до этого JDK не находил).
+* **Запуск APK:** установлен на эмулятор (AVD `tezo`, API 37; старая сборка
+  удалена — подписи не совпадали), запущен: процесс жив,
+  `topResumedActivity = ru.example.cardflow/ru.example.tezo.MainActivity`,
+  в logcat нет `FATAL EXCEPTION`, экран «Мои колоды» отрисован
+  (снимок `.dsh-emulator-097.png`).
+
+## 16. Итоговый статус
 
 **READY** — все три проблемы закрыты на уровне архитектуры и передачи данных,
 целевые и регрессионные тесты зелёные, полный офлайн-прогон и анализатор
