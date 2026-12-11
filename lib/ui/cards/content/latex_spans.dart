@@ -2,6 +2,7 @@ import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:tezo/domain/cards/latex_markup.dart';
+import 'package:tezo/ui/cards/content/latex_formula_parts.dart';
 import 'package:tezo/ui/cards/content/math_formula_view.dart';
 
 /// Строит inline-спаны для текста с `$…$`, `$$…$$`, `\(…\)`, `\[…\]`.
@@ -35,27 +36,76 @@ List<InlineSpan> latexTextSpans(
     fontSize: effective.fontSize ?? 16,
   );
   final List<InlineSpan> spans = <InlineSpan>[];
+  final TextStyle textStyle = latexTextPartStyle(context, mathStyle);
   for (final LatexSegment segment in markup.segments) {
     if (!segment.isFormula) {
       spans.add(TextSpan(text: segment.value, style: style));
       continue;
     }
-    spans.add(
-      WidgetSpan(
-        alignment: PlaceholderAlignment.middle,
-        // AUD-18-02: формула вписывается в доступную ширину или получает
-        // локальную прокрутку вместо обрезки правым краем.
-        child: MathFormulaView(
-          child: Math.tex(
+    final List<LatexFormulaPart> parts = splitLatexFormulaText(segment.value);
+    // Формула только из текста (`$\text{Да}$`) — обычный текст, а не KaTeX:
+    // иначе кириллица рисуется «квадратиками».
+    if (parts.length == 1 && !parts.single.isMath) {
+      spans.add(
+        WidgetSpan(
+          alignment: PlaceholderAlignment.middle,
+          child: Text(parts.single.value, style: textStyle),
+        ),
+      );
+      continue;
+    }
+    // Та же политика отказа, что у `LatexText`: если хоть одна математическая
+    // часть не разбирается, весь фрагмент показывается текстом. Сырые обрывки
+    // формулы в вариантах ответа/Study недопустимы.
+    if (parts.any((LatexFormulaPart part) => part.isMath && !_parsable(part))) {
+      spans.add(TextSpan(text: segment.value, style: style));
+      continue;
+    }
+    // AUD-18-02: формула вписывается в доступную ширину или получает
+    // локальную прокрутку вместо обрезки правым краем. Кириллический текст
+    // из `\text{…}` рисуется обычным `Text` — шрифты KaTeX его не содержат.
+    final Widget formula = parts.length <= 1
+        ? Math.tex(
             segment.value,
             mathStyle: MathStyle.text,
             textStyle: mathStyle,
             onErrorFallback: (Object error) =>
                 Text(segment.value, style: style ?? mathStyle),
-          ),
-        ),
+          )
+        : Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 2,
+            runSpacing: 2,
+            children: <Widget>[
+              for (final LatexFormulaPart part in parts)
+                if (part.isMath)
+                  Math.tex(
+                    part.value,
+                    mathStyle: MathStyle.text,
+                    textStyle: mathStyle,
+                    onErrorFallback: (Object error) =>
+                        Text(part.value, style: textStyle),
+                  )
+                else
+                  Text(part.value, style: textStyle),
+            ],
+          );
+    spans.add(
+      WidgetSpan(
+        alignment: PlaceholderAlignment.middle,
+        child: MathFormulaView(child: formula),
       ),
     );
   }
   return spans;
+}
+
+/// Разбирается ли математическая часть формулы (`flutter_math_fork`).
+bool _parsable(LatexFormulaPart part) {
+  try {
+    return Math.tex(part.value).parseError == null;
+  } on Object {
+    return false;
+  }
 }
