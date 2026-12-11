@@ -100,8 +100,13 @@ class PPathGenerationRunner implements GenerationRunner {
     GenerationProgressCallback? onProgress,
     GenerationCancellation? cancellation,
   }) async {
+    // S6-P5.3: идентификатор выдаётся один раз и идёт и в аудит UICE, и в
+    // задание/path.run. Иначе `intent_audit.jsonl` писал fallback `adhoc`, и
+    // решение preflight нельзя было связать с прогоном.
+    final String runId = jobIdFactory();
     final UicePreflightDecision decision = await uicePreflight.evaluate(
       request,
+      runId: runId,
     );
     final ValidationResult? rejected = decision.rejected;
     if (rejected is ValidationAmbiguous) {
@@ -118,7 +123,7 @@ class PPathGenerationRunner implements GenerationRunner {
         throw const GenerationException(GenerationErrorCode.extractionNotFound);
       }
       final GenerationRunResult result = GenerationRunResult(
-        jobId: jobIdFactory(),
+        jobId: runId,
         status: GenerationJobStatus.done,
         cards: List<GeneratedCard>.unmodifiable(direct),
         failures: const <GenerationChunkFailure>[],
@@ -145,7 +150,7 @@ class PPathGenerationRunner implements GenerationRunner {
         rulesBlock: decision.rulesBlock,
         priorParsedIntent: decision.parsed,
       ),
-      runId: jobIdFactory(),
+      runId: runId,
       onProgress: onProgress,
       cancellation: cancellation,
     );

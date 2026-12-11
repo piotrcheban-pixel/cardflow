@@ -117,6 +117,16 @@ enum CardReasonCode {
   /// карточки, а здесь карточка отклонена.
   nearDuplicate('near_duplicate'),
 
+  /// Карточка не соответствует жёсткому ограничению пользователя на тип
+  /// содержимого (S6-P5.1).
+  ///
+  /// UICE разбирает «только формулы», «без цифр», «только определения» в
+  /// `allowedContentTypes`/`forbiddenContentTypes`; детерминированный гейт
+  /// (`lib/core/intent/content_type_gate.dart`, стадия
+  /// `ContentTypeGateStage`) отклоняет карточку, если она нарушает правило.
+  /// Отказ жёсткий: слот возвращается в квоту, недостачу закрывает добор.
+  contentTypeForbidden('content_type_forbidden'),
+
   /// Семантический критик P6 подтвердил `drop` вторым проходом.
   ///
   /// Не детерминированная причина: карточка структурно валидна, но критик
@@ -139,6 +149,7 @@ enum CardReasonCode {
     excerptFromOtherUnit ||
     organizationalTrivia ||
     nearDuplicate ||
+    contentTypeForbidden ||
     criticRejected => true,
     _ => false,
   };
@@ -160,6 +171,7 @@ enum CardReasonCode {
     unparseableLatex ||
     organizationalTrivia ||
     nearDuplicate ||
+    contentTypeForbidden ||
     criticRejected => true,
     _ => false,
   };

@@ -1016,6 +1016,177 @@ class AppLocalizationsRu extends AppLocalizations {
       'Этот запрос не про создание карточек. Опишите, какие карточки нужны: тема, формат и раздел документа.';
 
   @override
+  String get generationIntentReasonContradictoryFormat =>
+      'Противоречивый формат карточек';
+
+  @override
+  String get generationIntentReasonZeroCountFullCoverageConflict =>
+      'Противоречие: карточек меньше, чем нужно';
+
+  @override
+  String get generationIntentReasonOutOfScopeRange => 'Раздел вне документа';
+
+  @override
+  String get generationIntentReasonOutOfDomainIntent =>
+      'Запрос не про карточки';
+
+  @override
+  String get generationIntentReasonSelfContradictoryConstraints =>
+      'Ограничения противоречат друг другу';
+
+  @override
+  String get generationIntentReasonNegativeOrZeroCount => 'Число карточек ≤ 0';
+
+  @override
+  String get generationIntentSheetTitle => 'Что я понял';
+
+  @override
+  String get generationIntentRowSummary =>
+      'Что я понял: ограничения, режим и пары';
+
+  @override
+  String get generationIntentConstraintsTitle => 'Ограничения запроса';
+
+  @override
+  String get generationIntentModeTitle => 'Как строятся карточки';
+
+  @override
+  String get generationIntentExtractionTitle => 'Дословное извлечение';
+
+  @override
+  String generationIntentChipCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count карточки',
+      many: '$count карточек',
+      few: '$count карточки',
+      one: '$count карточка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get generationIntentScopeAll => 'весь документ';
+
+  @override
+  String generationIntentScopeIncluded(String numbers) {
+    return 'раздел(ы): $numbers';
+  }
+
+  @override
+  String generationIntentScopeExcluded(String numbers) {
+    return 'кроме: $numbers';
+  }
+
+  @override
+  String generationIntentContentOnly(String content) {
+    return 'только: $content';
+  }
+
+  @override
+  String generationIntentContentForbidden(String content) {
+    return 'без: $content';
+  }
+
+  @override
+  String get generationIntentTypeNumbers => 'числа';
+
+  @override
+  String get generationIntentTypeDates => 'даты';
+
+  @override
+  String get generationIntentTypeFormulas => 'формулы';
+
+  @override
+  String get generationIntentTypeCodeSnippets => 'фрагменты кода';
+
+  @override
+  String get generationIntentTypeNames => 'имена и названия';
+
+  @override
+  String get generationIntentTypeDefinitionsOnly => 'определения';
+
+  @override
+  String get generationIntentTypeMetaQuestions => 'вопросы о документе';
+
+  @override
+  String get generationIntentTypeTrivia => 'служебные вопросы';
+
+  @override
+  String get generationIntentTypeExamples => 'примеры';
+
+  @override
+  String get generationIntentFormatQuestionAnswer => 'вопрос — ответ';
+
+  @override
+  String get generationIntentFormatCloze => 'пропуск (cloze)';
+
+  @override
+  String get generationIntentFormatTable => 'таблица';
+
+  @override
+  String get generationIntentFormatVerbatim => 'дословные пары';
+
+  @override
+  String get generationIntentStyleEli5 => 'объяснение простыми словами';
+
+  @override
+  String get generationIntentStyleExam => 'подготовка к экзамену';
+
+  @override
+  String get generationIntentStyleInterview => 'подготовка к собеседованию';
+
+  @override
+  String get generationIntentStyleLabDefense => 'защита лабораторной';
+
+  @override
+  String get generationIntentReviewBadge => 'требует проверки';
+
+  @override
+  String get generationIntentPairsNote =>
+      'Пары без отметки упаковываются в карточки автоматически. Пары с отметкой «требует проверки» не упаковываются автоматически: при дословном извлечении они отбрасываются — проверьте такие пары вручную.';
+
+  @override
+  String get generationIntentValidationOk =>
+      'Запрос понят однозначно: противоречий в ограничениях нет.';
+
+  @override
+  String get generationIntentNotApplicable =>
+      'Текста документа нет: проверка разделов не применяется. Генерация возможна — карточки будут построены по вашему запросу.';
+
+  @override
+  String get generationIntentRejectFixesTitle => 'Как исправить';
+
+  @override
+  String get generationIntentModeStandardQa => 'обычные вопросы и ответы';
+
+  @override
+  String get generationIntentModeClozeOnly => 'только пропуски';
+
+  @override
+  String get generationIntentModeDirectExtraction =>
+      'дословное извлечение готовых пар';
+
+  @override
+  String get generationIntentModeTableComparison => 'сравнение по таблице';
+
+  @override
+  String get generationIntentModeCodeFocused => 'карточки по коду';
+
+  @override
+  String get generationIntentModeSituationalCase => 'ситуационные задачи';
+
+  @override
+  String get generationIntentModeExamPrep => 'подготовка к экзамену';
+
+  @override
+  String get generationIntentModeInterviewPrep => 'подготовка к собеседованию';
+
+  @override
+  String get generationIntentModeEli5 => 'объяснение простыми словами';
+
+  @override
   String get generationWishesAmbiguousTitle => 'Уточните пожелание';
 
   @override
@@ -1370,6 +1541,10 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get generationReasonNearDuplicate =>
       'Почти дубль: тот же факт уже спрошен другой карточкой';
+
+  @override
+  String get generationReasonContentTypeForbidden =>
+      'Карточка не соответствует ограничению на тип содержимого';
 
   @override
   String generationReasonWarningMark(String reason) {

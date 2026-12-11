@@ -7,6 +7,8 @@ import 'package:tezo/api/generation/generation_audit.dart';
 import 'package:tezo/api/generation/generation_p_path.dart';
 import 'package:tezo/api/generation/generation_runner.dart';
 import 'package:tezo/api/generation/payload_card_caller.dart';
+import 'package:tezo/api/generation/uice_preflight.dart';
+import 'package:tezo/core/intent/intent_audit.dart';
 import 'package:tezo/data/db/app_database.dart';
 import 'package:tezo/data/generation/drift_generation_plan_store.dart';
 import 'package:tezo/data/generation/drift_generation_run_store.dart';
@@ -41,6 +43,7 @@ void main() {
     _FakeCaller caller, {
     GenerationAuditLog? audit,
     String Function()? jobId,
+    UicePreflight? preflight,
   }) {
     final DriftGenerationPlanStore planStore = DriftGenerationPlanStore(
       database,
@@ -55,8 +58,36 @@ void main() {
       ),
       planStore: planStore,
       jobIdFactory: jobId ?? () => 'run-p-${caller.calls}',
+      uicePreflight: preflight ?? const UicePreflight(),
     );
   }
+
+  test('run(): run_id аудита UICE — jobId раннера, а не adhoc', () async {
+    final _RecordingIntentAuditSink sink = _RecordingIntentAuditSink();
+    final GenerationRunResult result = await runnerFor(
+      _FakeCaller(),
+      preflight: UicePreflight(auditSink: sink),
+    ).run(_materialRequest(1).copyWith(wishes: 'Сделай карточки cloze'));
+
+    expect(
+      sink.records,
+      isNotEmpty,
+      reason: 'успешный route с явным маркером обязан попасть в аудит',
+    );
+    for (final IntentAuditRecord record in sink.records) {
+      expect(
+        record.runId,
+        isNot('adhoc'),
+        reason: 'preflight получает реальный id прогона, не fallback',
+      );
+      expect(
+        record.runId,
+        result.jobId,
+        reason: 'id аудита и id результата — один и тот же прогон',
+      );
+    }
+    expect(sink.records.first.runId, 'run-p-0');
+  });
 
   test(
     'материал идёт P-путём: без Understanding, отчёт в результате',
@@ -276,4 +307,13 @@ class _FixedClock implements Clock {
 
   @override
   DateTime now() => DateTime.utc(2026, 12, 3, 11);
+}
+
+/// Sink-шпион аудита UICE: копит записи в памяти, на диск ничего не пишет.
+final class _RecordingIntentAuditSink implements IntentAuditSink {
+  /// Все принятые записи в порядке поступления.
+  final List<IntentAuditRecord> records = <IntentAuditRecord>[];
+
+  @override
+  void record(IntentAuditRecord record) => records.add(record);
 }

@@ -54,6 +54,7 @@ class GenerationRequest {
     this.unitQuotas = const <GenerationUnitQuota>[],
     this.reasoningOverride,
     this.rulesBlock,
+    this.skeletonBlock,
   });
 
   /// Провайдер: протокол, адрес, модель и id ключа.
@@ -133,6 +134,13 @@ class GenerationRequest {
   /// Вставляется после `<wishes>` и до `<task>`: стабильный префикс
   /// `<materials>` не меняется, кэш промпта не ломается.
   final String? rulesBlock;
+
+  /// Скелет концептов юнита (`<skeleton>`, W4): строки
+  /// `- <id> | <kind> | <text>` либо готовый блок; `null` — подсказки нет.
+  ///
+  /// Живёт в стабильном префиксе (после `<rules>`, до `<task>`): скелет юнита
+  /// одинаков во всех частях квоты и волнах, префиксный кэш не ломается.
+  final String? skeletonBlock;
 
   /// Максимум токенов ответа для этого запроса (из плана, D.2).
   ///

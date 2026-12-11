@@ -66,6 +66,8 @@ import 'package:tezo/ui/generation/generation_diagnostics_screen.dart';
 import 'package:tezo/ui/generation/generation_peak_tariff_hint.dart';
 import 'package:tezo/ui/generation/generation_preview_screen.dart';
 import 'package:tezo/ui/generation/generation_v3_progress.dart';
+import 'package:tezo/ui/generation/intent_preview_service.dart';
+import 'package:tezo/ui/generation/intent_preview_sheet.dart';
 import 'package:tezo/ui/generation/parser_error_message.dart';
 import 'package:tezo/ui/router/app_router.dart';
 import 'package:tezo/ui/state/app_providers.dart';
@@ -810,6 +812,40 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
     // останется в «Продолжить» (P7.3, ADR-076).
     await _discardResumableForNewRun();
     await _executeGeneration(request);
+  }
+
+  /// Открывает лист «Что я понял» (UI Ц5, S5-P4.1).
+  ///
+  /// Путь A брифа: разбор запроса строится по тапу, а не в `build` — форма
+  /// перерисовывается на каждый символ пожеланий, и структуру документа
+  /// нельзя пересчитывать на каждую перерисовку. Сеть и платные вызовы не
+  /// используются (роутер без LLM-классификатора), а `_generate()` не меняется:
+  /// preflight по-прежнему выполняется в раннере.
+  Future<void> _openIntentPreview() async {
+    final String wishes = _wishesController.text.trim();
+    final String documentText = _parsedDocuments
+        .map((ParsedDocument document) => document.text)
+        .join('\n\n');
+    if (wishes.isEmpty && documentText.trim().isEmpty) return;
+    final IntentPreview preview = buildIntentPreview(
+      requestText: wishes,
+      documentText: documentText,
+      // N из поля «количество» приоритетнее числа из текста пожеланий только
+      // для чипа листа (S5-P4.1b, D-043): лист берёт `preview.requestedCards`,
+      // а в `constraints` число не подменяется — валидатор считает по разбору
+      // текста, как production-preflight, поэтому чип и вердикт могут называть
+      // разные числа. Невалидное поле (ноль/не число/переполнение) не
+      // участвует — так же, как в предпросмотре плана (`_currentPlanPreview`).
+      requestedCards: _cardCountInvalid || _cardCountTooLarge
+          ? null
+          : _requestedCards,
+    );
+    if (!mounted) return;
+    await showIntentPreviewSheet(
+      context,
+      preview: preview,
+      onGenerate: _generating ? null : _generate,
+    );
   }
 
   /// Отменяет сохранённый прогон перед запуском нового (P7.3).
@@ -2006,6 +2042,16 @@ class _GenerationScreenState extends ConsumerState<GenerationScreen> {
                 GenerationSectionLabel(label: l10n.generationSectionParameters),
                 const SizedBox(height: AppSpacing.xs),
                 parameters,
+                if (_wishesController.text.trim().isNotEmpty ||
+                    _parsedDocuments.isNotEmpty) ...<Widget>[
+                  const SizedBox(height: AppSpacing.md),
+                  // UI Ц5 (S5-P4.1): строка-вход в лист «Что я понял».
+                  // Разбор и summary строятся лениво — в обработчике тапа.
+                  IntentPreviewRow(
+                    summary: l10n.generationIntentRowSummary,
+                    onTap: _openIntentPreview,
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.xl),
                 GenerationSectionLabel(label: l10n.generationSectionModel),
                 const SizedBox(height: AppSpacing.xs),

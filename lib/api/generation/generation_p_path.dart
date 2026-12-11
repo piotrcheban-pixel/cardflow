@@ -40,6 +40,7 @@ import 'dart:collection';
 import 'dart:math' as math;
 
 import 'package:tezo/api/generation/acceptance/card_validator_stages.dart';
+import 'package:tezo/api/generation/acceptance/content_type_gate_stage.dart';
 import 'package:tezo/api/generation/acceptance/near_duplicate_stage.dart';
 import 'package:tezo/api/generation/card_content_validator.dart';
 import 'package:tezo/api/generation/generation_audit.dart';
@@ -48,13 +49,19 @@ import 'package:tezo/api/generation/generation_diagnostics.dart';
 import 'package:tezo/api/generation/generation_images.dart';
 import 'package:tezo/api/generation/generation_plan_builder.dart';
 import 'package:tezo/api/generation/generation_plan_entry.dart';
+import 'package:tezo/api/generation/http_concept_skeleton_caller.dart';
 import 'package:tezo/api/generation/packed_unit_cards_generator.dart';
 import 'package:tezo/api/generation/payload_card_caller.dart';
 import 'package:tezo/api/generation/prompt_only_cards_generator.dart';
 import 'package:tezo/api/generation/unit_cards_generator.dart';
 import 'package:tezo/api/generation/validation/card_validator.dart';
+import 'package:tezo/api/http/generation_http_client.dart';
+import 'package:tezo/api/prompts/concept_skeleton_prompt.dart';
 import 'package:tezo/api/prompts/critic_prompt.dart';
 import 'package:tezo/api/prompts/intent_router_prompt.dart';
+import 'package:tezo/core/intent/content_type_gate_audit.dart';
+import 'package:tezo/core/intent/filter_mask.dart';
+import 'package:tezo/core/intent/user_hard_constraints.dart';
 import 'package:tezo/data/generation/drift_generation_plan_store.dart';
 import 'package:tezo/data/generation/drift_generation_run_store.dart';
 import 'package:tezo/domain/generation/acceptance/critic_stage.dart';
@@ -65,6 +72,7 @@ import 'package:tezo/domain/generation/acceptance/round_loop.dart';
 import 'package:tezo/domain/generation/acceptance/round_progress.dart';
 import 'package:tezo/domain/generation/acceptance/round_result.dart';
 import 'package:tezo/domain/generation/acceptance/targeted_coverage_repair.dart';
+import 'package:tezo/domain/generation/api_key_store.dart';
 import 'package:tezo/domain/generation/completion_verdict.dart';
 import 'package:tezo/domain/generation/coverage/coverage_state.dart';
 import 'package:tezo/domain/generation/card_image_kind.dart';
@@ -92,6 +100,7 @@ import 'package:tezo/domain/generation/intent_resolver.dart';
 import 'package:tezo/domain/generation/model_capabilities.dart';
 import 'package:tezo/domain/generation/persistence/generation_plan_snapshot.dart';
 import 'package:tezo/domain/generation/persistence/plan_card_id.dart';
+import 'package:tezo/domain/generation/plan/concept_skeleton.dart';
 import 'package:tezo/domain/generation/plan/quota_planner.dart';
 import 'package:tezo/domain/generation/plan/selected_units.dart';
 import 'package:tezo/domain/generation/plan/unit.dart';
@@ -133,6 +142,7 @@ final class RoundGenerationScope {
     this.outputTokensPerCard = kRoundDefaultOutputTokensPerCard,
     this.promptOnly = false,
     this.rulesBlock,
+    this.filterMask = FilterMask.empty,
     Map<String, List<DocumentImage>> unitDocumentImages =
         const <String, List<DocumentImage>>{},
     List<DocumentImage> documentImages = const <DocumentImage>[],
@@ -166,6 +176,9 @@ final class RoundGenerationScope {
 
   /// Блок жёстких правил UICE (`<rules>`) для промпта; `null` — без изменений.
   final String? rulesBlock;
+
+  /// Маска фильтрации концептов (W4): скелет не выходит за широту пользователя.
+  final FilterMask filterMask;
 
   /// Каталог изображений документа по юнитам (GH-04).
   ///
@@ -226,7 +239,12 @@ class GenerationPPathRunner {
     this.unitConcurrency,
     this.unitPacking,
     this.targetedCoverageRepair,
+    this.conceptSkeleton,
+    this.skeletonCaller,
+    this.transport,
+    this.apiKeyStore,
     this.acceptanceFilter,
+    this.contentTypeGateAudit,
     this.imageLimits,
     math.Random? random,
   }) : _random = random ?? math.Random();
@@ -299,8 +317,39 @@ class GenerationPPathRunner {
   /// приёмки. Дефолт `null` до прохождения A6; шов сохраняется, как R3-1.
   final TargetedCoverageRepairSettings? targetedCoverageRepair;
 
+  /// Настройки скелета концептов (W4); `null` — W4 выключен (D-032).
+  ///
+  /// Включает один скелет-вызов на юнит (`concept-skeleton-v1`, **без
+  /// reasoning** — D-035) и наливку карточек без рассуждения по подсказке
+  /// `<skeleton>`.
+  final ConceptSkeletonSettings? conceptSkeleton;
+
+  /// Инъекция порта скелета (тесты/внешняя проводка); `null` — при включённом
+  /// W4 раннер создаёт HTTP-вызыватель из [transport] и [apiKeyStore].
+  final ConceptSkeletonCaller? skeletonCaller;
+
+  /// Транспорт вспомогательных LLM-вызовов (скелет W4); `null` — только
+  /// инъекция [skeletonCaller].
+  final GenerationTransport? transport;
+
+  /// Хранилище ключей для вспомогательных LLM-вызовов (скелет W4).
+  final ApiKeyStore? apiKeyStore;
+
+  /// Общий на прогон кэш скелетов по unitId (W4).
+  ///
+  /// Живёт в раннере, а не в генераторе: части квоты, волны добора и
+  /// повторные генераторы одного прогона не повторяют скелет-вызов (он идёт
+  /// без reasoning, D-035). Пустой скелет тоже кэшируется (fail-open
+  /// вызывателя).
+  final Map<String, ConceptSkeleton> _skeletonCache =
+      <String, ConceptSkeleton>{};
+
   /// Выключатели стадий приёмки; `null` — все стадии включены (прод-дефолт).
   final AcceptanceStageFilter? acceptanceFilter;
+
+  /// Приёмник аудита отказов гейта по типу содержимого (S6-P5.1); `null` —
+  /// production-дефолт [NullContentTypeGateAuditSink] (запись никуда не идёт).
+  final ContentTypeGateAuditSink? contentTypeGateAudit;
 
   /// Лимиты каталога изображений; `null` — текущие константы.
   final GenerationImageLimits? imageLimits;
@@ -321,6 +370,11 @@ class GenerationPPathRunner {
     GenerationCancellation? cancellation,
   }) async {
     final DateTime startedAt = clock.now();
+    // W4: кэш скелетов — на прогон, а не на жизнь раннера. Раннер живёт в
+    // singleton-провайдере, а unitId — хэш имени файла, заголовков и
+    // порядкового номера, а не текста: без очистки подсказка прошлого прогона
+    // могла бы попасть в материал нового файла с теми же заголовками.
+    _skeletonCache.clear();
     // Прогон регистрируется идемпотентно: вызывающий слой уже открыл его, но
     // прямая проводка P-пути не должна падать на FK черновика.
     await runStore.openRun(
@@ -593,9 +647,24 @@ class GenerationPPathRunner {
     final NearDuplicateCardStage? nearDuplicate = filter.nearDuplicateEnabled
         ? NearDuplicateCardStage(existingFronts: <String>[])
         : null;
+    // S6-P5.1: жёсткие ограничения пользователя на тип содержимого («только
+    // формулы», «без цифр», «только определения») проверяются по готовой
+    // карточке до критика: отказ не тратит токены ревью и не занимает слот.
+    // Без непустых allowed/forbidden стадия не создаётся — состав конвейера
+    // байт-в-байт прежний.
+    final UserHardConstraints contentConstraints =
+        request.priorParsedIntent?.constraints ?? UserHardConstraints.none;
+    final ContentTypeGateStage? contentTypeGate =
+        contentConstraints.hasContentFilter
+        ? ContentTypeGateStage(
+            constraints: contentConstraints,
+            runId: runId,
+            audit: contentTypeGateAudit ?? const NullContentTypeGateAuditSink(),
+          )
+        : null;
     final CardAcceptancePipeline pipeline = buildStandardAcceptancePipeline(
       validator: validator,
-      extraStages: <CardAcceptanceStage>[provenance],
+      extraStages: <CardAcceptanceStage>[provenance, ?contentTypeGate],
       batchStages: <CardBatchAcceptanceStage>[?nearDuplicate, ?critic],
       filter: filter,
     );
@@ -608,6 +677,7 @@ class GenerationPPathRunner {
         outputTokensPerCard: outputTokensPerCard,
         unitDocumentImages: unitImages,
         rulesBlock: request.rulesBlock,
+        filterMask: request.filterMask,
       ),
     );
     final GenerationRunCardSink sink = GenerationRunCardSink(
@@ -945,6 +1015,7 @@ class GenerationPPathRunner {
         outputTokensPerCard: outputTokensPerCard,
         promptOnly: true,
         rulesBlock: request.rulesBlock,
+        filterMask: request.filterMask,
       ),
     );
     // P1 (ADR-089): почти-дубли отклоняются и в prompt-only режиме: тема одна,
@@ -1272,6 +1343,7 @@ class GenerationPPathRunner {
         outputTokensPerCard: outputTokensPerCard,
         promptOnly: promptOnly,
         rulesBlock: request.rulesBlock,
+        filterMask: request.filterMask,
       ),
     );
     final GenerationRunCardSink sink = GenerationRunCardSink(
@@ -1441,10 +1513,12 @@ class GenerationPPathRunner {
     }
     final UnitPackLimits? packing = unitPacking;
     final bool twoPhase = targetedCoverageRepair?.enabled ?? false;
-    if (packing != null && !twoPhase) {
+    final ConceptSkeletonCaller? skeleton = _skeletonCallerFor(scope);
+    if (packing != null && !twoPhase && conceptSkeleton == null) {
       // S2-R2: явно включённая упаковка — юниты одного документа уходят одним
       // cards-вызовом; по умолчанию (A6) `unitPacking == null` и работает
-      // прежний [UnitCardsGenerator] (baseline, запрос на юнит).
+      // прежний [UnitCardsGenerator] (baseline, запрос на юнит). W4 и упаковка
+      // не совмещаются: упакованный вызов не несёт скелет юнита.
       return PackedUnitCardsGenerator(
         caller: caller,
         account: scope.account,
@@ -1471,6 +1545,31 @@ class GenerationPPathRunner {
       includeAlreadyCreated:
           targetedCoverageRepair?.includeAlreadyCreated ?? false,
       rulesBlock: scope.rulesBlock,
+      skeletonCaller: skeleton,
+      skeletonSettings: conceptSkeleton,
+      skeletonCache: _skeletonCache,
+      skeletonMask: scope.filterMask,
+    );
+  }
+
+  /// Порт скелета концептов прогона (W4).
+  ///
+  /// Явная инъекция имеет приоритет (тесты/своя проводка); иначе при
+  /// включённом W4 строится production-вызыватель `concept-skeleton-v1` тем же
+  /// транспортом и ключом аккаунта. Нет ни инъекции, ни транспорта — `null`:
+  /// генерация продолжается без подсказки.
+  ConceptSkeletonCaller? _skeletonCallerFor(RoundGenerationScope scope) {
+    final ConceptSkeletonCaller? injected = skeletonCaller;
+    if (injected != null) return injected;
+    if (conceptSkeleton == null) return null;
+    final GenerationTransport? requestTransport = transport;
+    final ApiKeyStore? keyStore = apiKeyStore;
+    if (requestTransport == null || keyStore == null) return null;
+    return HttpConceptSkeletonCaller(
+      transport: requestTransport,
+      apiKeyStore: keyStore,
+      account: scope.account,
+      audit: audit,
     );
   }
 
@@ -1680,6 +1779,10 @@ class GenerationPPathRunner {
     }
     if (criticFor != null) {
       versions['critic'] = cardCriticPromptVersion;
+    }
+    if (conceptSkeleton != null) {
+      // W4: версия скелета в журнале прогона только при включённом рычаге.
+      versions['skeleton'] = conceptSkeletonPromptVersion;
     }
     return versions;
   }

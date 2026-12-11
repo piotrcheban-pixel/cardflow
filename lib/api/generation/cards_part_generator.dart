@@ -146,7 +146,8 @@ class CardsPartGenerator {
   ///
   /// [alreadyCreated] — компактный дайджест front-ов своего юнита (S3-A1.4);
   /// [reasoningOverride] — гибридный режим запроса (S3-A2.4), `null` — режим
-  /// аккаунта. Оба поля уходят в [GenerationRequest] без изменений.
+  /// аккаунта; [skeletonBlock] — подсказка `<skeleton>` юнита (W4), `null` —
+  /// блока нет. Все поля уходят в [GenerationRequest] без изменений.
   Future<CardsPartResult> generate({
     required String materialsText,
     required String coverageBlock,
@@ -155,6 +156,7 @@ class CardsPartGenerator {
     List<GenerationUnitQuota> unitQuotas = const <GenerationUnitQuota>[],
     String? alreadyCreated,
     ReasoningMode? reasoningOverride,
+    String? skeletonBlock,
   }) async {
     var maxOutputTokens = maxOutputTokensFor(limit);
     var retried = false;
@@ -181,6 +183,7 @@ class CardsPartGenerator {
             alreadyCreated: alreadyCreated,
             reasoningOverride: reasoningOverride,
             rulesBlock: rulesBlock,
+            skeletonBlock: skeletonBlock,
             maxOutputTokens: maxOutputTokens,
             unitQuotas: unitQuotas,
           ),

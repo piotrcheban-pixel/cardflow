@@ -1271,6 +1271,223 @@
   "@generationErrorIntentOutOfDomain": {
     "description": "UICE: запрос не про генерацию карточек (перевод/конспект/переписывание)."
   },
+  "generationIntentReasonContradictoryFormat": "Противоречивый формат карточек",
+  "@generationIntentReasonContradictoryFormat": {
+    "description": "UICE (P4): КОРОТКИЙ заголовок причины contradictoryFormat для баннера «Что я понял» (≤ 48 символов, одна строка). Не дублирует доменный userMessage из lib/core — подробность и «как исправить» показывает он."
+  },
+  "generationIntentReasonZeroCountFullCoverageConflict": "Противоречие: карточек меньше, чем нужно",
+  "@generationIntentReasonZeroCountFullCoverageConflict": {
+    "description": "UICE (P4): КОРОТКИЙ заголовок причины zeroCountFullCoverageConflict (≤ 48 символов). Подробность — доменный userMessage, не ARB."
+  },
+  "generationIntentReasonOutOfScopeRange": "Раздел вне документа",
+  "@generationIntentReasonOutOfScopeRange": {
+    "description": "UICE (P4): КОРОТКИЙ заголовок причины outOfScopeRange (≤ 48 символов). Подробность — доменный userMessage, не ARB."
+  },
+  "generationIntentReasonOutOfDomainIntent": "Запрос не про карточки",
+  "@generationIntentReasonOutOfDomainIntent": {
+    "description": "UICE (P4): КОРОТКИЙ заголовок причины outOfDomainIntent (≤ 48 символов). Подробность — доменный userMessage, не ARB."
+  },
+  "generationIntentReasonSelfContradictoryConstraints": "Ограничения противоречат друг другу",
+  "@generationIntentReasonSelfContradictoryConstraints": {
+    "description": "UICE (P4): КОРОТКИЙ заголовок причины selfContradictoryConstraints (≤ 48 символов). Подробность — доменный userMessage, не ARB."
+  },
+  "generationIntentReasonNegativeOrZeroCount": "Число карточек ≤ 0",
+  "@generationIntentReasonNegativeOrZeroCount": {
+    "description": "UICE (P4): КОРОТКИЙ заголовок причины negativeOrZeroCount (≤ 48 символов). Подробность — доменный userMessage, не ARB."
+  },
+  "generationIntentSheetTitle": "Что я понял",
+  "@generationIntentSheetTitle": {
+    "description": "Заголовок листа «Что я понял» — разбор запроса до запуска генерации (UI Ц5, S5-P4.1)."
+  },
+  "generationIntentRowSummary": "Что я понял: ограничения, режим и пары",
+  "@generationIntentRowSummary": {
+    "description": "Строка-вход в форме генерации: открывает лист «Что я понял» (S5-P4.1)."
+  },
+  "generationIntentConstraintsTitle": "Ограничения запроса",
+  "@generationIntentConstraintsTitle": {
+    "description": "Секция листа «Что я понял»: чипы жёстких ограничений (S5-P4.1)."
+  },
+  "generationIntentModeTitle": "Как строятся карточки",
+  "@generationIntentModeTitle": {
+    "description": "Секция листа «Что я понял»: выбранный режим генерации (S5-P4.1)."
+  },
+  "generationIntentExtractionTitle": "Дословное извлечение",
+  "@generationIntentExtractionTitle": {
+    "description": "Секция листа «Что я понял»: пары «вопрос → ответ» из документа (S5-P4.1)."
+  },
+  "generationIntentChipCount": "{count, plural, one{{count} карточка} few{{count} карточки} many{{count} карточек} other{{count} карточки}}",
+  "@generationIntentChipCount": {
+    "description": "Чип ограничения «ровно N карточек» в листе «Что я понял» (S5-P4.1).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "generationIntentScopeAll": "весь документ",
+  "@generationIntentScopeAll": {
+    "description": "Значение области: ограничения по разделам нет (S5-P4.1)."
+  },
+  "generationIntentScopeIncluded": "раздел(ы): {numbers}",
+  "@generationIntentScopeIncluded": {
+    "description": "Значение области: только перечисленные разделы (S5-P4.1). Нейтральная формулировка «раздел(ы)» без плюрализации — число в единственном или множественном числе (S5-P4.1b, D-043).",
+    "placeholders": {
+      "numbers": {
+        "type": "String"
+      }
+    }
+  },
+  "generationIntentScopeExcluded": "кроме: {numbers}",
+  "@generationIntentScopeExcluded": {
+    "description": "Значение области: перечисленные разделы исключены (S5-P4.1). Нейтральная формулировка без слова «разделы» — подходит и одному номеру, и списку (S5-P4.1b, D-043).",
+    "placeholders": {
+      "numbers": {
+        "type": "String"
+      }
+    }
+  },
+  "generationIntentContentOnly": "только: {content}",
+  "@generationIntentContentOnly": {
+    "description": "Чип типов содержимого: разрешены только перечисленные (S5-P4.1).",
+    "placeholders": {
+      "content": {
+        "type": "String"
+      }
+    }
+  },
+  "generationIntentContentForbidden": "без: {content}",
+  "@generationIntentContentForbidden": {
+    "description": "Чип типов содержимого: перечисленные запрещены (S5-P4.1).",
+    "placeholders": {
+      "content": {
+        "type": "String"
+      }
+    }
+  },
+  "generationIntentTypeNumbers": "числа",
+  "@generationIntentTypeNumbers": {
+    "description": "Подпись типа содержимого numbers (S5-P4.1)."
+  },
+  "generationIntentTypeDates": "даты",
+  "@generationIntentTypeDates": {
+    "description": "Подпись типа содержимого dates (S5-P4.1)."
+  },
+  "generationIntentTypeFormulas": "формулы",
+  "@generationIntentTypeFormulas": {
+    "description": "Подпись типа содержимого formulas (S5-P4.1)."
+  },
+  "generationIntentTypeCodeSnippets": "фрагменты кода",
+  "@generationIntentTypeCodeSnippets": {
+    "description": "Подпись типа содержимого codeSnippets (S5-P4.1)."
+  },
+  "generationIntentTypeNames": "имена и названия",
+  "@generationIntentTypeNames": {
+    "description": "Подпись типа содержимого names (S5-P4.1)."
+  },
+  "generationIntentTypeDefinitionsOnly": "определения",
+  "@generationIntentTypeDefinitionsOnly": {
+    "description": "Подпись типа содержимого definitionsOnly (S5-P4.1)."
+  },
+  "generationIntentTypeMetaQuestions": "вопросы о документе",
+  "@generationIntentTypeMetaQuestions": {
+    "description": "Подпись типа содержимого metaQuestions (S5-P4.1)."
+  },
+  "generationIntentTypeTrivia": "служебные вопросы",
+  "@generationIntentTypeTrivia": {
+    "description": "Подпись типа содержимого trivia (S5-P4.1)."
+  },
+  "generationIntentTypeExamples": "примеры",
+  "@generationIntentTypeExamples": {
+    "description": "Подпись типа содержимого examples (S5-P4.1)."
+  },
+  "generationIntentFormatQuestionAnswer": "вопрос — ответ",
+  "@generationIntentFormatQuestionAnswer": {
+    "description": "Подпись формата карточки questionAnswer (S5-P4.1)."
+  },
+  "generationIntentFormatCloze": "пропуск (cloze)",
+  "@generationIntentFormatCloze": {
+    "description": "Подпись формата карточки cloze (S5-P4.1)."
+  },
+  "generationIntentFormatTable": "таблица",
+  "@generationIntentFormatTable": {
+    "description": "Подпись формата карточки table (S5-P4.1)."
+  },
+  "generationIntentFormatVerbatim": "дословные пары",
+  "@generationIntentFormatVerbatim": {
+    "description": "Подпись формата карточки verbatimPairs (S5-P4.1)."
+  },
+  "generationIntentStyleEli5": "объяснение простыми словами",
+  "@generationIntentStyleEli5": {
+    "description": "Подпись педагогического стиля eli5 (S5-P4.1)."
+  },
+  "generationIntentStyleExam": "подготовка к экзамену",
+  "@generationIntentStyleExam": {
+    "description": "Подпись педагогического стиля examConceptual (S5-P4.1)."
+  },
+  "generationIntentStyleInterview": "подготовка к собеседованию",
+  "@generationIntentStyleInterview": {
+    "description": "Подпись педагогического стиля interviewPractical (S5-P4.1)."
+  },
+  "generationIntentStyleLabDefense": "защита лабораторной",
+  "@generationIntentStyleLabDefense": {
+    "description": "Подпись педагогического стиля labDefense (S5-P4.1)."
+  },
+  "generationIntentReviewBadge": "требует проверки",
+  "@generationIntentReviewBadge": {
+    "description": "Бейдж пары «вопрос → ответ», которая требует проверки человеком (S5-P4.1)."
+  },
+  "generationIntentPairsNote": "Пары без отметки упаковываются в карточки автоматически. Пары с отметкой «требует проверки» не упаковываются автоматически: при дословном извлечении они отбрасываются — проверьте такие пары вручную.",
+  "@generationIntentPairsNote": {
+    "description": "Пояснение в секции дословного извлечения листа «Что я понял»: пары без отметки упаковываются автоматически, пары с отметкой «требует проверки» UICE-direct отбрасывает — их проверяют вручную (S5-P4.1c, D-043)."
+  },
+  "generationIntentValidationOk": "Запрос понят однозначно: противоречий в ограничениях нет.",
+  "@generationIntentValidationOk": {
+    "description": "Зелёная строка подтверждения, когда валидатор вернул ValidationOk (S5-P4.1)."
+  },
+  "generationIntentNotApplicable": "Текста документа нет: проверка разделов не применяется. Генерация возможна — карточки будут построены по вашему запросу.",
+  "@generationIntentNotApplicable": {
+    "description": "Строка листа «Что я понял», когда текста документа нет (пустой файл/только изображения): preflight делает bypass, запуск не блокируется (S5-P4.1b, D-043)."
+  },
+  "generationIntentRejectFixesTitle": "Как исправить",
+  "@generationIntentRejectFixesTitle": {
+    "description": "Заголовок списка подсказок в баннере остановки (S5-P4.1)."
+  },
+  "generationIntentModeStandardQa": "обычные вопросы и ответы",
+  "@generationIntentModeStandardQa": {
+    "description": "Подпись режима standardQA (S5-P4.1)."
+  },
+  "generationIntentModeClozeOnly": "только пропуски",
+  "@generationIntentModeClozeOnly": {
+    "description": "Подпись режима clozeOnly (S5-P4.1)."
+  },
+  "generationIntentModeDirectExtraction": "дословное извлечение готовых пар",
+  "@generationIntentModeDirectExtraction": {
+    "description": "Подпись режима directExtractionMatching (S5-P4.1)."
+  },
+  "generationIntentModeTableComparison": "сравнение по таблице",
+  "@generationIntentModeTableComparison": {
+    "description": "Подпись режима tableComparison (S5-P4.1)."
+  },
+  "generationIntentModeCodeFocused": "карточки по коду",
+  "@generationIntentModeCodeFocused": {
+    "description": "Подпись режима codeFocused (S5-P4.1)."
+  },
+  "generationIntentModeSituationalCase": "ситуационные задачи",
+  "@generationIntentModeSituationalCase": {
+    "description": "Подпись режима situationalCase (S5-P4.1)."
+  },
+  "generationIntentModeExamPrep": "подготовка к экзамену",
+  "@generationIntentModeExamPrep": {
+    "description": "Подпись режима examPrep (S5-P4.1)."
+  },
+  "generationIntentModeInterviewPrep": "подготовка к собеседованию",
+  "@generationIntentModeInterviewPrep": {
+    "description": "Подпись режима interviewPrep (S5-P4.1)."
+  },
+  "generationIntentModeEli5": "объяснение простыми словами",
+  "@generationIntentModeEli5": {
+    "description": "Подпись режима eli5 (S5-P4.1)."
+  },
   "generationWishesAmbiguousTitle": "Уточните пожелание",
   "@generationWishesAmbiguousTitle": {
     "description": "Заголовок диалога, когда LLM-роутер не смог однозначно выбрать разделы (ADR-072)."
@@ -1762,6 +1979,10 @@
   "generationReasonNearDuplicate": "Почти дубль: тот же факт уже спрошен другой карточкой",
   "@generationReasonNearDuplicate": {
     "description": "Код причины P1 (ADR-089): почти-дубль отклонён приёмкой (near_duplicate), слот забирает добор."
+  },
+  "generationReasonContentTypeForbidden": "Карточка не соответствует ограничению на тип содержимого",
+  "@generationReasonContentTypeForbidden": {
+    "description": "Код причины S6-P5.1: карточка нарушила жёсткое ограничение пользователя на тип содержимого (content_type_forbidden); слот забирает добор."
   },
   "generationReasonWarningMark": "Предупреждение: {reason}",
   "@generationReasonWarningMark": {

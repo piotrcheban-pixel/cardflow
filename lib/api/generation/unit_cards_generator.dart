@@ -21,6 +21,7 @@ import 'dart:math' as math;
 
 import 'package:tezo/api/generation/cards_part_generator.dart';
 import 'package:tezo/api/generation/payload_card_caller.dart';
+import 'package:tezo/core/intent/filter_mask.dart';
 import 'package:tezo/domain/generation/acceptance/pipeline.dart';
 import 'package:tezo/domain/generation/acceptance/round_loop.dart';
 import 'package:tezo/domain/generation/coverage/coverage_prompt.dart';
@@ -28,6 +29,7 @@ import 'package:tezo/domain/generation/coverage/coverage_state.dart';
 import 'package:tezo/domain/generation/document_image.dart';
 import 'package:tezo/domain/generation/generation_attachment.dart';
 import 'package:tezo/domain/generation/generation_result.dart';
+import 'package:tezo/domain/generation/plan/concept_skeleton.dart';
 import 'package:tezo/domain/generation/plan/selected_units.dart';
 import 'package:tezo/domain/generation/plan/unit.dart';
 import 'package:tezo/domain/generation/provider_account.dart';
@@ -76,6 +78,10 @@ class UnitCardsGenerator implements GenerationRoundGenerator {
     this.includeAlreadyCreated = false,
     this.baseReasoning,
     this.rulesBlock,
+    this.skeletonCaller,
+    this.skeletonSettings,
+    this.skeletonCache,
+    this.skeletonMask = FilterMask.empty,
   }) : _units = Map<String, Unit>.unmodifiable(units),
        assert(concurrency >= 1, 'Конкурентность должна быть не меньше 1');
 
@@ -129,7 +135,36 @@ class UnitCardsGenerator implements GenerationRoundGenerator {
   /// Блок жёстких правил UICE (`<rules>`); `null` — байты промпта не меняются.
   final String? rulesBlock;
 
+  /// Порт скелета концептов (W4); `null` — W4 выключен.
+  ///
+  /// Вместе с [skeletonSettings] включает подсказку `<skeleton>` в наливочных
+  /// запросах. Скелет строится **без reasoning** (D-035: deepseek-flash
+  /// выжигает лимит thinking и не отдаёт content), поэтому и наливка переходит
+  /// на [ReasoningMode.disabled]: reasoning в стадии W4 не тратится вовсе.
+  final ConceptSkeletonCaller? skeletonCaller;
+
+  /// Настройки скелета (W4); `null` — W4 выключен.
+  final ConceptSkeletonSettings? skeletonSettings;
+
+  /// Общий на прогон кэш скелетов по unitId (W4).
+  ///
+  /// `null` — кэш живёт в генераторе (per-instance): один прогон, одна
+  /// проводка. Даже пустой скелет кэшируется: fail-open вызывателя не
+  /// повторяет платный скелет-запрос (он идёт без reasoning, D-035).
+  final Map<String, ConceptSkeleton>? skeletonCache;
+
+  /// Маска фильтрации концептов до промпта (W4): типы из
+  /// `excludedFromGoldPlan` в `<skeleton>` не попадают.
+  final FilterMask skeletonMask;
+
   final Map<String, Unit> _units;
+
+  /// Внутренний кэш скелетов, если общий не передан.
+  final Map<String, ConceptSkeleton> _ownSkeletonCache =
+      <String, ConceptSkeleton>{};
+
+  Map<String, ConceptSkeleton> get _skeletonCache =>
+      skeletonCache ?? _ownSkeletonCache;
 
   /// Front-ы уже сгенерированных карточек по юнитам (S3-A1.4).
   ///
@@ -294,6 +329,16 @@ class UnitCardsGenerator implements GenerationRoundGenerator {
     // режим аккаунта), поэтому первый запрос — те же байты, что в baseline.
     final bool simpleUnit = unitRequest.requested <= 2;
     final bool targetedRepair = unitRequest.targetedRepair != null;
+    // W4: скелет строится один раз на юнит **до** наливки (кэш — на прогон):
+    // части квоты и волны добора берут готовую подсказку, повторного
+    // скелет-вызова нет. Скелет строится без reasoning (D-035), поэтому и
+    // наливка идёт с ReasoningMode.disabled. Пустой скелет — fail-open:
+    // наливка как без него.
+    final bool skeletonActive =
+        skeletonCaller != null && skeletonSettings != null;
+    final String? skeletonBlock = skeletonActive
+        ? await _skeletonBlockFor(unitRequest.unitId, materials)
+        : null;
     while (remaining > 0) {
       final bool firstRequest = _reasoningStartedUnits.add(unitRequest.unitId);
       final int structureLimit = hybridReasoning && firstRequest && !simpleUnit
@@ -302,9 +347,15 @@ class UnitCardsGenerator implements GenerationRoundGenerator {
       final int part = remaining < structureLimit ? remaining : structureLimit;
       final ReasoningMode? reasoningOverride;
       if (targetedRepair) {
-        // Точечный добор: reasoning только на один концепт (A6).
+        // Точечный добор: reasoning только на один концепт (A6). Repair имеет
+        // приоритет над W4.
         reasoningOverride =
             unitRequest.repairReasoning ?? ReasoningMode.providerDefault;
+      } else if (skeletonActive) {
+        // W4: скелет строится без reasoning (D-035), наливка идёт без
+        // рассуждения (и при hybrid, и при baseReasoning): reasoning-вызовов
+        // стадия не делает.
+        reasoningOverride = ReasoningMode.disabled;
       } else if (baseReasoning != null) {
         // Фаза 1 two-phase: база без рассуждения.
         reasoningOverride = baseReasoning;
@@ -326,6 +377,7 @@ class UnitCardsGenerator implements GenerationRoundGenerator {
             ? _alreadyCreatedDigest(unitRequest.unitId)
             : null,
         reasoningOverride: reasoningOverride,
+        skeletonBlock: skeletonBlock,
       );
       _rememberFronts(unitRequest.unitId, result.payloads);
       calls += result.calls;
@@ -362,6 +414,44 @@ class UnitCardsGenerator implements GenerationRoundGenerator {
       ),
       calls: calls,
     );
+  }
+
+  /// Подсказка `<skeleton>` юнита (W4): один скелет-вызов на unitId за прогон.
+  ///
+  /// Кэш общий на прогон (передан раннером) либо внутренний: части квоты,
+  /// волны добора и повторные генераторы прогона не повторяют скелет-вызов
+  /// (reasoning отключён, D-035).
+  /// Пустой скелет тоже кэшируется — fail-open вызывателя не тратит запрос
+  /// второй раз. Концепты отсекаются [skeletonMask] по типу до промпта и
+  /// ограничиваются `maxConcepts`; пустой результат — `null` (блока нет).
+  Future<String?> _skeletonBlockFor(String unitId, String material) async {
+    final Map<String, ConceptSkeleton> cache = _skeletonCache;
+    ConceptSkeleton? skeleton = cache[unitId];
+    if (skeleton == null) {
+      skeleton = await skeletonCaller!.buildSkeleton(
+        unitId: unitId,
+        material: material,
+      );
+      cache[unitId] = skeleton;
+    }
+    final int maxConcepts = skeletonSettings!.maxConcepts;
+    final List<SkeletonConcept> filtered = <SkeletonConcept>[
+      for (final SkeletonConcept concept in skeleton.concepts)
+        if (!_isConceptMasked(concept)) concept,
+    ];
+    final ConceptSkeleton hint = ConceptSkeleton(
+      unitId: unitId,
+      concepts: List<SkeletonConcept>.unmodifiable(
+        filtered.length <= maxConcepts ? filtered : filtered.take(maxConcepts),
+      ),
+    );
+    return hint.promptBlock;
+  }
+
+  /// Исключён ли концепт маской (тип из `excludedFromGoldPlan`).
+  bool _isConceptMasked(SkeletonConcept concept) {
+    final ConceptType? type = ConceptType.fromWire(concept.kind.wireName);
+    return type != null && skeletonMask.excludedFromGoldPlan.contains(type);
   }
 
   /// Компактный `<already_created>` своего юнита (S3-A1.4).

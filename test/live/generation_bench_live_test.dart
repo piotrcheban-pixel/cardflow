@@ -13,7 +13,9 @@
 //
 // Необязательно: `TEZO_BENCH_PATCH` — JSON `{стадия: {ключ: значение}}`,
 // подмешивается в тело запроса (A/B экспериментов без правки кода);
-// `TEZO_BENCH_IMAGES=0` — без стадии изображений.
+// `TEZO_BENCH_IMAGES=0` — без стадии изображений;
+// `TEZO_BENCH_SKELETON=1` — скелет концептов W4 (S5-P1c), взаимоисключающ
+// с `TEZO_BENCH_TWO_PHASE=1`.
 //
 // Результат: `orchestration/genopt/runs/<label>/<scenario>/` —
 // `calls.jsonl`, `summary.json`, `cards.json`, `audit.log`.
@@ -36,17 +38,21 @@ import 'package:tezo/api/generation/http_card_critic.dart';
 import 'package:tezo/api/generation/http_image_strategy_classifier.dart';
 import 'package:tezo/api/generation/http_intent_resolver.dart';
 import 'package:tezo/api/generation/image_stage_verifier.dart';
+import 'package:tezo/api/generation/uice_preflight.dart';
 import 'package:tezo/api/http/generation_http_client.dart';
 import 'package:tezo/api/http/retry_policy.dart';
 import 'package:tezo/api/images/image_providers.dart';
 import 'package:tezo/api/images/image_search_service.dart';
 import 'package:tezo/api/parsers/txt_parser.dart';
+import 'package:tezo/api/prompts/concept_skeleton_prompt.dart';
 import 'package:tezo/api/prompts/critic_prompt.dart';
 import 'package:tezo/api/prompts/image_stage_prompt.dart';
 import 'package:tezo/api/prompts/intent_router_prompt.dart';
 import 'package:tezo/api/prompts/system_prompt.dart';
 import 'package:tezo/api/providers/generation_adapters.dart';
 import 'package:tezo/api/providers/generation_provider_adapter.dart';
+import 'package:tezo/core/intent/content_type_gate_audit.dart';
+import 'package:tezo/core/intent/intent_audit.dart';
 import 'package:tezo/data/db/app_database.dart';
 import 'package:tezo/data/generation/drift_generation_plan_store.dart';
 import 'package:tezo/data/generation/drift_generation_run_store.dart';
@@ -55,16 +61,21 @@ import 'package:tezo/data/transfer/media_store.dart';
 import 'package:tezo/domain/generation/acceptance/targeted_coverage_repair.dart';
 import 'package:tezo/domain/generation/generated_card.dart';
 import 'package:tezo/domain/generation/reasoning_mode.dart';
+import 'package:tezo/domain/generation/generation_error.dart';
 import 'package:tezo/domain/generation/generation_ledger.dart';
 import 'package:tezo/domain/generation/generation_report.dart';
 import 'package:tezo/domain/generation/generation_run.dart';
 import 'package:tezo/domain/generation/images/image_stage.dart';
+import 'package:tezo/domain/generation/plan/concept_skeleton.dart';
 import 'package:tezo/domain/generation/provider_account.dart';
 import 'package:tezo/domain/generation/provider_preset.dart';
 import 'package:tezo/domain/text/parsed_document.dart';
 
 import '../../tool/orch3/cost_bench/pricing.dart';
 import '../helpers/generation_fakes.dart';
+import 'support/bench_expectation.dart';
+import 'support/content_type_gate_file_sink.dart';
+import 'support/intent_audit_file_sink.dart';
 import 'support/live_test_config.dart';
 
 /// Сценарий замера.
@@ -119,7 +130,25 @@ const List<BenchScenario> kBenchScenarios = <BenchScenario>[
     file: 'orchestration/orch4/materials/S0_work5.txt',
     requested: 50,
   ),
+  // S5-P4.0: S8 — дословное извлечение пар «вопрос → ответ» по формулам.
+  // Пожелание включает verbatim-маркер; стенд с `TEZO_BENCH_EXPECT_FAILURE=1`
+  // проверяет ожидаемый отказ UICE (0 платных вызовов), а не карточки.
+  BenchScenario(
+    id: 'S8extract',
+    file: 'orchestration/orch4/materials/uice_qa_formulas.txt',
+    requested: 10,
+    wishes: 'Извлеки вопросы и ответы дословно (verbatim), без пересказа',
+  ),
 ];
+
+/// wire-имена `GenerationErrorCode` ожидаемого отказа UICE (S9/S10).
+///
+/// Это не «любая ошибка»: отказ обязан прийти из preflight до платного вызова,
+/// иначе прогон — настоящая поломка (`BenchOutcome.wrongCode`).
+const Set<String> kBenchExpectedFailureCodes = <String>{
+  'intentAmbiguous',
+  'intentOutOfDomain',
+};
 
 /// Цены deepseek-flash, USD за 1M токенов (пиковый тариф — консервативно).
 const double kPriceHit = 0.006;
@@ -200,6 +229,9 @@ class RecordingTransport implements GenerationTransport {
         system = '${first['content']}';
       }
     }
+    // S5-P1c (W4): стадия скелета концептов распознаётся по промпту — иначе
+    // её вызовы смешивались бы с генерацией в учёте по стадиям.
+    if (system == conceptSkeletonSystemPrompt) return 'skeleton';
     if (system == cardCriticSystemPrompt) return 'critic';
     if (system == intentRouterSystemPrompt) return 'router';
     if (system == imageStageSystemPrompt) return 'image_classifier';
@@ -310,7 +342,7 @@ class RecordingTransport implements GenerationTransport {
   }
 }
 
-Map<String, Object?> _stageSummary(List<BenchCall> calls) {
+Map<String, Map<String, num>> _stageSummary(List<BenchCall> calls) {
   final Map<String, Map<String, num>> byStage = <String, Map<String, num>>{};
   for (final BenchCall call in calls) {
     final Map<String, num> row = byStage.putIfAbsent(
@@ -378,6 +410,14 @@ void main() {
   final bool twoPhase = env['TEZO_BENCH_TWO_PHASE'] == '1';
   final int twoPhaseTargets =
       int.tryParse(env['TEZO_BENCH_REPAIR_TARGETS'] ?? '') ?? 8;
+  // S5-P1c (W4): скелет концептов включается одним флагом (прод-дефолт не
+  // меняется); двухфазная база и скелет — разные швы волн P4 и несовместимы.
+  final bool skeleton = env['TEZO_BENCH_SKELETON'] == '1';
+  if (skeleton && twoPhase) {
+    throw StateError(
+      'TEZO_BENCH_SKELETON и TEZO_BENCH_TWO_PHASE взаимоисключающие',
+    );
+  }
   // Сессия 4: v15 — проверенный артефакт A1 (Сессия 3); включается только
   // для замера, прод-дефолт остаётся v13 до решения по A6.
   final String promptVersion = env['TEZO_BENCH_PROMPT'] ?? 'v13';
@@ -392,6 +432,8 @@ void main() {
   final String? wishesOverride = env.containsKey('TEZO_BENCH_WISHES')
       ? env['TEZO_BENCH_WISHES']
       : null;
+  // S5-P4.0: сценарий ждёт отказа UICE до LLM (S9/S10) — отказ не «красный».
+  final bool expectFailure = env['TEZO_BENCH_EXPECT_FAILURE'] == '1';
   final String patchRaw = (env['TEZO_BENCH_PATCH'] ?? '').trim();
   final Map<String, Object?>? patch = patchRaw.isEmpty
       ? null
@@ -477,6 +519,13 @@ void main() {
         final DriftGenerationPlanStore planStore = DriftGenerationPlanStore(
           database,
         );
+        // S5-P4.0: аудит UICE — отдельный JSONL-файл прогона (`intent_audit`
+        // копится между прогонами, поэтому sink считается по `records`).
+        final FileIntentAuditSink intentAudit = FileIntentAuditSink();
+        // S6-P5.1: отказы гейта ограничений на тип содержимого — свой JSONL
+        // (`content_type_gate_audit.jsonl`), production остаётся с Null-sink.
+        final FileContentTypeGateAuditSink contentTypeGateAudit =
+            FileContentTypeGateAuditSink();
         final PPathGenerationRunner runner = PPathGenerationRunner(
           path: GenerationPPathRunner(
             caller: service,
@@ -496,14 +545,19 @@ void main() {
               audit: audit,
             ),
             audit: audit,
+            contentTypeGateAudit: contentTypeGateAudit,
+            // S5-P1c (W4): тот же транспорт и ключ, что у генерации, — вызов
+            // скелета попадает в `calls.jsonl`/`live_cost.jsonl` и в учёт
+            // стоимости по стадиям.
+            conceptSkeleton: skeleton ? const ConceptSkeletonSettings() : null,
+            transport: skeleton ? transport : null,
+            apiKeyStore: skeleton ? keys : null,
             targetedCoverageRepair: twoPhase
                 ? TargetedCoverageRepairSettings(
                     enabled: true,
                     maxTargets: twoPhaseTargets,
                     maxOvershoot: twoPhaseTargets,
-                    baseReasoning: baseHybrid
-                        ? null
-                        : ReasoningMode.disabled,
+                    baseReasoning: baseHybrid ? null : ReasoningMode.disabled,
                     hybridReasoning: baseHybrid,
                     includeAlreadyCreated: baseAlreadyCreated,
                   )
@@ -511,6 +565,8 @@ void main() {
           ),
           planStore: planStore,
           jobIdFactory: () => 'bench-${scenario.id}',
+          // Прод-путь не меняется: дефолт preflight — `NullIntentAuditSink`.
+          uicePreflight: UicePreflight(auditSink: intentAudit),
         );
 
         final DateTime startedAt = DateTime.now();
@@ -540,6 +596,17 @@ void main() {
         }
         wall.stop();
 
+        // S6-P5.3: preflight получает реальный jobId раннера — в аудите не
+        // должно остаться fallback `adhoc`, иначе решение нельзя связать с
+        // прогоном. Стенд пишет те же записи в `intent_audit.jsonl`.
+        final List<String> auditRunIds = <String>[
+          for (final IntentAuditRecord record in intentAudit.records)
+            record.runId,
+        ];
+        final bool auditRunIdOk = auditRunIds.every(
+          (String runId) => runId.isNotEmpty && runId != 'adhoc',
+        );
+
         final List<BenchCall> calls = transport.calls;
         final double cost = calls.fold<double>(
           0,
@@ -547,13 +614,18 @@ void main() {
         );
         final TokenPriceCny priceCny = priceForTariff(tariff);
         double costCny = 0;
+        // Стоимость стадии skeleton — из того же пересчёта по тарифу, без
+        // отдельного учёта: скелет идёт тем же транспортом, что генерация.
+        double skeletonCostCny = 0;
         for (final BenchCall call in calls) {
-          costCny += costCnyOf(
+          final double callCny = costCnyOf(
             inputTokens: call.promptTokens,
             cacheHitTokens: call.cacheHit,
             outputTokens: call.completionTokens,
             price: priceCny,
           );
+          costCny += callCny;
+          if (call.stage == 'skeleton') skeletonCostCny += callCny;
         }
         final int cacheHitTokens = calls.fold<int>(
           0,
@@ -573,6 +645,9 @@ void main() {
         );
         final GenerationReport? report = result?.report;
         final int accepted = result?.cards.length ?? 0;
+        // Учёт по стадиям — единственный источник: skeleton-поля сводки берут
+        // число вызовов оттуда, а не из отдельного прохода.
+        final Map<String, Map<String, num>> stages = _stageSummary(calls);
         final Map<String, Object?> summary = <String, Object?>{
           'label': label,
           'scenario': scenario.id,
@@ -584,6 +659,25 @@ void main() {
           'accepted': accepted,
           'status': result?.status.wireName,
           'failure': failure?.toString(),
+          // S5-P4.0: ожидание отказа и аудит UICE этого прогона. `audit_records`
+          // — те же строки, что дописаны в `orchestration/orch3/intent_audit
+          // .jsonl`, поэтому сводка самодостаточна для чекера.
+          'expected_failure': expectFailure,
+          'audit_records': <Object?>[
+            for (final IntentAuditRecord record in intentAudit.records)
+              record.toJson(),
+          ],
+          // S6-P5.3: run_id аудита — реальный id прогона раннера (не `adhoc`).
+          'audit_run_ids': auditRunIds,
+          'audit_run_id_ok': auditRunIdOk,
+          // S6-P5.1: отказы гейта ограничений на тип содержимого — те же
+          // строки, что дописаны в `orchestration/orch3/content_type_gate_audit
+          // .jsonl`; у прогона без ограничений список пуст.
+          'content_type_gate_audit_records': <Object?>[
+            for (final ContentTypeGateAuditRecord record
+                in contentTypeGateAudit.records)
+              record.toJson(),
+          ],
           'started_at': startedAt.toUtc().toIso8601String(),
           'tariff': tariff.wireName,
           'price_table_version': kPriceTableVersion,
@@ -630,7 +724,13 @@ void main() {
                 'produced': unit.produced,
               },
           ],
-          'stages': _stageSummary(calls),
+          'stages': stages,
+          // S5-P1c (W4): поля появляются только при включённом флаге, чтобы
+          // сводки baseline-прогонов оставались прежними.
+          if (skeleton) ...<String, Object?>{
+            'skeleton_calls': stages['skeleton']?['calls'] ?? 0,
+            'skeleton_stage_cost_cny': skeletonCostCny,
+          },
         };
         File('${out.path}/calls.jsonl').writeAsStringSync(
           calls.map((BenchCall c) => jsonEncode(c.toJson())).join('\n'),
@@ -695,17 +795,42 @@ void main() {
         File('orchestration/orch3/live_cost.jsonl')
             .writeAsStringSync(liveCost.toString(), mode: FileMode.append);
         File('${out.path}/audit.log').writeAsStringSync(auditLines.toString());
+        // S5-P4.0: исход сверяется с ожиданием сценария. «Ожидаемый отказ»
+        // (S9/S10) больше не краснит прогон, а отказ с чужим кодом — краснит.
+        final BenchOutcome outcome = evaluateBenchOutcome(
+          expectFailure: expectFailure,
+          failure: failure,
+          result: result,
+          allowedCodes: kBenchExpectedFailureCodes,
+          actualCode: failure is GenerationException ? failure.code.name : null,
+        );
         // ignore: avoid_print
         print(
           'BENCH ${scenario.id} [$label] tariff=${tariff.wireName} '
           'accepted=$accepted/$requested calls=${calls.length} '
           'cost_cny=${costCny.toStringAsFixed(6)} '
-          'hit_pct=${(summary['cache_hit_pct'] as double).toStringAsFixed(1)} '
+          'hit_pct=${((summary['cache_hit_pct'] ?? 0) as num).toDouble().toStringAsFixed(1)} '
           'wall_s=${(wall.elapsedMilliseconds / 1000).toStringAsFixed(1)} '
           'first_card_s=${firstCardMs == null ? 'null' : (firstCardMs! / 1000).toStringAsFixed(1)} '
+          'expect_failure=$expectFailure outcome=${outcome.name} '
+          'audit_records=${intentAudit.count} audit_run_id_ok=$auditRunIdOk '
           'failure=$failure',
         );
-        expect(failure, isNull);
+        expect(
+          outcome,
+          BenchOutcome.ok,
+          reason:
+              'bench ${scenario.id} [$label]: ожидание не выполнено — '
+              'expect_failure=$expectFailure, outcome=${outcome.name}, '
+              'accepted=$accepted/$requested, failure=$failure',
+        );
+        expect(
+          auditRunIdOk,
+          isTrue,
+          reason:
+              'bench ${scenario.id} [$label]: run_id аудита должен быть '
+              'реальным id прогона, не adhoc: $auditRunIds',
+        );
       },
       skip: skipReason,
       timeout: const Timeout(Duration(minutes: 45)),

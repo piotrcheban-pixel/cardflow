@@ -212,6 +212,7 @@ class CardGenerationService implements GenerationCaller, PayloadCardCaller {
       coverage: request.coverage,
       outline: request.outline,
       rulesBlock: request.rulesBlock,
+      skeletonBlock: request.skeletonBlock,
       unitQuotas: request.unitQuotas,
     );
     // Vision (ADR-037): модель должна ВИДЕТЬ изображения из документов, а не

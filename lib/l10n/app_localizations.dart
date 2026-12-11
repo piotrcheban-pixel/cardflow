@@ -1702,6 +1702,294 @@ abstract class AppLocalizations {
   /// **'Этот запрос не про создание карточек. Опишите, какие карточки нужны: тема, формат и раздел документа.'**
   String get generationErrorIntentOutOfDomain;
 
+  /// UICE (P4): КОРОТКИЙ заголовок причины contradictoryFormat для баннера «Что я понял» (≤ 48 символов, одна строка). Не дублирует доменный userMessage из lib/core — подробность и «как исправить» показывает он.
+  ///
+  /// In ru, this message translates to:
+  /// **'Противоречивый формат карточек'**
+  String get generationIntentReasonContradictoryFormat;
+
+  /// UICE (P4): КОРОТКИЙ заголовок причины zeroCountFullCoverageConflict (≤ 48 символов). Подробность — доменный userMessage, не ARB.
+  ///
+  /// In ru, this message translates to:
+  /// **'Противоречие: карточек меньше, чем нужно'**
+  String get generationIntentReasonZeroCountFullCoverageConflict;
+
+  /// UICE (P4): КОРОТКИЙ заголовок причины outOfScopeRange (≤ 48 символов). Подробность — доменный userMessage, не ARB.
+  ///
+  /// In ru, this message translates to:
+  /// **'Раздел вне документа'**
+  String get generationIntentReasonOutOfScopeRange;
+
+  /// UICE (P4): КОРОТКИЙ заголовок причины outOfDomainIntent (≤ 48 символов). Подробность — доменный userMessage, не ARB.
+  ///
+  /// In ru, this message translates to:
+  /// **'Запрос не про карточки'**
+  String get generationIntentReasonOutOfDomainIntent;
+
+  /// UICE (P4): КОРОТКИЙ заголовок причины selfContradictoryConstraints (≤ 48 символов). Подробность — доменный userMessage, не ARB.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ограничения противоречат друг другу'**
+  String get generationIntentReasonSelfContradictoryConstraints;
+
+  /// UICE (P4): КОРОТКИЙ заголовок причины negativeOrZeroCount (≤ 48 символов). Подробность — доменный userMessage, не ARB.
+  ///
+  /// In ru, this message translates to:
+  /// **'Число карточек ≤ 0'**
+  String get generationIntentReasonNegativeOrZeroCount;
+
+  /// Заголовок листа «Что я понял» — разбор запроса до запуска генерации (UI Ц5, S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Что я понял'**
+  String get generationIntentSheetTitle;
+
+  /// Строка-вход в форме генерации: открывает лист «Что я понял» (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Что я понял: ограничения, режим и пары'**
+  String get generationIntentRowSummary;
+
+  /// Секция листа «Что я понял»: чипы жёстких ограничений (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Ограничения запроса'**
+  String get generationIntentConstraintsTitle;
+
+  /// Секция листа «Что я понял»: выбранный режим генерации (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Как строятся карточки'**
+  String get generationIntentModeTitle;
+
+  /// Секция листа «Что я понял»: пары «вопрос → ответ» из документа (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Дословное извлечение'**
+  String get generationIntentExtractionTitle;
+
+  /// Чип ограничения «ровно N карточек» в листе «Что я понял» (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} карточка} few{{count} карточки} many{{count} карточек} other{{count} карточки}}'**
+  String generationIntentChipCount(int count);
+
+  /// Значение области: ограничения по разделам нет (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'весь документ'**
+  String get generationIntentScopeAll;
+
+  /// Значение области: только перечисленные разделы (S5-P4.1). Нейтральная формулировка «раздел(ы)» без плюрализации — число в единственном или множественном числе (S5-P4.1b, D-043).
+  ///
+  /// In ru, this message translates to:
+  /// **'раздел(ы): {numbers}'**
+  String generationIntentScopeIncluded(String numbers);
+
+  /// Значение области: перечисленные разделы исключены (S5-P4.1). Нейтральная формулировка без слова «разделы» — подходит и одному номеру, и списку (S5-P4.1b, D-043).
+  ///
+  /// In ru, this message translates to:
+  /// **'кроме: {numbers}'**
+  String generationIntentScopeExcluded(String numbers);
+
+  /// Чип типов содержимого: разрешены только перечисленные (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'только: {content}'**
+  String generationIntentContentOnly(String content);
+
+  /// Чип типов содержимого: перечисленные запрещены (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'без: {content}'**
+  String generationIntentContentForbidden(String content);
+
+  /// Подпись типа содержимого numbers (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'числа'**
+  String get generationIntentTypeNumbers;
+
+  /// Подпись типа содержимого dates (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'даты'**
+  String get generationIntentTypeDates;
+
+  /// Подпись типа содержимого formulas (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'формулы'**
+  String get generationIntentTypeFormulas;
+
+  /// Подпись типа содержимого codeSnippets (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'фрагменты кода'**
+  String get generationIntentTypeCodeSnippets;
+
+  /// Подпись типа содержимого names (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'имена и названия'**
+  String get generationIntentTypeNames;
+
+  /// Подпись типа содержимого definitionsOnly (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'определения'**
+  String get generationIntentTypeDefinitionsOnly;
+
+  /// Подпись типа содержимого metaQuestions (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'вопросы о документе'**
+  String get generationIntentTypeMetaQuestions;
+
+  /// Подпись типа содержимого trivia (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'служебные вопросы'**
+  String get generationIntentTypeTrivia;
+
+  /// Подпись типа содержимого examples (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'примеры'**
+  String get generationIntentTypeExamples;
+
+  /// Подпись формата карточки questionAnswer (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'вопрос — ответ'**
+  String get generationIntentFormatQuestionAnswer;
+
+  /// Подпись формата карточки cloze (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'пропуск (cloze)'**
+  String get generationIntentFormatCloze;
+
+  /// Подпись формата карточки table (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'таблица'**
+  String get generationIntentFormatTable;
+
+  /// Подпись формата карточки verbatimPairs (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'дословные пары'**
+  String get generationIntentFormatVerbatim;
+
+  /// Подпись педагогического стиля eli5 (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'объяснение простыми словами'**
+  String get generationIntentStyleEli5;
+
+  /// Подпись педагогического стиля examConceptual (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'подготовка к экзамену'**
+  String get generationIntentStyleExam;
+
+  /// Подпись педагогического стиля interviewPractical (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'подготовка к собеседованию'**
+  String get generationIntentStyleInterview;
+
+  /// Подпись педагогического стиля labDefense (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'защита лабораторной'**
+  String get generationIntentStyleLabDefense;
+
+  /// Бейдж пары «вопрос → ответ», которая требует проверки человеком (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'требует проверки'**
+  String get generationIntentReviewBadge;
+
+  /// Пояснение в секции дословного извлечения листа «Что я понял»: пары без отметки упаковываются автоматически, пары с отметкой «требует проверки» UICE-direct отбрасывает — их проверяют вручную (S5-P4.1c, D-043).
+  ///
+  /// In ru, this message translates to:
+  /// **'Пары без отметки упаковываются в карточки автоматически. Пары с отметкой «требует проверки» не упаковываются автоматически: при дословном извлечении они отбрасываются — проверьте такие пары вручную.'**
+  String get generationIntentPairsNote;
+
+  /// Зелёная строка подтверждения, когда валидатор вернул ValidationOk (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Запрос понят однозначно: противоречий в ограничениях нет.'**
+  String get generationIntentValidationOk;
+
+  /// Строка листа «Что я понял», когда текста документа нет (пустой файл/только изображения): preflight делает bypass, запуск не блокируется (S5-P4.1b, D-043).
+  ///
+  /// In ru, this message translates to:
+  /// **'Текста документа нет: проверка разделов не применяется. Генерация возможна — карточки будут построены по вашему запросу.'**
+  String get generationIntentNotApplicable;
+
+  /// Заголовок списка подсказок в баннере остановки (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Как исправить'**
+  String get generationIntentRejectFixesTitle;
+
+  /// Подпись режима standardQA (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'обычные вопросы и ответы'**
+  String get generationIntentModeStandardQa;
+
+  /// Подпись режима clozeOnly (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'только пропуски'**
+  String get generationIntentModeClozeOnly;
+
+  /// Подпись режима directExtractionMatching (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'дословное извлечение готовых пар'**
+  String get generationIntentModeDirectExtraction;
+
+  /// Подпись режима tableComparison (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'сравнение по таблице'**
+  String get generationIntentModeTableComparison;
+
+  /// Подпись режима codeFocused (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'карточки по коду'**
+  String get generationIntentModeCodeFocused;
+
+  /// Подпись режима situationalCase (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'ситуационные задачи'**
+  String get generationIntentModeSituationalCase;
+
+  /// Подпись режима examPrep (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'подготовка к экзамену'**
+  String get generationIntentModeExamPrep;
+
+  /// Подпись режима interviewPrep (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'подготовка к собеседованию'**
+  String get generationIntentModeInterviewPrep;
+
+  /// Подпись режима eli5 (S5-P4.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'объяснение простыми словами'**
+  String get generationIntentModeEli5;
+
   /// Заголовок диалога, когда LLM-роутер не смог однозначно выбрать разделы (ADR-072).
   ///
   /// In ru, this message translates to:
@@ -2283,6 +2571,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Почти дубль: тот же факт уже спрошен другой карточкой'**
   String get generationReasonNearDuplicate;
+
+  /// Код причины S6-P5.1: карточка нарушила жёсткое ограничение пользователя на тип содержимого (content_type_forbidden); слот забирает добор.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карточка не соответствует ограничению на тип содержимого'**
+  String get generationReasonContentTypeForbidden;
 
   /// Пометка предпросмотра среза 12: текст причины из ARB.
   ///

@@ -8,6 +8,8 @@
 /// <images>…</images>
 /// <outline>…</outline>          (только если есть)
 /// <wishes>…</wishes>
+/// <rules>…</rules>              (только если есть)
+/// <skeleton>…</skeleton>        (только если есть; W4)
 /// ────────── изменяемый хвост ──────────
 /// <task>
 ///   <part>k из n</part>
@@ -36,6 +38,11 @@ import 'package:tezo/domain/generation/plan/unit.dart';
 /// [contextOnly] — перекрытие с предыдущей частью (без карточек).
 /// [alreadyCreated] — компактный дайджест уже принятых карточек.
 /// [coverage] — компактный блок покрытия образовательных элементов.
+/// [rulesBlock] — правила прогона (`<rules>`); пусто — блок не выводится.
+/// [skeletonBlock] — скелет концептов юнита (W4): готовый блок
+/// `<skeleton>…</skeleton>` либо только его строки (`ConceptSkeleton.promptBlock`)
+/// — строки без обёртки оборачиваются. `null`/пустая строка — байты промпта не
+/// меняются.
 /// [limit] — сколько карточек запрошено в этом ответе (`<cards>`).
 /// [unitQuotas] — квоты по юнитам общего запроса (`<units>`); пустой список
 /// или один юнит — блок не выводится (S1 байт-в-байт).
@@ -52,6 +59,7 @@ String buildGenerationUserContent({
   String? alreadyCreated,
   String? coverage,
   String? rulesBlock,
+  String? skeletonBlock,
   List<GenerationUnitQuota> unitQuotas = const <GenerationUnitQuota>[],
 }) {
   if (limit < 1) {
@@ -99,6 +107,20 @@ String buildGenerationUserContent({
       ..write('\n<rules>\n')
       ..write(rules)
       ..write('\n</rules>');
+  }
+  // W4: скелет концептов — часть стабильного префикса, после `</rules>`
+  // (или после `</wishes>`, если правил нет) и до изменяемого хвоста.
+  final String skeleton = skeletonBlock?.trim() ?? '';
+  if (skeleton.isNotEmpty) {
+    buffer.write('\n');
+    if (skeleton.startsWith('<skeleton>')) {
+      buffer.write(skeleton);
+    } else {
+      buffer
+        ..write('<skeleton>\n')
+        ..write(skeleton)
+        ..write('\n</skeleton>');
+    }
   }
   // Изменяемый хвост: единственное, что различается между запросами.
   buffer.write('\n<task>');
@@ -206,6 +228,7 @@ String buildGenerationUserContentFromUnits({
   String? alreadyCreated,
   String? coverage,
   String? rulesBlock,
+  String? skeletonBlock,
   List<GenerationUnitQuota> unitQuotas = const <GenerationUnitQuota>[],
 }) {
   final SelectedUnits selected = SelectedUnits(units: units);
@@ -223,6 +246,7 @@ String buildGenerationUserContentFromUnits({
     alreadyCreated: alreadyCreated,
     coverage: coverage,
     rulesBlock: rulesBlock,
+    skeletonBlock: skeletonBlock,
     unitQuotas: unitQuotas,
   );
 }
