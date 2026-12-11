@@ -6,9 +6,15 @@
 (**Known ledger gaps:** ORCH4-judge ≈¥0.66 отдельным ledger; 3 старых S11-вызова без usage до P7.0).
 **P8.1:** ping 200; 3 судьи с разными порядками/prompt (3 различных выхода): **no_jargon 3.55**,
 correctness 5.0, overall 4.203 → **FAIL**, D-051 отозван; порог не снижен; перенос в новую сессию.
-**P8.2:** `quality/s9_p8/generation_quality.json` — post-gate 66.67 %, rejected 65/80 = 81.25 %,
-pre-gate/lost_compliant = null (не сохраняются) → circularity снята цифрами.
-**P8.3:** known gaps задокументированы. **P8.4:** 3×Reviewer + Auditor (см. отчёт).
+**P8.2:** `quality/s9_p8/generation_quality.json` — по summary: produced 83, rejected 68 (**81.93 %**),
+kept 15; post-gate **11/15 = 73.33 %** по cards (`authority=cards-violation`); pre-gate/lost_compliant = null.
+**P8.3 Known ledger gaps:** ledger ¥10.0535; вне ledger — ORCH4-judge ≈¥0.66, 3 старых S11 без usage,
+2 timeout-попытки (ok:false, usage 0, расход провайдера неизвестен); факт ≈**¥10.72 ± 0.1**.
+**P8.4:** 3×Reviewer + Auditor — **request_changes**; исправлено: коммиты S9 добавлены (`ef0f0c92`,
+`7aa1575e`), числа quality уточнены, D-051 отозван на месте, `summary_penalized` помечен `revoked`,
+known gaps и перенос обновлены.
+**Перенос в новую сессию:** S11 (усилить ELI5-правило, live ≈¥0.15), S12 (код+фикстуры, ≈¥1.5–1.8),
+W4 mitigation, S6 v16 — по отдельному мандату.
 Отчёт: `ORCH3_FINAL_REPORT_S9.md`; closure: D-053. S12/W4/v16 — в новую сессию.
 
 

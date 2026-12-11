@@ -367,8 +367,10 @@ gate/промпта.
 Расширенный blacklist (`tool/orch3/eval/eli5_blacklist.txt`, 22 термина) + ре-суд сохранённых S7-карточек
 (3 Judge × 20, off_peak, ¥0.0099): **no_jargon 4.767** (было 5.0 — завышение подтверждено),
 correctness 5.0, simplicity 5.0, age 3.583, completeness 3.95, overall 4.46 → пороги 3.8/4.0/4.0
-пройдены, `failures=[]`. `blacklist_sha256` — в summary. D-047 обновлён: **product pass**, порог 3.95
-не применялся.
+пройдены, `failures=[]`. `blacklist_sha256` — в summary. **ОТОЗВАН (D-053, S9):** чистая панель 3
+различных судей (разные порядки/промпты, 3 разных выхода) даёт **no_jargon 3.55**, overall 4.203,
+`passed=false`; фиксированный порядок в S8 дал артефакт 4.767. Стоимость S8-панели по ledger — **¥0.0449**,
+не ¥0.0099. Порог 3.95 не применялся.
 
 ## D-052 · Ledger: hash-ключ, ok:false, единый тариф
 
