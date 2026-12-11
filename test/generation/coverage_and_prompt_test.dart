@@ -243,5 +243,86 @@ void main() {
       expect(prompt, contains('как пятилетнему'));
       expect(prompt, contains('сохраняй язык материала'));
     });
+
+    test('eli5 добавляет ПРАВИЛО ЖАРГОНА с термином списка', () {
+      final String prompt = builder.build(
+        const UserHardConstraints(pedagogicalStyle: PedagogicalStyle.eli5),
+        GenerationMode.eli5,
+        base,
+      );
+      const List<String> terms = <String>[
+        'энтальпия',
+        'катализ',
+        'квазистатический',
+        'хлорофилл',
+        'фотосистема',
+        'хемосмиоз',
+        'энтропия',
+        'молярный',
+      ];
+      expect(prompt, contains('ПРАВИЛО ЖАРГОНА'));
+      expect(terms.any((String term) => prompt.contains(term)), isTrue);
+    });
+
+    test('не-eli5 не добавляет ПРАВИЛО ЖАРГОНА', () {
+      final String prompt = builder.build(
+        const UserHardConstraints(
+          pedagogicalStyle: PedagogicalStyle.examConceptual,
+        ),
+        GenerationMode.standardQA,
+        base,
+      );
+      expect(prompt, isNot(contains('ПРАВИЛО ЖАРГОНА')));
+    });
+
+    test('allowed={formulas} добавляет ФОРМУЛЫ и «только формула»', () {
+      final String prompt = builder.build(
+        const UserHardConstraints(
+          allowedContentTypes: <ContentTypeConstraint>{
+            ContentTypeConstraint.formulas,
+          },
+        ),
+        GenerationMode.standardQA,
+        base,
+      );
+      expect(prompt, contains('ФОРМУЛЫ'));
+      expect(prompt, contains('только формула'));
+    });
+
+    test('без formulas правила ФОРМУЛЫ нет', () {
+      final String prompt = builder.build(
+        const UserHardConstraints(
+          allowedContentTypes: <ContentTypeConstraint>{
+            ContentTypeConstraint.numbers,
+          },
+        ),
+        GenerationMode.standardQA,
+        base,
+      );
+      expect(prompt, isNot(contains('ФОРМУЛЫ')));
+      expect(prompt, isNot(contains('только формула')));
+    });
+
+    test('порядок секций стабилен: ФОРМУЛЫ в hard, жаргон в style', () {
+      final String prompt = builder.build(
+        const UserHardConstraints(
+          allowedContentTypes: <ContentTypeConstraint>{
+            ContentTypeConstraint.formulas,
+          },
+          pedagogicalStyle: PedagogicalStyle.eli5,
+        ),
+        GenerationMode.eli5,
+        base,
+      );
+      final int hard = prompt.indexOf('[HARD CONSTRAINT]');
+      final int formulas = prompt.indexOf('ФОРМУЛЫ');
+      final int style = prompt.indexOf('[PEDAGOGICAL STYLE]');
+      final int jargon = prompt.indexOf('ПРАВИЛО ЖАРГОНА');
+      final int baseIndex = prompt.indexOf('[BASE TEMPLATE]');
+      expect(formulas, greaterThan(hard));
+      expect(style, greaterThan(formulas));
+      expect(jargon, greaterThan(style));
+      expect(jargon, lessThan(baseIndex));
+    });
   });
 }

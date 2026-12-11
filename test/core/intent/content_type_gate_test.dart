@@ -13,11 +13,17 @@
 /// * [ContentTypeGate.filter] — чистый синхронный фильтр.
 ///
 /// Семантика:
-/// * `allowed` — карточка обязана пройти ≥ 1 allowed-детектор;
-/// * `forbidden` — карточка не должна пройти ни один forbidden-детектор;
+/// * `allowed` — «или»: достаточно одного совпавшего allowed-детектора;
+/// * `forbidden` — «и»: карточка не должна пройти ни один forbidden-детектор;
 /// * пустой `allowed` + непустой `forbidden` — действует только `forbidden`;
-/// * `definitionsOnly` в `allowed` ⇒ не-определение отбрасывается даже при
-///   пустом `forbidden`;
+/// * `definitionsOnly` в `allowed` — равноправная альтернатива «определение»
+///   (S7-P6.1): при `allowed = {formulas, definitionsOnly}` остаются и карточка
+///   с формулой, и карточка-определение; отклоняется только карточка, не
+///   прошедшая ни один allowed-детектор;
+/// * `definitionsOnly` в `forbidden` — отбрасывает карточку-определение;
+/// * `allowed = {definitionsOnly}` — частный случай OR: не-определение не
+///   проходит ни один allowed-детектор и отклоняется даже при пустом
+///   `forbidden`;
 /// * пустые ограничения — всё остаётся;
 /// * `FilterResult.rejected` несёт `violated` и непустой `evidence`;
 /// * повторный вызов даёт тот же результат (детерминизм).
@@ -541,6 +547,81 @@ void main() {
         _forbidden(ContentTypeConstraint.definitionsOnly),
       );
       expect(violation.violated, ContentTypeConstraint.definitionsOnly);
+    });
+  });
+
+  group('S7-P6.1 · definitionsOnly в allowed — «или»', () {
+    const UserHardConstraints formulasOrDefinitions = UserHardConstraints(
+      allowedContentTypes: <ContentTypeConstraint>{
+        ContentTypeConstraint.formulas,
+        ContentTypeConstraint.definitionsOnly,
+      },
+    );
+    const CardCandidate pureFormula = CardCandidate(
+      front: r'$F = ma$',
+      back: 'Сила',
+    );
+    const CardCandidate definition = CardCandidate(
+      front: 'Что такое энтропия?',
+      back: 'Мера беспорядка',
+    );
+    const CardCandidate numberWithoutFormula = CardCandidate(
+      front: 'Кислород составляет 21 % атмосферы.',
+      back: '21 %',
+    );
+
+    test(
+      'чистая формула проходит: definitionsOnly — альтернатива, не гейт',
+      () {
+        _expectKept(pureFormula, formulasOrDefinitions);
+      },
+    );
+
+    test('определение проходит по definitionsOnly', () {
+      _expectKept(definition, formulasOrDefinitions);
+    });
+
+    test('ни формула, ни определение: отказ по первому allowed', () {
+      final GateViolation violation = _expectRejected(
+        numberWithoutFormula,
+        formulasOrDefinitions,
+      );
+      // OR-семантика: карточка отброшена, потому что не сработал ни один
+      // allowed-детектор; `violated` детерминированно — первый allowed в
+      // enum-порядке (formulas раньше definitionsOnly).
+      expect(violation.violated, ContentTypeConstraint.formulas);
+      expect(violation.evidence.trim(), isNotEmpty);
+      expect(violation.card, same(numberWithoutFormula));
+    });
+  });
+
+  group('S7-P6.1 · definitionsOnly в forbidden — «и»', () {
+    const UserHardConstraints definitionsForbidden = UserHardConstraints(
+      forbiddenContentTypes: <ContentTypeConstraint>{
+        ContentTypeConstraint.definitionsOnly,
+      },
+    );
+    const CardCandidate definition = CardCandidate(
+      front: 'Что такое энтропия?',
+      back: 'Мера беспорядка',
+    );
+    const CardCandidate pureFormula = CardCandidate(
+      front: r'$F = ma$',
+      back: 'Сила',
+    );
+
+    test('карточка-определение отбрасывается', () {
+      final GateViolation violation = _expectRejected(
+        definition,
+        definitionsForbidden,
+      );
+      expect(violation.violated, ContentTypeConstraint.definitionsOnly);
+      expect(violation.evidence.trim(), isNotEmpty);
+      expect(violation.card, same(definition));
+    });
+
+    test('не-определение остаётся: запрет не трогает формулу', () {
+      _expectKept(pureFormula, definitionsForbidden);
     });
   });
 
