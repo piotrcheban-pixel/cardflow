@@ -69,6 +69,17 @@ class PromptRulePrecedenceBuilder {
         'требовать запрещённые типы: пропускай их полностью.',
       );
     }
+    if (constraints.allowedContentTypes.contains(
+          ContentTypeConstraint.formulas,
+        ) &&
+        constraints.forcedCardFormat != CardFormat.cloze) {
+      hasRule = true;
+      buffer.writeln(
+        '- ФОРМУЛЫ: в ответе разрешена только формула/закон/определение; '
+        'числа, даты, единицы, процедуры и числовые примеры в ответе '
+        'запрещены, если они не являются частью самой формулы.',
+      );
+    }
     if (constraints.forbiddenContentTypes.isNotEmpty) {
       hasRule = true;
       buffer.writeln(
@@ -241,6 +252,12 @@ class PromptRulePrecedenceBuilder {
         buffer.writeln(
           '- Формулируй вопрос простыми словами; ответ — 1–2 короткие фразы, '
           'без жаргона (термин расшифровывай в скобках).',
+        );
+        buffer.writeln(
+          '- ПРАВИЛО ЖАРГОНА: если используешь термин из списка (энтальпия, '
+          'катализ, квазистатический, хлорофилл, фотосистема, хемосмиоз, '
+          'энтропия, молярный) — в той же карточке дай аналогию или '
+          'объяснение в скобках; иначе переформулируй без термина.',
         );
       case PedagogicalStyle.examConceptual:
         buffer.writeln(

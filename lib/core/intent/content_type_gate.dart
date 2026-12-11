@@ -14,8 +14,12 @@
 /// * `forbidden` сильнее `allowed`: формула с числом отклоняется, когда числа
 ///   запрещены, хотя формула разрешена;
 /// * пустой `allowed` при непустом `forbidden` — действует только `forbidden`;
-/// * `definitionsOnly` в `allowed` — жёсткое требование: не-определение
-///   отбрасывается, даже если прошло другой разрешённый детектор;
+/// * `definitionsOnly` в `allowed` — равноправная альтернатива «определение»
+///   (S7-P6.1): при `allowed = {formulas, definitionsOnly}` остаются и карточка
+///   с формулой, и карточка-определение; отклоняется только карточка, не
+///   прошедшая ни один allowed-детектор;
+/// * `definitionsOnly` в `forbidden` — карточка, распознанная как определение,
+///   отбрасывается;
 /// * пустые оба множества — все карточки остаются в исходном порядке и теми же
 ///   инстанциями.
 ///
@@ -126,9 +130,9 @@ class ContentTypeGate {
 /// Проверяет одну карточку; `null` — карточка допустима.
 ///
 /// Порядок важен и детерминирован: сначала `forbidden` (в порядке объявления
-/// [ContentTypeConstraint]), затем жёсткое требование `definitionsOnly`, затем
-/// «хотя бы один allowed». Поэтому `violated` для одного и того же входа всегда
-/// один и тот же.
+/// [ContentTypeConstraint]), затем «хотя бы один allowed» — `definitionsOnly`
+/// проверяется как обычный детектор в общем ряду. Поэтому `violated` для одного
+/// и того же входа всегда один и тот же.
 GateViolation? _evaluate(CardCandidate card, UserHardConstraints constraints) {
   final Set<ContentTypeConstraint> forbidden =
       constraints.forbiddenContentTypes;
@@ -146,17 +150,6 @@ GateViolation? _evaluate(CardCandidate card, UserHardConstraints constraints) {
 
   final Set<ContentTypeConstraint> allowed = constraints.allowedContentTypes;
   if (allowed.isEmpty) return null;
-
-  if (allowed.contains(ContentTypeConstraint.definitionsOnly) &&
-      !_isDefinition(card)) {
-    return GateViolation(
-      card: card,
-      violated: ContentTypeConstraint.definitionsOnly,
-      evidence:
-          'definitionsOnly: пользователь разрешил только определения, '
-          'а эта карточка определением не является',
-    );
-  }
 
   ContentTypeConstraint? firstAllowed;
   for (final ContentTypeConstraint type in ContentTypeConstraint.values) {
